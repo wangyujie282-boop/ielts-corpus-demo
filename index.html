@@ -6251,7 +6251,7 @@ async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recS
    q.lastBlob=blob;
    if(![7,8].includes(q.st))spScore(session,q,blob);
   }
-  spDraw();if(blob.size>800)setTimeout(()=>{if(SP===session&&spCur()===q&&!SP.recState&&!SP.busy)spPlayMine(key,$("#spSess [data-spmine]"));},200);};
+  spDraw();};
  q.assessment=null;q.lastBlob=null;mr.start();SP.recState="on";spDraw();sfx("flip");SP.recT=setTimeout(()=>{if(SP&&SP.mr&&SP.mr.state==="recording")SP.mr.stop();},20000);}
 function spGo(){if(!SP||SP.busy||SP.requesting||SP.recState==="saving")return;const session=SP;if(SP.recState==="on"){try{SP.mr.stop();}catch(e){}}
  const c=$("#spSess .spcard"),go=()=>{if(SP!==session)return;const prev=spCur();if(prev){delete prev.lastBlob;delete prev.assessment;}SP.busy=false;SP.pos++;SP.shown=false;SP.autoPlayed=false;SP.err=null;SP.anim="in";spDraw();};
