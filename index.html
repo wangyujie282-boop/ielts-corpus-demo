@@ -1293,7 +1293,23 @@ body[data-subj="S"] .zhead .zn{background:var(--S)}
 .spmy.playing{background:var(--S);color:#fff}
 @media(max-width:820px){.spwh,.spwr{grid-template-columns:1fr repeat(4,56px);font-size:12px}.spwh span:nth-child(2),.spwr .col{display:none}.spset{flex-wrap:wrap}}
 /* 练习界面 */
-.spscore{text-align:center;line-height:1.55}.spscore small,.spscore>span{display:block}.spscore strong{color:#8c5109;letter-spacing:.08em}.spscore mark{background:#fff0bc;color:#563500;border-bottom:2px dotted #a3681b}.splicense{text-align:center;font-size:.85rem;margin:2rem 1rem}.splicense a{text-decoration:underline}
+.spscore{text-align:center;line-height:1.55}.spscore small,.spscore>span{display:block}
+.spscore .sp-reward{
+ position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ width:min(100%,28rem);margin:0 auto .45rem;padding:.55rem 1rem .65rem;
+ border:1px solid #e4b96d;border-radius:1.15rem;
+ background:radial-gradient(ellipse at 50% 0%,#fffdf5 20%,transparent 75%),linear-gradient(115deg,#fff1cb,#fff8e9 55%,#ffe6bf);
+ box-shadow:0 3px 0 #d8b581,0 5px 12px #855c2010;color:#663e20;
+}
+.sp-reward-stars{display:flex;justify-content:center;gap:clamp(3px,1vw,8px);font:clamp(28px,5vw,40px)/1.12 system-ui,sans-serif}
+.sp-reward-stars span{display:inline-block;color:#ac9473}
+.sp-reward-stars .earned{color:#ffbd32;-webkit-text-stroke:1px #945017;text-shadow:0 2px 0 #a76b29;animation:sp-star-pop .38s ease-out backwards;animation-delay:var(--delay)}
+.sp-reward strong{display:block;font-size:1rem;margin-top:.25rem}
+.sp-reward::before,.sp-reward::after{content:"✦";position:absolute;top:30%;left:7%;color:#d8a04a;font-size:1.15rem}
+.sp-reward::after{left:auto;right:7%;top:54%;font-size:.85rem}
+@keyframes sp-star-pop{0%{transform:translateY(5px) scale(.68)}65%{transform:translateY(-2px) scale(1.14)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.sp-reward-stars .earned{animation:none}}
+.spscore mark{background:#fff0bc;color:#563500;border-bottom:2px dotted #a3681b}.splicense{text-align:center;font-size:.85rem;margin:2rem 1rem}.splicense a{text-decoration:underline}
 #spSess{position:fixed;inset:0;z-index:60;overflow:auto}
 #spSess .spbg{position:fixed;inset:0;background:radial-gradient(ellipse at 15% 0,#fde3c6,transparent 60%),radial-gradient(ellipse at 90% 100%,#fbe8d4,transparent 55%),#fbf4e8}
 #spSess .spwrap{position:relative;max-width:980px;margin:0 auto;padding:26px 28px 40px;display:flex;flex-direction:column;gap:18px;min-height:100vh;box-sizing:border-box}
@@ -6160,8 +6176,12 @@ function spScorePanel(q){
  const {message,score,words=[]}=state;
  let rating="";
  if(Number.isFinite(score)){
-  const stars=score>=85?5:score>=75?4:score>=65?3:score>=50?2:1;
-  rating='<strong aria-label="'+stars+' 星">'+ '★'.repeat(stars)+'☆'.repeat(5-stars)+'</strong> '+score.toFixed(1)+' 分';
+  const stars=score>=80?5:score>=70?4:score>=50?3:score>=30?2:1;
+  const encouragement=["迈出第一步啦！","再读一次，找找语感！","读完啦，收下三颗星！","读得真棒！","五星达成！"];
+  const row=Array.from({length:5},(_,i)=>i<stars
+   ? `<span class="earned" style="--delay:${i*80}ms">★</span>`
+   : '<span>☆</span>').join("");
+  rating=`<div class="sp-reward"><div class="sp-reward-stars" role="img" aria-label="本次朗读获得 ${stars} 颗星，满星为 5 颗">${row}</div><strong>${encouragement[stars-1]}</strong></div>`;
  }
  const tokens=words.map(w=>w.flagged?'<mark>'+esc(w.text)+'</mark>':esc(w.text)).join(' ');
  return rating+(tokens?'<div lang="en">'+tokens+'</div>':'')+
