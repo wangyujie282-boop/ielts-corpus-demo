@@ -806,12 +806,19 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function enter(){app.classList.remove('in');window.scrollTo(0,0);if(legacyArrival){void app.offsetWidth;app.classList.add('in')}else animateArrival()}
 /* ---- two modules share one engine: L = listening, R = reading ---- */
-const CONTENT_QA={"L":{"10|6":true,"10|26":true,"10|52":true,"10|54":true,"11|38":true,"11|51":true,"11|56":true,"11|68":true,"12|4":true,"12|5":true,"12|18":true,"12|33":true,"13|6":true,"13|17":true,"13|19":true,"13|27":true,"14|14":true,"14|19":true,"14|30":true,"14|69":true,"14|71":true,"14|77":true,"15|23":true,"15|39":true,"15|43":true,"16|50":true,"17|22":true,"18|43":true,"18|64":true,"18|68":true,"18|70":true,"18|100":true,"18|142":true,"18|151":true,"19|22":true,"19|51":true,"19|52":true,"19|97":true,"19|104":true,"20|3":true,"20|23":true,"20|44":true,"20|77":true,"20|93":true,"20|94":true,"21|76":true,"21|77":true},"R":{"10|9":true,"10|17":true,"10|39":true,"10|43":true,"10|48":true,"10|53":true,"10|126":true,"10|153":true,"10|165":true,"10|172":true,"10|175":true,"10|192":true,"10|245":true,"11|2":true,"11|18":true,"11|35":true,"11|42":true,"11|53":true,"11|133":true,"11|158":true,"11|166":true,"12|25":true,"12|26":true,"12|64":true,"12|71":true,"12|79":true,"12|91":true,"12|93":true,"12|96":true,"12|102":true,"12|103":true,"12|105":true,"12|144":true,"12|146":true,"12|149":true,"12|154":true,"12|172":true,"12|173":true,"12|208":true,"13|15":true,"13|21":true,"13|24":true,"13|26":true,"13|85":true,"13|94":true,"13|180":true,"13|204":true,"14|13":true,"14|44":true,"14|83":true,"14|109":true,"14|145":true,"14|158":true,"14|191":true,"15|7":true,"15|31":true,"15|108":true,"15|143":true,"15|152":true,"15|153":true,"16|47":true,"16|66":true,"16|77":true,"16|104":true,"16|119":true,"16|163":true,"16|197":true,"16|220":true,"17|30":true,"17|45":true,"17|121":true,"17|130":true,"17|199":true,"18|0":true,"18|10":true,"18|26":true,"18|107":true,"18|128":true,"18|136":true,"18|143":true,"18|149":true,"18|167":true,"19|5":true,"19|19":true,"19|49":true,"19|61":true,"19|65":true,"19|73":true,"19|78":true,"19|111":true,"19|141":true,"19|176":true,"19|178":true,"19|183":true,"19|193":true,"19|194":true,"19|211":true,"19|220":true,"19|251":true,"19|265":true,"19|270":true,"19|281":true,"20|4":true,"20|20":true,"20|30":true,"20|37":true,"20|59":true,"20|123":true,"20|137":true,"20|167":true,"20|220":true,"20|221":true,"21|15":true,"21|21":true,"21|35":true,"21|61":true,"21|68":true,"21|91":true,"21|127":true,"21|131":true,"21|152":true,"21|176":true,"21|184":true,"21|189":true,"21|211":true,"21|214":true,"21|229":true,"21|247":true,"21|254":true,"21|257":true,"21|261":true,"21|262":true},"version":"004079d5e1b7"};
+const CONTENT_QA={"L":{"10|6":true,"10|26":true,"10|52":true,"10|54":true,"11|38":true,"11|51":true,"11|55":true,"11|56":true,"11|68":true,"12|4":true,"12|5":true,"12|18":true,"12|33":true,"13|6":true,"13|17":true,"13|19":true,"13|27":true,"14|14":true,"14|19":true,"14|30":true,"14|69":true,"14|71":true,"14|77":true,"15|23":true,"15|39":true,"15|43":true,"16|50":true,"17|22":true,"18|43":true,"18|44":true,"18|64":true,"18|68":true,"18|70":true,"18|100":true,"18|142":true,"18|151":true,"19|22":true,"19|51":true,"19|52":true,"19|97":true,"19|104":true,"20|3":true,"20|23":true,"20|44":true,"20|77":true,"20|93":true,"20|94":true,"21|72":true,"21|76":true,"21|77":true,"18|141":true,"10|37":true,"11|24":true,"13|18":true,"13|31":true,"13|35":true,"14|36":true,"14|38":true,"14|43":true,"15|6":true,"15|12":true,"15|47":true,"16|10":true,"16|29":true,"16|56":true,"17|12":true,"17|16":true,"18|14":true,"18|15":true,"18|84":true,"18|104":true,"18|105":true,"18|106":true,"18|130":true,"18|132":true,"19|19":true,"20|11":true,"20|58":true,"21|29":true,"21|31":true,"21|53":true,"21|82":true},"R":{"10|9":true,"10|17":true,"10|39":true,"10|43":true,"10|48":true,"10|53":true,"10|126":true,"10|153":true,"10|165":true,"10|172":true,"10|175":true,"10|192":true,"10|245":true,"11|2":true,"11|18":true,"11|35":true,"11|42":true,"11|53":true,"11|133":true,"11|158":true,"11|166":true,"12|25":true,"12|26":true,"12|64":true,"12|71":true,"12|79":true,"12|91":true,"12|93":true,"12|96":true,"12|102":true,"12|103":true,"12|105":true,"12|144":true,"12|146":true,"12|149":true,"12|154":true,"12|172":true,"12|173":true,"12|208":true,"13|15":true,"13|21":true,"13|24":true,"13|26":true,"13|85":true,"13|94":true,"13|180":true,"13|204":true,"14|13":true,"14|44":true,"14|83":true,"14|109":true,"14|145":true,"14|158":true,"14|191":true,"15|7":true,"15|31":true,"15|108":true,"15|143":true,"15|152":true,"15|153":true,"16|47":true,"16|66":true,"16|77":true,"16|104":true,"16|119":true,"16|163":true,"16|197":true,"16|220":true,"17|30":true,"17|45":true,"17|121":true,"17|130":true,"17|199":true,"18|0":true,"18|10":true,"18|26":true,"18|107":true,"18|128":true,"18|136":true,"18|143":true,"18|149":true,"18|167":true,"19|5":true,"19|19":true,"19|49":true,"19|61":true,"19|65":true,"19|73":true,"19|78":true,"19|111":true,"19|141":true,"19|176":true,"19|178":true,"19|183":true,"19|193":true,"19|194":true,"19|211":true,"19|220":true,"19|251":true,"19|265":true,"19|270":true,"19|281":true,"20|4":true,"20|20":true,"20|30":true,"20|37":true,"20|59":true,"20|123":true,"20|137":true,"20|167":true,"20|220":true,"20|221":true,"21|15":true,"21|21":true,"21|35":true,"21|61":true,"21|68":true,"21|91":true,"21|127":true,"21|131":true,"21|152":true,"21|176":true,"21|184":true,"21|189":true,"21|211":true,"21|214":true,"21|229":true,"21|247":true,"21|254":true,"21|257":true,"21|261":true,"21|262":true},"version":"004079d5e1b7"};
+const LISTENING_WORDING={"10|27":["a castle and defensive structures from the Middle Ages","中世纪的城堡与防御工事"],"10|43":["hard to pin down","难以捉摸的"],"10|44":["move near the cameras to be filmed or photographed","来到镜头近前供拍摄"],"10|57":["is linked to","与……有关联"],"10|65":["a very great need","极大的需要"],"11|3":["keep far enough away to be safe","保持安全距离"],"11|20":["make changes or corrections","作出修改或更正"],"11|61":["at risk of physical harm","身体容易受到伤害"],"12|19":["not the same","不同的"],"12|26":["an emphasis on matters beyond one country","侧重国际事务"],"12|28":["make smaller or less","使变小或减少"],"13|4":["express dissatisfaction","表达不满"],"13|26":["lasting for a long time","持续很久的"],"14|5":["objectives that have been met","已达到的目标"],"14|7":["more desirable than the alternative","比另一选择更可取的"],"14|10":["substances that cause pollution","造成污染的物质"],"14|11":["the rise in the Earth's average temperature","地球平均气温上升"],"14|33":["put every idea in writing","把所有想法都写下来"],"14|41":["started","开始了"],"14|50":["make things better","使情况好转"],"14|58":["is written for particular instruments or voices","为特定乐器或声部谱写"],"14|70":["give something a try","尝试做某事"],"15|30":["be unable to access","无法使用或接触到"],"15|32":["raise fish for reproduction","为繁殖而养鱼"],"15|41":["not have one's parents with one","没有父母在身边"],"15|54":["inexpensive","价格不贵的"],"15|58":["new places or means of obtaining something","获取某物的新来源或途径"],"16|6":["the initial five-year period","最初的五年"],"16|15":["open to more than one interpretation","可作多种解释的"],"16|27":["events happening together by chance","事件碰巧同时发生"],"16|33":["take part in activities","参加活动"],"16|51":["reduce the number of cars using the roads","减少上路的汽车数量"],"17|10":["get pleasure from doing something","喜欢做某事"],"17|23":["less fast","较慢的"],"17|38":["make the feeling stronger","使这种情感更强烈"],"17|67":["move to another place to live for a time or permanently","迁移到另一个地方居住"],"17|69":["pass above something by air","从空中飞越"],"17|77":["deal with employees in a just way","公平对待员工"],"17|84":["ought to have spent more time practising","本来应多花时间练习"],"17|89":["finish with one's hair wet","最后头发是湿的"],"18|21":["be ready for that situation","为那种情况做好准备"],"18|22":["all the other people say the same thing","其他人说的都一样"],"18|35":["many of them surrender their weapons","他们当中许多人交出了武器"],"18|36":["something that attracts many tourists","吸引众多游客的事物"],"18|50":["had an effect both directly and through other factors","既有直接影响也有间接影响"],"18|52":["events related to politics","与政治有关的事件"],"18|53":["effects on society and the economy","对社会和经济的影响"],"18|83":["not at any time","在任何时候都不"],"18|97":["have more time free from obligations","有更多闲暇时间"],"18|99":["achieve results with much less waste of time or resources","做事效率大幅提高"],"18|129":["you can choose how much to give","可以自行决定给多少"],"18|139":["ducklings just a few days old","只有几天大的雏鸭"],"18|147":["could have made it harder","本可以提高难度"],"18|155":["due to happen shortly","即将发生"],"19|6":["earned higher profits than ever before","利润创下新高"],"19|21":["provide for a family that includes relatives beyond parents and children","供养包括父母子女以外亲属的大家庭"],"19|46":["keep safe from harm","保护免受伤害"],"19|64":["be able to use or reach","可以使用或接触到"],"19|68":["only young ones, with no older ones among them","全是年轻的，没有年老的"],"19|89":["they are not low in price","它们并不便宜"],"19|91":["cannot reach them without using a ladder","要用梯子才能够到它们"],"19|100":["maps that show plenty of detail and current information","内容详尽且及时更新的地图"],"19|102":["speed up","加速"],"20|47":["wrote down very little","几乎没记什么笔记"],"20|49":["the information is altered","信息被更改"],"20|52":["energy from sources that replenish naturally","来自可自然补充资源的能源"],"20|60":["groups of coffee shops operating under the same brand","同一品牌经营的连锁咖啡店"],"20|62":["the soil became much less fertile","土壤肥力大幅下降"],"20|80":["a listening device worn over or on the ears","戴在耳朵上听声音的设备"],"20|88":["less likely to make someone feel frustrated","不那么令人沮丧"],"20|92":["staying much the same","基本保持不变"],"21|21":["it was produced a decade ago","它是在十年前制作的"],"21|30":["do not grasp the meaning","不理解其含义"],"21|46":["food that is not safe to eat","食用不安全的食物"],"21|55":["mainly learning by trying things and seeing what works","主要靠尝试并从结果中摸索"],"21|84":["sustainable in its basic principles","从基本原则上看是可持续的"],"21|95":["leading high-street fashion and jewellery shops, plus grocery chains","主要商业街的时装店和珠宝店，以及连锁食品杂货店"],"21|96":["everyone who belongs to your organisation","你所在组织的每一位成员"]};
+const LISTENING_CHANGED_LEVELS=["10-2","10-3","10-4","11-1","11-2","11-4","12-2","12-3","13-1","13-2","13-3","13-4","14-1","14-2","14-3","14-4","15-1","15-2","15-3","15-4","16-1","16-2","16-4","17-1","17-2","17-3","17-4","18-1","18-2","18-3","18-4","19-1","19-2","19-3","19-4","20-1","20-2","20-4","21-1","21-2","21-3","21-4"];
+const L_ANCHORS=new Set(['10|18','10|36','12|36','14|27','16|58','17|29','17|45','18|45','20|63','21|3','11|9','11|27']);
+function pairRow(m,b,idx,r){
+ const edit=m==='L'&&LISTENING_WORDING[b+'|'+idx];
+ return {idx,b,src:r[0],no:r[1],q:edit?edit[0]:r[2],t:r[3],zh:edit?edit[1]:r[4],s:r[5]||'',edited:!!edit};
+}
 const eligible=(p,m=MODE)=>!!p&&!CONTENT_QA[m][p.b+'|'+p.idx];
 const BOOKS=Object.keys(DATAS.L).map(Number).sort((a,b)=>a-b);
 const MODES={L:{parts:[1,2,3,4],pn:'Part',place:'小岛',map:'航线图',name:'听力篇'},R:{parts:[1,2,3],pn:'Passage',place:'书塔',map:'山路图',name:'阅读篇'}};
 const LVS={},TOT={},DN={};
-Object.keys(DATAS).forEach(m=>{const L=LVS[m]={};BOOKS.forEach(b=>{L[b]={};DATAS[m][b].forEach((r,idx)=>{const k=r[0][1]+'-'+r[0][4];(L[b][k]=L[b][k]||[]).push({idx,b,src:r[0],no:r[1],q:r[2],t:r[3],zh:r[4],s:r[5]||''})})});DN[m]=BOOKS.reduce((s,b)=>s+DATAS[m][b].filter((r,i)=>!CONTENT_QA[m][b+'|'+i]).length,0)});
+Object.keys(DATAS).forEach(m=>{const L=LVS[m]={};BOOKS.forEach(b=>{L[b]={};DATAS[m][b].forEach((r,idx)=>{const k=r[0][1]+'-'+r[0][4];(L[b][k]=L[b][k]||[]).push(pairRow(m,b,idx,r))})});DN[m]=BOOKS.reduce((s,b)=>s+DATAS[m][b].filter((r,i)=>!CONTENT_QA[m][b+'|'+i]).length,0)});
 let MODE='L',CFG=MODES.L,DATA=DATAS.L,LV=LVS.L,S=null,TOTAL=0,DATA_N=0;
 const partOf=p=>+p.src[4];
 /* level keys: listening has one level per Test ('1'..'4'); reading has a basic and an advanced level per Passage ('1-2', '1-2A') */
@@ -872,14 +879,16 @@ function readingDecoys(targets,count,mode){
   return selected;
 }
 
+// Keep editorial targets on checked boards; use original audio in both directions of practice.
+const boardClash=(a,b)=>(MODE==='L'&&a.edited!==b.edited)||clash(a,b);
 const roundCache={};
 function roundsOf(b,k){const ck=MODE+b+'-'+k;if(roundCache[ck])return roundCache[ck];const P=testPairs(b,k),ch=[];
   CFG.parts.forEach(p=>{const L=P.filter(x=>partOf(x)===p);if(!L.length)return;const n=Math.ceil(L.length/8),cap=Math.ceil(L.length/n)+1,bins=Array.from({length:n},()=>[]);
     L.forEach((x,i)=>{const st=Math.min(n-1,Math.floor(i*n/L.length));let put=false;
-      for(let j=0;j<bins.length&&!put;j++){const bn=bins[(st+j)%bins.length];if(bn.length<cap&&!bn.some(y=>clash(x,y))){bn.push(x);put=true}}
+      for(let j=0;j<bins.length&&!put;j++){const bn=bins[(st+j)%bins.length];if(bn.length<cap&&!bn.some(y=>boardClash(x,y))){bn.push(x);put=true}}
       if(!put)bins.push([x])});
     bins.filter(x=>x.length).forEach(L2=>ch.push({ps:[p],L:L2}))});
-  const ok=(a,c)=>!a.L.some(x=>c.L.some(y=>clash(x,y)));
+  const ok=(a,c)=>!a.L.some(x=>c.L.some(y=>boardClash(x,y)));
   const out=[];ch.forEach(c=>{const l=out.find(l=>(((l.L.length<5||c.L.length<5)&&l.L.length+c.L.length<=9)||((l.L.length<3||c.L.length<3)&&l.L.length+c.L.length<=11))&&ok(l,c)&&(MODE==='R'||Math.abs(l.ps[l.ps.length-1]-c.ps[0])<=1));
     if(l){l.L=l.L.concat(c.L);if(!l.ps.includes(c.ps[0]))l.ps.push(c.ps[0])}else out.push({ps:c.ps.slice(),L:c.L.slice()})});
   return roundCache[ck]=out.map(r=>({...r,lab:r.ps.length>1?`${CFG.pn} ${r.ps[0]}–${r.ps[r.ps.length-1]}`:`${CFG.pn} ${r.ps[0]}`,dif:Math.max(...r.ps)}))}
@@ -889,6 +898,12 @@ let save={L:blank(),R:blank(),tut:false,tutR:false,snd:true,slow:false,mode:'L'}
 try{Object.assign(save,JSON.parse(localStorage.getItem('synpop4')||'{}'));['L','R'].forEach(m=>save[m]=Object.assign(blank(),save[m]))}catch(e){}
 const persist=()=>{try{localStorage.setItem('synpop4',JSON.stringify(save))}catch(e){}};
 if(save.contentVersion!==CONTENT_QA.version){save.archivedProgress={version:save.contentVersion||'original',L:save.L.prog,R:save.R.prog};save.L.prog={};save.R.prog={};save.contentVersion=CONTENT_QA.version;persist()}
+if(save.listeningWordingEdition!=='20261208b'){
+ const archive={};
+ for(const k of LISTENING_CHANGED_LEVELS){if(save.L.prog[k]){archive[k]=save.L.prog[k];delete save.L.prog[k]}}
+ if(Object.keys(archive).length)save.beforeListeningWordingCheckpoints=archive;
+ save.listeningWordingEdition='20261208b';persist();
+}
 if(!save.readingBoardEdition){
   const archived={};
   for(const key of Object.keys(save.R.prog||{})){
@@ -904,7 +919,7 @@ const recOf=(b,k)=>S.rec[b+'-'+k];
 const doneIn=b=>order(b).filter(k=>recOf(b,k)).length;
 function totals(){let lv=0,st=0,pairs=0,ok=0;BOOKS.forEach(b=>order(b).forEach(k=>{const r=recOf(b,k);if(r){const n=testPairs(b,k).length;lv++;st+=r.s;pairs+=n;ok+=n-testPairs(b,k).filter(p=>r.miss.includes(p.idx)).length}}));return{lv,st,pairs,ok,rate:pairs?Math.round(100*ok/pairs):0}}
 const statsHtml=T=>`<div class="stats"><div class="card"><b>${T.lv}/${TOTAL}</b><span>已通关</span></div><div class="card"><b>${T.st}</b><span>星星</span></div><div class="card"><b>${T.pairs}</b><span>练过词组</span></div><div class="card"><b>${T.pairs?T.rate+'%':'–'}</b><span>一次答对</span></div></div>`;
-const pairOf=w=>{const[b,idx]=w.split('|'),r=DATA[b][+idx];return{idx:+idx,b:+b,src:r[0],no:r[1],q:r[2],t:r[3],zh:r[4],s:r[5]||''}};
+const pairOf=w=>{const[b,idx]=w.split('|'),r=DATA[b][+idx];return pairRow(MODE,+b,+idx,r)};
 const wrongIn=b=>Object.keys(S.wrong).filter(w=>{const[x,i]=w.split('|');return DATA[x]&&DATA[x][+i]&&!CONTENT_QA[MODE][w]&&(b==null||+x===b)});
 const canSay=()=>MODE==='L'&&(typeof Audio!=='undefined'||TTS);
 /* spaced review on the Ebbinghaus pattern: same day, then 1, 2, 4, 7 and 15 days apart */
@@ -917,7 +932,9 @@ function srsHit(w){if(!S.wrong[w])return;const x=srsOf(w);if(x.due>Date.now())re
 const dueLabel=w=>{const d=Math.ceil((srsOf(w).due-Date.now())/DAY);return d<=0?'今天复习':d+' 天后复习'};
 /* wrong options: same book first, never sharing a meaning with the real answers */
 function decoys(b,excl,n,long){const out=[],flat=x=>Object.values(LV[x]).flat().filter(p=>eligible(p));
-  const pool=[...shuffle(flat(b)),...shuffle(BOOKS.filter(x=>x!==b).flatMap(flat))];
+  const edited=MODE==='L'&&excl.some(p=>p.edited);
+  const allowed=p=>!p.edited&&(!edited||L_ANCHORS.has(readingKey(p)));
+  const pool=[...shuffle(flat(b).filter(allowed)),...shuffle(BOOKS.filter(x=>x!==b).flatMap(flat).filter(allowed))];
   for(const c of pool){if(out.length>=n)break;if(c.q.length>(long?70:30)||(MODE==='R'&&!long&&c.t.length>36))continue;if(excl.some(p=>p===c||clash(p,c))||out.some(p=>clash(p,c)))continue;out.push(c)}
   return out}
 /* Review is always available: no daily quota and no per-challenge item cap. */
@@ -1333,14 +1350,14 @@ function viewGame(b,t,G){
   const RD=MODE==='R';
   const R0=roundsOf(b,t),ci=BOOKS.indexOf(b);
   const pkey=b+'-'+t;
-  if(!G){const p=progressScore(S.prog[pkey],R0.slice(0,S.prog[pkey]?.r||0).reduce((n,r)=>n+r.L.length,0));G=p&&p.r<R0.length?{r:p.r,miss:new Set(p.miss),score:p.score,base:p.base||0,bonus:p.bonus||0,best:p.best,hints:p.hints}:{r:0,miss:new Set(),score:0,base:0,bonus:0,best:0,hints:3}}
+  if(!G){const p=progressScore(S.prog[pkey],R0.slice(0,S.prog[pkey]?.r||0).reduce((n,r)=>n+r.L.length,0));G=p&&p.r<R0.length?{r:p.r,miss:new Set(RD?p.miss:p.miss?.filter(id=>!CONTENT_QA.L[id])),score:p.score,base:p.base||0,bonus:p.bonus||0,best:p.best,hints:p.hints}:{r:0,miss:new Set(),score:0,base:0,bonus:0,best:0,hints:3}}
   /* after the last round, the wordings missed along the way come back once as a correction round */
-  const retry=RD&&G.redoL?R0.map(rd=>({...rd,L:rd.L.filter(p=>G.redoL.some(v=>readingKey(v)===readingKey(p))),lab:'错词',redo:true})).filter(rd=>rd.L.length):[];
-  const R=G.redoL?R0.concat(RD?retry:[{L:G.redoL,lab:'错词',dif:5,redo:true}]):R0;
+  const retry=G.redoL?R0.map(rd=>({...rd,L:rd.L.filter(p=>G.redoL.some(v=>readingKey(v)===readingKey(p))),lab:'错词',redo:true})).filter(rd=>rd.L.length):[];
+  const R=G.redoL?R0.concat(retry):R0;
   const rd=R[G.r],pairs=rd.L;
   let left=pairs.length,selA=null,combo=0;
   const board=RD&&rd.redo?R0.find(r=>r.L.includes(pairs[0])).L:pairs;
-  const extra=RD ? readingDecoys(board,board.length<=4?2:3,'basic').slice(0,pairs.length<=4?2:3) : decoys(b,testPairs(b,t),pairs.length<=4?2:3);
+  const extra=RD ? readingDecoys(board,board.length<=4?2:3,'basic').slice(0,pairs.length<=4?2:3) : decoys(b,board.some(p=>p.edited)?board:testPairs(b,t).filter(p=>!p.edited),pairs.length<=4?2:3);
   const tiles=[...shuffle(pairs.map((p,i)=>({k:i,type:'a',p}))),...shuffle([...pairs.map((p,i)=>({k:i,type:'t',p})),...extra.map(p=>({k:-1,type:'t',p}))])];
   const tileHtml=(x,n)=>x.type==='a'
     ?(RD?`<button class="tile tx lq" style="--i:${n}" data-n="${n}">${esc(x.p.q)}</button>`:`<button class="tile au" style="--i:${n}" data-n="${n}" aria-label="发音块 ${n+1}">${SPK}<span>${n+1}</span></button>`)
@@ -1353,7 +1370,7 @@ function viewGame(b,t,G){
     ${sndBtn()}${RD?'':`<button class="btn sm" id="slow" aria-pressed="${!!save.slow}">${save.slow?'🐢 慢速':'🐇 常速'}</button>`}<button class="btn sm" id="hint" ${G.hints?'':'disabled'}>💡 提示 ×<span id="hn">${G.hints}</span></button></div>
   ${streakHtml(G.best)}
   <div class="duo ${pairs.length<=4?'sparse':''} ${RD?'rd2':''}"><section class="card col act" id="colA"><h3><span class="num">1</span>${RD?'教学改写':'听'}</h3><div class="board ag enter">${tiles.map((x,n)=>x.type==='a'?tileHtml(x,n):'').join('')}</div></section>
-  <section class="card col locked" id="colT"><h3><span class="num">2</span>${RD?'原文说法':'选'}</h3><div class="board tg enter">${tiles.map((x,n)=>x.type==='t'?tileHtml(x,n):'').join('')}</div></section>
+  <section class="card col locked" id="colT"><h3><span class="num">2</span>${RD?'原文说法':board.some(p=>p.edited)?'选教学改写':'选'}</h3><div class="board tg enter">${tiles.map((x,n)=>x.type==='t'?tileHtml(x,n):'').join('')}</div></section>
   <div class="rcard" aria-hidden="true"><b>第 ${G.r+1} 轮</b><span>${rd.lab} · ${DIFF[rd.dif]} · ${pairs.length} 组</span></div></div></div>`;
   const els=[...app.querySelectorAll('.tile')],toast=document.getElementById('toast'),colA=document.getElementById('colA'),colT=document.getElementById('colT');
   G.r?window.scrollTo(0,0):enter();
@@ -1366,13 +1383,13 @@ function viewGame(b,t,G){
     const a=selA,ea=els[a],et=els[n],pa=tiles[a].p,pt=tiles[n].p;
     if(same(tiles[a].k,tiles[n].k)){setSel(null);
       [ea,et].forEach(e=>e.classList.add('gone'));left--;combo++;G.best=Math.max(G.best,combo);if(!rd.redo)awardPoint(G,combo);ding(combo);react('yay');upd();matchFeedback(combo,et,G.best,!rd.redo);
-      toast.innerHTML=`<b>✓</b> 原文 <b>${esc(pa.t)}</b> → ${RD?'改写':'题目'} <b>${esc(pt.q)}</b> <span class="sub">${esc(pt.zh)}</span>`;
+      toast.innerHTML=`<b>✓</b> 原文 <b>${esc(pa.t)}</b> → ${RD?'改写':pt.edited?'教学改写':'题目'} <b>${esc(pt.q)}</b> <span class="sub">${esc(pt.zh)}</span>`;
       document.getElementById('prog').style.width=(100*(pairs.length-left)/pairs.length)+'%';
       document.getElementById('cnt').textContent=(pairs.length-left)+'/'+pairs.length;
       if(!left){app.querySelectorAll('.board').forEach(bd=>bd.classList.add('over'));
         if(tiles[n].k>=0)colT.querySelectorAll('.tile:not(.gone)').forEach(e=>e.classList.add('decoy'));
         scheduleView(()=>{if(G.r+1<R.length){G.r++;if(G.r<R0.length){S.prog[pkey]={r:G.r,miss:[...G.miss],score:G.score,base:G.base||0,bonus:G.bonus||0,scoreVersion:SCORE_VERSION,best:G.best,hints:G.hints};persist()}whoosh();viewGame(b,t,G)}
-          else if(!G.redoL&&G.miss.size){const L=[];testPairs(b,t).forEach(p=>{if(G.miss.has(p.b+'|'+p.idx)&&(RD||(L.length<8&&!L.some(x=>clash(x,p)))))L.push(p)});G.redoL=L;G.r++;whoosh();viewGame(b,t,G)}
+          else if(!G.redoL&&G.miss.size){const L=[];testPairs(b,t).forEach(p=>{if(G.miss.has(p.b+'|'+p.idx))L.push(p)});G.redoL=L;G.r++;whoosh();viewGame(b,t,G)}
           else viewResult(b,t,G)},900)}
     }else{G.miss.add(pa.b+'|'+pa.idx);combo=0;buzz();react('oops');upd();[ea,et].forEach(e=>{e.classList.add('bad');scheduleView(()=>e.classList.remove('bad'),380)});
       toast.textContent=tiles[n].k<0?(RD?'这是一个干扰项，它和左边选中的说法意思不同。':'这是一个干扰项，它和你听到的意思不同。再听一遍试试。'):(RD?'不是同一个意思，再读一遍，重新选。':'不是同一个意思。可以再点发音块听一遍，然后重新选。');}
@@ -1400,7 +1417,7 @@ function viewGame(b,t,G){
 }
 
 /* ================= result ================= */
-const pairLi=(p,okay,reverse=false)=>`<li><span class="mk ${okay?'y':'n'}" aria-label="${okay?'一次答对':'答错过'}">${okay?'✓':'✗'}</span>${canSay()?`<button class="pl" data-t="${esc(reverse?p.q:p.t)}" aria-label="播放 ${esc(reverse?p.q:p.t)}">▶</button>`:''}<div class="grow"><b>${esc(reverse?p.q:p.t)}</b> → ${esc(reverse?p.t:p.q)}<em>${esc(p.zh)} · ${MODE==='R'?p.src+' · 教学改写':p.src+' 第 '+p.no+' 题'}</em>${!okay&&MODE==='R'&&p.s?`<em class="sn">${markHtml(p,200)}</em>`:''}</div></li>`;
+const pairLi=(p,okay,reverse=false)=>`<li><span class="mk ${okay?'y':'n'}" aria-label="${okay?'一次答对':'答错过'}">${okay?'✓':'✗'}</span>${canSay()?`<button class="pl" data-t="${esc(reverse?p.q:p.t)}" aria-label="播放 ${esc(reverse?p.q:p.t)}">▶</button>`:''}<div class="grow"><b>${esc(reverse?p.q:p.t)}</b> → ${esc(reverse?p.t:p.q)}<em>${esc(p.zh)} · ${MODE==='R'?p.src+' · 教学改写':p.src+' 第 '+p.no+' 题'+(p.edited?' · 教学改写':'')}</em>${!okay&&MODE==='R'&&p.s?`<em class="sn">${markHtml(p,200)}</em>`:''}</div></li>`;
 function bindPlay(){app.querySelectorAll('.pl').forEach(e=>e.onclick=()=>say(e.dataset.t,e))}
 function viewResult(b,t,G){
   stopSpeech();
@@ -1463,10 +1480,10 @@ function viewBoss(b,seed){
   const HP=pool.length,queue=pool.slice(),cleared=[],slipped=new Set();
   let hp=HP,hearts=3,timer=0,busy=false,cur=null,reverse=false;
   const flags=shuffle(pool.map((_,i)=>pool.length===1?Math.random()<.5:i%2===0));
-  const directions=new Map(pool.map((p,i)=>[p.b+'|'+p.idx,MODE==='L'&&flags[i]]));
+  const directions=new Map(pool.map((p,i)=>[p.b+'|'+p.idx,MODE==='L'&&!p.edited&&flags[i]]));
   viewCleanup=()=>clearInterval(timer);
   const spoken=p=>reverse?p.q:p.t,shown=p=>reverse?p.t:p.q;
-  const prompt=()=>MODE==='R'?'读原文，高亮部分对应哪项教学改写？':reverse?'听题目说法，选出意思相同的原文。':'听原文，选出意思相同的题目说法。';
+  const prompt=()=>MODE==='R'?'读原文，高亮部分对应哪项教学改写？':reverse?'听题目说法，选出意思相同的原文。':'听原文，选出意思相同的表达。';
   app.innerHTML=`<div class="play"><div class="row"><button class="btn sm" id="back">← 撤退</button><h2 class="grow">${b==null?'错词总复习':'剑'+b+' · 复习关'}</h2>${sndBtn()}<span class="hearts" id="hearts" aria-label="剩余 3 颗心">♥♥♥</span></div>
   ${MODE==='L'?`<div class="review-controls"><span class="direction-tag" id="review-direction"></span><button class="btn sm" id="review-slow" aria-pressed="${!!save.slow}">${save.slow?'🐢 慢速':'🐇 常速'}</button></div>`:''}
   <div class="sky arena" id="arena">${fxHtml(ci,12)}
@@ -1483,7 +1500,7 @@ function viewBoss(b,seed){
   }
   function renderQuestion(){
     stopSpeech();
-    const label=document.getElementById('review-direction');if(label)label.textContent=reverse?'听题目 · 选原文':'听原文 · 选题目';
+    const label=document.getElementById('review-direction');if(label)label.textContent=reverse?'听题目 · 选原文':cur.edited?'听原文 · 选教学改写':'听原文 · 选题目';
     msg.textContent=prompt()+'答对一题打掉妖怪一格血；答错或超时，妖怪会反击。';
     const ch=shuffle([cur,...(MODE==='R'?readingDecoys([cur],3,'quiz'):decoys(cur.b,[cur],3,cur.q.length>30))]);
     opts.innerHTML=ch.map((p,j)=>`<button class="tile tx c${j}" data-k="${p===cur?1:0}">${esc(shown(p))}</button>`).join('');
@@ -1539,7 +1556,7 @@ function viewRecord(back){
   app.innerHTML=`<div class="row"><button class="btn sm" id="back">← 返回</button><h2 class="grow">学习记录</h2><div class="seg" role="group" aria-label="模块"><button id="rm-L" aria-pressed="${MODE==='L'}">听力</button><button id="rm-R" aria-pressed="${MODE==='R'}">阅读</button></div></div>
   ${statsHtml(T)}
   ${T.lv?`<div class="row"><h3 class="grow">错词本 <span class="sub">${wk.length} 组 · 建议今日复习 ${nd} 组</span></h3>${wk.length?`<button class="btn go sm" id="boss">${nd?'开始复习':'再巩固一次'}</button>`:''}</div>
-  ${wrong.length?`<ul class="rev">${wrong.map(p=>`<li><span class="mk n">${p.n}</span>${canSay()?`<button class="pl" data-t="${esc(p.t)}" aria-label="播放 ${esc(p.t)}">▶</button>`:''}<div class="grow"><b>${esc(p.t)}</b> → ${esc(p.q)}<em>${esc(p.zh)} · 剑${p.b} ${MODE==='R'?p.src+' · 教学改写':p.src+' 第 '+p.no+' 题'}</em></div><span class="due ${isDue(p.w)?'now':''}"><i>${'●'.repeat(srsOf(p.w).lv)}${'○'.repeat(INTV.length+1-srsOf(p.w).lv)}</i>${dueLabel(p.w)}</span></li>`).join('')}</ul>`:'<div class="empty card">错词本是空的，保持住！</div>'}
+  ${wrong.length?`<ul class="rev">${wrong.map(p=>`<li><span class="mk n">${p.n}</span>${canSay()?`<button class="pl" data-t="${esc(p.t)}" aria-label="播放 ${esc(p.t)}">▶</button>`:''}<div class="grow"><b>${esc(p.t)}</b> → ${esc(p.q)}<em>${esc(p.zh)} · 剑${p.b} ${MODE==='R'?p.src+' · 教学改写':p.src+' 第 '+p.no+' 题'+(p.edited?' · 教学改写':'')}</em></div><span class="due ${isDue(p.w)?'now':''}"><i>${'●'.repeat(srsOf(p.w).lv)}${'○'.repeat(INTV.length+1-srsOf(p.w).lv)}</i>${dueLabel(p.w)}</span></li>`).join('')}</ul>`:'<div class="empty card">错词本是空的，保持住！</div>'}
   <h3>各站记录</h3>${books}`
   :`<div class="empty card">${CFG.name}还没有记录，先去通过第一关吧。</div>`}`;
   ['L','R'].forEach(m=>{document.getElementById('rm-'+m).onclick=()=>{save.mode=m;persist();setMode(m);viewRecord(back)}});
