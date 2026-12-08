@@ -1,0 +1,8 @@
+# Speaking 朗读评分组件
+
+本目录的接入代码及 OpenPronounce 浏览器引擎采用 AGPL-3.0-or-later（见 LICENSE 和 NOTICE）。学生录音仅在浏览器内处理。将此目录与 index.html 一起通过 HTTPS 或 localhost 提供服务。
+
+- 引擎和评分数据取自 https://github.com/OpenPronounce/OpenPronounce/tree/d1be23a959205150433f8282983b7251fa62c9ec/js 。评分器训练数据为 speechocean762（Zhang 等，2021，CC BY 4.0），CMUdict 许可见 models/cmudict.LICENSE。
+- models/student-int8-a 到 d 按字母顺序拼接即为英文模型 onnx/model_int8.onnx。来源为 https://huggingface.co/OpenPronounce/wav2vec2-base-phones-en/tree/2e12ec2f203c8bf6019647add921482fa593da21 。原件 SHA-256 为 52103da71501481a503681ac90c6d6fcf01e08bfeeb14d155998cbf7dc6ea811。
+- runtime 来自 onnxruntime-web 1.22.0（MIT），包含其 LICENSE 和 ThirdPartyNotices.txt。
+- client.js 解码音频，worker.js 在后台线程执行模型。公开页面和接入源码见 https://github.com/wangyujie282-boop/ielts-corpus-demo 。
