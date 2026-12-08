@@ -1493,6 +1493,12 @@ body.xxlon{overflow:hidden}
 .xpsrc{font:700 11px var(--font-body);color:#8a93a0}.xparr{color:#2f9e7a;font-weight:800;text-align:center}.xpa{color:#1f6e52}.xpzh{color:#6b7580;font-size:13px}
 .xxlinline{margin-top:4px}
 .xxlinline iframe{display:block;width:100%;height:860px;border:0}
+.scene-challenge{width:min(36rem,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px);color:var(--ink);background:#fff}
+.scene-challenge::backdrop{background:rgba(25,37,44,.45)}
+.scene-challenge header,.scene-challenge footer{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.scene-challenge ol{list-style:none;padding:0;margin:12px 0}.scene-challenge li{padding:5px 8px;border-radius:8px}
+.scene-challenge li.current{background:#e7f5ef}.scene-challenge label{display:flex;align-items:center;gap:10px}.scene-challenge input{flex:1;min-width:0}
+.scene-challenge output{display:block;margin-left:2em}.scene-challenge footer{position:sticky;bottom:0;background:#fff;padding:8px 0}
 </style>
 </head>
 <body>
@@ -3296,12 +3302,16 @@ function dictation(t,it,hint){return `<div class="s-title">${hint?"听写这个�
  <div class="bigcard">${mainPlay("重播",true)}${scriptPeek(it.w)}
  ${hint?`<div class="hintbox" id="hintP" hidden><span class="hint-pattern">${esc(it.w[0])}${it.w.slice(1).replace(/[^ ]/g," _").replace(/  /g,"   ")}</span><span class="small muted"> ${it.w.replace(/ /g,"").length} 个字母${it.w.includes(" ")?"，含空格":""}</span></div>`:""}
  ${answerRow()}</div>`;}
-function L3(t,it){return dictation(t,it,t.v!=="free");}
+function sceneSpellingMatches(it,value){return [it.w,...(it.acc||[])].some(a=>strictContextMatch(a,value));}
+function L3(t,it){
+ if(it.sk&&t.v==="free")return `<div class="s-title">听单词，写拼写</div><div class="bigcard">${mainPlay("重听单词",true)}${answerRow()}</div>`;
+ return dictation(t,it,t.v!=="free");
+}
 function L4(t,it){return dictation(t,it,false);}
 function bindDict(t){const it=item("L",t.id);let usedHint=false;const t0=Date.now();const hint=t.v!=="free";
  wireAudio(it.w,0.9);
  if(hint)KB.hint=()=>{usedHint=true;$("#hintP").hidden=false;};
- bindAnswer($("#sBody input.ans"),(v,blank)=>{const ok=!blank&&accepts(it,v);const err=ok?null:blank?"暂时想不起":listenErr(v,it);
+ bindAnswer($("#sBody input.ans"),(v,blank)=>{const ok=!blank&&(it.sk&&t.v==="free"?sceneSpellingMatches(it,v):accepts(it,v));const err=ok?null:blank?"暂时想不起":listenErr(v,it);
   feedback(t,{ok,resp:v,hint:usedHint,err,ms:Date.now()-t0},ok?{show:`<span class="fb-w">${esc(it.w)}</span><span class="muted">${esc(it.zh)}</span>${usedHint?'<span class="chip warn">用了提示</span>':""}`}:{show:diffLine(v,it.w),replay:it.w,correct:it.w,note:err==="单复数"?"注意听词尾的 s。":err==="听成相近的词"?"和近音词混淆了，重播对比一下。":""});});
  setKeys(`${K("Enter")} 提交 · ${K("Shift","空格")} 重播${hint?" · "+K("?")+" 显示提示":""} · 空着按两次 ${K("Enter")} = 暂时想不起`);}
 bindTask.L3=bindDict;
@@ -3965,7 +3975,12 @@ function setQueue(s,spec){const q=[];
  const rr=spec.rr||(spec.rs?chunkEven(spec.ids,spec.rs):[spec.ids]);const path=spec.path||{L:"L4",R:"Rtopic",W:"Wcore"}[s];
  const add=(st,v,list,rd)=>shuffle([...list]).forEach(id=>{const t=T(id,"practice",st,v||null);t.rd=rd;q.push(t);});
  rr.forEach((ids,i)=>{const rd=rr.length>1?i:null;q.push({kind:"deck",id:"deck",ids:[...ids],st:1,att:1,i:0,kn:[],rd});
-  if(path==="L4"){add(2,null,ids.filter(id=>(item("L",id).dis||[]).length),rd);add(4,null,ids.filter(id=>item("L",id).sent),rd);add(3,null,ids.filter(id=>!item("L",id).sent),rd);}
+  if(path==="L4"){
+   add(2,null,ids.filter(id=>(item("L",id).dis||[]).length),rd);
+   if(spec.sceneWords)add(3,"free",ids,rd);
+   add(4,null,ids.filter(id=>item("L",id).sent),rd);
+   if(!spec.sceneWords)add(3,null,ids.filter(id=>!item("L",id).sent),rd);
+  }
   else if(path==="Rcore"){add(2,"calm",ids,rd);add(8,null,ids.filter(id=>(item("R",id).ex||"").includes("[")),rd);}
   else if(path==="Rtopic"){add(2,null,ids,rd);add(3,null,ids.filter(id=>rHas3(item("R",id))),rd);}
   else if(path==="Rsyn")q.push(grpT(ids,7,rd));
@@ -3973,12 +3988,14 @@ function setQueue(s,spec){const q=[];
   else if(path==="Wtopic"){add(8,null,ids,rd);add(9,null,ids,rd);add(3,null,ids.filter(id=>item("W",id).hard).slice(0,2),rd);}
   else if(path==="Wcol"){q.push(grpT(ids,4,rd));const b=ids.filter(id=>item("W",id).bad);if(b.length&&ids.length>=4){const t=T(pick(b),"practice",5);t.rd=rd;t.pool=[...ids];q.push(t);}add(6,null,ids,rd);}
   else if(path==="Wt1"){if(ids.length>=2)q.push(grpT(ids,4,rd));gapPages(ids.filter(id=>item("W",id).gap)).forEach(g=>{if(g.length>1)q.push(grpT(g,6,rd));else add(6,null,g,rd);});{const trs=ids.filter(id=>item("W",id).tr);if(trs.length>1)q.push(grpT(trs,7,rd));else add(7,null,trs,rd);}}});
+ if(spec.sceneWords&&q.length)q[0].sceneSpelling=true;
  if(path==="Rsyn")(spec.paras||[]).forEach(pp=>pp.qs.forEach(qi=>q.push({id:pp.para+"#"+qi,kind:"practice",st:5,v:null,att:1,para:pp.para,qi})));
  return{queue:q,rounds:rr.length>1?rr.length:0};}
 const STEPNAME={L4:["认识","辨音","语境","听写"],Rcore:["认识","词义快选","例句选词"],Rtopic:["认识","词义快选 · 8 秒","单句语境选义 · 15 秒"],Rsyn:["认识原文 ↔ 改写","同义配对 · 4 对 4","段落定位"],Wcore:["认识","中文选词","首字母提示拼写"],Wtopic:["认识","看汉选英","搭配选词","易错词拼写"],Wcol:["认识 4 个词伙","词伙连连看","搭配排雷","单空轻填"],Wt1:["认识","连连看","同义轮换填空","句式转换"]};
 function setSteps(s,m,spec){if(spec.kind==="para")return["精准选句：6 句里选出 4 句准确、切题的","逻辑排序：4 句排成一段","范文双色高亮 · 搭配可一键加入复习"];if(spec.kind==="path"){const p=spec.path||{L:"L4",R:"Rtopic",W:"Wcore"}[s];let st=[...STEPNAME[p]];const rr=spec.rr||(spec.rs?chunkEven(spec.ids,spec.rs):[spec.ids]);
   if(p==="Wt1"&&!spec.ids.some(id=>item("W",id).tr))st=st.slice(0,3);
   if(p==="L4"){const nd=spec.ids.filter(id=>(item("L",id).dis||[]).length).length,ns=spec.ids.filter(id=>item("L",id).sent).length,N=spec.ids.length;st=st.map(x=>x==="辨音"&&nd&&nd<N?`辨音（${nd} 词）`:x==="语境"&&ns&&ns<N?`语境（${ns} 词）`:x==="听写"&&N-ns&&ns?`听写（${N-ns} 词）`:x).filter(x=>!(x==="辨音"&&!nd)&&!(x==="语境"&&!ns)&&!(x==="听写"&&ns===N));}
+  if(spec.sceneWords)st=["认识",...(spec.ids.some(id=>item("L",id).dis?.length)?["辨音"]:[]),"听单词拼写",...(spec.ids.some(id=>item("L",id).sent)?["听句子填空"]:[])];
   if(p==="Rtopic"){const its=spec.ids.map(id=>item("R",id)).filter(rHas3);const np=its.filter(x=>x.poly).length;st=st.filter(x=>!x.startsWith("单句语境选义"));if(its.length)st.push(np===its.length?"单句语境选义 · 15 秒":np?"句内选义 · 15 秒（多义词选中文义，其余选英文近义）":"句内英文近义替换 · 15 秒");}if(p==="Wcol"&&!spec.ids.some(id=>item("W",id).bad))st=st.filter(x=>x!=="搭配排雷");
   if(rr.length>1)st=[`${rr.length} 轮小循环，每轮 ${rr[0].length} ${p==="Rsyn"||p==="Wcol"||p==="Wt1"?"组":"词"}：`+st.filter(x=>x!=="段落定位").join(" → "),...(p==="Rsyn"?["最后：段落定位"]:[])];return st;}
  if(spec.drill==="mapv")return["听方位词，选出意思","看方位示意图"];if(spec.drill==="mapq")return["听导览（Part 2 独白）","在地图上选出字母位置"];if(spec.drill==="fine2")return m.cat==="loc"?["对照题干，找出被替换的表达","听整句，写出答案所在的意群","看定位替换和连读 / 弱读解析"]:["听整句（可只重听这一段）","写出答案所在的意群","看连读 / 弱读解析"];
@@ -3995,6 +4012,7 @@ function setPanel(s,m,i){const sets=m.sets(),spec=sets[i],info=setInfo(s,m,spec,
   <ol class="sp-route">${steps.map(x=>`<li><i></i>${esc(x)}</li>`).join("")}</ol>
   <div class="sp-kv">${info.nNew?`<div><span>${s==="W"&&/^w[st]/.test(m.id)||m.id==="rsyn"?"新条目":"新词"}</span><b>${info.nNew}</b></div>`:""}<div><span>题量</span><b>${info.q}</b></div><div><span>预计</span><b>${info.mins}<small> 分钟</small></b></div><div><span>最佳</span><b>${r.done?r.best+"<small>%</small>":"—"}</b></div></div>
   ${part?`<div class="sp-resume"><span class="bar"><i style="width:${Math.round(part.pos/Math.max(1,part.queue.length)*100)}%"></i></span><span>上次做到第 ${part.pos+1} / ${part.queue.length} 题</span></div><button class="btn go big sp-go" data-go>继续练习 →</button><button class="linkbtn sp-restart" data-restart type="button">从头开始</button>`:`<button class="btn go big sp-go" data-go>${r.done?"再练一次":"开始"} Set ${i+1} →</button>`}
+  ${spec.sceneWords?`<button type="button" class="btn sp-go" data-scene-challenge="${esc(m.id)}" data-set-index="${i}">拼写挑战 · 整组听写</button>`:""}
   <p class="keyline">${K("←","→")} 切换 · ${K("Enter")} ${part?"继续":"开始"}</p>`;}
 document.addEventListener("click",e=>{const b=e.target.closest("#setPanel [data-restart]");if(!b)return;const c=curMod();if(!c)return;delete S.part[c.s+":"+c.mid+":"+MSEL[c.s+":"+c.mid]];save();route();});
 
@@ -4002,6 +4020,20 @@ document.addEventListener("click",e=>{const b=e.target.closest("#setPanel [data-
 function startSet(s,mid,i){const m=modOf(s,mid);if(!m)return;const spec=m.sets()[i];if(!spec)return;const key=s+":"+mid+":"+i;
  SES=newSes(s,spec.kind==="drill"?"drill":"set",`${m.name} · Set ${i+1}`);SES.setRef={s,mid,i};if(spec.kind==="drill")SES.drill=spec.drill;
  const sv=S.part[key];
+ if(spec.sceneWords&&sv?.queue?.length&&!sv.queue[0].sceneSpelling){
+  // Insert dictation before the remaining sentence questions in each saved round.
+  const pending=sv.queue.slice(sv.pos),rounds=new Map();
+  for(const t of pending)if(t.kind==="practice"&&t.st===4){
+   if(!rounds.has(t.rd))rounds.set(t.rd,[]);
+   rounds.get(t.rd).push(Object.assign(T(t.id,"practice",3,"free"),{rd:t.rd}));
+  }
+  sv.queue=sv.queue.slice(0,sv.pos);
+  for(const t of pending){
+   if(t.kind==="practice"&&t.st===4&&rounds.has(t.rd)){sv.queue.push(...rounds.get(t.rd));rounds.delete(t.rd);}
+   sv.queue.push(t);
+  }
+  sv.queue[0].sceneSpelling=true;
+ }
  if(sv&&sv.queue&&sv.pos<sv.queue.length){Object.assign(SES,{queue:sv.queue,st:sv.st||{},res:sv.res||[],combo:sv.combo||0,best:sv.best||0,rounds:sv.rounds||0});SES.start=Date.now()-(sv.el||0);SES.pos=sv.pos-1;openSession();advance();toast("从上次的断点继续");return;}
  delete S.part[key];const q=setQueue(s,spec);SES.queue=q.queue;SES.rounds=q.rounds;openSession();advance();}
 function persist(){if(!SES)return;
@@ -5252,7 +5284,7 @@ function addUnsure(t,vt){if(!["R","W"].includes(SES.subj))return;const box=$("#s
  $("#sBody [data-unsure-q]").onclick=go;KB.keys=KB.keys||{};KB.keys["0"]=go;const sk=$("#sKeys");if(sk&&!/不确定/.test(sk.textContent))sk.insertAdjacentHTML("beforeend",` · ${K("0")} 不确定`);}
 /* Word dictation has a length hint. Notes and drills use their own instructions. */
 function wcHTML(n){return `<span class="wcount" title="答案是 ${n} 个词"><span class="wseg">${Array.from({length:n},()=>"<i></i>").join("")}</span>${n} 个词</span>`;}
-function wordDecor(t,vt){if(SES.subj!=="L"||vt.st===4||vt.kind==="drill"||t.kind==="drill")return;const inp=$("#sBody input.ans");if(!inp||$("#sBody .wcount"))return;const a=item("L",t.id)?.w;if(!a)return;const n=a.trim().split(/\s+/).length;
+function wordDecor(t,vt){if(SES.subj!=="L"||(vt.st===3&&item("L",t.id)?.sk&&vt.v==="free")||vt.st===4||vt.kind==="drill"||t.kind==="drill")return;const inp=$("#sBody input.ans");if(!inp||$("#sBody .wcount"))return;const a=item("L",t.id)?.w;if(!a)return;const n=a.trim().split(/\s+/).length;
  inp.placeholder=`写 ${n} 个词`;const title=$("#sBody .s-title");if(title)title.insertAdjacentHTML("beforeend",wcHTML(n));}
 function taskDecor(t,vt){try{wordDecor(t,vt);qActions(t,vt);}catch(e){console.error(e)}}
 /* ============ home · subject showcase cards: the main scene surrounded by every zone's buildings ============ */
@@ -6878,7 +6910,7 @@ buildMods = function() {
   }
   for(const m of all.L.filter(m=>m.group==="scene")){
     const rows=DATA.L.scene.filter(it=>it.sk===m.id.slice(3));
-    m.sets=()=>grouped(rows,it=>it.group,idx=>({kind:"path",path:"L4",rs:5,ids:idx.map(i=>rows[i].id),short:"",sub:rows[idx[0]].scene}));
+    m.sets=()=>grouped(rows,it=>it.group,idx=>({kind:"path",path:"L4",sceneWords:true,rs:5,ids:idx.map(i=>rows[i].id),short:"",sub:rows[idx[0]].scene}));
   }
   for(const [key,rows] of Object.entries(CORPUS.strategy)){
     get(key).sets=()=>grouped(rows,q=>q.group,idx=>({kind:"drill",drill:key,idx,sub:"第 "+rows[idx[0]].group+" 组"}));
@@ -6983,9 +7015,9 @@ async function playRecording(keys, opt={}) {
       await p.player.play();
       if (recording===p) {p.btn?.classList.add("on");activeSpeech=true;mixFx();}
     };
-    function failed(){if(recording===p){stopRecording();toast("录音未能播放，请点播放重试。");}}
+    function failed(){if(recording===p){stopRecording();toast("录音未能播放，请点播放重试。");opt.onerror?.();}}
     await playAt(0);
-  } catch(err) {if(recording===p){stopRecording();toast(err.name==="NotAllowedError"?"点击播放收听录音。":"录音未能播放，请点播放重试。");}}
+  } catch(err) {if(recording===p){stopRecording();toast(err.name==="NotAllowedError"?"点击播放收听录音。":"录音未能播放，请点播放重试。");opt.onerror?.();}}
 }
 const basicSpeak=speak;
 const joined=text=>Array.isArray(text)?text.map(x=>x[1]).join(" "):text;
@@ -7179,6 +7211,126 @@ if(!S.paraphraseGameEdition){
  }
  S.paraphraseGameEdition=1;save();
 }
+
+function openSceneSpelling(moduleId, setIndex) {
+  const module = modOf("L", moduleId);
+  const set = module?.sets()[setIndex];
+  if (!set?.sceneWords || document.querySelector(".scene-challenge[open]")) return;
+  const words = set.ids.map(id => item("L", id));
+  const dialog = document.createElement("dialog");
+  dialog.className = "scene-challenge";
+  dialog.setAttribute("aria-labelledby", "scene-spelling-title");
+  dialog.innerHTML = `<header><h2 id="scene-spelling-title">拼写挑战</h2><button type="button" class="btn sm" data-close>关闭</button></header>
+    <p>${esc(module.name)} · 第 ${setIndex + 1} 组 · ${words.length} 个词</p>
+    <p>按顺序听完整组，依次写下听到的词。按 Enter 换到下一行。</p>
+    <ol>${words.map((_, i) => `<li><label><span>${i + 1}</span><input class="txt" aria-label="第 ${i + 1} 个词" lang="en" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off"></label><output></output></li>`).join("")}</ol>
+    <footer><span role="status"></span><button type="button" class="btn sm" data-play>暂停</button>
+    <button type="button" class="btn primary" data-grade>核对答案</button></footer>`;
+  document.body.append(dialog);
+  const inputs = [...dialog.querySelectorAll("input")];
+  const rows = [...dialog.querySelectorAll("li")];
+  const status = dialog.querySelector('[role="status"]');
+  const play = dialog.querySelector("[data-play]");
+  const grade = dialog.querySelector("[data-grade]");
+  let index = 0, generation = 0, timer, playing = false;
+
+  function stop() {
+    generation++;
+    playing = false;
+    clearTimeout(timer);
+    stopRecording();
+    synth?.cancel();
+  }
+  function pause() {
+    stop();
+    status.textContent = `已暂停 · 第 ${index + 1} 个词`;
+    play.textContent = "继续播放";
+  }
+  function playWord() {
+    if (index === words.length) {
+      playing = false;
+      rows.forEach(row => row.classList.remove("current"));
+      status.textContent = "整组播放完毕";
+      play.textContent = "重听整组";
+      return;
+    }
+    playing = true;
+    const token = ++generation;
+    const current = () => dialog.open && token === generation;
+    const word = words[index];
+    status.textContent = `正在听第 ${index + 1} / ${words.length} 个词`;
+    play.textContent = "暂停";
+    rows.forEach((row, i) => row.classList.toggle("current", i === index));
+    const next = () => {
+      if (!current()) return;
+      if (index + 1 === words.length) { index++; playWord(); return; }
+      timer = setTimeout(() => { if (current()) { index++; playWord(); } }, 4000);
+    };
+    const failed = () => {
+      if (!current()) return;
+      pause();
+      status.textContent = `第 ${index + 1} 个词未能播放`;
+      play.textContent = "重试播放";
+    };
+    const key = word.wordAudio || wordSounds.get(word.w.toLowerCase());
+    if (key) { playRecording([key], {onend: next, onerror: failed}); return; }
+    if (!synth) { failed(); return; }
+    try {
+      const utterance = new SpeechSynthesisUtterance(word.spoken || word.w);
+      utterance.lang = S.set.accent;
+      utterance.voice = voice();
+      utterance.rate = 0.9;
+      utterance.onend = next;
+      utterance.onerror = failed;
+      synth.speak(utterance);
+    } catch { failed(); }
+  }
+  play.onclick = () => {
+    if (playing) { pause(); return; }
+    if (index === words.length) index = 0;
+    playWord();
+  };
+  grade.onclick = () => {
+    stop();
+    let correct = 0;
+    inputs.forEach((input, i) => {
+      const ok = !!input.value.trim() && sceneSpellingMatches(words[i], input.value);
+      if (ok) correct++;
+      rows[i].classList.remove("current");
+      rows[i].querySelector("output").textContent = ok ? "✓ 正确" : `正确拼写 · ${words[i].w}`;
+      input.readOnly = true;
+    });
+    status.textContent = `答对 ${correct} / ${words.length} 个词`;
+    play.hidden = grade.hidden = true;
+    dialog.querySelector("[data-close]").focus();
+  };
+  dialog.onkeydown = event => {
+    event.stopPropagation();
+    if (event.key !== "Enter" || event.isComposing || event.target.tagName !== "INPUT") return;
+    event.preventDefault();
+    (inputs[inputs.indexOf(event.target) + 1] || grade).focus();
+  };
+  const close = () => dialog.close();
+  const hide = () => { if (document.hidden && playing) pause(); };
+  dialog.querySelector("[data-close]").onclick = close;
+  dialog.onclose = () => {
+    stop();
+    window.removeEventListener("hashchange", close);
+    window.removeEventListener("pagehide", close);
+    document.removeEventListener("visibilitychange", hide);
+    dialog.remove();
+  };
+  window.addEventListener("hashchange", close);
+  window.addEventListener("pagehide", close);
+  document.addEventListener("visibilitychange", hide);
+  dialog.showModal();
+  inputs[0].focus({preventScroll:true});
+  playWord();
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-scene-challenge]");
+  if (button) openSceneSpelling(button.dataset.sceneChallenge, Number(button.dataset.setIndex));
+});
 
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
 $("#brandMark").innerHTML=`<span class="bm3"><i style="background:var(--L)"></i><i style="background:var(--R)"></i><i style="background:var(--W)"></i><i style="background:var(--S)"></i></span>`;
