@@ -6041,7 +6041,7 @@ function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[
 
 /* ================================================================
    口语 · 跟读录音
-   只给学生一个录音的渠道：听原音 → 录自己 → 对比回放 → 下一个。不打分。
+   听原音 → 录自己 → 查看朗读反馈、对比回放 → 下一个。
    每组四步：跟读单词 → 跟读搭配 → 复述句子（先听，不看原文）→ 补说挖空（读整句，空处说出搭配）。
    录音保存在本机浏览器（IndexedDB，每个词每一步只留最新一条）；记录每个词每一步录过几次。
    ================================================================ */
@@ -6394,7 +6394,7 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
    <section class="rsub" style="--c:${c}"><header><span class="rdot" style="background:${c}"></span><h3>口语</h3><span class="rbuild">${GRAND.NAME.S} · 已建成 ${sp.build.c}/${sp.build.N}</span></header>
     <div class="rtop">${repRing(sp.t?Math.round(sp.done/sp.t*100):0,c)}<div class="rnums"><div><b>${sp.done}</b><span>/ ${sp.t} 词完成三步跟读</span></div><div><b>${sp.rec}</b><span>累计录音次数</span></div></div></div>
     <div class="rzs">${sp.zones.map(z=>zrow(z,c)).join("")}</div>
-    <div class="rerr"><span>说明</span><em class="none">口语为跟读录音练习，不评分</em></div></section></div>
+    <div class="rerr"><span>说明</span><em class="none">朗读星级在练习时显示，报告统计录音次数与完成进度</em></div></section></div>
   <footer class="rfoot"><span>掌握度：新词 → 学习中 → 熟悉 → 已掌握 → 长期复习；正确率按每道题第一次作答统计。</span><span>IELTS语料练习 · 学习报告</span></footer></div>`;}
 const REPCSS=`@page{size:A4;margin:12mm}
 *{box-sizing:border-box}body{margin:0;font-family:"Nunito","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:#2d3a46;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -6503,7 +6503,7 @@ function repSpeakHTML(){const c=REPCOL.S,its=DATA.S.items,tot=spRecTotal(),done=
  <div class="rkpi"><div><span>完成三步</span><b>${done}</b><em>/ ${its.length} 词</em></div><div><span>累计录音</span><b>${tot}</b><em>次</em></div><div><span>完成组数</span><b>${setsAll.d}</b><em>/ ${setsAll.n} 组</em></div><div><span>录过的词</span><b>${its.filter(it=>spCnt(it.id)).length}</b><em>词</em></div><div><span>${GRAND.NAME.S}</span><b>${GRAND.built("S").c}</b><em>/ ${GRAND.total("S")} 件</em></div></div>
  ${areas.map(([n,name,list])=>{const ms=list.map(t=>{const p=spTopicProg(t[0]);return{name:t[1],d:p.d,t:p.n};}),d=ms.reduce((a,m)=>a+m.d,0),t=ms.reduce((a,m)=>a+m.t,0);return repZoneBlock({n,name,d,t,ms},c);}).join("")}
  <section class="rblk"><h4>各步骤录音覆盖（录过至少一次的词）</h4><div class="rcov">${stepCov.map(a=>`<div><b>${a.nm}</b>${a.steps.map(x=>`<div class="rm"><span>${x.sn}</span>${repBar(x.n?x.got/x.n:0,c)}<em>${x.got}/${x.n}</em></div>`).join("")}</div>`).join("")}</div></section>
- <footer class="rfoot"><span>口语为跟读录音练习，不评分；一组的三步都过完算完成。</span><span>IELTS语料练习 · 口语学习报告</span></footer></div>`;}
+ <footer class="rfoot"><span>朗读星级在练习时显示，报告统计录音次数与完成进度；一组的三步都过完算完成。</span><span>IELTS语料练习 · 口语学习报告</span></footer></div>`;}
 async function exportPDF(btn,which){which=which||repSubj;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.innerHTML="生成中…";}
  const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
  const body=which==="all"?repHTML():repSubjHTML(which),nm=which==="all"?"四科总览":SUBJ[which].name,fn=`IELTS${nm}学习报告-${ymd}.pdf`;
