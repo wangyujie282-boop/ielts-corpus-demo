@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = "const CORPUS="
 PAIRS = "const XPRAW="
+KEY_POINTS = "const CAMKP="
 INSERT = "if(synth&&synth.onvoiceschanged!==undefined)"
 
 
@@ -19,8 +20,11 @@ def json_at(html, marker):
     return value, start, start + length
 
 
-def render(template, corpus, src):
+def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
+    if key_points is not None:
+        _, start, end = json_at(template, KEY_POINTS)
+        template = template[:start] + embedded(key_points) + template[end:]
     template = template.replace('const KEY="ielts-proto-v24"', 'const KEY="ielts-corpus-github-20261202-v1"')
     template = template.replace('<title>雅思语料训练 · v2.2 原型</title>', '<title>IELTS语料练习 · 听说读写</title>')
     block = ("\n/* Full corpus import: 2026-12-02. Original workbook IDs retained. */\n"
@@ -38,6 +42,8 @@ def main():
     if args.command == "export":
         html = site.read_text()
         data = {"corpus": json_at(html, CORPUS)[0], "pairs": json_at(html, PAIRS)[0]}
+        if KEY_POINTS in html:
+            data["keyPoints"] = json_at(html, KEY_POINTS)[0]
         args.data.write_text(embedded(data))
         return
     data = json.loads(args.data.read_text())
@@ -45,7 +51,7 @@ def main():
     template = (source / "prototype-base.html").read_text()
     _, start, end = json_at(template, PAIRS)
     template = template[:start] + embedded(data["pairs"]) + template[end:]
-    site.write_text(render(template, data["corpus"], source))
+    site.write_text(render(template, data["corpus"], source, data.get("keyPoints")))
 
 
 if __name__ == "__main__":
