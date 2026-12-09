@@ -1310,6 +1310,10 @@ body[data-subj="S"] .zhead .zn{background:var(--S)}
 @keyframes sp-star-pop{0%{transform:translateY(5px) scale(.68)}65%{transform:translateY(-2px) scale(1.14)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.sp-reward-stars .earned{animation:none}}
 .spscore mark{background:#fff0bc;color:#563500;border-bottom:2px dotted #a3681b}.splicense{text-align:center;font-size:.85rem;margin:2rem 1rem}.splicense a{text-decoration:underline}
+.modelbar{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:.5rem auto;font-size:.86rem;color:var(--ink)}
+.modelbar progress{width:6rem;height:.45rem;accent-color:var(--S)}
+.modelbar[hidden],.modelbar [hidden]{display:none}
+@media print{.modelbar,.splicense{display:none}}
 #spSess{position:fixed;inset:0;z-index:60;overflow:auto}
 #spSess .spbg{position:fixed;inset:0;background:radial-gradient(ellipse at 15% 0,#fde3c6,transparent 60%),radial-gradient(ellipse at 90% 100%,#fbe8d4,transparent 55%),#fbf4e8}
 #spSess .spwrap{position:relative;max-width:980px;margin:0 auto;padding:26px 28px 40px;display:flex;flex-direction:column;gap:18px;min-height:100vh;box-sizing:border-box}
@@ -1845,7 +1849,12 @@ body.xxlon{overflow:hidden}
 <body>
 <header class="topbar"><a class="brand" href="#home"><span class="brand-mark" id="brandMark"></span><b>IELTS语料练习</b></a><nav class="nav" id="nav" aria-label="主导航"></nav><span class="daypill" hidden>第 <b id="dayLabel">0</b> 天</span></header>
 <div id="landscape" aria-hidden="true"></div>
+<div class="modelbar" id="modelBar" hidden>
+  <span data-model-label></span><progress data-model-progress max="100" value="0" aria-label="口语评分模型加载进度"></progress>
+  <button type="button" class="linkbtn" data-model-retry hidden>重试加载</button>
+</div>
 <main id="view"></main>
+<footer class="splicense">口语评分基于 <a href="https://github.com/OpenPronounce/OpenPronounce">OpenPronounce</a>（<a href="https://github.com/wangyujie282-boop/ielts-corpus-demo/blob/main/LICENSE">AGPL-3.0-or-later</a>） · <a href="https://github.com/wangyujie282-boop/ielts-corpus-demo">本站源代码</a> · <a href="https://github.com/wangyujie282-boop/ielts-corpus-demo/tree/main/pronunciation">评分组件与第三方声明</a></footer>
 <div class="session" id="session" hidden>
   <div class="scene-bg" id="sceneBg" aria-hidden="true"></div>
   <div class="s-top">
@@ -6455,11 +6464,44 @@ function spStart(k,i){const ids=spSets(k)[i];if(!ids)return;const its=ids.map(id
 function spClose(){if(SP&&SP.mr&&SP.mr.state==="recording")try{SP.mr.stop();}catch(e){}if(SP&&SP.stream)SP.stream.getTracks().forEach(t=>t.stop());spStopAudio();SP=null;const el=$("#spSess");if(el){el.hidden=true;el.innerHTML="";}document.body.style.overflow="";route();}
 function spCur(){return SP&&SP.queue[SP.pos];}
 /* 朗读评测 · AGPL-3.0-or-later */
+let spModelState={phase:"idle",percent:0};
+const canLoadScoring=window.isSecureContext && /^https?:$/.test(location.protocol);
+function modelLabel(state){
+ switch(state.phase){
+  case "loading": return "正在加载口语评分模型 "+state.percent+"%";
+  case "initializing": return "模型已加载，正在启动评分引擎…";
+  case "ready": return "口语评分已就绪";
+  case "error": return "评分模型加载失败，可以重试";
+  default: return canLoadScoring?"正在准备口语评分…":"请通过公开体验页或 localhost 使用口语评分";
+ }
+}
+function paintModelStatus(state){
+ spModelState=state;
+ const bar=document.getElementById("modelBar");
+ bar.hidden=state.phase==="idle"||state.phase==="ready"&&!/^#(?:speaking|sp-)/.test(location.hash);
+ bar.querySelector("[data-model-label]").textContent=modelLabel(state);
+ const progress=bar.querySelector("progress");
+ progress.hidden=state.phase!=="loading";progress.value=state.percent;
+ bar.querySelector("[data-model-retry]").hidden=state.phase!=="error";
+ const hint=document.querySelector("#spSess [data-session-model]");
+ if(hint)hint.textContent=modelLabel(state);
+}
+let scoringSubscription;
+async function prepareSpeakingModel(){
+ if(!canLoadScoring)return;
+ try{
+  const client=await import("./pronunciation/client.js?v=2");
+  if(!scoringSubscription)scoringSubscription=client.onModelStatus(paintModelStatus);
+  client.preload();
+ }catch{paintModelStatus({phase:"error",percent:0});}
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-model-retry]"))prepareSpeakingModel();});
+window.addEventListener("hashchange",()=>paintModelStatus(spModelState));
 function spScorePanel(q){
  const a=q.assessment,optional=[7,8].includes(q.st);
  if(!a){
   if(optional&&q.lastBlob)return '<button class="spbtn spscorebtn" type="button" data-spscore>评一下发音</button>';
-  return optional?'':'<small class="muted">录完可看朗读星级 · 首次评分需加载约 140 MB</small>';
+  return `<small class="muted" data-session-model>${modelLabel(spModelState)}</small>`;
  }
  if(!Number.isFinite(a.score)){
   return `<div class="sprate busy">${a.pending?'<span class="spspin"></span>':''}<b>${esc(a.message||"正在评分…")}</b>
@@ -6485,10 +6527,10 @@ async function spScore(session,q,blob){
  };
  update();
  try{
-  const {assess}=await import("./pronunciation/client.js");
+  const {assess}=await import("./pronunciation/client.js?v=2");
   if(!current())return;
-  const result=await assess(blob,spText(item,q.st),current,percent=>{
-   state.message=percent===100?"正在分析发音…":"加载评分模型 "+percent+"%";
+  const result=await assess(blob,spText(item,q.st),current,(_percent,model)=>{
+   state.message=model.phase==="ready"?"正在分析发音…":modelLabel(model);
    update();
   });
   if(!current()||!result)return;
@@ -6612,7 +6654,7 @@ function spHub(){const nx=spNext(),b=GRAND.built("S"),lb=GRAND.labels("S")[b.c],
  <section class="zone"><div class="zhead"><span class="zn">二区</span><h2>必备通用词</h2></div><div class="fgrid n1">${spFc(SPK_GEN)}</div></section>
  <section class="zone"><div class="zhead"><span class="zn">三区</span><h2>话题词汇</h2></div>
   <a class="dentry tentry S" href="#sp-topics"><span class="dpt"><b>口语话题词汇</b><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="go-t">进入 →</span></span><span class="dfan">${fan}</span></a></section>
- <footer class="splicense">朗读评分由 OpenPronounce 提供 · <a href="./pronunciation/LICENSE" download>AGPL-3.0-or-later 许可证</a> · <a href="https://github.com/wangyujie282-boop/ielts-corpus-demo/tree/main/pronunciation">评分源码与第三方声明</a></footer>`;}
+ `;}
 function spFc(t){const p=spTopicProg(t[0]);return `<a class="fcard S ${p.n&&p.d>=p.n?"done":""}" href="#sp-${t[0]}"><span class="fscene"><span class="dglow"></span><span class="dthumb">${spThumb(t)}</span>${p.n&&p.d>=p.n?`<span class="dstar">★</span>`:p.d?`<span class="dbadge">进行中</span>`:""}</span><span class="fbody"><b>${esc(t[1])}</b><span class="mp"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span><em>${spItems(t[0]).length} 词 · ${p.d}/${p.n} 组</em></span></span><span class="fgo">进入 →</span></a>`;}
 function spWall(){const pr=spProg(SPK_TOPICS);
  return `<div class="mpage dpage twall twS" style="--c:var(--S)"><div class="mtop"><a class="mback" href="#speaking">← 口语</a><div class="mt"><h1>口语话题词汇</h1></div>
@@ -8561,6 +8603,7 @@ renderSummary=function(){
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
 $("#brandMark").innerHTML=`<span class="bm3"><i style="background:var(--L)"></i><i style="background:var(--R)"></i><i style="background:var(--W)"></i><i style="background:var(--S)"></i></span>`;
 route();
+prepareSpeakingModel();
 })();
 </script>
 </body>

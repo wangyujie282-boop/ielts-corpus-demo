@@ -5,4 +5,4 @@
 - 引擎和评分数据取自 https://github.com/OpenPronounce/OpenPronounce/tree/d1be23a959205150433f8282983b7251fa62c9ec/js 。评分器训练数据为 speechocean762（Zhang 等，2021，CC BY 4.0），CMUdict 许可见 models/cmudict.LICENSE。
 - models/student-int8-a 到 d 按字母顺序拼接即为英文模型 onnx/model_int8.onnx。来源为 https://huggingface.co/OpenPronounce/wav2vec2-base-phones-en/tree/2e12ec2f203c8bf6019647add921482fa593da21 。原件 SHA-256 为 52103da71501481a503681ac90c6d6fcf01e08bfeeb14d155998cbf7dc6ea811。
 - runtime 来自 onnxruntime-web 1.22.0（MIT），包含其 LICENSE 和 ThirdPartyNotices.txt。
-- client.js 解码音频，worker.js 在后台线程执行模型。公开页面和接入源码见 https://github.com/wangyujie282-boop/ielts-corpus-demo 。
+- client.js 在页面打开时启动后台线程，worker.js 初始化模型并评测录音。model-assets.js 同时读取四段权重，按字节数报告进度，并按 SHA-256 验证权重、词典及评分参数。浏览器允许时，已验证的模型文件存入 Cache Storage；缺失或损坏的文件会重新获取。首次加载失败可在页面重试。公开页面和接入源码见 https://github.com/wangyujie282-boop/ielts-corpus-demo 。
