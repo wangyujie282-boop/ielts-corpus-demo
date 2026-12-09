@@ -12,13 +12,13 @@ RTOPIC.eco[0]='生态环保'; RTOPIC.health=['医疗健康','Health & medicine',
 TOPIC_UI.R.map.health=['c_member','#df798c'];
 Object.entries(CORPUS.wtmap).forEach(([name,key])=>{WTOPIC[key][0]=name;WTOPIC[key][1]=[...new Set(CORPUS.wh.filter(b=>b.category===name).map(b=>b.subtopic))];});
 SUBJ.R.set='293 核心词 · 1,276 主题词 · 同义替换消消乐 · 313 段落';
-SUBJ.W.set='300 核心词 · 160 Task 1 表达 · 887 话题词 · 108 段落题';
+SUBJ.W.set='300 核心词 · 160 Task 1 表达 · 887 话题词 · 142 段落题';
 ZONE.R[0][2]='293 词 · 30 组 · 认识、词义与例句选词';
 ZONE.R[1][2]='8 大主题 · 1,276 条 · PDF 原序 91 组';
 ZONE.R[2][2]='同义替换 · 剑 10–21 阅读真题 · 按册闯关';
 ZONE.W[0][2]='300 核心词 + 160 Task 1 表达';
 ZONE.W[1][2]='6 大类 · 28 个子话题 · 887 条 · 73 组';
-ZONE.W[2][2]='108 道段落构建题 · 28 组 · 选句、排序与解析';
+ZONE.W[2][2]='142 道段落构建题 · 36 组 · 选句、排序与解析';
 S.set.size.R=DATA.R.items.length; S.set.size.W=DATA.W.items.length;
 
 // The source edition splits the former sets at different boundaries. Preserve old checkpoints separately.
@@ -66,6 +66,21 @@ if(S.writingParagraphEdition!=='c5-21'){
  if(Object.keys(previous).length)S.previousWritingParagraphSets=previous;
  S.writingParagraphEdition='c5-21';
  save();
+}
+
+// Small-essay sets changed from chart types to Cambridge volumes. Keep the original records by set.
+if(S.writingTaskOneEdition!=='c5-21'){
+ const previous={};
+ for(const field of ['sets','part']){
+  const active=S[field]||{};
+  for(const key of Object.keys(active)){
+   if(!/^W:wp1:\d+$/.test(key))continue;
+   (previous[field]||={})[key]=active[key];
+   delete active[key];
+  }
+ }
+ if(Object.keys(previous).length)S.previousWritingTaskOneSets=previous;
+ S.writingTaskOneEdition='c5-21';save();
 }
 
 const baseChartHTML=chartHTML;

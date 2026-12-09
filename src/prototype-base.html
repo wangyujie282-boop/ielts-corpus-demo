@@ -1844,6 +1844,90 @@ body.xxlon{overflow:hidden}
 .camrow.done .cammain b,.camrow.done .camtp{color:#a9b3ba}
 .camrow.done .camspine{filter:grayscale(.7);opacity:.7}
 @media (max-width:560px){.camrow{flex-wrap:wrap}.cammain{flex-basis:calc(100% - 50px)}.camgo{margin-left:auto}}
+.spstr.rep{font-size:30px;gap:3px}
+.spdist{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#efe7d6;gap:2px;margin:10px 0 10px}
+.spdist i{display:block;height:100%}
+.spdlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:#7d8a93}.spdlg span{display:inline-flex;align-items:center;gap:5px}.spdlg i{width:9px;height:9px;border-radius:3px}.spdlg b{color:#33495a}
+.spredo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.spredow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #f6d2c4;background:#fff6f2;cursor:pointer;font:inherit}
+.spredow b{font:700 15px var(--font-word,inherit);color:#33495a}
+.spredow.good{border-color:#cfe8d8;background:#f2fbf5}
+.spsteprep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}
+.spsr-h{display:block;margin-bottom:6px;color:#33495a}
+.spsr{display:grid;grid-template-columns:84px 1fr 40px 74px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.spsr .bar{height:8px}.spsr em{font-style:normal;font-weight:700;color:#7d8a93;text-align:right}
+.spsr-st{justify-self:end}
+@media (max-width:900px){.spsteprep{grid-template-columns:1fr}}
+
+/* ============ 手机适配修正 ============ */
+@media (max-width:760px){
+ .hx,.hx.S{grid-template-columns:1fr!important}
+ .lvcards.four,.lvcards.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .lvcards .pcard{flex-direction:column;align-items:flex-start;padding:14px}
+ .lvcards .mcard .mthumb{width:100%!important}
+ .lvcards .pcard .pt{width:100%}
+ .wcard.wide{flex-direction:column!important}
+ .wcard.wide .wprev{flex:none!important;max-width:100%!important;height:150px}
+ .wcard.wide .wct{padding:14px 16px}
+ .mmap.mstage,.mmap{aspect-ratio:auto!important}
+ .pagehead{flex-wrap:wrap;gap:12px}
+ .repact{flex-wrap:wrap;gap:8px}
+ .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .seg::-webkit-scrollbar{display:none}
+ .seg button{flex:none;white-space:nowrap}
+ .dpin{flex-wrap:wrap;gap:12px;padding:14px}
+ .dpin .dpt{flex:1 1 100%!important;order:2}
+ .dpin>*:first-child{order:1}
+ .dpin .dpk{writing-mode:horizontal-tb}
+ .camchk{margin-left:auto}
+ .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .grid.g2,.grid.g3{grid-template-columns:1fr!important}
+}
+
+/* ===== 视觉微调 2 ===== */
+.mdio .bob{width:min(88%,440px)!important}
+.spmod .spstage .mdio svg{width:min(70%,440px)!important}
+@media (max-width:760px){
+ .mmap.mstage{min-height:0!important}
+ .mdio{padding:16px 16px 0}
+ .mdio .bob{width:min(72%,280px)!important}
+}
+/* 语料库：字母索引 */
+.libaz{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.libaz button{min-width:30px;height:30px;padding:0 8px;border-radius:10px;border:1px solid var(--edge);background:#fffdf6;font:900 13px var(--num);color:var(--soft);box-shadow:0 2px 0 #ebe5cf;transition:transform .12s,color .12s}
+.libaz button:hover{transform:translateY(-2px);color:var(--fg);background:#fff6d6}
+.wl.lfirst{position:relative}
+.wl.lfirst::before{content:attr(data-l);position:absolute;left:-6px;top:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:8px;display:grid;place-items:center;font:900 12px var(--num);color:#fff;background:var(--fg);box-shadow:0 2px 0 #00000022}
+.wl.lflash{animation:lflash 1.1s ease}
+@keyframes lflash{0%,60%{box-shadow:0 0 0 3px #ffbf2e,0 2px 0 #e9e6d4}100%{box-shadow:0 2px 0 #e9e6d4}}
+.libgrouped{padding-top:6px}
+.lvpill{flex:none;display:inline-flex;align-items:center;gap:6px;font:800 12px var(--font-body);color:var(--soft);padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.lvpill i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+/* 话题墙：等宽卡片，按列对齐 */
+.twall .dgrid{justify-content:flex-start!important}
+/* 报告空状态 */
+.repempty{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:8px;padding:46px 30px;border-radius:28px;border:1px solid var(--edge);
+ background:radial-gradient(60% 90% at 25% 60%,color-mix(in srgb,var(--c) 14%,#fff),transparent 70%),linear-gradient(160deg,#fffef8,#f8f3e4);box-shadow:inset 0 2px 0 #fff,0 10px 24px #5259411a}
+.repempty .ipw{width:170px;flex:none}
+.repempty .ipw img{width:100%}
+.reptx{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.reptx b{font:900 22px var(--display);color:var(--fg)}
+@media (max-width:760px){.repempty{flex-direction:column;text-align:center;padding:30px 18px;gap:16px}.reptx{align-items:center}.reptx b{font-size:18px}.repempty .ipw{width:130px}}
+.repempty .ipw{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none;margin:0!important}
+.mdio .bob{width:min(88%,480px)!important}
+.spskip{opacity:.8}
+.spinc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 20px;text-align:center}
+.spinc .ipw{position:relative!important;inset:auto!important;width:150px}
+.spinc .ipw img{width:100%}
+.spinc h2{font:900 28px var(--display);margin:6px 0 0}
+.spinc-sub{color:var(--soft);font-weight:700;margin:0}
+.spinc-btn{display:flex;gap:12px;margin-top:10px}
+.spf-tile b .spf-roll{font:inherit;color:inherit}
+.spf-tile.gold b{display:flex;align-items:center;gap:6px}
+.camhits{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.camhit{font:800 11.5px var(--font-body);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.camhit.w{background:#e7f4ec;color:#2f7d55}
+.camhit.k{background:#fdeee6;color:#b5592f}
 </style>
 </head>
 <body>
@@ -4461,7 +4545,7 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
   const p=P(s,id);const miss=SES.res.some(x=>x.kind!=="deck"&&x.first&&!x.ok&&(x.grp?(x.grp.includes(id)&&(!x.bad||x.bad.includes(id))):x.item===id));
   if(p.level===0){p.level=1;p.firstDay=S.day;}
   if(!miss&&p.level<2){p.level=2;p.r=0;}else if(p.r==null)p.r=-1;
-  if(p.due==null)p.due=S.day+1;if(!miss&&(SES.knownOK||[]).includes(id)){p.r=Math.max(p.r||0,1);p.due=S.day+3;}if((SES.unsure||[]).includes(id)){if(p.level>1&&p.r===0)p.level=1;p.r=-1;p.due=S.day+1;}});
+  if(p.due==null)p.due=S.day+1;if(!miss&&(SES.knownOK||[]).includes(id)){p.r=Math.max(p.r||0,1);p.due=S.day+3;}if((SES.unsure||[]).includes(id)){if(p.level>1&&p.r===0)p.level=1;p.r=-1;p.due=S.day+1;}else if(miss&&p.level>=2)p.due=Math.min(p.due,S.day+1);});
  const b1=m?modBuild(s,BT):null;const fr=b1?b1.c-b0.c:0;JUST_DONE={key:s+":"+mid,i,fresh:fr};delete MSEL[s+":"+mid];if(b1)SES.dioGain={k:b1.k,v:b1.v,c:b1.c,N:b1.N,fresh:fr,labels:DIO.labels(b1.k,b0.c,b1.c)};
  const h1=heroBuild(s);SES.heroGain=h1.E>h0.E?`${SUBJ[s].name}主场景（${DIO.NAME[h1.k]}）新增：${h1.c===START+1&&h1.lap>0?"换上第 "+(h1.lap+1)+" 套配色，":""}${DIO.labels(h1.k,h1.c-1,h1.c)[0]||""}`:null;
  if(!S.days.includes(S.day))S.days.push(S.day);save();return acc;}
@@ -5855,7 +5939,7 @@ function qActions(t,vt){if(!SES||!["set","session","sandbox"].includes(SES.mode)
   const qa=$("#sBody .qacts");if(qa)qa.remove();};
  const know=()=>{if($("#fb .fb"))return;const id=t.id;SES.knowHold=SES.knowHold||{};SES.knownOK=SES.knownOK||[];
   if(!t.vk){const held=[];for(let k=SES.queue.length-1;k>SES.pos;k--){const x=SES.queue[k];if(x.kind==="practice"&&!x.grp&&x.id===id){held.unshift(x);SES.queue.splice(k,1);}}
-   SES.knowHold[id]=held;if(!SES.knownOK.includes(id))SES.knownOK.push(id);t.vk=true;sfx("flip");advance();return;}
+   SES.knowHold[id]=held;if(!SES.knownOK.includes(id))SES.knownOK.push(id);t.vk=true;const c=Object.assign(stripT(t),{vk:true});let j=SES.pos;if(t.rd!=null){for(let k=SES.pos+1;k<SES.queue.length;k++)if(SES.queue[k].rd===t.rd)j=k;}else j=Math.min(SES.queue.length-1,SES.pos+3);SES.queue.splice(j+1,0,c);sfx("flip");advance();return;}
   else{const held=SES.knowHold[id]||[];delete SES.knowHold[id];SES.knownOK=SES.knownOK.filter(x=>x!==id);t.vk=false;SES.queue.splice(SES.pos+1,0,...held);}
   const b=$("#sBody [data-qknow]");if(b){b.classList.toggle("on",!!t.vk);b.innerHTML=(t.vk?"✓ ":"")+"我认识"+(opts.length?" "+K("K"):"");}
   const tip=$("#sBody .qtip");if(tip)tip.remove();if(t.vk)$("#sBody .qacts").insertAdjacentHTML("beforeend",`<span class="qtip">这题答对，后面这个词的步骤就跳过；答错会照常练</span>`);progress();sfx("flip");};
@@ -6648,7 +6732,7 @@ function spHub(){const nx=spNext(),b=GRAND.built("S"),lb=GRAND.labels("S")[b.c],
   <div class="hxstage lxcard S"><span class="lxtop">${luxScene("S")}</span><span class="hxcap"><b>${GRAND.NAME.S}</b><span class="hxbar"><i style="width:${(b.c/b.N*100).toFixed(0)}%"></i></span><em>${b.c}/${b.N}</em>${lb?`<span class="nxchip">下一件：<b>${esc(lb)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`}</span></div>
   <div class="cside"><div class="tgrid">
    ${nx?`<button class="tcard hot" data-step="续" data-spstart="${nx.k}:${nx.i}"><div><h3>继续学习</h3><p class="meta" style="margin-top:6px">${esc(nx.name)} · <b>Set ${nx.i+1}</b></p><p class="small muted" style="margin-top:4px">约 ${Math.max(4,spSets(nx.k)[nx.i].length)} 分钟</p></div><span class="go-t">开始 →</span></button>`:`<div class="tcard hot" data-step="续"><div><h3>继续学习</h3><p class="meta" style="margin-top:6px">全部话题都练过了</p></div></div>`}
-   <div class="tcard" data-step="录"><div><h3>我的录音</h3><p class="meta" style="margin-top:6px">共录 <b>${tot}</b> 次</p><p class="small muted" style="margin-top:4px">${spWordsDone()} / ${DATA.S.items.length} 词完成本组步骤</p></div></div>
+   <div class="tcard" data-step="录"><div><h3>我的录音</h3><p class="meta" style="margin-top:6px">共录 <b>${tot}</b> 次</p><p class="small muted" style="margin-top:4px">${spWordsDone()} / ${DATA.S.items.length} 词完成三步</p></div></div>
   </div></div></section>
  <section class="zone"><div class="zhead"><span class="zn">一区</span><h2>核心词</h2></div><div class="fgrid n1">${spFc(SPK_CORE)}</div></section>
  <section class="zone"><div class="zhead"><span class="zn">二区</span><h2>必备通用词</h2></div><div class="fgrid n1">${spFc(SPK_GEN)}</div></section>
@@ -6711,7 +6795,7 @@ function spLuxCard(){const t=DATA.S.items.length,dn=spWordsDone(),pct=t?Math.rou
  return `<a class="lxcard S" href="#speaking"><span class="lxtop">${luxScene("S")}<span class="lxscene"><b>${GRAND.NAME.S}</b> 已建成 ${b.c}/${b.N}</span></span>
   <span class="lxbody"><span class="lxhead"><span class="lxtt"><b>口语</b><span>跟读录音 · 共录 ${spRecTotal()} 次</span></span>
    <span class="lxring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#efe7d2" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="url(#lxgoldS)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><defs><linearGradient id="lxgoldS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#e09a1e"/></linearGradient></defs></svg><span><b>${pct}<i>%</i></b><em>已练完</em></span></span></span>
-   <span class="lxzones">${z("一区","核心词",pc)}${z("二区","必备通用词",pg)}${z("三区","话题词汇",pr)}</span><span class="lxfoot"><span>${dn} / ${t} 词完成本组步骤</span><span class="lxgo">进入口语 →</span></span></span></a>`;}
+   <span class="lxzones">${z("一区","核心词",pc)}${z("二区","必备通用词",pg)}${z("三区","话题词汇",pr)}</span><span class="lxfoot"><span>${dn} / ${t} 词完成三步</span><span class="lxgo">进入口语 →</span></span></span></a>`;}
 const _homeS=VIEWS.home;VIEWS.home=function(){const h=_homeS();const i=h.lastIndexOf("</div>");return i>0&&h.lastIndexOf('<div class="mods lux">')>=0?h.slice(0,i)+spLuxCard()+h.slice(i):h;};
 function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${GRAND.svg(s,GRAND.total(s))}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage four">${one("R","cv-r")}${one("W","cv-w")}${one("S","cv-s")}${one("L","cv-l")}</div>`;}
@@ -6870,7 +6954,7 @@ function repSpeakHTML(){const c=REPCOL.S,its=DATA.S.items,tot=spRecTotal(),done=
  <div class="rkpi"><div><span>完成三步</span><b>${done}</b><em>/ ${its.length} 词</em></div><div><span>累计录音</span><b>${tot}</b><em>次</em></div><div><span>完成组数</span><b>${setsAll.d}</b><em>/ ${setsAll.n} 组</em></div><div><span>录过的词</span><b>${its.filter(it=>spCnt(it.id)).length}</b><em>词</em></div><div><span>${GRAND.NAME.S}</span><b>${GRAND.built("S").c}</b><em>/ ${GRAND.total("S")} 件</em></div></div>
  ${areas.map(([n,name,list])=>{const ms=list.map(t=>{const p=spTopicProg(t[0]);return{name:t[1],d:p.d,t:p.n};}),d=ms.reduce((a,m)=>a+m.d,0),t=ms.reduce((a,m)=>a+m.t,0);return repZoneBlock({n,name,d,t,ms},c);}).join("")}
  <section class="rblk"><h4>各步骤录音覆盖（录过至少一次的词）</h4><div class="rcov">${stepCov.map(a=>`<div><b>${a.nm}</b>${a.steps.map(x=>`<div class="rm"><span>${x.sn}</span>${repBar(x.n?x.got/x.n:0,c)}<em>${x.got}/${x.n}</em></div>`).join("")}</div>`).join("")}</div></section>
- <footer class="rfoot"><span>朗读星级在练习时显示，报告统计录音次数与完成进度；一组的三步都过完算完成。</span><span>IELTS语料练习 · 口语学习报告</span></footer></div>`;}
+ <footer class="rfoot"><span>跟读按各步骤的最佳成绩统计星级。开放表达和替换说的评分仅供参考。</span><span>IELTS语料练习 · 口语学习报告</span></footer></div>`;}
 async function exportPDF(btn,which){which=which||repSubj;if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.innerHTML="生成中…";}
  const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
  const body=which==="all"?repHTML():repSubjHTML(which),nm=which==="all"?"四科总览":SUBJ[which].name,fn=`IELTS${nm}学习报告-${ymd}.pdf`;
@@ -7354,7 +7438,7 @@ function spItemScore(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(
 const SPSTAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 2.9 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
 const spStar=(on,cls,st)=>`<i class="sps ${on?"on":""} ${cls||""}" ${st?`style="${st}"`:""}>${SPSTAR}</i>`;
 const spStarRow=(n,cls)=>`<span class="spstr ${cls||""}" aria-label="${n} 颗星">${[0,1,2,3,4].map(i=>spStar(i<n)).join("")}</span>`;
-function spTally(){return SP?SP.queue.reduce((t,q)=>t+(q.assessment&&q.assessment.score!=null?spStars(q.assessment.score):0),0):0;}
+function spTally(){return SP?SP.queue.reduce((t,q)=>t+(!SP_OPEN.includes(q.st)&&q.assessment&&q.assessment.score!=null?spStars(q.assessment.score):0),0):0;}
 /* ---------- 练习界面（统一外观） ---------- */
 spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q)return spFinish();
  const it=spIt(q.id),st=q.st,n=spCnt(it.id,st),pct=SP.pos/SP.queue.length*100,reveal=SP.shown||!SPK_HIDE.includes(st),isRef=SPK_REF.includes(st);
@@ -7389,7 +7473,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
 
 /* ---------- 每组结尾：评分汇总 ---------- */
 spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&!SP.list){spState().done[SP.k+":"+SP.i]=true;}save();
- const qs=SP.queue,scored=qs.filter(q=>q.assessment&&q.assessment.score!=null),stars=scored.reduce((a,q)=>a+spStars(q.assessment.score),0);
+ const qs=SP.queue,scored=qs.filter(q=>q.assessment&&q.assessment.score!=null&&!SP_OPEN.includes(q.st)),stars=scored.reduce((a,q)=>a+spStars(q.assessment.score),0);
  const avgS=scored.length?stars/scored.length:0,five=scored.filter(q=>spStars(q.assessment.score)===5).length;
  const ids=[...new Set(qs.map(q=>q.id))];
  const per=ids.map(id=>{const xs=scored.filter(q=>q.id===id).map(q=>q.assessment.score);return{it:spIt(id),sc:xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):null};});
@@ -7497,6 +7581,61 @@ function spRetellHint(it,q,chips){const{W,cuts}=spCuts(it),lv=Math.min(q.hintN||
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spmore]");if(!b||!SP)return;const q=spCur();if(!q)return;q.hintN=(q.hintN||0)+1;sfx("flip");spDraw();});
 function spPrev(){spMove(-1);}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spprev]");if(b&&SP)spPrev();});
+
+/* ---------- 学习报告：口语（星级分布、各步骤星级、待重练、读得好的词） ---------- */
+function spRepData(){const its=DATA.S.items,sc=its.map(it=>({it,sc:spItemScore(it.id),n:spCnt(it.id)}));const scored=sc.filter(x=>x.sc!=null);
+ const dist=[1,2,3,4,5].map(k=>scored.filter(x=>spStars(x.sc)===k).length),avg=scored.length?scored.reduce((a,x)=>a+spStars(x.sc),0)/scored.length:null;
+ const steps=Object.entries({core:"核心词",gen:"必备通用词",topic:"话题词"}).map(([a,nm])=>({nm,steps:SPK_PATH[a].map(([st,sn])=>{const pool=its.filter(it=>spArea(it.tp)===a&&!spSkip(it,st));const got=pool.filter(it=>spCnt(it.id,st));const v=pool.map(it=>spBest()[it.id+"|"+st]).filter(x=>x!=null);return{sn,got:got.length,n:pool.length,av:v.length?v.reduce((s,x)=>s+spStars(x),0)/v.length:null};})}));
+ const redo=scored.filter(x=>spStars(x.sc)<=3).sort((a,b)=>a.sc-b.sc),good=scored.filter(x=>spStars(x.sc)>=4).sort((a,b)=>b.sc-a.sc);
+ return{its,sc,scored,dist,avg,steps,redo,good,rec:sc.filter(x=>x.n).length,tot:spRecTotal()};}
+const SPDC=["#f2b8a6","#f6cf8a","#f2d36b","#9fd3a8","#4fae74"];
+{const _rv=VIEWS.report;VIEWS.report=function(){if(repSubj!=="S")return _rv.apply(this,arguments);const D=spRepData(),all=spProg(),N=D.scored.length;
+ const areas=[["一区 · 核心词",[SPK_CORE]],["二区 · 必备通用词",[SPK_GEN]],["三区 · 话题词汇",SPK_TOPICS]];
+ return `<div class="pagehead"><div><h1>学习报告</h1></div>${repActs()}</div>
+ <div class="grid g4"><div class="card"><div class="small muted">录过的词</div><div class="word" style="font-size:34px">${D.rec}<small class="muted" style="font-size:16px"> / ${D.its.length}</small></div><div class="small muted">完成三步 ${spWordsDone()} 词</div></div>
+  <div class="card"><div class="small muted">平均星级</div><div class="word" style="font-size:34px">${D.avg==null?"暂无":spStarRow(Math.round(D.avg),"rep")}</div><div class="small muted">${N?`${N} 个词已评分`:"录音后自动评分"}</div></div>
+  <div class="card"><div class="small muted">累计录音</div><div class="word" style="font-size:34px">${D.tot}</div><div class="small muted">完成 ${all.d} / ${all.n} 组</div></div>
+  <div class="card"><div class="small muted">学习天数</div><div class="word" style="font-size:34px">${S.days.length}</div></div></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>星级分布</h3>${N?`<div class="spdist">${D.dist.map((n,i)=>n?`<i style="flex:${n};background:${SPDC[i]}" title="${i+1} 星 ${n} 词"></i>`:"").join("")}</div>
+   <div class="spdlg">${D.dist.map((n,i)=>`<span><i style="background:${SPDC[i]}"></i>${i+1} 星 <b>${n}</b></span>`).join("")}</div>`:`<p class="small muted">还没有评分记录。</p>`}</div>
+  <div class="card"><h3>待重练<span class="small muted" style="font-weight:700;margin-left:8px">3 星及以下</span></h3>${D.redo.length?`<div class="spredo">${D.redo.slice(0,10).map(x=>`<button class="spredow" data-word="S:${x.it.id}" type="button"><b>${esc(x.it.w)}</b>${spStarRow(spStars(x.sc),"mini")}</button>`).join("")}</div>
+   <a class="btn sm" href="#review" data-gorev style="margin-top:10px">去口语复习 →</a>`:`<p class="small muted">${N?"没有需要重练的词。":"还没有评分记录。"}</p>`}</div></div>
+ <div class="card" style="margin-top:16px"><h3>各步骤录音覆盖与平均星级</h3><div class="spsteprep">${D.steps.map(a=>`<div><b class="spsr-h">${a.nm}</b>${a.steps.map(x=>`<div class="spsr"><span>${esc(x.sn)}</span><span class="bar"><i style="width:${x.n?x.got/x.n*100:0}%;background:var(--S)"></i></span><em>${x.got}/${x.n}</em>${x.av==null?'<span class="small muted spsr-st">—</span>':spStarRow(Math.round(x.av),"mini spsr-st")}</div>`).join("")}</div>`).join("")}</div></div>
+ ${D.good.length?`<div class="card" style="margin-top:16px"><h3>读得好的词<span class="small muted" style="font-weight:700;margin-left:8px">4 星及以上</span></h3><div class="spredo">${D.good.slice(0,16).map(x=>`<button class="spredow good" data-word="S:${x.it.id}" type="button"><b>${esc(x.it.w)}</b>${spStarRow(spStars(x.sc),"mini")}</button>`).join("")}</div></div>`:""}
+ <div class="grid g3" style="margin-top:16px">${areas.map(([nm,list])=>`<div class="card"><h3>${nm}</h3>${list.map(t=>{const p=spTopicProg(t[0]);return `<div class="kv"><span>${esc(t[1])}</span><b>${p.d}/${p.n} 组</b></div>`;}).join("")}</div>`).join("")}</div>`;};}
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("[data-gorev]");if(g){revSubj="S";spRevF="redo";}});
+/* PDF：口语报告加星级内容 */
+{const _rs=repSpeakHTML;repSpeakHTML=function(){const h=_rs(),D=spRepData(),c=REPCOL.S,N=D.scored.length;
+ const st=n=>`<span style="color:#f0a51c;letter-spacing:1px">${"★".repeat(n)}</span><span style="color:#e6dcc2;letter-spacing:1px">${"★".repeat(5-n)}</span>`;
+ const blk=`<div class="rrow2"><section class="rblk"><h4>星级分布<em>${N} 词已评分${D.avg!=null?" · 平均 "+D.avg.toFixed(1)+" 星":""}</em></h4>${N?`<div class="rlv">${D.dist.map((n,i)=>`<i style="flex:${n||0.0001};background:${SPDC[i]}"></i>`).join("")}</div><div class="rlvt">${D.dist.map((n,i)=>`<div><i style="background:${SPDC[i]}"></i>${i+1} 星<b>${n}</b></div>`).join("")}</div>`:"<div class='rerr'><em class='none'>暂无评分记录</em></div>"}</section>
+  <section class="rblk"><h4>待重练（3 星及以下）<em>${D.redo.length} 词</em></h4><div class="rerr">${D.redo.length?D.redo.slice(0,10).map(x=>`<em>${esc(x.it.w)} ${st(spStars(x.sc))}</em>`).join(""):"<em class='none'>暂无</em>"}</div></section></div>
+  <section class="rblk"><h4>各步骤平均星级</h4><div class="rcov">${D.steps.map(a=>`<div><b>${a.nm}</b>${a.steps.map(x=>`<div class="rm"><span>${x.sn}</span>${repBar(x.av==null?0:x.av/5,c)}<em>${x.av==null?"—":x.av.toFixed(1)+" 星"}</em></div>`).join("")}</div>`).join("")}</div></section>`;
+ return h.replace('<footer class="rfoot">',blk+'<footer class="rfoot">');};}
+/* 口语主页：补「口语总进度」卡，和其他三科一致 */
+{const _sh=spHub;spHub=function(){const h=_sh.apply(this,arguments),its=DATA.S.items,t=its.length,done=spWordsDone(),rec=its.filter(it=>spCnt(it.id)).length,pr=spProg(),D=spRepData();
+ const strip=`<section class="progstrip" style="--c:var(--S)">
+  <div class="ps-big"><span class="eyebrow">口语总进度</span><b>${Math.round(done/t*100)}<small>%</small></b><span class="small muted">完成三步 ${done} / ${t} 个词</span></div>
+  <div class="ps-bars"><div class="ps-row"><span class="ps-l">录过的词</span><div class="bar thick"><i style="width:${rec/t*100}%"></i></div><span class="ps-n">${rec}/${t}</span></div>
+   <div class="ps-row"><span class="ps-l">全部组</span><div class="bar thick"><i style="width:${pr.d/Math.max(1,pr.n)*100}%"></i></div><span class="ps-n">${pr.d}/${pr.n} 组</span></div>
+   <div class="legend"><span style="--c:#4fae74">读得好 ${D.good.length}</span><span style="--c:#f2b8a6">待重练 ${D.redo.length}</span><span style="--c:#d9d4c8">未录 ${t-rec}</span></div></div></section>`;
+ return h.replace("</section>","</section>"+strip);};VIEWS.speaking=spHub;}
+
+/* 开放题（替换说、看中文说英文）：星级只作参考，不进平均、不进待重练 */
+const SP_OPEN=[7,8];
+spItemScore=function(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).filter(([s])=>!SP_OPEN.includes(s)).map(([s])=>spBest()[id+"|"+s]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;};
+/* 没录音时「下一个」变「跳过」 */
+{const _d=spDraw;spDraw=function(){const r=_d.apply(this,arguments);const q=SP&&spCur(),b=$("#spSess [data-spnext]");if(q&&b&&!q.lastBlob){b.textContent="跳过 →";b.className="btn ghost spskip";}return r;};}
+/* 一组里录过的不到一半：不算完成，回去补录 */
+{const _f=spFinish;spFinish=function(){const el=$("#spSess");if(!SP||!el||SP.list)return _f.apply(this,arguments);
+ const qs=SP.queue,miss=qs.filter(q=>!q.lastBlob).length;if(miss*2<=qs.length)return _f.apply(this,arguments);
+ SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;spStopAudio();
+ el.innerHTML=`<div class="session S sp2 spend" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div><div class="s-body"><section class="spfin2 spinc">
+  ${ipImg("kid_mic","ip-fin")}<h2>还有 ${miss} 个没录</h2>
+  <div class="spinc-btn"><button class="btn S big" data-spfill type="button">去补录 →</button><button class="btn ghost" data-spquit type="button">先退出</button></div></section></div></div>`;};}
+document.addEventListener("click",e=>{if(!SP)return;const t=e.target.closest&&e.target.closest("[data-spfill],[data-spquit]");if(!t)return;
+ if(t.matches("[data-spquit]")){spClose();return;}
+ const i=SP.queue.findIndex(q=>!q.lastBlob);SP.pos=Math.max(0,i);SP.shown=false;SP.autoPlayed=false;SP.err=null;SP.anim="in";spDraw();});
 
 /* ============ 语料库检索栏：搜索框 + 筛选胶囊 + 条数 + 清除 ============ */
 function libToolbar(subject,count,dimensions,filters,valuesFor,attribute){
@@ -7711,8 +7850,100 @@ function ipDecorate(){const v=(location.hash.slice(1)||"home").split("-")[0];con
 {const _rh=repHead;repHead=function(title,col){const h=_rh(title,col);const im=(k,st)=>IP[k]?`<img src="${IP[k]}" alt="" style="${st}">`:"";
  return h.replace('<div class="rdate">',`<div style="display:flex;align-items:flex-end;gap:2px;margin:-18px 14px -12px auto">${im("bird_heart","height:62px")}${im("kid_gift","height:84px")}</div><div class="rdate">`);};}
 
+/* ===== 视觉微调 2 ===== */
+/* 1. 等距建筑图：按实际内容重新取景，居中并放大 */
+function fitDio(root){(root||document).querySelectorAll('svg[viewBox="-11.5 -15 23 25"]:not([data-fit])').forEach(sv=>{let g;try{g=sv.getBBox();}catch(e){return;}if(!g.width||!g.height)return;
+ const W=Math.max(g.width,g.height/.9)*1.1,H=W*.9,cx=g.x+g.width/2,cy=g.y+g.height/2;
+ sv.setAttribute("viewBox",`${(cx-W/2).toFixed(2)} ${(cy-H/2).toFixed(2)} ${W.toFixed(2)} ${H.toFixed(2)}`);sv.dataset.fit="1";});}
+{let raf=0;const run=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;fitDio();});};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});setTimeout(run,60);}
+
+/* 2. 语料库：按首字母分段 + 掌握度圆点 */
+{const _l=VIEWS.library;VIEWS.library=function(){const h=_l.apply(this,arguments),i=h.indexOf('<div class="wordlist">');if(i<0)return h;
+ const re=/<button class="wl"[\s\S]*?<\/button>/g;re.lastIndex=i;const bs=[];let m,last=i;while((m=re.exec(h))){bs.push(m[0]);last=re.lastIndex;}
+ if(!bs.length)return h;
+ const key=b=>{const w=(b.match(/<span class="w">([^<]*)/)||[,""])[1].trim();return w;};
+ const lv=b=>b.replace(/<span class="chip lv(\d)">([^<]*)<\/span>/,(_,n,t)=>`<span class="lvpill" style="--c:${LVCOL[+n]}"><i></i>${t}</span>`);
+ const sorted=bs.map(b=>[key(b),lv(b)]).sort((a,b)=>a[0].localeCompare(b[0],"en",{sensitivity:"base"}));
+ const seen={};const body=sorted.map(([w,b])=>{const L=/^[a-z]/i.test(w)?w[0].toUpperCase():"#";if(seen[L])return b;seen[L]=1;return b.replace('<button class="wl"',`<button class="wl lfirst" id="lib-${L==="#"?"0":L}" data-l="${L}"`);}).join("");
+ const az=Object.keys(seen).length>3?`<div class="libaz">${Object.keys(seen).map(L=>`<button data-libaz="${L==="#"?"0":L}">${L}</button>`).join("")}</div>`:"";
+ return h.slice(0,i)+az+'<div class="wordlist libgrouped">'+body+h.slice(last).replace(/^\s*/,"");};}
+
+/* 3. 学习报告：没有数据时只显示引导 */
+{const _r=VIEWS.report;VIEWS.report=function(){const h=_r.apply(this,arguments),s=repSubj;
+ const empty=s==="S"?spRecTotal()===0:counts(s)[0]===DATA[s].items.length&&!(S.days||[]).length;
+ if(!empty)return h;const j=h.indexOf('id="repSeg"');if(j<0)return h;const k=h.indexOf("</div></div></div>",j);if(k<0)return h;
+ return h.slice(0,k+18)+`<div class="repempty" style="--c:var(--${s})">${ipImg("kid_relax","ip-repempty")}<div class="reptx"><b>先练一组，这里就会出现你的进步</b><a class="btn go big" href="#${SUBJ[s].hash}">去练${SUBJ[s].name} →</a></div></div>`;};}
+
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-libaz]");if(!b)return;const t=document.getElementById("lib-"+b.dataset.libaz);if(!t)return;
+ t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.remove("lflash");void t.offsetWidth;t.classList.add("lflash");});
+
+const RSRC={"abstract":["C11T2P3"],"access":["C15T2P1"],"accommodation":["C10T3P1"],"aesthetic":["C15T2P1"],"age":["C6T2P2"],"aggressive":["C19T4P3"],"amateur":["C14T2P1"],"anthropologist":["C15T2P3"],"anthropology":["C15T3P1"],"apprenticeship":["C14T2P1"],"approach":["C10T1P2"],"architectural":["C15T2P1"],"authority":["C10T1P3"],"barrier":["C15T2P1"],"belief":["C15T3P1"],"blueprint":["C15T2P1"],"breed":["C15T1P3","C5T4P3"],"character":["C11T4P2"],"circulation":["C14T2P1"],"civilisation":["C10T3P1"],"code":["C15T2P3"],"commission":["C14T2P1"],"community":["C15T2P1"],"compatible":["C10T4P2"],"complexity":["C14T4P1"],"conduct":["C15T3P1"],"consumer":["C10T1P2"],"consumption":["C10T1P2"],"convey":["C15T1P3"],"criterion":["C15T1P3"],"depression":["C10T4P2"],"detailed":["C12T5P3"],"dialogue":["C11T4P2"],"disaster":["C15T3P1"],"discover":["C13T3P3","C15T1P3"],"disregard":["C15T1P3"],"diverse":["C15T2P3"],"document":["C14T2P1"],"domestic":["C10T3P1"],"dominant":["C15T2P3"],"emission":["C10T1P2"],"emotion":["C11T4P2"],"end":["C12T5P3"],"ethical":["C12T5P3"],"ethics":["C15T3P1"],"exact":["C6T1P1"],"exhibition":["C14T2P1"],"exist":["C15T2P3"],"explore":["C15T1P3"],"facilitate":["C15T2P3"],"factor":["C12T5P2"],"feedback":["C15T2P1"],"field":["C15T1P3"],"fundamental":["C15T3P1"],"gamble":["C10T1P3"],"hard-wired":["C10T1P3"],"hierarchy":["C15T2P3"],"horizontally":["C10T1P3"],"humanism":["C15T3P1"],"humanitarian":["C15T3P1"],"hypothesis":["C11T2P3"],"ideology":["C15T3P1"],"ignorance":["C10T4P2"],"implication":["C15T2P1"],"inclination":["C11T2P3"],"influential":["C15T2P1"],"insight":["C15T2P3"],"instinct":["C15T1P3"],"institution":["C12T5P3"],"intelligent":["C10T1P3"],"introverted":["C10T4P2"],"isolated":["C14T4P1"],"judgment":["C10T4P2"],"knowledge":["C15T1P3"],"labour":["C10T1P2"],"landholding":["C14T2P1"],"landscape":["C14T2P1"],"laughter":["C15T2P3"],"limitation":["C15T2P1"],"means":["C12T5P3"],"mimic":["C11T2P3"],"mobility":["C15T2P1"],"motive":["C12T5P2"],"neuron":["C12T7P3","C14T4P1"],"objective":["C15T2P3"],"objectivity":["C11T2P3"],"obligation":["C10T4P2"],"obscure":["C10T3P1"],"optimism":["C10T4P2"],"organised":["C14T4P1"],"original":["C11T2P3"],"pattern":["C12T7P3"],"peculiar":["C15T1P3"],"perception":["C15T2P3"],"personality":["C10T4P2"],"phenomenon":["C10T3P1"],"philosophy":["C15T3P1"],"photograph":["C14T2P1"],"policy":["C10T1P2"],"portrait":["C14T2P1"],"potential":["C15T3P1"],"precise":["C14T4P1"],"predictable":["C12T7P3"],"principle":["C12T5P3"],"prospect":["C14T2P1"],"psychological":["C12T5P2"],"psychologist":["C10T3P1"],"quality":["C15T3P1"],"remarkable":["C15T3P1"],"remote":["C15T1P3"],"replenishment":["C15T2P3"],"resource":["C15T2P3"],"respite":["C15T2P3"],"response":["C15T2P3"],"revolution":["C10T3P1"],"romantic":["C14T2P1"],"scene":["C11T4P2"],"scrutiny":["C12T5P3"],"slant":["C15T1P3"],"social":["C15T2P1"],"society":["C15T3P1"],"sociology":["C15T3P1"],"solution":["C15T2P1"],"source":["C4T4P2"],"souvenir":["C14T2P1"],"specialists":["C15T1P3"],"species":["C14T3P2","C15T1P3"],"status":["C15T2P3"],"stimuli":["C15T2P3"],"structure":["C5T1P2"],"subtle":["C11T4P2"],"sustainable":["C11T1P1","C15T2P1"],"tackle":["C15T2P1"],"tedious":["C15T2P3"],"tool":["C15T2P1"],"tourism":["C10T3P1"],"track":["C11T4P2"],"trait":["C14T4P1"],"transform":["C15T2P1"],"transport":["C15T2P1"],"undertaking":["C14T2P1"],"universal":["C15T2P3"],"urban":["C15T2P1"],"variation":["C11T1P1"],"well-being":["C12T7P1","C15T3P1"],"workplace":["C15T2P3"],"abrupt":["C13T3P3"],"archaeological":["C13T3P3"],"castle":["C16T2P1"],"chronicle":["C12T6P2"],"coincidence of dates":["C10T2P1"],"counter":["C12T8P1"],"daunting":["C13T4P1"],"decline":["C13T3P3"],"descend":["C12T6P1"],"descendants":["C12T6P2"],"disposition":["C13T2P1","C13T2P2"],"dominate":["C13T4P1"],"era":["C16T3P1"],"evaporation":["C13T3P3"],"excavated":["C16T3P1"],"excavation":["C16T4P3"],"exploiting":["C15T1P1"],"feature":["C12T8P1"],"flee":["C12T6P1"],"funeral":["C13T2P1"],"geochemical":["C13T3P3"],"geoglyph":["C16T2P1"],"hindsight":["C12T6P1"],"increase":["C13T4P1"],"introduce":["C12T8P1"],"levy":["C12T8P1"],"life expectancy":["C13T4P1","C14T2P2","C6T2P2"],"locate":["C12T6P1"],"megacity":["C13T3P3"],"milestone":["C12T8P1"],"monopoly":["C13T2P1"],"navigator":["C13T4P1"],"occur":["C12T6P1"],"origin":["C16T2P1"],"patron":["C16T4P1"],"plague":["C15T1P1"],"population burst":["C10T2P1"],"prestige":["C13T4P1"],"proactive":["C13T3P3"],"renaissance":["C16T3P2"],"repeal":["C12T8P1"],"replace":["C13T4P1"],"reputation":["C12T8P1"],"resources":["C15T1P1"],"ritual":["C13T3P3"],"shipbuilding":["C16T3P1"],"shrinking":["C16T3P2"],"sophisticated":["C13T3P3"],"speculation":["C13T3P3"],"spellbound":["C12T6P2"],"spice":["C15T1P1"],"stone age":["C16T3P2"],"suez canal":["C13T4P1"],"superseded":["C16T3P1"],"survey":["C13T3P3"],"survive":["C13T4P1","C16T1P1"],"surviving":["C16T3P1"],"sustainable farming":["C11T2P2"],"techniques":["C16T3P1"],"timber":["C11T2P1","C13T3P1"],"treasure trove":["C11T2P1"],"tribute":["C13T2P1"],"trust":["C11T2P1"],"tunnel":["C16T4P1"],"turnaround":["C13T4P1"],"vanish":["C16T3P2"],"volcanic rocks":["C11T2P2"],"warship":["C16T3P1"],"water-borne disease":["C12T7P2"],"work-based revolution":["C12T7P2"],"acute":["C10T3P2"],"adult":["C14T4P1"],"age-defying":["C14T4P1"],"aging":["C14T4P1"],"amphibian":["C10T4P3"],"ancestral":["C10T4P3"],"animal":["C14T4P1"],"ant":["C14T4P1"],"anti-fungal":["C10T3P2"],"atavism":["C10T4P3"],"brain":["C14T4P1"],"brush":["C13T3P1"],"bud":["C10T4P3"],"cancer":["C14T4P1","C6T3P3"],"cell":["C14T4P1"],"charcoal":["C13T3P1"],"chemical":["C14T4P1"],"coir":["C13T3P1"],"colony":["C14T4P1"],"coral":["C13T3P1"],"creativity":["C16T1P1"],"crop plants":["C16T3P3"],"deteriorate":["C14T4P1"],"disease":["C14T4P1"],"diversity":["C13T3P1"],"dopamine":["C14T4P1"],"embryo":["C10T4P3","C13T3P1"],"endosperm":["C13T3P1"],"evergreen":["C10T3P2"],"evolution":["C10T4P3"],"evolutionary":["C10T4P3"],"family tree":["C10T4P3"],"fibre":["C13T3P1"],"fossil":["C10T4P3"],"freezing":["C10T3P2"],"fruit fly":["C14T4P1"],"germinate":["C13T3P1"],"hardwood":["C13T3P1"],"hind":["C10T4P3"],"hormone":["C13T3P1"],"host":["C10T3P2"],"immortal":["C14T4P1"],"infestation":["C10T3P2"],"insect":["C14T4P1"],"intensity":["C10T3P2"],"leaf":["C13T3P1"],"light":["C14T4P1"],"light-absorbing":["C10T3P2"],"limb":["C10T4P3"],"liquid":["C13T3P1"],"lizard":["C10T4P3"],"mature":["C13T3P1"],"mice":["C14T4P1"],"microbiome":["C16T2P2"],"moisture":["C13T3P1"],"molecule":["C10T3P2","C13T2P2"],"neural":["C14T4P1"],"nutrient":["C13T3P1","C18T1P2"],"photosynthesis":["C10T3P2"],"pigment":["C10T3P2"],"predator":["C14T2P2","C14T4P1"],"prey":["C14T4P1"],"refuge":["C15T4P1"],"relative":["C13T3P1"],"reproduce":["C14T4P1","C5T4P3"],"robust":["C10T3P2"],"root":["C13T3P1"],"scent":["C14T4P1"],"seedling":["C13T3P1"],"senescence":["C14T4P1"],"sensitive":["C10T3P2"],"shell":["C13T3P1"],"spectrum":["C10T3P2"],"sunblock":["C10T3P2"],"throwback":["C10T4P3"],"toe":["C10T4P3"],"tolerance":["C10T3P2"],"toxins":["C16T2P2"],"trail":["C14T4P1"],"tropical":["C13T3P1"],"twig":["C10T3P2"],"vulnerable":["C10T3P2"],"water-soluble":["C10T3P2"],"worker ant":["C14T4P1"],"worm":["C14T4P1"],"atmosphere":["C13T4P2"],"biodiversity":["C15T2P2"],"biological control":["C8T4P2"],"branch":["C16T1P1"],"collapse":["C7T2P1"],"conservation":["C14T2P2"],"conservative":["C11T1P1"],"decay":["C16T3P2"],"demographic":["C14T2P3"],"despoil":["C11T1P1"],"detrimental":["C13T1P2","C9T2P1"],"disorder":["C9T2P1"],"disturbance":["C15T2P2"],"drought":["C11T1P1"],"ecosystem":["C14T4P3"],"edible":["C11T1P1"],"erode":["C5T3P2"],"evolve":["C16T3P3"],"exhaust":["C8T3P3"],"extinction":["C15T2P2"],"fertile":["C15T1P1"],"fertilise":["C15T2P2"],"flood":["C11T1P1"],"flourish":["C6T2P1"],"fungi":["C10T3P2"],"genetic":["C16T1P1"],"hectare":["C16T1P2"],"herbicide":["C11T1P1"],"hurricane":["C11T1P1"],"hybrid":["C12T7P2"],"incidence":["C11T1P1"],"infectious":["C11T1P1"],"ingredient":["C15T1P1"],"migration":["C10T3P3"],"millennia":["C14T1P1"],"mitigate":["C15T2P2"],"monsoon":["C11T1P1"],"organically":["C11T1P1"],"organism":["C11T2P1","C14T3P2"],"pest":["C8T4P2"],"pesticide":["C11T1P1"],"preserve":["C10T2P1"],"proponent":["C11T1P1"],"renewable":["C11T1P1"],"renewal":["C11T1P1"],"restore":["C14T4P2"],"reverse":["C15T2P2"],"scarce":["C11T2P2"],"scatter":["C4T3P2"],"shelter":["C10T1P1"],"side effects":["C12T6P1"],"specimen":["C15T2P2"],"spread":["C15T2P2"],"supplement":["C14T2P2"],"uncultivated":["C15T1P3"],"vertical":["C11T1P1"],"wipe out":["C10T2P1"],"wreck":["C11T2P1"],"carnivore":["C15T2P2"],"chemical-resistant":["C8T4P2"],"cocktail":["C16T2P2"],"colossal":["C14T4P2"],"flesh":["C14T4P2"],"nasty":["C14T4P2"],"notorious":["C6T4P2"],"outreach":["C14T4P2"],"parasite":["C14T4P2"],"permafrost":["C15T2P2"],"prohibitively":["C11T1P1"],"reservoir":["C14T4P2"],"spectacle":["C9T2P2"],"verdant":["C11T1P1"],"damp":["C12T7P1"],"malaria":["C12T7P1"],"cure":["C12T7P1"],"eradication":["C12T7P1"],"get sick":["C12T7P1"],"halt":["C12T7P1"],"childbirth":["C13T2P2"],"empathetic":["C13T2P2"],"emotion recognition":["C13T2P2"],"anxious":["C13T2P2"],"anxiety":["C13T2P2"],"perplexing":["C13T2P2"],"mental states":["C13T1P2"],"disgust":["C13T1P2"],"boredom":["C13T1P2"],"convinced":["C13T1P2"],"undesirable":["C13T1P2"],"adaptive":["C13T1P2"],"toxic":["C13T1P2"],"painfully":["C13T1P2"],"worryingly":["C13T1P2"],"attention":["C13T1P2"],"suffer":["C13T1P2"],"drug":["C13T1P2"],"deter":["C14T3P2"],"laboratory":["C14T3P2"],"gland":["C14T3P2"],"poison":["C14T3P2"],"intelligence test":["C10T2P2"],"age-norms":["C10T2P2"],"theoretical":["C10T2P2"],"mortality rate":["C6T4P2"],"blood pressure":["C6T2P2"],"disabled":["C6T2P2"],"stress":["C11T4P1"],"mineral":["C9T4P1"],"nutrition":["C6T2P2"],"calorie":["C6T3P3"],"diagnose":["C9T2P1"],"pill":["C6T3P3"],"vaccine":["C9T1P1"],"extraction":["C14T3P2"],"bacteria":["C14T3P2"],"fungus":["C14T3P2"],"outbreak":["C14T2P2"],"impairment":["C9T2P1"],"cough":["C14T2P2"],"immune system":["C6T1P1"],"mortal":["C6T3P3"],"longevity":["C6T3P3"],"malaria-prone areas":["C12T7P1"],"asthma":["C12T7P1"],"health geographers":["C12T7P1"],"discrepancy":["C12T7P1"],"motherly behaviour":["C13T2P2"],"nasal spray":["C13T2P2"],"agitated":["C13T1P2"],"arousal":["C13T1P2"],"mind-wandering":["C13T1P2"],"irritability":["C13T1P2"],"proneness":["C13T1P2"],"threshold":["C13T1P2"],"alleviate":["C13T1P2"],"ailment":["C14T3P2"],"rub":["C14T3P2"],"pharmaceutical science":["C14T3P2"],"mine":["C14T3P2"],"antibiotic resistance":["C14T3P2"],"bewildering":["C14T3P2"],"therapeutic":["C14T3P2"],"potent":["C14T3P2"],"venom":["C14T3P2"],"ubiquity":["C14T3P2"],"pathogenic":["C14T3P2"],"insect-derived medicine":["C14T3P2"],"chronic disease":["C6T3P3"],"germ":["C14T2P2"],"autism":["C9T2P1"],"cholera":["C14T2P2"],"tuberculosis":["C14T2P2"],"saliva":["C6T1P1"],"glucose":["C6T3P3"],"neuroscientist":["C6T2P2"]};
+
+/* ============ 剑雅真题推荐 · 精准版：词命中 + 考点 + 难度 ============ */
+/* 考点标注表：{题组ID:[考点…]}，由《真题考点标注表》导出；未标注的题组先用题型推断的考点 */
+const CAMKP_RAW={};
+const camKp=r=>CAMKP_RAW[r.id]||r.tags;
+const cN=x=>String(x||"").toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+const cStem=w=>w.length>4?w.replace(/(ies)$/,"y").replace(/(es|s)$/,""):w;
+/* 听力：答案词 ↔ 原文替换（剑 10–21，精确到题号）落到题组 */
+const CAMW={};
+(function(){const qin=(rg,q)=>{const m=String(rg).split(/[–-]/).map(Number);return m.length>1?q>=m[0]&&q<=m[1]:q===m[0];};
+ const byK={};CAM.forEach(r=>{if(r.s!=="L")return;const k=r.b+"|"+r.t+"|"+r.p;(byK[k]=byK[k]||[]).push(r);});
+ (typeof XPRAW!=="undefined"?XPRAW:[]).forEach(([b,t,p,q,a,s])=>{const g=(byK[b+"|"+t+"|"+p]||[]).find(r=>qin(r.q,q));if(!g)return;(CAMW[g.id]=CAMW[g.id]||[]).push(cN(a),cN(s));});})();
+/* 阅读：词条例句出处（如 C14T4P1）落到篇章 */
+const CAMRW={};
+function camRSrcBuild(){const add=(w,tag)=>{const m=/^C(\d+)T(\d)P(\d)$/.exec(tag);if(!m)return;CAM.forEach(r=>{if(r.s==="R"&&r.b===+m[1]&&r.t===+m[2]&&r.p===+m[3])(CAMRW[r.id]=CAMRW[r.id]||new Set()).add(cN(w));});};
+ Object.entries(typeof RSRC!=="undefined"?RSRC:{}).forEach(([w,tags])=>tags.forEach(t=>add(w,t)));
+ DATA.R.items.forEach(it=>(it.sourceExamples||[]).forEach(e=>{const m=/\((C\d+T\d[PS]\d)\)/.exec(e.example||"");if(m)add(it.w,m[1]);}));}
+/* 错因 → 考点 */
+const CAM_ERRKP={L:{"拼写错误":"spell","拼写":"spell","单复数":"plural","复数名词":"plural","数字错误":"num","方位判断错误":"map","转折没听出":"turn","指代没理清":"ref","预判失误":"pred","同义替换未识别":"para","没听出":"ctx"},
+ R:{"词义混淆":"meaning","语境义项判断错误":"poly","同义替换未识别":"pairs","例句选词错误":"context"}};
+/* 当前推荐依据：words Map(词→权重)，kps Map(考点→权重)，acc 正确率 */
+let CAM_NOW=null;const CAM_HIT={};
+function camWeakKps(s){const m=new Map(),E=CAM_ERRKP[s]||{};(S.log||[]).forEach(x=>{if(x.subj!==s||x.ok||!x.err||x.day<(S.day||1)-14)return;const k=E[x.err];if(k)m.set(k,(m.get(k)||0)+.5);});m.forEach((v,k)=>m.set(k,Math.min(2,v)));return m;}
+function camCtxModule(s,mid){const m=modOf(s,mid),words=new Map();let ids=[];try{ids=m&&m.sets?m.sets().flatMap(x=>x.ids||[]):[];}catch(e){}
+ ids.forEach(id=>{const it=item(s,id);if(!it||!it.w)return;const p=P(s,id);words.set(cN(it.w),Math.max(words.get(cN(it.w))||0,p.errors>0?2:p.level>=1?1:.5));});
+ const done=ids.length?Object.entries(S.sets||{}).filter(([k])=>k.startsWith(s+":"+mid+":")).map(([,v])=>v.best):[];
+ return {s,words,kps:camWeakKps(s),acc:done.length?done.reduce((a,b)=>a+b,0)/done.length:null};}
+function camCtxSet(){const R=SES.setRef,s=R.s,words=new Map(),kps=new Map(),E=CAM_ERRKP[s]||{};
+ const g=SES.res.filter(x=>x.first&&x.kind!=="retry"&&x.kind!=="deck");const acc=g.length?g.filter(x=>x.ok).length/g.length*100:null;
+ let ids=[];try{const m=modOf(s,R.mid);ids=m.sets()[R.i].ids||[];}catch(e){}
+ ids.forEach(id=>{const it=item(s,id);if(it&&it.w)words.set(cN(it.w),1);});
+ g.filter(x=>!x.ok).forEach(x=>{const it=item(s,x.item);if(it&&it.w)words.set(cN(it.w),3);const k=E[x.err];if(k)kps.set(k,2);});
+ camWeakKps(s).forEach((v,k)=>kps.set(k,Math.max(kps.get(k)||0,v)));return {s,words,kps,acc};}
+function camHitWords(r,words){if(!words||!words.size)return[];const out=new Set();
+ if(r.s==="L"){(CAMW[r.id]||[]).forEach(a=>{words.forEach((w,k)=>{if(a===k||cStem(a)===cStem(k)||(k.includes(" ")&&a.includes(k))||(a.includes(" ")&&k.length>3&&(" "+a+" ").includes(" "+k+" ")))out.add(k);});});}
+ else{const set=CAMRW[r.id];if(set)set.forEach(a=>{if(words.has(a))out.add(a);});}
+ return[...out];}
+function camScore(r){const c=CAM_NOW;if(!c||c.s!==r.s)return 0;const hw=camHitWords(r,c.words),kp=camKp(r).filter(k=>c.kps.get(k));
+ let sc=hw.reduce((a,w)=>a+(c.words.get(w)||1),0)*3+kp.reduce((a,k)=>a+c.kps.get(k),0)*2;
+ if(c.acc!=null){const want=c.acc>=85?2:c.acc<60?1:null;if(want)sc+=r.d===want?1:-.5;}
+ CAM_HIT[r.id]={hw,kp:kp.filter(k=>c.kps.get(k)>=1)};return sc;}
+/* 排序：书目分档不变（10–20 → 21 考前模拟 → 5–9 → 已做），每档内按匹配分排 */
+{const _o=camOrder;camOrder=function(list){list.forEach(x=>{x.k=x.k-camScore(x.r)*2;});return _o(list);};}
+/* 一区词汇模块：只推考过这些词的题 */
+const CAM_WORDMOD={L:["core","basic","hf","adv"],R:["rcore"]};
+function camWordPick(s,n){const c=CAM_NOW;if(!c)return[];const day=S.day||1;
+ const pool=CAM.filter(r=>r.s===s&&camHitWords(r,c.words).length);return camOrder(pool.map(r=>({r,k:(S.cam[r.id]?100:0)+(r.b===CAM_MOCK?50:0)+camHash(r.id+":w:"+day)}))).filter((x,i,a)=>x.r.s!=="R"||a.findIndex(y=>y.r.b===x.r.b&&y.r.t===x.r.t&&y.r.p===x.r.p)===i).slice(0,n).map(x=>x.r);}
+const camWordMod=(s,mid)=>(CAM_WORDMOD[s]||[]).includes(mid)||(s==="L"&&/^sc_|^scene/.test(mid||""));
+/* 卡片：命中的词 / 对症考点 */
+{const _row=camRow;camRow=function(r){let h=_row(r);const x=CAM_HIT[r.id];if(!x)return h;const ch=[];
+ if(x.hw.length)ch.push(`<span class="camhit w">${x.hw.slice(0,2).map(esc).join(" · ")}${x.hw.length>2?` +${x.hw.length-2}`:""}</span>`);
+ x.kp.slice(0,1).forEach(k=>{const m=modOf(r.s,k);if(m)ch.push(`<span class="camhit k">${esc(m.name)}</span>`);});
+ return ch.length?h.replace('</span></div>\n  <button class="camchk',`</span><span class="camhits">${ch.join("")}</span></div>\n  <button class="camchk`):h;};}
+/* 模块页 / 结算页：先算依据再出卡 */
+{const _mv=moduleView;moduleView=function(s,mid,T){if(!["L","R"].includes(s))return _mv.apply(this,arguments);
+ CAM_NOW=camCtxModule(s,mid);for(const k in CAM_HIT)delete CAM_HIT[k];let h=_mv.apply(this,arguments);
+ if(camWordMod(s,mid)&&!h.includes("camcard")){S.cam=S.cam||{};const rows=camWordPick(s,CAM_MAXSHOW);if(rows.length)h+=camWrap("剑雅真题 · 考过这些词",rows,3,null);}
+ return h;};}
+{const _rs=renderSummary;renderSummary=function(){const R=SES&&SES.setRef;if(R&&["L","R"].includes(R.s)){CAM_NOW=camCtxSet();for(const k in CAM_HIT)delete CAM_HIT[k];}
+ _rs.apply(this,arguments);try{if(!R||!["L","R"].includes(R.s)||!camWordMod(R.s,R.mid)||document.querySelector("#sBody .camcard"))return;
+  S.cam=S.cam||{};const rows=camWordPick(R.s,CAM_MAXSHOW);if(!rows.length)return;const acts=[...document.querySelectorAll("#sBody .actions")].pop();
+  if(acts)acts.insertAdjacentHTML("beforebegin",camWrap("剑雅真题 · 考过这些词",rows,2,null));}catch(e){}};}
+
 VIEWS.coverage=VIEWS.home;
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
+camRSrcBuild();
 $("#brandMark").innerHTML=`<span class="bm3"><i style="background:var(--L)"></i><i style="background:var(--R)"></i><i style="background:var(--W)"></i><i style="background:var(--S)"></i></span>`;
 route();
 prepareSpeakingModel();
