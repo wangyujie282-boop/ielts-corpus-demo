@@ -465,6 +465,14 @@ if(!Array.isArray(S.fineDec8Split)){
 MODS=null;
 // Preserve recordings keyed by card ID and remap completed sets by their actual members.
 const sampleCards=DATA.S.items;
+for(const card of sampleCards){
+  const fields=CORPUS.speakingLegacyAudio?.[card.id];
+  if(!fields)continue;
+  const scripts={word:card.w,phrase:card.col[0]?.[0],sentence:spText(card,3)};
+  for(const [field,[script,key]] of Object.entries(fields)){
+    if(scripts[field]===script)(card.audio||={})[field]=key;
+  }
+}
 const previousSampleSets=Object.fromEntries(spAllTopics().map(([topic])=>[topic,spSets(topic)]));
 const recordedSpeakingIds=new Set(Object.keys(S.sp?.cnt||{}).map(key=>key.split("|")[0]));
 if(!S.speakingWorkbookEdition){

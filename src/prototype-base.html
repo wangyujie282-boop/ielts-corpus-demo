@@ -6528,10 +6528,12 @@ function spStopAudio(){
  if(SPAUDIO)SPAUDIO.pause();
  synth?.cancel();
 }
-function spReference(it,text,opts){
+function spReference(it,text,opts,feedbackWord=false){
  const audio=it.audio||{};
- const track=(text===it.w&&audio.word)||(text===it.col[0]?.[0]&&audio.phrase)||
-   (text===spText(it,3)&&audio.sentence);
+ const word=text.toLowerCase();
+ const track=(word===it.w.toLowerCase()&&audio.word)||(text===it.col[0]?.[0]&&audio.phrase)||
+   (text===spText(it,3)&&audio.sentence)||
+   (feedbackWord&&typeof CORPUS!=="undefined"&&Object.hasOwn(CORPUS.speakingFeedbackAudio||{},word)&&CORPUS.speakingFeedbackAudio[word]);
  if(SPAUDIO)SPAUDIO.pause();
  return speak(text,{...opts,track});
 }
@@ -6591,7 +6593,7 @@ function spScorePanel(q){
   return `<div class="sprate busy">${a.pending?'<span class="spspin"></span>':''}<b>${esc(a.message||"正在评分…")}</b>
    ${a.retry?'<button class="spbtn spscorebtn" type="button" data-spscore>重试评分</button>':''}</div>`;
  }
- const n=spStars(a.score),fresh=!a.seen;a.seen=true;const bad=(a.words||[]).filter(w=>w.flagged).map(w=>w.text.replace(/[^A-Za-z'’-]/g,"")).filter(Boolean);
+ const n=spStars(a.score),fresh=!a.seen;a.seen=true;const bad=(a.words||[]).filter(w=>w.flagged).map(w=>w.text.replace(/[^\p{L}'’-]/gu,"")).filter(Boolean);
  return `<div class="sprate s${n} ${fresh?"fresh":""}" role="status"><div class="sprate-row">
   <span class="sprate-stars" aria-label="${n} 颗星，满星 5 颗">${[0,1,2,3,4].map(i=>spStar(i<n,"",`--d:${i*110}ms`)).join("")}</span>
   <strong>${a.cheer||(a.cheer=spCheer(n))}</strong></div>
@@ -7564,7 +7566,7 @@ let spLibF={};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spdsay]");if(b){const it=spIt(b.closest("[data-spitem]")?.dataset.spitem);if(it)spReference(it,b.dataset.spdsay,{btn:b});}});
 document.addEventListener("click",e=>{
  const button=e.target.closest("[data-spsay]"),q=spCur();
- if(button&&q)spReference(spIt(q.id),button.dataset.spsay,{btn:button});
+ if(button&&q)spReference(spIt(q.id),button.dataset.spsay,{btn:button},true);
 });
 
 /* 复述句子：先听不看时只给句子开头（第一个意群），可再要一点提示（最多露出一半），下面附整句中文 */
