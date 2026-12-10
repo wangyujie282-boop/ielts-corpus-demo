@@ -850,7 +850,8 @@ function meaningFamily(m){
 }
 function sameFamily(a,b){const {root}=meaningFamily(MODE);return [a.q,a.t].some(x=>[b.q,b.t].some(y=>root(phraseKey(x))===root(phraseKey(y))))}
 
-function clash(a,b){if(a===b)return false;if(MODE==='R' && READING_EXCLUSIONS.has([readingKey(a),readingKey(b)].sort().join('/')))return true;const A=sig(a),B=sig(b);return sameFamily(a,b)||a.q.toLowerCase()===b.q.toLowerCase()||a.t.toLowerCase()===b.t.toLowerCase()||hitS(A.q,B.q)||hitS(A.t,B.t)||hitS(A.q,B.t)||hitS(A.t,B.q)||A.z.some(x=>B.z.some(y=>x===y||(x.length>=2&&y.length>=2&&(x.includes(y)||y.includes(x)))))}
+const LISTENING_R3_003_CONFLICTS=new Set(['11|26/11|6','21|54/21|73']);
+function clash(a,b){if(a===b)return false;if(MODE==='L' && LISTENING_R3_003_CONFLICTS.has([readingKey(a),readingKey(b)].sort().join('/')))return true;if(MODE==='R' && READING_EXCLUSIONS.has([readingKey(a),readingKey(b)].sort().join('/')))return true;const A=sig(a),B=sig(b);return sameFamily(a,b)||a.q.toLowerCase()===b.q.toLowerCase()||a.t.toLowerCase()===b.t.toLowerCase()||hitS(A.q,B.q)||hitS(A.t,B.t)||hitS(A.q,B.t)||hitS(A.t,B.q)||A.z.some(x=>B.z.some(y=>x===y||(x.length>=2&&y.length>=2&&(x.includes(y)||y.includes(x)))))}
 /* inside a level, rounds follow Part order; a round never holds two wordings that clash */
 const READING_EXCLUSIONS=new Set(["10|128/10|129","10|179/10|182","10|25/10|26","10|57/10|60","10|79/10|82","11|22/11|24","13|155/21|80","13|59/13|63","16|203/16|208","16|30/16|33","17|102/17|96","17|167/17|179","17|211/17|213","17|211/17|217","18|86/18|91","20|213/20|215","20|213/20|218","21|0/21|19","21|153/21|159","21|205/21|208"]);
 const readingKey=p=>p.b+'|'+p.idx;

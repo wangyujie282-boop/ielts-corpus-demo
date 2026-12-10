@@ -13,6 +13,19 @@ for(const v of listening.mapv){
   const clip=listening.recordings[v.dg+"/example"];
   if(clip)v.exampleAudio=clip.audio.key;
 }
+// REF_LEVEL_UI_V1
+const refLevels=(CORPUS.strategy.ref||[]).some(r=>r.level!=null);
+if(refLevels){
+  const rows=CORPUS.strategy.ref, positions=new Set();
+  const valid=rows.length===96 && new Set(rows.map(r=>r.id)).size===96 && rows.every(r=>{
+    const slot=r.group+":"+r.sortOrder;
+    if(!Number.isInteger(r.group)||r.group<1||r.group>16 ||
+       r.level!==(r.group<=6?1:r.group<=11?2:3) ||
+       !Number.isInteger(r.sortOrder)||r.sortOrder<1||r.sortOrder>6||positions.has(slot))return false;
+    positions.add(slot);return true;
+  });
+  if(!valid)CORPUS.strategy.ref=[];
+}
 const priorRefSamples=DATA.L.drills.ref.items;
 if(!Array.isArray(CORPUS.strategy.ref) || !CORPUS.strategy.ref.every(r=>/^L-R\d{4}$/.test(r.id))){
   CORPUS.strategy.ref=[]; // Missing workbook data must not make the embedded demos scorable.
@@ -21,7 +34,14 @@ for(const [station,rows] of Object.entries(CORPUS.strategy))DATA.L.drills[statio
 // Keep the original indices: saved queues and historical logs refer to D0, D1, ...
 const turnHeld=t=>t.dk==="turn" && DATA.L.drills.turn.items[t.di]?.scoreHold;
 const reviewedDrillStations=new Set(["num","date","letter","plural"]);
-const heldReviewedDrill=t=>t&&reviewedDrillStations.has(t.dk)&&DATA.L.drills[t.dk].items[t.di]?.scoreHold===true;
+// Fine records retain their absolute D indices and original archive tracks.
+const fineExcludedParts = new Set(listening.fineExcludedParts || []);
+const heldFineIndex = di => {
+  const row = DATA.L.fine2[di];
+  return row?.src === "jj" && fineExcludedParts.has(row.record?.split("-Q")[0]);
+};
+const heldFineTask = t => t?.dk === "fine2" && heldFineIndex(t.di);
+const heldReviewedDrill=t=>heldFineTask(t)||t&&reviewedDrillStations.has(t.dk)&&DATA.L.drills[t.dk].items[t.di]?.scoreHold===true;
 const recordBeforeDrillHolds=record;
 record=function(t,res){
   if(SES?.subj==="L"&&heldReviewedDrill(t))return;
@@ -29,6 +49,26 @@ record=function(t,res){
 };
 const openScoredListeningSession=openSession;
 openSession=function(){
+  if(SES?.subj==="L" && (SES.drill==="fine2" || SES.queue.some(t=>t.dk==="fine2"))){
+    const q=SES.queue, gone=new Set(q.filter(heldFineTask).map(t=>t.id));
+    const fineMid=SES.setRef?.mid;
+    const fineOnly=SES.drill==="fine2" || (q.length && q.every(t=>t.dk==="fine2"));
+    // Completed results can refer to a removed card no longer in the saved queue.
+    SES.res=SES.res.filter(r=>{
+      const di=/^D(\d+)$/.exec(r.item);
+      return !(di && heldFineIndex(+di[1]) &&
+        (r.module ? /^f_.*_jj$/.test(r.module) : fineOnly || gone.has(r.item) && !fineMid));
+    });
+    if(heldFineTask(q[SES.pos+1]))SES.draft="";
+    SES.pos-=q.slice(0,SES.pos+1).filter(heldFineTask).length;
+    SES.queue=q.filter(t=>!heldFineTask(t));
+    if(SES.pos+1>=SES.queue.length && !SES.res.some(r=>r.first)){
+      SES.noScorableDrill=true;
+      if(SES.setRef)delete S.part[SES.setRef.s+":"+fineMid+":"+SES.setRef.i];
+      if(SES.mode==="session")S.saved=null;
+      save();
+    }
+  }
   if(SES?.subj==="L"&&SES.queue.some(heldReviewedDrill)){
     const old=SES.queue,held=old.filter(heldReviewedDrill);
     if(heldReviewedDrill(old[SES.pos+1]))SES.draft="";
@@ -118,8 +158,12 @@ const previousListeningMods = buildMods;
 const originalListeningDrill=drillHTML;
 drillHTML=function(t){
   if(heldReviewedDrill(t))return '<p>此题待核，暂不计分。</p>';
-  const html=originalListeningDrill(t);
+  let html=originalListeningDrill(t);
   const q=DATA.L.drills[t.dk]?.items?.[t.di];
+  if(q&&reviewedDrillStations.has(t.dk)){
+    if(!q.audio||!listening.tracks[q.audio])html+='<small class="muted" data-listen-source="system">本题音频：系统朗读</small>';
+    else if(q.audio.startsWith("oral-review-1210/"))html+='<small class="muted" data-listen-source="verified">本题：已核录音</small>';
+  }
   if((t.dk==="pred" || t.dk==="turn") && q?.id && q.source){
     return html+'<small class="muted strategy-source">原题来源：'+esc(q.source)+' · 教学改编朗读</small>';
   }
@@ -158,7 +202,6 @@ buildMods = function() {
     const m=get(k),original=m.sets;
     m.sets=()=>original().map(set=>({...set,idx:set.idx.filter(di=>!heldReviewedDrill({dk:k,di}))}));
   }
-  get("ctx").sets=()=>[1,2,3,4].map(p=>({kind:"stage",st:4,ids:DATA.L.items.filter(it=>it.part===p&&hasListeningContext(it)).map(it=>it.id),sub:"Part "+p+" · "+PART[p][0],short:"Part "+p,en:PART[p][1]})).filter(s=>s.ids.length);
   get("sound").sets = () => stageSets("L",DATA.L.items.filter(it=>it.dis.length),2);
   function grouped(rows, key, spec) {
     const groups = new Map();
@@ -283,10 +326,15 @@ function listeningItem(t){
   return t && item("L",t.kind==="deck"?t.ids[t.i||0]:t.id);
 }
 function recordedKeys(text,t,it=listeningItem(t)) {
+  if(refLevels && t?.dk==="ref"){
+    const r=CORPUS.strategy.ref[t.di];
+    return r?.audio && listening.tracks[r.audio] && text===joined(r.s)?[r.audio]:null;
+  }
   if(t?.dk==="fine2") {const d=DATA.L.fine2[t.di];if(d.audio && text===d.s)return [d.audio];}
   if(t?.dk==="mapq"){const m=MAPS[t.di],q=m.qs[t.qi],keys=t.qi===0?[m.introAudio,q.audio]:[q.audio];return keys.every(k=>k&&listening.tracks[k])?keys:null;}
   if(t?.dk==="mapv"){const v=MAPVOC[t.di],key=text===v.ex?v.exampleAudio:v.audio;return key&&listening.tracks[key]?[key]:null;}
   const drill=t?.dk==="para"?DATA.L.para[t.di]:t?.dk==="dict"?DATA.L.dict[t.di]:DATA.L.drills[t?.dk]?.items[t.di];
+  if(drill&&reviewedDrillStations.has(t?.dk)&&text===joined(drill.s))return drill.audio&&listening.tracks[drill.audio]?[drill.audio]:null;
   if(drill?.audio && text===joined(drill.s))return [drill.audio];
   if(it && (text===it.w || text===it.spoken)){
     if(it.wordAudio)return [it.wordAudio];
@@ -294,6 +342,11 @@ function recordedKeys(text,t,it=listeningItem(t)) {
   }
   if(it?.contextAudio && text===it.sent)return [it.contextAudio];
   const word=wordSounds.get(text.toLowerCase());return word?[word]:null;
+}
+function reviewedMapIntro(t) {
+  if(t?.dk!=="mapq"||t.qi!==0)return null;
+  const m=MAPS[t.di],q=m?.qs[0];
+  return q?.id==="L-MP20-Q1"&&!q.audio&&m.introAudio==="mapfix-20261210/L-MP20/intro"&&listening.tracks[m.introAudio]?m:null;
 }
 speak=function (text,opt={}) {
   if (opt.btn && (!opt.btn.isConnected || opt.btn.closest("[hidden]"))) return;
@@ -304,6 +357,12 @@ speak=function (text,opt={}) {
   const line=joined(text);
   const keys=drawerId || t?recordedKeys(line,t,it):null;
   if(keys)return playRecording(keys,{...opt,rate:t?.dk==="fine2"?fspd():opt.rate===.72?.72:1});
+  const mixed=reviewedMapIntro(t);
+  if(mixed&&line===mixed.intro+" "+mixed.qs[0].s){
+    return playRecording([mixed.introAudio],{...opt,onend:()=>{
+      if(SES?.queue?.[SES.pos]===t&&(!opt.btn||(opt.btn.isConnected&&!opt.btn.closest("[hidden]"))))basicSpeak(mixed.qs[0].s,opt);
+    }});
+  }
   const speech=it?.spokenCx && line===it.sent?it.spokenCx:it?.spoken && line===it.w?it.spoken:text;
   stopRecording();return basicSpeak(speech,opt);
 };
@@ -357,7 +416,8 @@ document.addEventListener("click",e=>{
 const baseMapV=mapvHTML;
 mapvHTML=t=>baseMapV(t)+'<button type="button" class="linkbtn" data-vocab-example>听方位词例句</button>'+(!MAPVOC[t.di].audio?'<small class="muted">系统朗读</small>':'');
 const baseMapQ=mapqHTML;
-mapqHTML=t=>baseMapQ(t)+(!MAPS[t.di].qs[t.qi].audio?'<small class="muted">导览 · 系统朗读</small>':'');
+mapqHTML=t=>baseMapQ(t)+(t.qi===0&&MAPS[t.di].qs[0].audio==="oral-review-1210/L-MP20-Q1/mapq"&&MAPS[t.di].introAudio==="mapfix-20261210/L-MP20/intro"&&listening.tracks[MAPS[t.di].qs[0].audio]&&listening.tracks[MAPS[t.di].introAudio]?'<small class="muted" data-listen-source="verified-sequence">开场与本题：均为已核录音</small>':reviewedMapIntro(t)?'<small class="muted">开场：已核录音；本题：系统朗读（录音待核）</small>':
+  !MAPS[t.di].qs[t.qi].audio?'<small class="muted">导览 · 系统朗读</small>':'');
 const baseFine=fine2HTML;
 fine2HTML=t=>{
   const d=DATA.L.fine2[t.di];
@@ -462,6 +522,16 @@ if(!Array.isArray(S.fineDec8Split)){
   S.fineDec8Split=[...new Set([...Object.keys(S.sets||{}),...Object.keys(S.part||{})])].filter(k=>k.startsWith("L:f_"));
   save();
 }
+// Filter within existing sets, including location duplicates and legacy split layouts.
+const beforeFinePartExclusion=buildMods;
+buildMods=function(){
+  const all=beforeFinePartExclusion();
+  for(const m of all.L)if(m.group==="finesub" && m.src==="jj"){
+    const original=m.sets;
+    m.sets=()=>original().map(set=>({...set,idx:set.idx.filter(i=>!heldFineIndex(i))}));
+  }
+  return all;
+};
 MODS=null;
 // Preserve recordings keyed by card ID and remap completed sets by their actual members.
 const sampleCards=DATA.S.items;
@@ -513,7 +583,7 @@ if(!S.paraphraseGameEdition){
 // The short-lived workbook build also wrote D<n>; use its actual responses, not positions.
 if(CORPUS.strategy.ref?.length) {
   const rows=CORPUS.strategy.ref;
-  for(const row of rows){
+  if(!refLevels)for(const row of rows){
     const clip=listening.recordings[row.id]?.audio;
     if(!row.audio && clip && listening.tracks[clip.key] && clip.text===joined(row.s))row.audio=clip.key;
   }
@@ -528,7 +598,154 @@ if(CORPUS.strategy.ref?.length) {
   }
   function refIndex(log){return indices.get(log.item)??Number(log.item.slice(1));}
   function currentLog(log){return {...log,item:rows[refIndex(log)].id};}
-  if(!S.refWorkbookEdition){
+  if(refLevels){
+    // Installed inside the listening adapter, only for the three-level workbook.
+    const bins = Array.from({length:16}, () => []);
+    rows.forEach((r, di) => bins[r.group-1].push(di));
+    const layout = bins.map((idx, i) => {
+      idx.sort((a,b) => rows[a].sortOrder - rows[b].sortOrder);
+      const level = rows[idx[0]].level;
+      return {kind:"drill", drill:"ref", idx, level, sub:"级别 "+level+" · 第 "+(i+1)+" 组"};
+    });
+    const beforeRefDrill = startDrill;
+    startDrill = function(k) {
+      if(k!=="ref")return beforeRefDrill(k);
+      SES=newSes("L","drill","专项 · "+DATA.L.drills.ref.name);SES.drill=k;
+      for(const set of layout)for(const di of set.idx)
+        SES.queue.push({id:rows[di].id,kind:"drill",st:0,dk:k,di,att:1});
+      openSession();advance();
+    };
+    const priorMods = buildMods;
+    buildMods = function() {
+      const all = priorMods();
+      all.L.find(m => m.id==="ref").sets = () => layout;
+      return all;
+    };
+    MODS = null;
+
+    if (!S.refLevelEdition) {
+      // Never infer old group membership or correctness from revised prompts/options.
+      const archive = {sets:{}, part:{}, log:[], drillLog:[]};
+      const knownId = id => /^L-R\d{4}$/.test(id);
+      const knownLog = l => l.module==="ref" || (!l.module && (knownId(l.item) || l.err==="指代没理清"));
+      const refSid = new Set([...S.log,...S.drillLog].filter(l=>l.subj==="L" && l.sid && knownLog(l)).map(l=>l.sid));
+      const mixedSid = new Set([...S.log,...S.drillLog].filter(l=>l.subj==="L" && l.module && l.module!=="ref").map(l=>l.sid));
+      for (const name of ["part","sets"]) for (const k of Object.keys(S[name] || {})) {
+        if (!/^L:ref:\d+$/.test(k)) continue;
+        archive[name][k] = S[name][k]; delete S[name][k];
+      }
+      for (const name of ["log","drillLog"]) S[name] = S[name].filter(l => {
+        if (l.subj!=="L" || !(knownLog(l) || (!l.module && l.mode==="drill" && refSid.has(l.sid) && !mixedSid.has(l.sid)))) return true;
+        archive[name].push(l); return false;
+      });
+      const sv = S.saved;
+      const refTask = t => t.dk==="ref" || (!t.dk && knownId(t.id));
+      if (sv?.subj==="L" && (sv.drill==="ref" || sv.setRef?.mid==="ref" || sv.queue?.some(refTask))) {
+        archive.saved = sv;
+        const queue = (sv.queue||[]).filter(t=>!refTask(t));
+        const pos = (sv.queue||[]).slice(0,sv.pos).filter(t=>!refTask(t)).length;
+        if (!queue.length || pos>=queue.length) S.saved=null;
+        else {
+          // D<n> is not a global ID: only trim a legacy D entry if the queue establishes ownership.
+          const refIds = new Set(sv.queue.filter(refTask).map(t=>t.id));
+          const kept = new Set(queue.map(t=>t.id));
+          const retired = id => knownId(id) || refIds.has(id) && !kept.has(id);
+          S.saved = {...sv,queue,pos, draft:refTask(sv.queue[sv.pos]||{})?"":sv.draft,
+            res:(sv.res||[]).filter(l=>!knownLog(l) && (l.module || !retired(l.item))),
+            st:Object.fromEntries(Object.entries(sv.st||{}).filter(([id])=>!retired(id)))};
+        }
+      }
+      S.previousRefWorkbook = archive;
+      S.refWorkbookEdition = 1;
+      S.refLevelEdition = 1;
+      save();
+    }
+
+    // A cached permutation may have the right length but still belong to a different edition.
+    function order(t,r) {
+      const key = JSON.stringify([r.id,r.o]);
+      if (t._refOrderKey!==key || !Array.isArray(t._ord) || t._ord.length!==r.o.length ||
+          new Set(t._ord).size!==r.o.length || !t._ord.every(i=>Number.isInteger(i)&&i>=0&&i<r.o.length)) {
+        t._ord=shuffle(r.o.map((_,i)=>i)); t._refOrderKey=key;
+      }
+      return t._ord;
+    }
+
+    function transcript(r) {
+      const lines=r.s.map(([sp,text])=>({sp,text,ranges:[]}));
+      const word=c=>!!c && /[\p{L}\p{N}_]/u.test(c);
+      // Locate excerpts on raw text. Never run a replacement over HTML or over another mark.
+      const excerpts=[...r.tw.map(s=>[s,"sgtw"]),...r.rf.map(s=>[s,"sgrf"])]
+        .sort((a,b)=>b[0].length-a[0].length);
+      for (const [phrase,cls] of excerpts) {
+        if (!phrase) continue;
+        let found=false;
+        for (const fold of [false,true]) {
+          const needle=fold?phrase.toLowerCase():phrase;
+          for (const line of lines) {
+            const text=fold?line.text.toLowerCase():line.text;
+            for(let i=text.indexOf(needle);i>=0;i=text.indexOf(needle,i+1)){
+              const end=i+needle.length;
+              if(word(needle[0]) && word(text[i-1]) || word(needle.at(-1)) && word(text[end]))continue;
+              if(line.ranges.some(([a,b])=>i<b&&end>a))continue;
+              line.ranges.push([i,end,cls]); found=true; break;
+            }
+            if(found)break;
+          }
+          if(found)break;
+        }
+      }
+      return '<div class="sgtx ref-evidence">'+lines.map(({sp,text,ranges})=>{
+        let pos=0, html="";
+        for(const [i,end,cls] of ranges.sort((a,b)=>a[0]-b[0])){
+          html+=esc(text.slice(pos,i))+'<mark class="'+cls+'">'+esc(text.slice(i,end))+'</mark>';
+          pos=end;
+        }
+        return '<p><b>'+esc(sp)+'</b>'+html+esc(text.slice(pos))+'</p>';
+      }).join("")+'</div>';
+    }
+
+    const priorHTML=drillHTML, priorBind=bindTask.drill;
+    drillHTML=function(t){
+      if(t.dk!=="ref")return priorHTML(t);
+      const r=rows[t.di], audio=r.audio && listening.tracks[r.audio];
+      return '<div class="s-title">听完录音，选出问题所指的那一项</div><div class="bigcard">'+
+        mainPlay(r.s.length>1?"播放对话":"播放独白",true)+
+        '<div class="formcard ctx2"><div class="fh">Question</div><div class="fbody"><div class="gapline">'+
+        esc(r.q)+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en")+
+        '<small class="muted" data-ref-source>'+esc(r.source)+'题源 · 教学改编 · '+(audio?"配套录音":"系统朗读")+'</small>';
+    };
+    bindTask.drill=function(t){
+      if(t.dk!=="ref")return priorBind(t);
+      const r=rows[t.di], ord=order(t,r);
+      wireAudio(r.s,1);
+      let done=false;
+      bindOptions(ord.length,i=>{
+        if(done)return;
+        done=true;
+        const opt=ord[i], ok=opt===r.a, buttons=$$("#sBody .opt");
+        buttons[i].classList.add(ok?"right":"wrong");
+        if(!ok)buttons[ord.indexOf(r.a)].classList.add("right");
+        feedback(t,{ok,resp:r.o[opt],err:ok?null:"指代没理清"},{
+          hold:true,replay:r.s,rate:1,
+          show:'<span class="fb-w">'+esc(r.o[r.a])+'</span>',
+          note:'<div class="sgnote ref-evidence"><span class="sgtag">'+esc(r.tp)+
+            '</span><mark class="sgtw">目标词</mark> → <mark class="sgrf">指向内容</mark></div>'+transcript(r)
+        });
+        if(SES.setRef?.mid==="ref"){
+          const cp=S.part["L:ref:"+SES.setRef.i];
+          cp.pos=SES.pos+1;cp.res=SES.res;cp.combo=SES.combo;cp.best=SES.best;
+          cp.refSubmitted=true;save();
+        }
+      });
+      setKeys(K(...ord.map((_,i)=>String(i+1)))+" 选择 · "+K("Shift","空格")+" 重播");
+    };
+    const exitBefore=$("#sExit").onclick;
+    $("#sExit").onclick=function(e){
+      if(SES?.setRef?.mid==="ref" && S.part["L:ref:"+SES.setRef.i]?.refSubmitted) return closeSession();
+      return exitBefore.call(this,e);
+    };
+  }else if(!S.refWorkbookEdition){
     const history={sets:{},part:{},log:[],drillLog:[]};
     const scoped=l=>l.subj==="L" && l.module==="ref";
     const groups=[...new Set(rows.map(r=>r.group))].map(g=>rows.filter(r=>r.group===g));
@@ -618,10 +835,11 @@ if(CORPUS.strategy.ref?.length) {
 
 function openSceneSpelling(moduleId, setIndex) {
   const module=modOf("L",moduleId), set=module?.sets()[setIndex];
-  if(!set?.sceneWords || !set.ids.length || SES)return;
+  const words=challengeWords("L",module,set);
+  if(!words.length || SES)return;
   SES=newSes("L","challenge",`拼写挑战 · ${module.name} · Set ${setIndex+1}`);
   SES.challengeModule=moduleId;
-  SES.queue=shuffle([...set.ids]).map(id=>({kind:"drill",dk:"spchal",st:3,v:"free",id,att:1}));
+  SES.queue=shuffle(words).map(id=>({kind:"drill",dk:"spchal",st:3,v:"free",id,att:1}));
   openSession();
   advance();
 }
@@ -633,10 +851,11 @@ document.addEventListener("click",event=>{
 const previousSpellingHTML=drillHTML;
 drillHTML=function(t){
   if(t.dk!=="spchal")return previousSpellingHTML(t);
-  return `<div class="s-title">拼写挑战</div><div class="bigcard">
+  return `<div class="s-title">拼写挑战</div><p class="small">听读音，把 ${SES.queue.length} 个词逐个写出来，按 Enter 提交并继续。</p><div class="bigcard">
     <div class="schead"><b class="scpos">${SES.pos+1} / ${SES.queue.length}</b><div class="scbar"><i></i></div></div>
     <div class="scstat"><div><b data-filled></b><span>已填</span></div><div><b data-correct></b><span>拼对</span></div><div><b data-rate></b><span>正确率</span></div></div>
     <div class="row" style="justify-content:center">${mainPlay("重听本词",true)}</div>
+    ${sceneMeaningHint(item("L",t.id))}
     <label class="scbox"><input class="scin" ${IN} aria-label="拼写" lang="en" enterkeyhint="go"><span class="scslots" aria-hidden="true"></span></label>
     <div class="scans" role="status"></div><div class="scactions"><button class="btn primary" type="button" data-spelling-next>提交</button></div></div>`;
 };

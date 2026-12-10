@@ -13,7 +13,7 @@ TOPIC_UI.R.map.health=['c_member','#df798c'];
 Object.entries(CORPUS.wtmap).forEach(([name,key])=>{WTOPIC[key][0]=name;WTOPIC[key][1]=[...new Set(CORPUS.wh.filter(b=>b.category===name).map(b=>b.subtopic))];});
 SUBJ.R.set='293 核心词 · 1,276 主题词 · 同义替换消消乐 · 313 段落';
 SUBJ.W.set='300 核心词 · 160 Task 1 表达 · 887 话题词 · 142 段落题';
-ZONE.R[0][2]='293 词 · 30 组 · 认识、词义与例句选词';
+ZONE.R[0][2]='293 词 · 30 组 · 认识、词义与看中文选英文';
 ZONE.R[1][2]='8 大主题 · 1,276 条 · PDF 原序 91 组';
 ZONE.R[2][2]='同义替换 · 剑 10–21 阅读真题 · 按册闯关';
 ZONE.W[0][2]='300 核心词 + 160 Task 1 表达';
@@ -124,7 +124,7 @@ setQueue=function(s,spec){
   const queue=[], rounds=chunkEven(spec.ids,5);
   for(const [rd,ids] of rounds.entries()){
    queue.push({kind:'deck',id:'deck',ids:[...ids],st:1,att:1,i:0,kn:[],rd});
-   for(const st of [2,3])for(const id of ids)queue.push(Object.assign(T(id,'practice',st),{rd}));
+   for(const st of [2,3])for(const id of ids)queue.push(Object.assign(T(id,'practice',st,'calm'),{rd}));
   }
   return {queue,rounds:rounds.length>1?rounds.length:0};
  }
@@ -160,12 +160,19 @@ function importedQuestion(t,it){
  }
  return it.questions||t.sourceQuestion;
 }
-R2=function(t,it){const q=importedQuestion(t,it).meaning_question;t._calm=t.v==='calm'||!it.tp;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
+function restoreTopicPace(t){
+ if(SES?.setRef?.s==='R'&&SES.setRef.mid.startsWith('rt_'))t.v='calm';
+}
+R2=function(t,it){restoreTopicPace(t);const q=importedQuestion(t,it).meaning_question;t._calm=t.v==='calm'||!it.tp;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
  return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?'<span class="chip">不限时</span>':timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt))}`;};
-R8=function(t,it){const lv=exTier(t,it);t.lvc=lv;const config=importedQuestion(t,it);const q=lv<2?config.simple_example_question:config.example_question;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
- return `<div class="s-title">例句选词 · ${lv<2?"简单例句":"标准例句"}</div><div class="bigcard"><div class="sentence">${esc(q.prompt).replace('___','<span class="blank">______</span>')}</div></div>${lv===0?`<div class="opts">${t._opts.map((o,i)=>`<button class="opt c${i%4+1} en" data-i="${i}"><span class="okey">${i+1}</span><span class="ow">${esc(o.txt)}<small class="ozh">${esc(item('R',q.options.find(x=>x.text===o.txt).id).zh)}</small></span></button>`).join('')}</div>`:optHTML(t._opts.map(o=>o.txt),'en')}`;};
-R3=function(t,it){const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:q.explanation};t._o=shuffle([...t._c.o]);t._mode='zh';
- return `<div class="row"><div class="s-title">句内选义 · 选择本句中的意思</div><span class="spacer"></span>${timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div></div>${optHTML(t._o)}`;};
+R8=function(t,it){
+ const q=importedQuestion(t,it).example_question;
+ t.lvc=exTier(t,it);
+ t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
+ return `<div class="s-title">看中文，选出英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="word zhw">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;
+};
+R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:q.explanation};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
+ return `<div class="row"><div class="s-title">${t._mode==="en"?"句内同义替换 · 选出能替换原词的表达":"句内选义 · 选择本句中的意思"}</div><span class="spacer"></span>${t.v==="calm"?"":timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div></div>${optHTML(t._o,t._mode)}`;};
 // Review choices come from a vetted matching round, never random synonyms.
 R6=function(t,it){const b=CORPUS.sb.find(b=>b.items.some(x=>x.id===it.id));const round=b.rounds.find(r=>r.answer_pairs.some(p=>p[0]===it.id));t._opts=shuffle(round.answer_pairs.map(p=>({txt:item('R',p[0]).b,ok:p[0]===it.id})));
  return `<div class="s-title">同义快选 · 题干里会怎么改写？</div><div class="bigcard"><div class="word">${esc(it.a)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
@@ -184,4 +191,4 @@ const baseR5=R5;
 R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+`<p class="small muted">${p.source?esc(p.source)+' · ':''}自编定位题</p>`;};
 RENDER.R[5]=R5;
 
-document.documentElement.dataset.corpusVersion="2026-12-07-listening-practice";
+document.documentElement.dataset.corpusVersion="2026-12-10-corpus-practice";

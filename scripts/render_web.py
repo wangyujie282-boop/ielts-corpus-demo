@@ -29,7 +29,8 @@ def render(template, corpus, src, key_points=None):
     template = template.replace('<title>雅思语料训练 · v2.2 原型</title>', '<title>IELTS语料练习 · 听说读写</title>')
     block = ("\n/* Full corpus import: 2026-12-02. Original workbook IDs retained. */\n"
              + CORPUS + embedded(corpus) + ";\n" + (src / "adapter.js").read_text()
-             + "\n" + (src / "listening.js").read_text() + "\n")
+             + "\n" + (src / "listening.js").read_text() + "\n"
+             + (src / "listening_source_02599.js").read_text() + "\n")
     return template.replace(INSERT, block + INSERT)
 
 
