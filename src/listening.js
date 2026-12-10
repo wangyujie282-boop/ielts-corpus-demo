@@ -183,7 +183,7 @@ buildMods = function() {
     const extra=DATA.L.items.filter(it=>!seen.has(it.id)&&(it.challenge&&(tier==="basic"||tier==="adv")?tier==="basic":it.tiers.includes(tier))).map(it=>it.id);
     // Keep saved set indices: remove reassigned words in place, append their new set last.
     const fromOtherLevel=new Set(tier==="adv"?listening.oldGroups.basic:tier==="basic"?listening.oldGroups.adv:[]);
-    const spec=ids=>({kind:"path",path:"L4",rs:5,ids});
+    const spec=ids=>({kind:"path",path:tier==="adv"?"L4":"L4e",rs:5,ids});
     const sets=[...chunkEven(oldIds,15),...chunkEven(extra.filter(id=>!fromOtherLevel.has(id)),15),
       ...chunkEven(extra.filter(id=>fromOtherLevel.has(id)),15)].map(ids=>ids.filter(id=>item("L",id).tiers.includes(tier))).filter(ids=>ids.length).map(spec);
     if(tier==="adv") for(const ids of chunkEven(listening.challengeOrder,15)){
@@ -210,7 +210,7 @@ buildMods = function() {
   }
   for(const m of all.L.filter(m=>m.group==="scene")){
     const rows=DATA.L.scene.filter(it=>it.sk===m.id.slice(3));
-    m.sets=()=>grouped(rows,it=>it.group,idx=>({kind:"path",path:"L4",sceneWords:true,rs:5,ids:idx.map(i=>rows[i].id),short:"",sub:rows[idx[0]].scene}));
+    m.sets=()=>grouped(rows,it=>it.group,idx=>({kind:"path",path:"Lsc",sceneWords:true,rs:5,ids:idx.map(i=>rows[i].id),short:"",sub:rows[idx[0]].scene}));
   }
   for(const [key,rows] of Object.entries(CORPUS.strategy)){
     get(key).sets=()=>grouped(rows,q=>q.group,idx=>({kind:"drill",drill:key,idx:idx.filter(i=>!rows[i].scoreHold),sub:"第 "+rows[idx[0]].group+" 组"})).filter(g=>g.idx.length);
