@@ -4906,7 +4906,7 @@ function canon(x){let s=String(x==null?"":x).toLowerCase().replace(/[’‘`]/g,
  return s.replace(/\s+/g," ").trim();}
 const ieq=(a,b)=>canon(a)===canon(b);
 const writingVariants=new Map([
- ['ageing','aging'],['behaviour','behavior'],['offence','offense'],['defence','defense'],
+ ['flavour','flavor'],['ageing','aging'],['behaviour','behavior'],['offence','offense'],['defence','defense'],
  ['neighbourhood','neighborhood'],['centre','center'],['centres','centers'],['labour','labor'],['programme','program'],
  ['programmes','programs'],['colour','color'],['travelling','traveling'],['travelled','traveled'],
  ['levelling','leveling'],['levelled','leveled'],['stabilised','stabilized'],['specialised','specialized'],['specialise','specialize'],
@@ -4916,7 +4916,7 @@ const writingVariants=new Map([
 ]);
 function writingKey(value){
  return String(value??'').normalize('NFC').toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[‐‑]/g,'-')
-  .replace(/\s+/g,' ').replace(/\bhealth care\b/g,'healthcare').replace(/\bchild care\b/g,'childcare')
+  .replace(/\s+/g,' ').replace(/\bhealth care\b/g,'healthcare').replace(/\bchild care\b/g,'childcare').replace(/\bextra-curricular\b/g,'extracurricular').replace(/\bco-operat(e|ion)\b/g,'cooperat$1').replace(/\bhome-school\b/g,'homeschool')
   .replace(/[a-z]+/g,word=>writingVariants.get(word)||word);
 }
 function writingGapKey(value){
