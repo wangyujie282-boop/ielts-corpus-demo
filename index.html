@@ -1619,14 +1619,13 @@ body.xxlon{overflow:hidden}
 .sa-sen{font:500 25px/2.7 var(--font-word,inherit);color:#33495a;position:relative;z-index:1;word-break:normal}
 .sa-w{white-space:nowrap}
 .sa-w.main{font-weight:900;color:#1d4fb8;font-size:1.12em}
-.sa-w.str{font-weight:800;color:#24343c}
 .sa-w.norm{font-weight:500;color:#33495a}
 .sa-w.weak{font-weight:400;color:#a3acb5;font-size:.86em}
 .sa-p{color:#33495a}
 .sa-pause{display:inline-block;margin:0 .35em;color:#e5536a;font-weight:900;font-style:normal}
 .sa-lk{display:inline-block;width:.6em;height:.32em;margin:0 .04em;border:2px solid #e0a43a;border-top:0;border-radius:0 0 .6em .6em;vertical-align:-.05em}
 .sa-tone{display:inline-block;margin-left:.18em;font-weight:900;font-style:normal;font-size:1em}
-.sa-tone.fall{color:#2f9e7a}.sa-tone.rise{color:#e5536a}.sa-tone.level{color:#d58a1a}
+.sa-tone.fall{color:#2f9e7a}.sa-tone.rise{color:#e5536a}
 .sa-curve{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .sa-line{fill:none;stroke:#6f95e6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 .spaltrow{display:flex;justify-content:center;margin-top:10px}
@@ -4670,7 +4669,7 @@ function setQueue(s,spec){const q=[];
    if(!spec.sceneWords)add(3,null,ids.filter(id=>!hasListeningContext(item("L",id))),rd);
   }
   else if(path==="Lsc"){add(2,null,ids.filter(id=>(item("L",id).dis||[]).length),rd);add(3,"free",ids,rd);add(5,null,ids,rd);}
-  else if(path==="L4e"){add(2,null,ids.filter(id=>(item("L",id).dis||[]).length),rd);add(5,null,ids,rd);}
+  else if(path==="L4e"){add(2,null,ids.filter(id=>(item("L",id).dis||[]).length),rd);add(3,"free",ids.filter(id=>!item("L",id).holdIsolatedSpelling),rd);add(5,null,ids.filter(id=>item("L",id).holdIsolatedSpelling),rd);}
   else if(path==="Rcore"){add(2,"calm",ids,rd);add(8,null,ids.filter(id=>(item("R",id).ex||"").includes("[")),rd);}
   else if(path==="Rtopic"){add(2,"calm",ids,rd);add(3,"calm",ids.filter(id=>rHas3(item("R",id))),rd);}
   else if(path==="Rsyn")q.push(grpT(ids,7,rd));
@@ -4683,6 +4682,10 @@ function setQueue(s,spec){const q=[];
  return{queue:q,rounds:rr.length>1?rr.length:0};}
 const STEPNAME={L4:["认识","辨音","语境","听写"],Rcore:["认识","词义快选","看中文选英文"],Rtopic:["认识","词义快选","单句语境选义"],Rsyn:["认识原文 ↔ 改写","同义配对 · 4 对 4","段落定位"],Wcore:["认识","中文选词","首字母提示拼写"],Wtopic:["认识","看汉选英","搭配选词","易错词拼写"],Wcol:["认识 4 个词伙","词伙连连看","搭配排雷","单空轻填"],Wt1:["认识","连连看","同义轮换填空","句式转换"]};
 function setSteps(s,m,spec){if(spec.kind==="para")return["精准选句：6 句里选出 4 句准确、切题的","逻辑排序：4 句排成一段","范文双色高亮 · 搭配可一键加入复习"];if(spec.kind==="path"){const p=spec.path||{L:"L4",R:"Rtopic",W:"Wcore"}[s];let st=[...STEPNAME[p]];const rr=spec.rr||(spec.rs?chunkEven(spec.ids,spec.rs):[spec.ids]);
+  if(p==="L4e"&&spec.ids.some(id=>item("L",id).holdIsolatedSpelling)){
+   if(spec.ids.every(id=>item("L",id).holdIsolatedSpelling))st=st.filter(step=>step!=="单词拼写");
+   st.push("听音选义");
+  }
   if(p==="Wt1"&&!spec.ids.some(id=>item("W",id).tr))st=st.slice(0,3);
   if(p==="L4"){const nd=spec.ids.filter(id=>(item("L",id).dis||[]).length).length,ns=spec.ids.filter(id=>hasListeningContext(item("L",id))).length,N=spec.ids.length;st=st.map(x=>x==="辨音"&&nd&&nd<N?`辨音（${nd} 词）`:x==="语境"&&ns&&ns<N?`语境（${ns} 词）`:x==="听写"&&N-ns&&ns?`听写（${N-ns} 词）`:x).filter(x=>!(x==="辨音"&&!nd)&&!(x==="语境"&&!ns)&&!(x==="听写"&&ns===N));}
   if((p==="Lsc"||p==="L4e")&&!spec.ids.some(id=>item("L",id).dis?.length))st=st.filter(step=>step!=="辨音");
@@ -6149,7 +6152,7 @@ function dlgHTML(lines,fmt,cur,curHTML,fine){const conv=lines.length>1;const nam
  return `<div class="dlg mono ${fine?"fine":""}"><div class="dmh">${av(lines[0][0])}<b>${esc(lines[0][0])}</b><span class="mtag">独白</span></div><div class="mtx ${cur!=null&&curHTML!=null?"gapline fgap":""}">${lines.map((l,i)=>tx(l,i)).join(" ")}</div></div>`;}
 /* ============ 「我认识」「不确定」 on every practice screen ============ */
 function qActions(t,vt){if(!SES||!["set","session","sandbox"].includes(SES.mode))return;const body=$("#sBody .stage")||$("#sBody");if(!body||$("#sBody .qacts"))return;
- const isWord=t.kind==="practice"&&!t.grp&&t.kind!=="drill"&&SES.mode==="set"&&!!item(SES.subj,t.id);
+ const isWord=t.kind==="practice"&&!t.grp&&!t.vk&&SES.mode==="set"&&!!item(SES.subj,t.id);
  const opts=$$("#sBody .opt");const rightIdx=()=>vt._opts?vt._opts.findIndex(o=>o.ok):vt._o&&vt._c?vt._o.indexOf(vt._c.o[0]):-1;
  const blank=$("#sBody [data-blank]"),fine=$("#sBody .fbox"),gsub=$("#sBody [data-gsubmit]");
  const canUnsure=(opts.length&&rightIdx()>=0)||blank||fine||gsub;if(!canUnsure&&!isWord)return;
@@ -6164,7 +6167,7 @@ function qActions(t,vt){if(!SES||!["set","session","sandbox"].includes(SES.mode)
   const qa=$("#sBody .qacts");if(qa)qa.remove();};
  const know=()=>{if($("#fb .fb"))return;const id=t.id;SES.knowHold=SES.knowHold||{};SES.knownOK=SES.knownOK||[];
   if(!t.vk){const held=[];for(let k=SES.queue.length-1;k>SES.pos;k--){const x=SES.queue[k];if(x.kind==="practice"&&!x.grp&&x.id===id){held.unshift(x);SES.queue.splice(k,1);}}
-   SES.knowHold[id]=held;if(!SES.knownOK.includes(id))SES.knownOK.push(id);t.vk=true;const c=Object.assign(stripT(t),{vk:true});let j=SES.pos;if(t.rd!=null){for(let k=SES.pos+1;k<SES.queue.length;k++)if(SES.queue[k].rd===t.rd)j=k;}else j=Math.min(SES.queue.length-1,SES.pos+3);SES.queue.splice(j+1,0,c);sfx("flip");advance();return;}
+   SES.knowHold[id]=held;if(!SES.knownOK.includes(id))SES.knownOK.push(id);t.vk=true;t.knownSkip=true;sfx("flip");advance();return;}
   else{const held=SES.knowHold[id]||[];delete SES.knowHold[id];SES.knownOK=SES.knownOK.filter(x=>x!==id);t.vk=false;SES.queue.splice(SES.pos+1,0,...held);}
   const b=$("#sBody [data-qknow]");if(b){b.classList.toggle("on",!!t.vk);b.innerHTML=(t.vk?"✓ ":"")+"我认识"+(opts.length?" "+K("K"):"");}
   const tip=$("#sBody .qtip");if(tip)tip.remove();if(t.vk)$("#sBody .qacts").insertAdjacentHTML("beforeend",`<span class="qtip">这题答对，后面这个词的步骤就跳过；答错会照常练</span>`);progress();sfx("flip");};
@@ -7674,7 +7677,7 @@ function xxlRead(){if(location.protocol==="file:"&&S.gameCompleted)return Object
 const XXL_R_TOTAL=288;
 const _modProg_xxl=modProg;modProg=function(s,m){if(s==="R"&&m&&m.id==="rxxl"){const r=(xxlRead().R||{}).rec||{};return{n:XXL_R_TOTAL,d:Math.min(XXL_R_TOTAL,Object.keys(r).length)};}if(s==="L"&&m&&m.id==="para"){const r=(xxlRead().L||{}).rec||{},n=XPSETS.length;return{n,d:Math.min(n,Object.keys(r).length)};}return _modProg_xxl.apply(this,arguments);};
 ZONE.R[2][2]="同义替换 · 剑 10–21 阅读真题 · 按册闯关";
-STEPNAME.Lsc=["认识","辨音","单词拼写","听音选义"];STEPNAME.L4e=["认识","辨音","听音选义"];
+STEPNAME.Lsc=["认识","辨音","单词拼写","听音选义"];STEPNAME.L4e=["认识","辨音","单词拼写"];
 /* ============ 口语 v2 ============
    1. 练习界面与听力 / 阅读 / 写作统一（顶栏、进度、阶段标题、词卡、按键行）
    2. 朗读评分（浏览器本地模型）：录完自动给分数和星级，醒目展示
@@ -7909,7 +7912,7 @@ function libToolbar(subject,count,dimensions,filters,valuesFor,attribute){
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-libclr]");if(!b)return;libQ="";libF={};if(typeof spLibF!=="undefined")spLibF={};route();});
 
 /* ============ 口语 · 语句跟读标注（重音 / 弱读 / 停顿 / 连读 / 语调 + 节奏线）与示范—自己交替对比 ============
-   标注句写法：[词] 句子主重音 · +词 重读 · -词 弱读 · 不加符号 = 正常 · | 意群停顿 · 词_词 连读 · \ 降调 / 升调 > 延续（单独成一项）
+   标注句写法：[词] 句子主重音 · -词 弱读 · 不加符号 = 正常 · | 意群停顿 · 词_词 连读 · \ 降调 / 升调
    去掉符号后必须与原句一致，否则按原句显示。 */
 const SPK_ANN={
 "hometown":"My +hometown_-is_-a +small +city | -in -the +south_-of [China]. \\",
@@ -7962,24 +7965,27 @@ const SPK_ANN={
 "experience":"+Studying_-abroad -was_-a +memorable_[experience] -for -me. \\",
 "opportunity":"+Travelling_-is_-a +great_[opportunity] | -to +meet +new +people. \\",
 "depend":"+Well, > | -it [depends]_-on -the +weather. \\"};
-const SP_TONE={"\\":["fall","↘"],"/":["rise","↗"],">":["level","→"]};
-function spAnnStrip(a){return a.split(/\s+/).filter(x=>x&&x!=="|"&&!SP_TONE[x]).join(" ").replace(/_/g," ").split(" ").map(w=>w.replace(/^[+-]/,"").replace(/[\[\]]/g,"")).join(" ").replace(/\s+/g," ").trim();}
-function spAnnParse(a,plain){if(!a||spAnnStrip(a)!==plain.replace(/\s+/g," ").trim())return null;const out=[];
- a.split(/\s+/).filter(Boolean).forEach(tok=>{if(tok==="|"){out.push({t:"pause"});return;}if(SP_TONE[tok]){out.push({t:"tone",v:SP_TONE[tok]});return;}
-  tok.split("_").forEach((w,j,arr)=>{const m=w.match(/^([+-]?)(\[?)(.*?)(\]?)([.,?!;:]*)$/);const lv=m[2]?"main":m[1]==="+"?"str":m[1]==="-"?"weak":"norm";
+const SP_TONE={"\\":["fall","↘"],"/":["rise","↗"]};
+function spAnnStrip(tokens){return tokens.filter(x=>x!=="|"&&!SP_TONE[x]).join(" ").replace(/_/g," ").split(" ").map(w=>w.replace(/^[+-]/,"").replace(/[\[\]]/g,"")).join(" ").replace(/\s+/g," ").trim();}
+function spAnnParse(a,plain){if(!a)return null;
+ // Older annotations may contain a continuation marker or a + prefix on ordinary words.
+ const tokens=a.split(/\s+/).filter(tok=>tok&&tok!==">");
+ if(spAnnStrip(tokens)!==plain.replace(/\s+/g," ").trim())return null;
+ const out=[];tokens.forEach(tok=>{if(tok==="|"){out.push({t:"pause"});return;}if(SP_TONE[tok]){out.push({t:"tone",v:SP_TONE[tok]});return;}
+  tok.split("_").forEach((w,j,arr)=>{const m=w.match(/^([+-]?)(\[?)(.*?)(\]?)([.,?!;:]*)$/);const lv=m[2]?"main":m[1]==="-"?"weak":"norm";
    out.push({t:"w",w:m[3],p:m[5],lv,link:j<arr.length-1});});});return out;}
 function spAnnHTML(it){const plain=it.sen.replace(/\[\[|\]\]/g,"");const P=spAnnParse(it.ann||SPK_ANN[it.w],plain);if(!P)return null;
  const body=P.map(x=>x.t==="pause"?`<span class="sa-pause" aria-label="停顿">|</span>`:x.t==="tone"?`<span class="sa-tone ${x.v[0]}" data-tone="${x.v[0]}">${x.v[1]}</span>`:
   `<span class="sa-w ${x.lv}" data-lv="${x.lv}">${esc(x.w)}</span>${x.p?`<span class="sa-p">${esc(x.p)}</span>`:""}${x.link?`<span class="sa-lk" aria-label="连读"></span>`:" "}`).join("");
- return `<div class="sa-legend"><span><b class="sa-w main">Actually</b>句子重音</span><span><b class="sa-w str">really</b>重读</span><span><b class="sa-w weak">to</b>弱读</span><span><i class="sa-pause">|</i>停顿</span><span><i class="sa-lk"></i>连读</span><span><i class="sa-tone fall">↘</i>降调</span><span><i class="sa-tone rise">↗</i>升调</span><span><i class="sa-tone level">→</i>延续</span></div>
+ return `<div class="sa-legend"><span><b class="sa-w main">Actually</b>句子重音</span><span><b class="sa-w weak">to</b>弱读</span><span><i class="sa-pause">|</i>停顿</span><span><i class="sa-lk"></i>连读</span><span><i class="sa-tone fall">↘</i>降调</span><span><i class="sa-tone rise">↗</i>升调</span></div>
  <div class="sa-box"><div class="sa-sen">${body}</div><svg class="sa-curve" aria-hidden="true"></svg></div>`;}
-/* 节奏线：按每行的词位置画，主重音高、重读中高、正常中、弱读低；降调往下收、升调往上扬 */
+/* 节奏线：按每行的词位置画，主重音高、正常中、弱读低；降调往下收、升调往上扬 */
 function spAnnCurve(box){const sen=box.querySelector(".sa-sen"),svg=box.querySelector(".sa-curve");if(!sen||!svg)return;const B=box.getBoundingClientRect();
  const els=[...sen.querySelectorAll(".sa-w,.sa-tone")];const rows=[];let lastRow=null;els.forEach(e=>{const r=e.getBoundingClientRect();const top=Math.round(r.top-B.top);let row=e.classList.contains("sa-tone")&&lastRow?lastRow:rows.find(x=>Math.abs(x.top-top)<14);if(!row){row={top,bot:r.bottom-B.top,pts:[]};rows.push(row);}lastRow=row;
   if(!e.classList.contains("sa-tone"))row.bot=Math.max(row.bot,r.bottom-B.top);row.pts.push({x:r.left-B.left+r.width/2,l:r.left-B.left,r:r.right-B.left,e});});
- const LV={main:-.2,str:.35,norm:.6,weak:.95};const A=20;let d="";
+ const LV={main:-.2,norm:.6,weak:.95};const A=20;let d="";
  rows.forEach(row=>{const y0=row.bot+2;const P=[];row.pts.forEach((p,i)=>{if(p.e.classList.contains("sa-tone")){const t=p.e.dataset.tone,last=P[P.length-1];const ly=last?last.y:y0+A*.5;
-    P.push({x:p.l-2,y:ly});P.push({x:p.r,y:t==="fall"?y0+A*1.15:t==="rise"?y0-A*.35:ly});return;}
+    P.push({x:p.l-2,y:ly});P.push({x:p.r,y:t==="fall"?y0+A*1.15:y0-A*.35});return;}
    const y=y0+A*LV[p.e.dataset.lv||"norm"];if(p.e.dataset.lv==="main"){P.push({x:p.l+2,y:y0+A*.45});P.push({x:p.x,y});P.push({x:p.r-2,y:y0+A*.55});}else P.push({x:p.x,y});});
   if(P.length<2)return;d+=`M${P[0].x.toFixed(1)} ${P[0].y.toFixed(1)}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],mx=(a.x+b.x)/2;d+=` C${mx.toFixed(1)} ${a.y.toFixed(1)} ${mx.toFixed(1)} ${b.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;}});
  svg.setAttribute("width",B.width);svg.setAttribute("height",B.height);svg.setAttribute("viewBox",`0 0 ${B.width} ${B.height}`);svg.innerHTML=`<path d="${d}" class="sa-line"/>`;}
@@ -8810,9 +8816,17 @@ function homoCatch(it,v,msgEl){const hs=homoOf(it.w);const x=normW(v);if(!hs.inc
    }
    sv.queue[0].sceneSpelling=true;
   }
-  const pending=sv.queue.slice(sv.pos),meaning=new Set(pending.filter(t=>t.st===5).map(t=>t.id));
-  for(const t of pending)if(t.kind==="practice"&&!t.vk&&!meaning.has(t.id)&&(t.st===4||spec.path==="L4e"&&t.st===3)){
-   t.st=5;delete t.v;meaning.add(t.id);
+  const pending=sv.queue.slice(sv.pos);
+  if(spec.path==="L4e"){
+   /* 答案词第三步改为单词拼写：旧断点里的语境 / 听音选义换成拼写，同一个词只留一道 */
+   const spelled=new Set(pending.filter(t=>t.kind==="practice"&&t.st===3).map(t=>t.id));
+   sv.queue=sv.queue.slice(0,sv.pos).concat(pending.filter(t=>{
+    if(t.kind!=="practice"||t.vk||!(t.st===4||t.st===5))return true;
+    if(item("L",t.id)?.holdIsolatedSpelling){t.st=5;delete t.v;return true;}
+    if(spelled.has(t.id))return false;spelled.add(t.id);t.st=3;t.v="free";return true;}));
+  }else{
+   const meaning=new Set(pending.filter(t=>t.st===5).map(t=>t.id));
+   for(const t of pending)if(t.kind==="practice"&&!t.vk&&!meaning.has(t.id)&&t.st===4){t.st=5;delete t.v;meaning.add(t.id);}
   }
  }
  return start.apply(this,arguments);
@@ -10075,6 +10089,33 @@ renderSummary=function(){
     <div class="sctbl">${rows}</div><div class="scactions"><button class="btn primary" data-challenge-done>返回场景词汇</button></div></div></div>`;
   $("#sBody [data-challenge-done]").onclick=closeSession;KB={enter:closeSession};setKeys(`${K("Enter")} 返回`);
 };
+
+/* 每轮的练习顺序打乱：同一个词仍按原来的先后步骤，不同词的题交错出现，同一个词不连着出 */
+(function(){
+  const base=setQueue;
+  function mix(tasks){
+    const byWord=new Map();tasks.forEach(t=>{if(!byWord.has(t.id))byWord.set(t.id,[]);byWord.get(t.id).push(t);});
+    const out=[];let last=null;
+    while(out.length<tasks.length){
+      const left=[...byWord.entries()].filter(([,q])=>q.length);
+      let pool=left.filter(([id])=>id!==last);if(!pool.length)pool=left;
+      const mustPick=pool.find(([,q])=>q.length>(tasks.length-out.length)/2);
+      if(mustPick)pool=[mustPick];
+      const total=pool.reduce((a,[,q])=>a+q.length,0);let r=Math.random()*total,pick=pool[0];
+      for(const e of pool){r-=e[1].length;if(r<0){pick=e;break;}}
+      out.push(pick[1].shift());last=pick[0];
+    }
+    return out;
+  }
+  setQueue=function(s,spec){
+    const res=base.apply(this,arguments);
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path")return res;
+    const out=[];let seg=[];
+    const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
+    for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}
+    flush();res.queue=out;return res;
+  };
+})();
 
 // 02599 stays in the searchable teaching library, not in scored practice.
 {

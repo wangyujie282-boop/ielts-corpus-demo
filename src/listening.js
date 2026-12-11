@@ -990,3 +990,30 @@ renderSummary=function(){
     <div class="sctbl">${rows}</div><div class="scactions"><button class="btn primary" data-challenge-done>返回场景词汇</button></div></div></div>`;
   $("#sBody [data-challenge-done]").onclick=closeSession;KB={enter:closeSession};setKeys(`${K("Enter")} 返回`);
 };
+
+/* 每轮的练习顺序打乱：同一个词仍按原来的先后步骤，不同词的题交错出现，同一个词不连着出 */
+(function(){
+  const base=setQueue;
+  function mix(tasks){
+    const byWord=new Map();tasks.forEach(t=>{if(!byWord.has(t.id))byWord.set(t.id,[]);byWord.get(t.id).push(t);});
+    const out=[];let last=null;
+    while(out.length<tasks.length){
+      const left=[...byWord.entries()].filter(([,q])=>q.length);
+      let pool=left.filter(([id])=>id!==last);if(!pool.length)pool=left;
+      const mustPick=pool.find(([,q])=>q.length>(tasks.length-out.length)/2);
+      if(mustPick)pool=[mustPick];
+      const total=pool.reduce((a,[,q])=>a+q.length,0);let r=Math.random()*total,pick=pool[0];
+      for(const e of pool){r-=e[1].length;if(r<0){pick=e;break;}}
+      out.push(pick[1].shift());last=pick[0];
+    }
+    return out;
+  }
+  setQueue=function(s,spec){
+    const res=base.apply(this,arguments);
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path")return res;
+    const out=[];let seg=[];
+    const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
+    for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}
+    flush();res.queue=out;return res;
+  };
+})();
