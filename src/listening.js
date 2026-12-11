@@ -154,6 +154,37 @@ if (!S.previousListeningOrder) {
     .filter(mid=>progressKeys.some(key=>key.startsWith("L:"+mid+":"))).map(mid=>[mid,true]));
   save();
 }
+// Keep a learner's place when a workbook group is divided into smaller sets.
+function moveSceneCheckpoint(key,ids,part){
+  if(!Array.isArray(part.queue))return;
+  const members=new Set(ids),queue=[];
+  let pos=0;
+  part.queue.forEach((task,i)=>{
+    let next=task,passed=i<part.pos;
+    if(Array.isArray(task.ids)){
+      const keep=task.ids.filter(id=>members.has(id));
+      if(!keep.length)return;
+      const offset=task.ids.slice(0,task.i||0).filter(id=>members.has(id)).length;
+      if(i===part.pos&&offset===keep.length)passed=true;
+      next={...task,ids:keep,i:Math.min(offset,keep.length-1),kn:(task.kn||[]).filter(id=>members.has(id)),un:(task.un||[]).filter(id=>members.has(id))};
+    }else if(!members.has(task.id))return;
+    queue.push({...next});if(passed)pos++;
+  });
+  if(!queue.length)return;
+  const res=(part.res||[]).filter(r=>members.has(r.item));
+  if(pos===queue.length){
+    if(!S.sets[key]){
+      const graded=res.filter(r=>r.first&&r.kind!=="retry"),score=graded.length?Math.round(100*graded.filter(r=>r.ok).length/graded.length):100;
+      S.sets[key]={done:true,n:1,last:score,best:score,day:part.day};
+    }
+    return;
+  }
+  if(pos===0&&!queue[0].i&&!res.length)return;
+  const rounds=[...new Set(queue.map(t=>t.rd).filter(v=>v!=null))];
+  for(const t of queue)if(t.rd!=null)t.rd=rounds.length>1?rounds.indexOf(t.rd):null;
+  if(part.queue[0]?.sceneSpelling)queue[0].sceneSpelling=true;
+  S.part[key]={...part,queue,pos,res,rounds:rounds.length>1?rounds.length:0};
+}
 const previousListeningMods = buildMods;
 const originalListeningDrill=drillHTML;
 drillHTML=function(t){
@@ -208,10 +239,32 @@ buildMods = function() {
     rows.forEach((r,i) => {const k=key(r);if (!groups.has(k)) groups.set(k,[]);groups.get(k).push(i);});
     return [...groups.values()].map(spec);
   }
+  const migrateScenes=!S.sceneGroupingV2;
   for(const m of all.L.filter(m=>m.group==="scene")){
     const rows=DATA.L.scene.filter(it=>it.sk===m.id.slice(3));
-    m.sets=()=>grouped(rows,it=>it.group,idx=>({kind:"path",path:"Lsc",sceneWords:true,rs:5,ids:idx.map(i=>rows[i].id),short:"",sub:rows[idx[0]].scene}));
+    const groups=grouped(rows,it=>it.group,idx=>idx);
+    const sets=[];
+    const old=groups.map((_,i)=>{
+      const key="L:"+m.id+":"+i;
+      return {done:S.sets[key],part:S.part[key]};
+    });
+    if(migrateScenes)groups.forEach((_,i)=>{
+      const key="L:"+m.id+":"+i;
+      delete S.sets[key];delete S.part[key];
+    });
+    groups.forEach((indices,i)=>{
+      const bySubscene=grouped(indices.map(n=>rows[n]),it=>it.sub||"",ix=>ix.map(n=>rows[indices[n]].id));
+      for(const ids of chunkEven(bySubscene.flat(),15)){
+        const key="L:"+m.id+":"+sets.length;
+        sets.push({kind:"path",path:"Lsc",sceneWords:true,rs:5,ids,short:"",sub:rows[indices[0]].scene});
+        if(!migrateScenes)continue;
+        if(old[i].done)S.sets[key]={...old[i].done};
+        if(old[i].part)moveSceneCheckpoint(key,ids,old[i].part);
+      }
+    });
+    m.sets=()=>sets;
   }
+  if(migrateScenes){S.sceneGroupingV2=true;save();}
   for(const [key,rows] of Object.entries(CORPUS.strategy)){
     get(key).sets=()=>grouped(rows,q=>q.group,idx=>({kind:"drill",drill:key,idx:idx.filter(i=>!rows[i].scoreHold),sub:"第 "+rows[idx[0]].group+" 组"})).filter(g=>g.idx.length);
   }
@@ -855,7 +908,7 @@ drillHTML=function(t){
     <div class="schead"><b class="scpos">${SES.pos+1} / ${SES.queue.length}</b><div class="scbar"><i></i></div></div>
     <div class="scstat"><div><b data-filled></b><span>已填</span></div><div><b data-correct></b><span>拼对</span></div><div><b data-rate></b><span>正确率</span></div></div>
     <div class="row" style="justify-content:center">${mainPlay("重听本词",true)}</div>
-    ${sceneMeaningHint(item("L",t.id))}
+    ${sceneMeaningHint(item("L",t.id))||homoHint(item("L",t.id))}
     <label class="scbox"><input class="scin" ${IN} aria-label="拼写" lang="en" enterkeyhint="go"><span class="scslots" aria-hidden="true"></span></label>
     <div class="scans" role="status"></div><div class="scactions"><button class="btn primary" type="button" data-spelling-next>提交</button></div></div>`;
 };
@@ -911,6 +964,7 @@ bindTask.drill=function(t){
     if(checked){advance();return;}
     if(!input.value.trim()){result.textContent="请先输入拼写";input.focus();return;}
     const resp=draw(),ok=sceneSpellingMatches(word,input.value)||sceneSpellingMatches(word,resp);
+    if(!ok&&homoCatch(word,input.value,result)){input.select();return;}
     checked=true;input.readOnly=true;
     record({...t,kind:"practice"},{ok,resp,err:ok?null:"拼写错误"});
     SES.combo=ok?SES.combo+1:0;SES.best=Math.max(SES.best,SES.combo);updateCombo();
