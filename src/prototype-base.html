@@ -6691,10 +6691,11 @@ function spStopAudio(){
  if(SPAUDIO)SPAUDIO.pause();
  synth?.cancel();
 }
-function spReference(it,text,opts,feedbackWord=false){
+function spReference(it,text,opts,feedbackWord=false,sourceText=""){
  const audio=it.audio||{};
  const word=text.toLowerCase();
- const track=(word===it.w.toLowerCase()&&audio.word)||(text===it.col[0]?.[0]&&audio.phrase)||
+ const contextual=feedbackWord&&typeof CORPUS!=="undefined"&&CORPUS.speakingFeedbackContexts?.[it.id]?.[word];
+ const track=(contextual&&contextual[0]===sourceText&&contextual[1])||(word===it.w.toLowerCase()&&audio.word)||(text===it.col[0]?.[0]&&audio.phrase)||
    (text===spText(it,3)&&audio.sentence)||
    (feedbackWord&&typeof CORPUS!=="undefined"&&Object.hasOwn(CORPUS.speakingFeedbackAudio||{},word)&&CORPUS.speakingFeedbackAudio[word]);
  if(SPAUDIO)SPAUDIO.pause();
@@ -7745,7 +7746,7 @@ let spLibF={};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spdsay]");if(b){const it=spIt(b.closest("[data-spitem]")?.dataset.spitem);if(it)spReference(it,b.dataset.spdsay,{btn:b});}});
 document.addEventListener("click",e=>{
  const button=e.target.closest("[data-spsay]"),q=spCur();
- if(button&&q)spReference(spIt(q.id),button.dataset.spsay,{btn:button},true);
+ if(button&&q){const it=spIt(q.id);spReference(it,button.dataset.spsay,{btn:button},true,spText(it,q.st));}
 });
 
 /* 复述句子：先听不看时只给句子开头（第一个意群），可再要一点提示（最多露出一半），下面附整句中文 */
