@@ -1727,6 +1727,11 @@ body.xxlon{overflow:hidden}
 @keyframes spstarpop{0%{transform:scale(.2) rotate(-40deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
 .sprate-row strong{font-size:17px;font-weight:900;color:#33495a;white-space:nowrap}
 .sprate.s1 .sprate-row strong,.sprate.s2 .sprate-row strong{color:#9a5a3c}
+.sps.half{position:relative}
+.sps.half .hf{position:absolute;inset:0;clip-path:inset(0 50% 0 0);line-height:0}
+.sps.half .hf .b{fill:#ffc22e;stroke:#f2a310}
+.sprate-tip{font-size:14px;font-weight:700;color:#5d6b74;text-align:center;max-width:380px;line-height:1.5}
+.sprate-row strong[lang=en]{font-family:var(--font-display,inherit);letter-spacing:.01em}
 .sprate-fix{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:#a0947a}
 .spfixw{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 12px;background:#ffe9e0;color:#c2410c;font:700 15px var(--font-word,inherit);cursor:pointer}
 .spfixw i{font-style:normal;font-size:10px;opacity:.7}
@@ -6819,7 +6824,7 @@ let scoringSubscription;
 async function prepareSpeakingModel(){
  if(!canLoadScoring)return;
  try{
-  const client=await import("./pronunciation/client.js?v=2");
+  const client=await import("./pronunciation/client.js?v=3");
   if(!scoringSubscription)scoringSubscription=client.onModelStatus(paintModelStatus);
   client.preload();
  }catch{paintModelStatus({phase:"error",percent:0});}
@@ -6836,10 +6841,10 @@ function spScorePanel(q){
   return `<div class="sprate busy">${a.pending?'<span class="spspin"></span>':''}<b>${esc(a.message||"正在评分…")}</b>
    ${a.retry?'<button class="spbtn spscorebtn" type="button" data-spscore>重试评分</button>':''}</div>`;
  }
- const n=spStars(a.score),fresh=!a.seen;a.seen=true;const bad=(a.words||[]).filter(w=>w.flagged).map(w=>w.text.replace(/[^\p{L}'’-]/gu,"")).filter(Boolean);
- return `<div class="sprate s${n} ${fresh?"fresh":""}" role="status"><div class="sprate-row">
-  <span class="sprate-stars" aria-label="${n} 颗星，满星 5 颗">${[0,1,2,3,4].map(i=>spStar(i<n,"",`--d:${i*110}ms`)).join("")}</span>
-  <strong>${a.cheer||(a.cheer=spCheer(n))}</strong></div>
+ const n=spStars(a.score),fresh=!a.seen;a.seen=true;const bad=(a.words||[]).filter(w=>w.flagged&&w.issue!=="missing").map(w=>w.text.replace(/[^\p{L}'’-]/gu,"")).filter(Boolean);
+ return `<div class="sprate s${Math.floor(n)} ${fresh?"fresh":""}" role="status"><div class="sprate-row">
+  <span class="sprate-stars" aria-label="${n} 颗星，满星 5 颗">${[0,1,2,3,4].map(i=>{const c=spStarCls(n,i);return spStar(!!c,c==="half"?"half":"",`--d:${i*110}ms`);}).join("")}</span>
+  <strong lang="en">${a.cheer||(a.cheer=spCheer(n))}</strong></div><div class="sprate-tip">${esc(a.advice||(a.advice=spAdvice(a,n)))}</div>
   ${bad.length?`<div class="sprate-fix"><span>再读准</span>${bad.map(w=>`<button class="spfixw" type="button" data-spsay="${esc(w)}" lang="en">${esc(w)}<i>▶</i></button>`).join("")}</div>`:""}</div>`;}
 async function spScore(session,q,blob){
  const item=DATA.S.items.find(it=>it.id===q.id);
@@ -6856,7 +6861,7 @@ async function spScore(session,q,blob){
  };
  update();
  try{
-  const {assess}=await import("./pronunciation/client.js?v=2");
+  const {assess}=await import("./pronunciation/client.js?v=3");
   if(!current())return;
   const result=await assess(blob,spText(item,q.st),current,(_percent,model)=>{
    state.message=model.phase==="ready"?"正在分析发音…":modelLabel(model);
@@ -7684,21 +7689,40 @@ STEPNAME.Lsc=["认识","辨音","单词拼写","听音选义"];STEPNAME.L4e=["�
    3. 每组结尾的评分汇总
    4. 话题模块页与核心词同款（场景 + 组面板）
    5. 复习、语料库加入口语 */
-const spStars=s=>s>=80?5:s>=70?4:s>=50?3:s>=30?2:1;
-const SP_CHEERS=[
- ["迈出第一步啦！","先开口就是进步！","慢一点再读一遍试试","跟着原音再来一次","别急，多听几遍原音"],
- ["有点意思了，再来！","找到感觉了，继续！","再听一遍原音会更好","离下一颗星不远了","节奏再稳一点就更好"],
- ["读得不错，继续！","发音挺清楚的！","稳稳的，再接再厉","有模有样了！","再顺一点就更棒了"],
- ["读得真棒！","很地道的发音！","听起来很自然！","这一遍很流畅！","发音清晰，赞！","考官听了会点头的"],
- ["五星达成！","完美的一遍！","发音满分级别！","太标准了！","原音级别的发音！","这遍可以当示范了"]];
-const spCheer=n=>{const a=SP_CHEERS[n-1];return a[Math.floor(Math.random()*a.length)];};
+/* 星级：半星一档，比原来严格一点。站内示范录音的总分中位数约 81，大多落在 4.5 星 */
+const SP_BANDS=[[83,5],[79,4.5],[74,4],[69,3.5],[63,3],[56,2.5],[48,2],[38,1.5]];
+const spStars=s=>{for(const [t,n] of SP_BANDS)if(s>=t)return n;return 1;};
+/* 评语：英文短语 + 一句针对这一遍的中文反馈 */
+const SP_CHEERS={5:["Excellent!","Brilliant!","Spot on!","Perfect!","Outstanding!","Superb!","Amazing!","Fantastic!","Nailed it!","Top marks!"],
+ 4.5:["Great job!","Very good!","Well done!","Great work!","Impressive!","Lovely!","Really nice!","Great stuff!"],
+ 4:["Good!","Nice work!","Good job!","Nice!","Good effort!","Solid!","Nicely done!","Looking good!"],
+ 3.5:["Not bad!","Getting there!","Good try!","On the right track!","Nearly there!","Pretty good!"],
+ 3:["Keep going!","Almost there!","Keep it up!","You can do it!","One more go!","Step by step!"],
+ 2.5:["Nice try!","Try again!","Have another go!","Don't give up!","Keep at it!"],
+ 2:["Try again!","Keep practising!","Give it another go!","Practice makes perfect!"],
+ 1.5:["Keep practising!","Listen and try again!","Slow down and try again!","You'll get there!"],
+ 1:["Listen and try again!","Let's try again!","Take it slowly!","Every try counts!"]};
+const spPick=a=>a[Math.floor(Math.random()*a.length)];
+const spCheer=n=>spPick(SP_CHEERS[n]||SP_CHEERS[1]);
+function spAdvice(a,n){const bad=(a.words||[]).filter(w=>w.flagged),pz=(a.pauses||[]).filter(p=>p.inPhrase),slow=a.rate!=null&&a.rate<1.8;
+ if(bad.length>=3||a.wordCount&&bad.length/a.wordCount>.3)return spPick(["好几个词没读准，先听原音再跟读","标出来的词有点多，放慢一点，先听原音","先把标红的词单独读准，再读整句","跟着原音一个词一个词地对一下"]);
+ if(bad.length===1){const w=bad[0].text;return spPick([`「${w}」没读准，点下面听一听`,`注意「${w}」的发音`,`再听听「${w}」，跟着读几遍`,`就差「${w}」了，单独练一下`]);}
+ if(bad.length)return spPick([`有 ${bad.length} 个词没读准，点下面的词听一听`,`注意标出来的 ${bad.length} 个词`,`把这 ${bad.length} 个词单独练一练再读整句`]);
+ if(pz.length===1){const x=`「${pz[0].after} ${pz[0].before}」`;return spPick([`${x}中间停顿了，试着连起来读`,`${x}别断开，一口气读下来`,`${x}之间顿了一下，再读顺一点`]);}
+ if(pz.length)return spPick([`句子中间停顿了 ${pz.length} 次，试着一口气读完一个意群`,`中间断了 ${pz.length} 处，先想好整句再开口`,`停顿有点多，跟着原音的节奏再读一遍`]);
+ if(slow)return spPick(["语速偏慢，可以再自然一点","读得有点慢，试着跟上原音的速度","可以稍微读快一点，更像平时说话"]);
+ if(n>=5)return spPick(["发音清晰，节奏自然","听起来很自然","每个词都读得很清楚","节奏和原音很接近","这一遍读得很稳"]);
+ if(n>=4)return spPick(["整体清楚，可以再读得更自然一些","读得很清楚，语调还可以再起伏一点","不错，试着再贴近原音的节奏","发音挺准，再流畅一点就更好"]);
+ if(n>=3)return spPick(["基本读对了，再听原音模仿一下语调","方向对了，多听几遍原音","再慢一点、清楚一点试试","跟着原音的节奏再来一遍"]);
+ return spPick(["先听原音，跟着节奏再读一遍","放慢速度，一个词一个词读清楚","多听几遍原音再开口"]);}
 function spBest(){const s=spState();s.best=s.best||{};return s.best;}
 function spIt(id){return DATA.S.items.find(x=>x.id===id);}
 function spStepName(it,st){const p=spStepsOf(it).find(x=>x[0]===st);return p?p[1]:"";}
 function spItemScore(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).map(([s])=>spBest()[id+"|"+s]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
 const SPSTAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 2.9 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
-const spStar=(on,cls,st)=>`<i class="sps ${on?"on":""} ${cls||""}" ${st?`style="${st}"`:""}>${SPSTAR}</i>`;
-const spStarRow=(n,cls)=>`<span class="spstr ${cls||""}" aria-label="${n} 颗星">${[0,1,2,3,4].map(i=>spStar(i<n)).join("")}</span>`;
+const spStar=(on,cls,st)=>cls==="half"?`<i class="sps half" ${st?`style="${st}"`:""}>${SPSTAR}<span class="hf">${SPSTAR}</span></i>`:`<i class="sps ${on?"on":""} ${cls||""}" ${st?`style="${st}"`:""}>${SPSTAR}</i>`;
+const spStarCls=(n,i)=>i<Math.floor(n)?true:i<n?"half":false;
+const spStarRow=(n,cls)=>`<span class="spstr ${cls||""}" aria-label="${n} 颗星">${[0,1,2,3,4].map(i=>{const c=spStarCls(n,i);return spStar(!!c,c==="half"?"half":"");}).join("")}</span>`;
 function spTally(){return SP?SP.queue.reduce((t,q)=>t+(!SP_OPEN.includes(q.st)&&q.assessment&&q.assessment.score!=null?spStars(q.assessment.score):0),0):0;}
 /* ---------- 练习界面（统一外观） ---------- */
 spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q)return spFinish();
@@ -7845,7 +7869,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* ---------- 学习报告：口语（星级分布、各步骤星级、待重练、读得好的词） ---------- */
 function spRepData(){const its=DATA.S.items,sc=its.map(it=>({it,sc:spItemScore(it.id),n:spCnt(it.id)}));const scored=sc.filter(x=>x.sc!=null);
- const dist=[1,2,3,4,5].map(k=>scored.filter(x=>spStars(x.sc)===k).length),avg=scored.length?scored.reduce((a,x)=>a+spStars(x.sc),0)/scored.length:null;
+ const dist=[1,2,3,4,5].map(k=>scored.filter(x=>Math.floor(spStars(x.sc))===k).length),avg=scored.length?scored.reduce((a,x)=>a+spStars(x.sc),0)/scored.length:null;
  const steps=Object.entries({core:"核心词",gen:"必备通用词",topic:"话题词"}).map(([a,nm])=>({nm,steps:SPK_PATH[a].map(([st,sn])=>{const pool=its.filter(it=>spArea(it.tp)===a&&!spSkip(it,st));const got=pool.filter(it=>spCnt(it.id,st));const v=pool.map(it=>spBest()[it.id+"|"+st]).filter(x=>x!=null);return{sn,got:got.length,n:pool.length,av:v.length?v.reduce((s,x)=>s+spStars(x),0)/v.length:null};})}));
  const redo=scored.filter(x=>spStars(x.sc)<=3).sort((a,b)=>a.sc-b.sc),good=scored.filter(x=>spStars(x.sc)>=4).sort((a,b)=>b.sc-a.sc);
  return{its,sc,scored,dist,avg,steps,redo,good,rec:sc.filter(x=>x.n).length,tot:spRecTotal()};}
@@ -7854,7 +7878,7 @@ const SPDC=["#f2b8a6","#f6cf8a","#f2d36b","#9fd3a8","#4fae74"];
  const areas=[["一区 · 核心词",[SPK_CORE]],["二区 · 必备通用词",[SPK_GEN]],["三区 · 话题词汇",SPK_TOPICS]];
  return `<div class="pagehead"><div><h1>学习报告</h1></div>${repActs()}</div>
  <div class="grid g4"><div class="card"><div class="small muted">录过的词</div><div class="word" style="font-size:34px">${D.rec}<small class="muted" style="font-size:16px"> / ${D.its.length}</small></div><div class="small muted">完成三步 ${spWordsDone()} 词</div></div>
-  <div class="card"><div class="small muted">平均星级</div><div class="word" style="font-size:34px">${D.avg==null?"暂无":spStarRow(Math.round(D.avg),"rep")}</div><div class="small muted">${N?`${N} 个词已评分`:"录音后自动评分"}</div></div>
+  <div class="card"><div class="small muted">平均星级</div><div class="word" style="font-size:34px">${D.avg==null?"暂无":spStarRow(Math.round(D.avg*2)/2,"rep")}</div><div class="small muted">${N?`${N} 个词已评分`:"录音后自动评分"}</div></div>
   <div class="card"><div class="small muted">累计录音</div><div class="word" style="font-size:34px">${D.tot}</div><div class="small muted">完成 ${all.d} / ${all.n} 组</div></div>
   <div class="card"><div class="small muted">学习天数</div><div class="word" style="font-size:34px">${S.days.length}</div></div></div>
  <div class="grid g2" style="margin-top:16px">

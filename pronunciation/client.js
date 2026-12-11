@@ -20,7 +20,7 @@ export function onModelStatus(listener) {
 
 function scoringWorker() {
   if (worker) return worker;
-  const instance = new Worker(new URL("./worker.js?v=2", import.meta.url), {type: "module"});
+  const instance = new Worker(new URL("./worker.js?v=3", import.meta.url), {type: "module"});
   worker = instance;
   instance.onmessage = ({data}) => {
     if (instance !== worker) return;

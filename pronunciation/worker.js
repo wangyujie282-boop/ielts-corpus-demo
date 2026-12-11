@@ -58,13 +58,85 @@ self.onmessage = async ({data}) => {
     const assessor = await prepare();
     const result = await assessor.assess(samples, sentence);
     const words = result.differences.words || [];
-    finish({
-      score: result.reliable && Number.isFinite(result.score) ? result.score : null,
-      words: words.map(w => ({text: w.word, flagged: Boolean(w.mispronounced || w.missing)})),
-      message: result.reliable ? "" : "这次录音与参考文本未能可靠对齐，可回听后再试。"
-    });
+    if (!result.reliable || !Number.isFinite(result.score)) {
+      finish({score: null, words: words.map(w => ({text: w.word, flagged: Boolean(w.mispronounced || w.missing)})),
+        message: "没听出这句话的内容：读错的词或漏读较多时会这样。先听原音，再读一遍。"});
+      return;
+    }
+    finish(review(result, words, sentence));
   } catch (error) {
     console.error("OpenPronounce", error);
     finish({retry: true, message: "评分暂不可用，请检查网络或更新浏览器后重试。"});
   }
 };
+
+/* ---------- 第二道把关：逐词音素比对 + 句中停顿 ----------
+   模型自带的判词偏宽，读成别的词（cycling → circling）常常放过；句中卡顿对总分影响也很小。
+   这里在模型结果上再加两项检查，并把扣分算进最终分数。阈值用站内示范录音校准：
+   示范录音里约 1.5% 的词会被误标；把示范单词换成近音词测试，能查出约七成。 */
+const STOP = new Set("a an the to of in on at for and or but is was are were be been am i my me you your he she it its we our they their them this that these those with as by from not do does did have has had will would can could should there here so very just than then".split(" "));
+const EQ = {"ɐ":"ə","ʌ":"A","ɚ":"ə","ᵻ":"ɪ","i":"iː","u":"uː","ɑ":"A","ɑː":"A","ɒ":"A","ɔ":"O","ɔː":"O","ɜ":"ə","ɜː":"ə","ɝ":"ə","e":"eɪ","o":"O","oʊ":"O","əʊ":"O","oː":"O","ɾ":"t","r":"ɹ","ʁ":"ɹ","aː":"A","eː":"eɪ","ɛː":"ɛ","ʔ":"t","g":"ɡ","ɫ":"l","n̩":"n","l̩":"l","ɨ":"ɪ","oɪ":"ɔɪ",
+  "əl":"ə l","ɛɹ":"ɛ ɹ","ɪɹ":"ɪ ɹ","ʊɹ":"ʊ ɹ","ɑːɹ":"A ɹ","ɔːɹ":"O ɹ","oɹ":"O ɹ","aɪɚ":"aɪ ə","aʊɚ":"aʊ ə"};
+const VOWEL = new Set(["ə","A","O","ɪ","ʊ","iː","uː","æ","ɛ","eɪ","aɪ","aʊ","ɔɪ"]);
+const WEAK = new Set(["ə","ɪ","ʊ"]);
+const HALF = [["iː","ɪ"],["uː","ʊ"],["A","O"],["A","æ"],["A","ə"],["ɛ","æ"],["ɛ","ɪ"],["æ","ə"],["O","ə"],["d","t"],["z","s"],["ð","d"],["θ","t"],["n","ŋ"],["ʒ","ʃ"],["dʒ","d"],["tʃ","t"],["p","b"],["b","v"],["eɪ","ɛ"],["ʊ","ə"],["ɔɪ","O"],["ɡ","k"]].map(p => p.sort().join("|"));
+function normPhones(seq) {
+  const out = [];
+  for (const p of seq) out.push(...(EQ[p] || p).split(" "));
+  return out.filter((p, i) => !(p === "ɹ" && i > 0 && VOWEL.has(out[i - 1]) && (i + 1 === out.length || !VOWEL.has(out[i + 1]))));
+}
+const subCost = (a, b) => a === b ? 0 : WEAK.has(a) && WEAK.has(b) ? 0.25 : HALF.includes([a, b].sort().join("|")) ? 0.5 : 1;
+const gapCost = p => WEAK.has(p) ? 0.4 : ["t", "d", "h", "j", "ɹ"].includes(p) ? 0.7 : 1;
+function phoneDiff(a, b) {
+  const n = a.length, m = b.length, D = [], H = [];
+  for (let i = 0; i <= n; i++) { D.push(new Array(m + 1).fill(0)); H.push(new Array(m + 1).fill(0)); }
+  for (let i = 1; i <= n; i++) { D[i][0] = D[i - 1][0] + gapCost(a[i - 1]); H[i][0] = H[i - 1][0] + (gapCost(a[i - 1]) >= 1); }
+  for (let j = 1; j <= m; j++) { D[0][j] = D[0][j - 1] + gapCost(b[j - 1]); H[0][j] = H[0][j - 1] + (gapCost(b[j - 1]) >= 1); }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const c = [[D[i - 1][j - 1] + subCost(a[i - 1], b[j - 1]), H[i - 1][j - 1] + (subCost(a[i - 1], b[j - 1]) >= 1)],
+      [D[i - 1][j] + gapCost(a[i - 1]), H[i - 1][j] + (gapCost(a[i - 1]) >= 1)],
+      [D[i][j - 1] + gapCost(b[j - 1]), H[i][j - 1] + (gapCost(b[j - 1]) >= 1)]].sort((x, y) => x[0] - y[0])[0];
+    D[i][j] = c[0]; H[i][j] = c[1];
+  }
+  return {distance: D[n][m], hard: H[n][m]};
+}
+function wordIssue(w) {
+  if (w.missing) return "missing";
+  if (w.mispronounced) return "sound";
+  if (w.guessed) return null;
+  if (STOP.has(String(w.word).toLowerCase().replace(/[^a-z']/g, ""))) return null;
+  const e = normPhones(w.expected || []), a = normPhones(w.actual || []);
+  if (!e.length) return null;
+  const {distance, hard} = phoneDiff(e, a);
+  const peak = Math.max(0, ...(w.phones || []).map(p => p.confidence || 0));
+  if ((w.confidence || 0) >= 0.3 || (peak >= 0.6 && hard >= 1) || (distance >= 1.5 && distance / e.length >= 0.3)) return "sound";
+  return null;
+}
+const MID_PAUSE = 0.45, BOUNDARY_PAUSE = 1.2;
+function review(result, words, sentence) {
+  const raw = result.score, sub = result.scores || {};
+  const tokens = String(sentence || "").split(/\s+/).filter(t => /[\p{L}\d]/u.test(t));
+  const boundaryAfter = i => tokens.length === words.length ? /[,.;:!?—–…]["'”’)]*$/.test(tokens[i]) : false;
+  const issues = words.map(w => wordIssue(w));
+  const pauses = [];
+  for (let i = 0; i + 1 < words.length; i++) {
+    const gap = (words[i + 1].start ?? 0) - (words[i].end ?? 0);
+    const limit = boundaryAfter(i) ? BOUNDARY_PAUSE : MID_PAUSE;
+    if (gap >= limit) pauses.push({after: words[i].word, before: words[i + 1].word, seconds: Math.round(gap * 10) / 10, inPhrase: !boundaryAfter(i)});
+  }
+  let span = 0;
+  if (words.length > 1) span = (words[words.length - 1].end ?? 0) - (words[0].start ?? 0);
+  const rate = words.length >= 5 && span > 0 ? words.length / span : null;
+  const nBad = issues.filter(Boolean).length;
+  const extraWords = issues.filter((x, i) => x && !words[i].mispronounced && !words[i].missing).length;
+  let penalty = Math.min(12, 4 * extraWords) + Math.min(15, 5 * pauses.filter(p => p.inPhrase).length) + Math.min(6, 2 * pauses.filter(p => !p.inPhrase).length);
+  if (rate !== null && rate < 1.8) penalty += 3;
+  const score = Math.max(0, Math.round((raw - penalty) * 10) / 10);
+  return {
+    score, rawScore: raw,
+    sub: {accuracy: sub.accuracy ?? null, fluency: sub.fluency ?? null, prosodic: sub.prosodic ?? null},
+    words: words.map((w, i) => ({text: w.word, flagged: Boolean(issues[i]), issue: issues[i]})),
+    pauses, rate: rate === null ? null : Math.round(rate * 10) / 10, wordCount: words.length, badCount: nBad,
+    message: ""
+  };
+}
