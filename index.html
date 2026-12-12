@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=isles1212">
-<link rel="stylesheet" href="styles/home-map.css?v=isles1212">
+<link rel="stylesheet" href="styles/home-map.css?v=buildings1212">
 <link rel="stylesheet" href="styles/practice.css?v=pred13a">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=isles1212">
@@ -608,7 +608,7 @@ return {isle,isleG,total,cover,landscape,starsBg,cloud};
 const DIO=(function(){
 const P=(x,y,z)=>[+((x-y)*.866).toFixed(3),+((x+y)*.5-z).toFixed(3)];
 const pts=a=>a.map(p=>P(...p).join(",")).join(" ");
-function shade(hex,f){const n=parseInt(hex.slice(1),16),t=f<0?0:255,a=Math.abs(f),m=v=>Math.round(v+(t-v)*a);return'#'+((1<<24)+(m(n>>16)<<16)+(m(n>>8&255)<<8)+m(n&255)).toString(16).slice(1);}
+function shade(hex,f){if(hex.length===4)hex="#"+[...hex.slice(1)].map(v=>v+v).join("");const n=parseInt(hex.slice(1),16),t=f<0?0:255,a=Math.abs(f),m=v=>Math.round(v+(t-v)*a);return'#'+((1<<24)+(m(n>>16)<<16)+(m(n>>8&255)<<8)+m(n&255)).toString(16).slice(1);}
 const poly=(a,f,ex)=>`<polygon points="${pts(a)}" fill="${f}"${f!=="none"&&!ex?` stroke="${f}" stroke-width=".025" stroke-linejoin="round"`:""}${ex||""}/>`;
 const line=(a,b,c,w,o)=>{const A=P(...a),B=P(...b);return `<path d="M${A}L${B}" stroke="${c}" stroke-width="${w||.06}" stroke-linecap="round" fill="none"${o?` opacity="${o}"`:""}/>`;};
 const pline=(arr,c,w,o)=>`<path d="M${arr.map(p=>P(...p).join(",")).join("L")}" stroke="${c}" stroke-width="${w||.05}" fill="none" stroke-linecap="round" stroke-linejoin="round"${o?` opacity="${o}"`:""}/>`;
@@ -624,18 +624,65 @@ const circY=(y,xc,zc,r,c,ex)=>poly(ring(a=>[xc+r*Math.cos(a),y,zc+r*Math.sin(a)]
 const circZ=(z,xc,yc,r,c,ex)=>poly(ring(a=>[xc+r*Math.cos(a),yc+r*Math.sin(a),z]),c,ex);
 function cyl(cx,cy,z,r,h,c,o){o=o||{};const[X,Yb]=P(cx,cy,z),Yt=+(Yb-h).toFixed(3),rx=+(r*1.2247).toFixed(3),ry=+(r*.7071).toFixed(3),L=+(X-rx).toFixed(3),R=+(X+rx).toFixed(3);
  return `<path d="M${L},${Yb}A${rx} ${ry} 0 0 0 ${R},${Yb}V${Yt}H${L}Z" fill="${c}"/><path d="M${X},${Yb+ry}A${rx} ${ry} 0 0 0 ${R},${Yb}V${Yt}H${X}Z" fill="${shade(c,-.16)}"/><path d="M${L+rx*.25},${Yb+ry*.55}V${Yt+ry*.6}" stroke="#fff" stroke-width="${Math.min(.06,rx*.12)}" opacity=".35"/>${o.noTop?"":`<ellipse cx="${X}" cy="${Yt}" rx="${rx}" ry="${ry}" fill="${o.top||shade(c,.16)}"/>`}`;}
-function cone(cx,cy,z,r,h,c){const[X,Yb]=P(cx,cy,z),rx=r*1.2247,ry=r*.7071,ap=Yb-h;
- return `<path d="M${X-rx},${Yb}A${rx} ${ry} 0 0 0 ${X+rx},${Yb}L${X},${ap}Z" fill="${c}"/><path d="M${X},${Yb+ry}A${rx} ${ry} 0 0 0 ${X+rx},${Yb}L${X},${ap}Z" fill="${shade(c,-.2)}"/><path d="M${X-rx*.45},${Yb+ry*.5}L${X-rx*.05},${ap+.15}" stroke="#fff" stroke-width=".05" opacity=".3"/>`;}
-function pyr(x,y,z,w,d,h,c){const ap=[x+w/2,y+d/2,z+h];let seam="";
- for(let j=1;j<=3;j++){const t=j/4;seam+=line([x+w*t/2,y+d-d*t/2,z+h*t],[x+w-w*t/2,y+d-d*t/2,z+h*t],shade(c,.4),.05,.58);}
- seam+=line([x+w,y+d,z],ap,shade(c,.5),.05,.66);
- return poly([[x,y+d,z],[x+w,y+d,z],ap],c)+poly([[x+w,y,z],[x+w,y+d,z],ap],shade(c,-.22))+line([x,y+d,z],ap,"#fff",.04,.35)+'<g class="detail">'+seam+'</g>';}
-function gable(x,y,z,w,d,h,c,tiles){let s=poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d/2,z+h],[x,y+d/2,z+h]],c)+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d/2,z+h]],shade(c,-.25));
- if(tiles)for(let k=1;k<5;k++){const t=k/5;s+=line([x,y+d-d/2*t,z+h*t],[x+w,y+d-d/2*t,z+h*t],shade(c,-.15),.04);}
- let trim=line([x,y+d,z],[x+w,y+d,z],shade(c,-.32),.10)+line([x,y+d,z+.065],[x+w,y+d,z+.065],shade(c,.4),.055);
- if(tiles)for(let j=1;j<Math.round(w/.52);j++){
- const u=x+w*j/Math.round(w/.52);trim+=line([u,y+d,z],[u,y+d/2,z+h],shade(c,.44),.042,.53);}
- return s+line([x,y+d/2,z+h],[x+w,y+d/2,z+h],shade(c,.25),.07)+'<g class="detail">'+trim+'</g>';}
+/* Project a small front or side elevation onto a wall. Local y points down. */
+function facade(x,y,z,side,art,scale=1){
+ const [u,v]=P(x,y,z);
+ return `<g transform="matrix(.866 ${side?-.5:.5} 0 1 ${u} ${v}) scale(${scale})">${art}</g>`;
+}
+function cone(cx,cy,z,r,h,c){
+ const [X,Y]=P(cx,cy,z),a=r*1.2247,b=r*.7071;
+ const arc=t=>`M${-a*t} ${-h*(1-t)}a${a*t} ${b*t} 0 0 0 ${2*a*t} 0`;
+ let s=`<path d="${arc(1)}L0 ${-h}Z" fill="${c}"/><path d="M0 ${b}A${a} ${b} 0 0 0 ${a} 0L0 ${-h}Z" fill="${shade(c,-.23)}"/>`;
+ if(r>=.45&&h>=.86&&h<3*r){
+  s+=`<path d="${arc(1)}" fill="none" stroke="${shade(c,-.39)}" stroke-width=".14"/>
+  <path d="${arc(.96)}" fill="none" stroke="#ffdda0" stroke-width=".075"/>
+  <path d="${arc(.38)}${arc(.65)}${arc(.83)}" fill="none" stroke="${shade(c,-.32)}" stroke-width=".055"/>
+  <path d="M${-a*.5} ${b*.74}L0 ${-h}L${a*.55} ${b*.71}" fill="none" stroke="#fff2cf" opacity=".38" stroke-width=".055"/>
+  <circle cy="${-h}" r=".105" fill="#e9ad4f"/>`;
+ }
+ return `<g transform="translate(${X} ${Y})">${s}</g>`;
+}
+function pyr(x,y,z,w,d,h,c){
+ const ap=[x+w/2,y+d/2,z+h],rim=t=>[[x+w*t/2,y+d-d*t/2,z+h*t],[x+w-w*t/2,y+d-d*t/2,z+h*t],[x+w-w*t/2,y+d*t/2,z+h*t]];
+ let s=poly([...rim(0).slice(0,2),ap],c)+poly([...rim(0).slice(1),ap],shade(c,-.23));
+ for(const t of [.24,.47,.7])s+=pline(rim(t),shade(c,-.28),.085)+pline(rim(t+.023),shade(c,.4),.046);
+ return s+pline(rim(0),shade(c,-.44),.19)+pline(rim(.033),"#ffe2a6",.085)+pline([rim(0)[0],ap,rim(0)[1]],shade(c,.56),.066)+cyl(...ap,.09,.14,"#efb854");
+}
+function gable(x,y,z,w,d,h,c,tiles){
+ const ridge=y+d/2,front=y+d,right=x+w;
+ const roof=(u,t)=>[x+w*u,front-d*t/2,z+h*t];
+ const edge=[roof(1,0),roof(1,1),[right,y,z]];
+ let s=poly([roof(0,0),roof(1,0),roof(1,1),roof(0,1)],c)+poly(edge,shade(c,-.24));
+ if(tiles){
+  // Offset courses, with a single path for the joints to keep map thumbnails light.
+  const rows=Math.max(3,Math.round((h+d*.25)/.58)),cols=Math.round(w/.58);
+  let joints="";
+  for(let i=0;i<rows;i++){
+   const t=i/rows;
+   if(i)s+=line(roof(0,t),roof(1,t),shade(c,-.27),.078,.8)+line(roof(0,t+.017),roof(1,t+.017),shade(c,.45),.042,.84);
+   for(let j=i%2?.5:1;j<cols;j++)joints+=`M${P(...roof(j/cols,t))}L${P(...roof(j/cols,(i+1)/rows))}`;
+  }
+  s+=`<path d="${joints}" stroke="${shade(c,-.32)}" stroke-width=".038" opacity=".6"/>`;
+  s+=line(roof(0,0),roof(1,0),shade(c,-.5),.24)+line(roof(0,.02),roof(1,.02),"#ffebbf",.09);
+  if(h>1&&d>1.8){
+   const radius=Math.min(h*.23,d*.11);
+   s+=facade(right,ridge,z+h*.37,true,`<circle r="1.18" fill="#fff0ce" stroke="${shade(c,-.49)}" stroke-width=".21"/><circle r=".79" fill="#365872"/><path d="M-.7 0H.7M0-.7V.7" stroke="#ffdfa1" stroke-width=".21"/>`,radius);
+  }
+  s+=pline(edge,shade(c,-.46),.23)+pline(edge,"#ffebc8",.106);
+ }
+ return s+line(roof(0,1),roof(1,1),shade(c,-.18),tiles?.17:.08)+line(roof(0,1),roof(1,1),shade(c,.47),.079);
+}
+// Small cross gable with a recessed casement and overhanging bargeboards.
+function dormer(x,y,z,c){
+ return poly([[x+.64,y,z],[x+.64,y,z+.84],[x+.64,y-.92,z+.84]],"#dbb994")+
+ facade(x,y,z,false,`<path d="M-.65 0V-.85L0-1.42 .65-.85V0Z" fill="#fff0ce"/>
+ <path d="M-.41-.08V-.81Q0-1.11 .41-.81V-.08Z" fill="#345976"/>
+ <path d="M0-.9V-.1M-.38-.51H.38" stroke="#ffe7b4" stroke-width=".08"/>
+ <path d="M-.71 0H.71" stroke="${shade(c,-.35)}" stroke-width=".16"/>`)+
+ poly([[x,y,z+1.46],[x+.8,y,z+.79],[x+.8,y-.86,z+.79],[x,y-1.38,z+1.46]],shade(c,-.32))+
+ pline([[x-.79,y,z+.78],[x,y,z+1.46],[x+.8,y,z+.79]],shade(c,-.44),.26)+
+ pline([[x-.79,y,z+.78],[x,y,z+1.46],[x+.8,y,z+.79]],"#fff2cc",.105);
+}
 const shadow=(x,y,z,r,o)=>{const[X,Y]=P(x,y,z);return `<ellipse cx="${X}" cy="${Y}" rx="${(r*1.25).toFixed(2)}" ry="${(r*.72).toFixed(2)}" fill="#24343c" opacity="${o||.16}" filter="url(#dBl)"/>`;};
 const glow=(X,Y,r,c,o)=>`<circle cx="${X}" cy="${Y}" r="${r}" fill="${c}" opacity="${o||.5}" filter="url(#dBl2)"/>`;
 /* textures */
@@ -645,24 +692,70 @@ const planksX=(x,y0,y1,z0,z1,c,step,vert)=>{let s="";if(vert)for(let y=y0+step;y
 const bricksY=(y,x0,x1,z0,z1,c)=>{let s="",r=0;for(let z=z0+.32;z<z1;z+=.32,r++){s+=line([x0,y,z],[x1,y,z],c,.018);for(let x=x0+(r%2?.3:.6);x<x1;x+=.6)s+=line([x,y,z-.32],[x,y,z],c,.018);}return s;};
 const bricksX=(x,y0,y1,z0,z1,c)=>{let s="",r=0;for(let z=z0+.32;z<z1;z+=.32,r++){s+=line([x,y0,z],[x,y1,z],c,.018);for(let y=y0+(r%2?.3:.6);y<y1;y+=.6)s+=line([x,y,z-.32],[x,y,z],c,.018);}return s;};
 /* windows & doors */
-function winY(y,x0,x1,z0,z1,o){o=o||{};const f=o.frame||"#fbf7ee",g=o.glass||"#bfe3f2",xm=(x0+x1)/2,zm=(z0+z1)/2;
- let s=onY(y,x0-.08,x1+.08,z0-.08,z1+.08,f)+onY(y+.01,x0,x1,z0,z1,g)+poly([[x0,y+.012,z0+(z1-z0)*.35],[x0+(x1-x0)*.45,y+.012,z1],[x0+(x1-x0)*.7,y+.012,z1],[x0,y+.012,z0+(z1-z0)*.05]],"#fff",' opacity=".35"')+line([xm,y+.015,z0],[xm,y+.015,z1],f,.07)+line([x0,y+.015,zm],[x1,y+.015,zm],f,.07);
- s+='<g class="detail">'+line([x0,y,z1],[x1,y,z1],"#526680",.08,.5)+line([x0,y,z0],[x0,y,z1],"#526680",.065,.38)+line([x0-.12,y,z0-.2],[x1+.12,y,z0-.2],"#83664b",.06,.35)+'</g>';
- if(o.warm)s+=onY(y+.011,x0,x1,z0,z1,"#ffd98a",' opacity=".55"');
- if(o.curtain)s+=onY(y+.02,x0,x0+(x1-x0)*.22,z0+.05,z1,o.curtain)+onY(y+.02,x1-(x1-x0)*.22,x1,z0+.05,z1,o.curtain);
- s+=box(x0-.15,y,z0-.18,x1-x0+.3,.18,.1,f,{edge:false});
- if(o.flowers){s+=box(x0-.05,y+.05,z0-.5,x1-x0+.1,.3,.32,o.flowers,{edge:false});const n=Math.max(3,Math.round((x1-x0)/.35));for(let k=0;k<n;k++){const[X,Y]=P(x0+.1+k*(x1-x0-.2)/(n-1),y+.25,z0-.12);s+=`<circle cx="${X}" cy="${Y}" r=".13" fill="#5aa35f"/><circle cx="${X}" cy="${Y-.1}" r=".08" fill="${["#ff7a8a","#ffd166","#ffffff","#f78fb3"][k%4]}"/>`;}}
- return s;}
-function winX(x,y0,y1,z0,z1,o){o=o||{};const f=o.frame||"#fbf7ee",g=o.glass||"#a9d3e8",ym=(y0+y1)/2,zm=(z0+z1)/2;
- let s=onX(x,y0-.08,y1+.08,z0-.08,z1+.08,shade(f,-.08))+onX(x+.01,y0,y1,z0,z1,g)+poly([[x+.012,y0,z0+(z1-z0)*.3],[x+.012,y0+(y1-y0)*.4,z1],[x+.012,y0+(y1-y0)*.62,z1],[x+.012,y0,z0+(z1-z0)*.02]],"#fff",' opacity=".3"')+line([x+.015,ym,z0],[x+.015,ym,z1],shade(f,-.08),.07)+line([x+.015,y0,zm],[x+.015,y1,zm],shade(f,-.08),.07);
- s+='<g class="detail">'+line([x,y0,z1],[x,y1,z1],"#425770",.08,.55)+line([x,y0,z0],[x,y0,z1],"#425770",.065,.48)+'</g>';
- if(o.warm)s+=onX(x+.011,y0,y1,z0,z1,"#ffd98a",' opacity=".5"');
- if(o.curtain)s+=onX(x+.02,y0,y0+(y1-y0)*.22,z0+.05,z1,shade(o.curtain,-.1))+onX(x+.02,y1-(y1-y0)*.22,y1,z0+.05,z1,shade(o.curtain,-.1));
- s+=box(x,y0-.15,z0-.18,.18,y1-y0+.3,.1,f,{edge:false});
- if(o.flowers){s+=box(x+.05,y0-.05,z0-.5,.3,y1-y0+.1,.32,shade(o.flowers,-.1),{edge:false});const n=Math.max(3,Math.round((y1-y0)/.35));for(let k=0;k<n;k++){const[X,Y]=P(x+.25,y0+.1+k*(y1-y0-.2)/(n-1),z0-.12);s+=`<circle cx="${X}" cy="${Y}" r=".13" fill="#4f9a57"/><circle cx="${X}" cy="${Y-.1}" r=".08" fill="${["#ffd166","#ff7a8a","#ffffff"][k%3]}"/>`;}}
- return s;}
-function doorY(y,x0,x1,z0,z1,c,o){o=o||{};const k=P(x1-.18,y+.02,z0+(z1-z0)*.45);
- return onY(y,x0-.08,x1+.08,z0,z1+.1,shade(c,-.25))+onY(y+.01,x0,x1,z0,z1,c)+onY(y+.02,x0+.12,x1-.12,z0+.15,z0+(z1-z0)*.45,shade(c,-.08))+(o.glass?onY(y+.02,x0+.15,x1-.15,z0+(z1-z0)*.58,z1-.15,o.glass):onY(y+.02,x0+.12,x1-.12,z0+(z1-z0)*.55,z1-.15,shade(c,-.08)))+`<circle cx="${k[0]}" cy="${k[1]}" r=".07" fill="#e9c46a"/>`+box(x0-.15,y,z0-.1,x1-x0+.3,.35,.1,"#b9b2a3",{edge:false});}
+/* Recess the glass behind the frame. Use the same elevation for both walls. */
+function casement(side,wall,a,b,z0,z1,o={}){
+ const w=b-a,h=z1-z0,f=side?shade(o.frame||"#fff8e8",-.07):o.frame||"#fff8e8";
+ const glass=o.glass||(side?"#5897b1":"#72b9cb"),trim=o.warm?"#945b40":"#375a71";
+ const xy=(u,z)=>side?[wall,u,z]:[u,wall,z];
+ const art=`<rect x="-.09" y="-.045" width="${w+.18}" height="${h+.23}" rx=".05" fill="#5a4035" opacity=".32"/>
+ <rect width="${w}" height="${h}" fill="${o.warm?"#ffce74":glass}" stroke="${f}" stroke-width=".18"/>
+ <path d="M0 0H${w}V${h*.21}H0Z" fill="${trim}" opacity=".4"/>
+ <path d="M0 ${h*.82}L${w*.53} 0H${w*.85}L${w*.2} ${h}H0Z" fill="#fff" opacity=".32"/>
+ ${o.curtain?`<path d="M0 0H${w*.26}L${w*.13} ${h*.63}L${w*.19} ${h}H0ZM${w} 0H${w*.74}L${w*.87} ${h*.63}L${w*.81} ${h}H${w}Z" fill="${side?shade(o.curtain,-.09):o.curtain}"/>`:""}
+ <path d="M0 0H${w}V${h}H0Z" stroke="${trim}" stroke-width=".057" fill="none"/>
+ <path d="M${w/2} 0V${h}M0 ${h*.42}H${w}" stroke="${f}" stroke-width=".083"/>`;
+ let s=facade(...xy(side?b:a,z1),side,art);
+ s+=side?box(wall,a-.13,z0-.18,.21,w+.26,.12,f,{edge:false}):box(a-.13,wall,z0-.18,w+.26,.21,.12,f,{edge:false});
+ if(o.flowers){
+  s+=side?box(wall,a-.05,z0-.5,.34,w+.1,.32,o.flowers):box(a-.05,wall,z0-.5,w+.1,.34,.32,o.flowers);
+  const n=Math.max(3,Math.round(w/.32));
+  for(let k=0;k<n;k++){
+   const [x,y]=xy(a+(k+.5)*w/n,z0);
+   const [u,v]=P(x+(side?.27:0),y+(side?0:.27),z0-.12);
+   s+=`<g transform="translate(${u} ${v})"><circle r=".19" fill="#42835a"/><circle cy="-.12" r=".112" fill="${["#ff777d","#ffcc4b","#fff9df","#ff9991"][k%4]}"/></g>`;
+  }
+ }
+ return s;
+}
+const winY=(...a)=>casement(false,...a),winX=(...a)=>casement(true,...a);
+function doorY(y,x0,x1,z0,z1,c,o={}){
+ const w=x1-x0,h=z1-z0,deep=shade(c,-.36),rim=shade(c,.36);
+ return facade(x0,y,z1,false,`<rect x="-.1" y="-.11" width="${w+.2}" height="${h+.11}" fill="${deep}"/>
+ <rect width="${w}" height="${h}" fill="${c}"/>
+ <rect x=".12" y=".15" width="${w-.24}" height="${h*.4}" rx=".045" fill="${o.glass||deep}" stroke="${deep}" stroke-width=".09"/>
+ <path d="M${w/2} .14V${h*.4+.15}M.12 ${h*.24}H${w-.12}" stroke="${c}" stroke-width=".08"/>
+ <rect x=".14" y="${h*.59}" width="${w-.28}" height="${h*.33}" fill="${shade(c,-.13)}" stroke="${rim}" stroke-width=".05"/>
+ <circle cx="${w-.14}" cy="${h*.53}" r=".106" fill="#ffcf61" stroke="#965b2d" stroke-width=".037"/>`)+box(x0-.17,y,z0-.1,w+.34,.39,.12,"#c6ae91");
+}
+function arcade(x,y,z,side,glass,frame,scale=1){
+ return facade(x,y,z,side,`<path d="M-.57 0V-1.52a.57 .57 0 0 1 1.14 0V0Z" fill="${glass}" stroke="#745343" stroke-width=".21"/>
+ <path d="M-.57 0V-1.52a.57 .57 0 0 1 1.14 0V0ZM0 0V-2.09M-.57-1.5H.57M-.57-.78H.57" fill="none" stroke="${frame}" stroke-width=".11"/>
+ <path d="M-.43-1.34H-.1L-.43-.87Z" fill="#fff" opacity=".63"/>
+ <path d="M-.72 .05H.72" stroke="${frame}" stroke-width=".18"/>`,scale);
+}
+function planter(x,y,z,count,side=false,c="#be6946"){
+ const w=count*.72;
+ let s=box(x,y,z,side?.56:w,side?w:.56,.39,c)+box(x-.04,y-.04,z+.33,side?.64:w+.08,side?w+.08:.64,.105,shade(c,.33));
+ for(let j=0;j<count;j++){
+  const a=j*.72+.36;
+  s+=bush(x+(side?.28:a),y+(side?a:.28),z+.49,j%2?.83:.72,j%2?"#559853":"#3c875c",j%2?["#ffd25e","#fff5d6"]:["#ff7684","#ffe6c1"]);
+ }
+ return s;
+}
+function railing(x,y,z,length,side,c="#3b5363"){
+ const pos=(v,h)=>[x+(side?0:v),y+(side?v:0),z+h],n=Math.ceil(length/.53);
+ let s=line(pos(0,.31),pos(length,.31),c,.07);
+ for(let j=0;j<=n;j++)s+=line(pos(j*length/n,0),pos(j*length/n,.6),c,.086);
+ return s+line(pos(0,.61),pos(length,.61),c,.145)+line(pos(0,.66),pos(length,.66),"#ffd792",.055);
+}
+function lifeRing(x,y,z,side=false){
+ return facade(x,y,z,side,`<circle r=".45" fill="none" stroke="#b74d38" stroke-width=".29"/><circle r=".45" fill="none" stroke="#fff5d6" stroke-width=".22"/><circle r=".45" fill="none" stroke="#ed584e" stroke-width=".235" stroke-dasharray=".35 .357"/>`);
+}
+function skylight(x,y,z,w,c){
+ return box(x,y,z,w,1.55,.21,shade(c,-.23))+box(x+.1,y+.1,z+.21,w-.2,1.35,.23,c,{top:"#a2deea"})+
+ [0,1,2,3,4].map(j=>line([x+.1+(w-.2)*j/4,y+.1,z+.45],[x+.1+(w-.2)*j/4,y+1.45,z+.45],"#fff3de",.095)).join("");
+}
+
 /* plants */
 function pot(x,y,z,s,c){return cyl(x,y,z,.3*s,.48*s,c)+cyl(x,y,z+.42*s,.34*s,.1*s,shade(c,.08))+`<ellipse cx="${P(x,y,z+.52*s)[0]}" cy="${P(x,y,z+.52*s)[1]}" rx="${.32*s}" ry="${.17*s}" fill="#6b4a32"/>`;}
 function leaf(X,Y,len,wid,ang,c){return `<ellipse cx="${(X+Math.sin(ang*Math.PI/180)*len*.5).toFixed(2)}" cy="${(Y-Math.cos(ang*Math.PI/180)*len*.5).toFixed(2)}" rx="${wid}" ry="${len*.5}" transform="rotate(${ang} ${(X+Math.sin(ang*Math.PI/180)*len*.5).toFixed(2)} ${(Y-Math.cos(ang*Math.PI/180)*len*.5).toFixed(2)})" fill="${c}"/>`;}
@@ -711,12 +804,12 @@ function stilt(p){const W=p.wall,R=p.roof,A=p.accent,WD="#b48f6b";
   ["梯子",[[50,line([5.4,9.8,.38],[5.4,9.32,4.64],"#a8805a",.14)+line([6.2,9.8,.38],[6.2,9.32,4.64],"#a8805a",.14)+[.9,1.6,2.3,3,3.7,4.3].map(z=>line([5.4,9.8-z*.1,z],[6.2,9.8-z*.1,z],"#c79d72",.09)).join("")]]],
   ["树干",[[58,box(4.42,3.92,8.46,.4,.4,1.8,"#7a5236",{edge:false})+line([4.62,4.12,9.4],[5.6,4.6,10],"#7a5236",.12)+line([4.62,4.12,9.7],[3.8,3.6,10.3],"#7a5236",.1)]]],
   ["大树冠",[[60,canopy(4.7,4.15,11.2,2.5,"#5fae5e")]]],
-  ["屋顶花草",[[45,plant(6.6,2.6,8.24,.75,"leaf","#7aa6b5")+plant(2.8,6.3,8.24,.7,"flower","#d9774e")+plant(7.0,6.4,8.24,.6,"fern","#c9a46c")]]],
+  ["屋顶花草",[[45,plant(6.6,2.6,8.24,.75,"leaf","#7aa6b5")+plant(2.8,6.3,8.24,.7,"flower","#d9774e")+plant(7.0,6.4,8.24,.6,"fern","#c9a46c")+railing(2.15,7,8.24,5.49,false)+railing(7.64,1.94,8.24,5.06,true)]]],
   ["屋顶小凳",[[46,box(5.7,5.5,8.24,.12,.12,.6,"#c9a46c")+box(6.3,5.5,8.24,.12,.12,.6,"#c9a46c")+box(6.3,6.1,8.24,.12,.12,.6,"#c9a46c")+box(5.7,6.1,8.24,.12,.12,.6,"#c9a46c")+box(5.6,5.4,8.84,.95,.95,.12,"#e9c46a")]]],
   ["旗杆和小旗",[[25,box(8.9,.95,4.64,.16,.16,6.8,"#e8e1d2")+poly([[9.06,1.03,11.4],[9.06,1.03,10.65],[10.2,1.03,11.0]],A)+`<circle cx="${P(8.98,1.03,11.5)[0]}" cy="${P(8.98,1.03,11.5)[1]}" r=".1" fill="#e9c46a"/>`]]],
   ["彩灯串",[[62,lights(sag([8.98,1.03,11],[5.6,3.6,10.6],8,.55))+lights(sag([2.1,7.15,7.9],[7.75,7.15,7.9],10,.25))]]],
   ["屋檐灯笼",[[37,line([2.4,7.1,7.62],[2.4,7.1,7.25],"#5b4a3a",.025)+lantern(2.4,7.12,7.1)+line([7.55,2.3,7.62],[7.55,2.3,7.25],"#5b4a3a",.025)+lantern(7.57,2.3,7.1)]]],
-  ["平台盆栽",[[36,plant(1.7,8.4,4.64,1.15,"leaf",A)+plant(8.5,6.3,4.64,1.05,"snake","#7aa6b5")+plant(8.2,8.7,4.64,.95,"flower","#c9a46c")]]],
+  ["平台盆栽",[[36,plant(1.7,8.4,4.64,1.15,"leaf",A)+plant(8.5,6.3,4.64,1.05,"snake","#7aa6b5")+plant(8.2,8.7,4.64,.95,"flower","#c9a46c")+planter(2.5,8.7,4.64,3,false,"#995839")+planter(8.58,3.35,4.64,3,true,"#995839")]]],
   ["平台小物",[[38,barrel(1.4,1.6,4.64,.32,.65,"#4f86a8")+cyl(8.6,1.5,4.64,.22,.35,"#c0c7cc")+line([8.45,1.5,5.0],[8.2,1.5,5.15],"#c0c7cc",.06)]]],
   ["甲板左侧盆栽",[[55,plant(.6,9.1,.38,.95,"fern")+plant(1.45,9.45,.38,.8,"flower","#7aa6b5")+plant(.55,7.6,.38,.85,"leaf","#c9a46c")]]],
   ["甲板右侧盆栽",[[56,plant(9.25,9.2,.38,1.05,"tree","#d9774e")+plant(9.3,7.6,.38,.8,"cactus","#7aa6b5")+plant(8.5,9.5,.38,.7,"flower","#d9774e","#5fa86a")]]],
@@ -815,7 +908,7 @@ function lighthouse(p){const W=p.wall,R=p.roof,A=p.accent;
   ["守塔人小屋",[[20,shadow(3.5,6,1.2,2,.18)+box(2,4.6,1.2,3,2.8,1.8,"#f3ede0")+planksY(7.4,2,5,1.2,3,"#e2d9c6",.36)+planksX(5,4.6,7.4,1.2,3,"#d5ccb8",.36)]]],
   ["小屋屋顶",[[21,gable(1.8,4.4,3,3.4,3.2,1.3,A,true)]]],
   ["烟囱",[[22.5,box(3.8,5,3.4,.42,.42,1.15,"#a65d48")+bricksY(5.42,3.8,4.22,3.4,4.55,"#7d4434")+M(()=>{const[X,Y]=P(4,5.2,4.7);return `<circle cx="${X+.2}" cy="${Y-.4}" r=".2" fill="#fff" opacity=".7"/><circle cx="${X+.45}" cy="${Y-.85}" r=".27" fill="#fff" opacity=".55"/>`;})]]],
-  ["门窗",[[22,doorY(7.41,2.5,3.25,1.2,2.6,"#7a5236")+winY(7.42,3.75,4.6,1.85,2.65,{curtain:"#f4e1b5",warm:true})+winX(5.01,5.3,6.1,1.85,2.65,{warm:true})]]],
+  ["门窗",[[22,doorY(7.41,2.5,3.25,1.2,2.6,"#7a5236")+winY(7.42,3.75,4.6,1.85,2.65,{curtain:"#f4e1b5",warm:true})+winX(5.01,5.36,6.65,1.85,2.66,{warm:true,flowers:A})]]],
   ["花箱",[[23,box(3.7,7.45,1.4,1,.32,.3,"#8a5a3a",{edge:false})+[3.85,4.1,4.35,4.55].map((x,i)=>{const[X,Y]=P(x,7.6,1.75);return `<circle cx="${X}" cy="${Y}" r=".13" fill="#5aa35f"/><circle cx="${X}" cy="${Y-.1}" r=".08" fill="${["#ff7a8a","#ffd166","#fff","#f78fb3"][i]}"/>`;}).join("")]]],
   ["木栅栏",[[40,M(()=>{let s="";for(let x=1.4;x<=5.2;x+=.5)s+=box(x,8.65,1.2,.11,.11,.8,"#e8d3ad");return s+line([1.4,8.7,1.78],[5.3,8.7,1.78],"#e8d3ad",.06)+line([1.4,8.7,1.45],[5.3,8.7,1.45],"#e8d3ad",.06);})]]],
   ["晾衣绳",[[19,line([1.5,4.2,1.2],[1.5,4.2,2.6],"#8a6242",.05)+line([1.5,1.6,1.2],[1.5,1.6,2.6],"#8a6242",.05)+pline(sag([1.5,4.2,2.55],[1.5,1.6,2.55],6,.15),"#ddd",.02)+onX(1.5,3.4,3.9,1.85,2.45,"#5bb8d9")+onX(1.5,2.5,3.0,1.9,2.47,"#ffd166")]]],
@@ -836,10 +929,10 @@ function cafe(p){const W=p.wall,R=p.roof,A=p.accent;
   ["店门",[[11.2,doorY(6.62,5,6.2,.45,2.95,shade(A,-.15),{glass:"#ffe6b3"})]]],
   ["侧面橱窗",[[11.4,winX(8.03,2,5.6,1.35,2.95,{warm:true})]]],
   ["二楼墙体",[[12,box(1,1,3.45,7,5.6,2.5,shade(W,.12))+planksY(6.6,1,8,3.45,5.95,shade(W,-.03),.5)]]],
-  ["二楼窗户",[[13,[1.8,3.9,6].map(x=>winY(6.62,x,x+1.1,4.2,5.4,{curtain:"#fff"})).join("")+winX(8.03,2.4,3.5,4.2,5.4,{curtain:"#ffffff"})+winX(8.03,4.4,5.5,4.2,5.4,{curtain:"#ffffff"})]]],
+  ["二楼窗户",[[13,[1.8,3.9,6].map(x=>winY(6.62,x,x+1.1,4.2,5.4,{curtain:"#fff"})).join("")+winX(8.03,2.4,3.5,4.2,5.4,{curtain:"#ffffff"})+winX(8.03,4.4,5.5,4.2,5.4,{curtain:"#ffffff"})+box(8,2.03,3.74,.61,3.79,.18,R)+railing(8.61,2.03,3.92,3.79,true)+plant(8.29,2.33,3.92,.71,"flower",A)]]],
   ["窗台花箱",[[13.5,[1.8,3.9,6].map(x=>box(x-.05,6.62,3.75,1.2,.35,.3,"#8a5a3a",{edge:false})+M(()=>{let s="";for(let k=0;k<4;k++){const[X,Y]=P(x+.12+k*.3,6.82,4.08);s+=`<circle cx="${X}" cy="${Y}" r=".14" fill="#5aa35f"/><circle cx="${X}" cy="${Y-.1}" r=".09" fill="${["#ef6f6c","#ffd166","#fff","#f78fb3"][k]}"/>`;}return s;})).join("")]]],
   ["屋顶",[[14,box(.8,.8,5.95,7.4,6,.18,shade(R,.2),{edge:false})+gable(.7,.7,6.1,7.6,6.2,2,R,true)]]],
-  ["老虎窗",[[14.5,box(3.6,5.6,6.3,1.3,.9,1,shade(W,.15))+winY(6.51,3.8,4.7,6.4,7.1,{})+gable(3.5,5.5,7.3,1.5,1.1,.6,R)]]],
+  ["老虎窗",[[14.5,dormer(4.42,6.43,6.41,R)]]],
   ["烟囱",[[15,box(5.8,2,6.6,.6,.6,1.7,"#a65d48")+bricksY(2.6,5.8,6.4,6.6,8.3,"#7d4434")+box(5.72,1.92,8.3,.76,.76,.15,"#8a4a38")]]],
   ["条纹遮阳篷",[[16,M(()=>{let s="";for(let i=0;i<8;i++){const x0=1.2+i*.85,x1=x0+.85;s+=poly([[x0,6.62,3.3],[x1,6.62,3.3],[x1,7.95,2.7],[x0,7.95,2.7]],i%2?"#fff":A)+poly([[x0,7.95,2.7],[x1,7.95,2.7],[(x0+x1)/2,7.95,2.45]],i%2?"#f3ede0":shade(A,-.1));}return s;})]]],
   ["招牌",[[17,box(8,4.1,2.85,.6,.12,1,"#4a3a2c")+onY(4.23,8.07,8.53,2.95,3.75,"#f4e3b5")+M(()=>{const[X,Y]=P(8.3,4.24,3.35);return `<path d="M${X-.12} ${Y+.12}h.24l.04-.3h-.32z" fill="#7a5236"/><path d="M${X-.05} ${Y-.22}q.05-.1 0-.2M${X+.06} ${Y-.22}q.05-.1 0-.2" stroke="#7a5236" stroke-width=".03" fill="none"/>`;})+line([8.3,4.1,3.85],[8.3,4.1,4.2],"#4a3a2c",.04)]]],
@@ -873,7 +966,7 @@ function svg(key,v,n,fresh,cls,ghost){const d=get(key,v||0);n=Math.max(0,Math.mi
  return `<svg class="dio ${cls||""}" viewBox="-11.5 -15 23 25" aria-hidden="true">${DEFS}${d.base}${draw.map(x=>x[2]).join("")}</svg>`;}
 function labels(key,from,to){return get(key,0).parts.slice(from,to).map(p=>p[0]);}
 function add(key,fn,name){DESIGNS[key]=fn;NAME[key]=name;PALS[key]=[{}];}
-return{svg,total,labels,NAME,add,K:{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,pot,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,chair,shade}};
+return{svg,total,labels,NAME,add,K:{facade,dormer,arcade,planter,railing,lifeRing,skylight,P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,pot,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,chair,shade}};
 })();
 
 /* ============ AUDIO ============ */
@@ -3193,7 +3286,7 @@ Object.assign(ERR2ST,{"连读弱读没听出":"ctx","弱读虚词没听出":"ctx
 ZONE.L[2]=["三区","语句精听实战","按场景 · 写出答案所在的意群 · 剑雅 / 机经 · 每组 8–10 句"];
 
 /* ============ 15 scene dioramas for the vocabulary city (same kit and style as the other modules) ============ */
-(function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lights,bunting,sag,bike,shade}=DIO.K;
+(function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lights,bunting,sag,bike,shade,dormer,arcade,planter,railing,lifeRing,skylight}=DIO.K;
 const M=f=>f();const scr=(x,y,z)=>P(x,y,z);
 /* ---- shared bases & props ---- */
 function grass(top,side){top=top||"#a9d68f";return box(0,0,0,10,10,.45,side||"#9c7b56",{top})+M(()=>{let s="";for(let i=0;i<22;i++){const x=.5+((i*37)%91)/10,y=.5+((i*53)%91)/10;const[X,Y]=P(x,y,.46);s+=`<path d="M${X-.08} ${Y}l.05-.2M${X+.05} ${Y}l.03-.16" stroke="${shade(top,-.18)}" stroke-width=".045" stroke-linecap="round"/>`;}return s;})+box(-.1,9.55,0,10.2,.45,.5,shade(side||"#9c7b56",-.05),{top:shade(top,-.06)})+box(9.55,-.1,0,.45,9.65,.5,shade(side||"#9c7b56",-.15),{top:shade(top,-.1)});}
@@ -3212,11 +3305,11 @@ const D={};
 /* 1 租房 · two homes, TO LET board, garden, moving boxes */
 D.rent=()=>({base:grass()+stones([[3.2,6.2],[3.4,7.2],[3.6,8.2],[3.8,9.1]]),parts:[
  ["小屋墙体",[[10,shadow(3.4,3.2,.45,3,.2)+box(1,1,.45,4.6,4.2,3,"#fbe3c8")+planksX(5.6,1,5.2,.45,3.45,"#efd0ae",.42)]]],
- ["红瓦屋顶",[[11,gable(.7,.7,3.45,5.2,4.8,2.1,"#e07a5f",true)]]],
+ ["红瓦屋顶",[[11,gable(.7,.7,3.45,5.2,4.8,2.1,"#e07a5f",true)+dormer(2.56,4.93,3.96,"#cb604b")]]],
  ["蓝色前门",[[12,doorY(5.21,2.6,3.7,.45,2.75,"#5b8fd6",{glass:"#d8f1f7"})]]],
- ["窗户和花箱",[[13,winY(5.22,4,5.1,1.5,2.7,{curtain:"#fff",flowers:"#e07a5f"})+winX(5.61,1.7,3,1.5,2.7,{curtain:"#fff"})+winX(5.61,3.7,4.8,1.5,2.7,{curtain:"#fff"})]]],
+ ["窗户和花箱",[[13,winY(5.22,4,5.1,1.5,2.7,{curtain:"#fff",flowers:"#e07a5f"})+winX(5.61,1.7,3,1.5,2.7,{curtain:"#fff"})+winX(5.61,3.7,4.8,1.5,2.7,{curtain:"#fff"})+winY(5.22,1.31,2.24,1.5,2.7,{flowers:"#cf7051"})]]],
  ["烟囱",[[14,box(4.1,1.4,4.2,.55,.55,1.7,"#a65d48")+bricksY(1.95,4.1,4.65,4.2,5.9,"#7d4434")+box(4.02,1.32,5.9,.71,.71,.14,"#8a4a38")+smoke(4.4,1.7,6.2)]]],
- ["公寓楼",[[20,shadow(7.8,4.6,.45,2.4,.18)+box(6.5,2.6,.45,2.9,3.4,4,"#e4eef8")+box(6.35,2.45,4.45,3.2,3.7,.2,"#5b8fd6")]]],
+ ["公寓楼",[[20,shadow(7.8,4.6,.45,2.4,.18)+box(6.5,2.6,.45,2.9,3.4,4,"#e4eef8")+box(6.35,2.45,4.45,3.2,3.7,.2,"#5b8fd6")+railing(6.48,6,4.69,2.97,false)+railing(9.45,2.62,4.69,3.38,true)+planter(7.55,3.07,4.69,2)]]],
  ["公寓窗户",[[21,[1.1,2.6].map(z=>winY(6.01,6.9,7.9,z,z+.9,{warm:z<2})+winX(9.41,3,4.1,z,z+.9,{})+winX(9.41,4.6,5.6,z,z+.9,{warm:true})).join("")+doorY(6.01,8.2,9,.45,2,"#7a8fb0",{glass:"#d8f1f7"})]]],
  ["阳台和晾衣",[[22,box(9.41,3,2.7,.6,2.6,.12,"#c9ced3")+rail([[10,3],[10,5.6]],3.25,"#fff")+M(()=>{const[a,b]=P(9.9,3.3,3.1),[c,d]=P(9.9,5.3,3.1);return `<path d="M${a} ${b}Q${(a+c)/2} ${(b+d)/2+.2} ${c} ${d}" stroke="#888" stroke-width=".02" fill="none"/><rect x="${a+.3}" y="${b+.1}" width=".28" height=".35" fill="#ff8fa3"/><rect x="${a+.75}" y="${b+.35}" width=".3" height=".3" fill="#8fd3ff"/>`;})]]],
  ["招租牌",[[30,line([1.4,8.4,.45],[1.4,8.4,2.4],"#8a6242",.09)+signY(8.45,.7,2.4,1.6,2.3,"#e0554f","TO LET")]]],
@@ -3229,10 +3322,10 @@ D.rent=()=>({base:grass()+stones([[3.2,6.2],[3.4,7.2],[3.6,8.2],[3.8,9.1]]),part
 /* 2 旅游 · travel agency, bus stop, balloon */
 D.travel=()=>({base:paving("#e8e1d2"),parts:[
  ["旅行社墙体",[[10,shadow(3.8,3.4,.45,3.6,.2)+box(1,1.2,.45,5.6,4.4,3.3,"#7fc6c0")]]],
- ["屋顶露台",[[11,box(.85,1.05,3.75,5.9,4.7,.25,"#e9f7f5")+rail([[.95,5.7],[6.7,5.7],[6.7,1.15]],4.5,"#fff")+cone(2.2,2.6,4,1,.6,"#ffd166")+line([2.2,2.6,4],[2.2,2.6,5.2],"#999",.05)]]],
+ ["屋顶露台",[[11,box(.85,1.05,3.75,5.9,4.7,.25,"#e9f7f5")+rail([[.95,5.7],[6.7,5.7],[6.7,1.15]],4.5,"#fff")+cone(2.2,2.6,4,1,.6,"#ffd166")+line([2.2,2.6,4],[2.2,2.6,5.2],"#999",.05)+planter(1.5,4.92,4,4)+railing(6.54,1.31,4,4.22,true)]]],
  ["大橱窗",[[12,winY(5.61,1.5,3.9,1.2,2.9,{warm:true})+M(()=>{const[X,Y]=P(2.7,5.62,1.6);return `<circle cx="${X-.4}" cy="${Y-.2}" r=".22" fill="#4a90c2"/><path d="M${X-.55} ${Y-.25}q.15-.12.3 0" stroke="#7cc47a" stroke-width=".08" fill="none"/><rect x="${X+.1}" y="${Y-.35}" width=".45" height=".32" fill="#fff" stroke="#ef8a5c" stroke-width=".03"/>`;})]]],
  ["玻璃店门",[[13,doorY(5.61,4.4,5.6,.45,2.9,"#2f8f7a",{glass:"#d8f1f7"})]]],
- ["侧窗",[[14,winX(6.61,1.8,3.3,1.4,2.9,{})+winX(6.61,4,5.2,1.4,2.9,{warm:true})]]],
+ ["侧窗",[[14,winX(6.61,1.8,3.3,1.4,2.9,{})+winX(6.61,4,5.2,1.4,2.9,{warm:true})+planter(6.75,1.61,.45,5,true)+tree(8.66,1.44,.45,1.13,"#60b082")]]],
  ["条纹遮阳篷",[[15,awning(1.2,6.4,5.61,3.35,2.75,1,"#2f8f7a","#ffffff")]]],
  ["地球招牌",[[16,M(()=>{const[X,Y]=P(5,3.5,5.4);return line([5,3.5,4],[5,3.5,4.8],"#666",.06)+`<circle cx="${X}" cy="${Y}" r=".62" fill="#5ab0e0" stroke="#fff" stroke-width=".08"/><g class="dturn"><ellipse cx="${X}" cy="${Y}" rx=".3" ry=".62" fill="none" stroke="#fff" stroke-width=".05"/></g><path d="M${X-.62} ${Y}h1.24" stroke="#fff" stroke-width=".05"/><path d="M${X-.35} ${Y-.3}q.2.1.35-.05q.1.25.3.1" stroke="#7cc47a" stroke-width=".14" fill="none"/>`;})]]],
  ["公交站",[[30,shadow(8.3,7.4,.45,1.2,.14)+box(7.1,6.6,.45,.1,.1,2.4,"#4a5a6a")+box(9.3,6.6,.45,.1,.1,2.4,"#4a5a6a")+box(6.9,6.3,2.85,2.7,1.3,.15,"#2f8f7a")+onX(9.41,6.6,7.6,.9,2.3,"#bfe3f2",' opacity=".65"')+bench(7.4,6.6,.45,1.6,"#e9c46a").replace(/x/g,"x")]]],
@@ -3247,13 +3340,13 @@ D.member=()=>({base:paving("#e6e9ea","#bcc3c6"),parts:[
  ["玻璃幕墙",[[11,onY(4.81,1.3,6.9,.7,3.2,"#a9d3e8")+M(()=>{let s="";for(let x=1.3;x<=6.9;x+=.8)s+=line([x,4.82,.7],[x,4.82,3.2],"#fff",.05);return s+line([1.3,4.82,1.95],[6.9,4.82,1.95],"#fff",.05)+poly([[1.6,4.83,1],[2.6,4.83,3.1],[3.1,4.83,3.1],[2.1,4.83,1]],"#fff",' opacity=".35"');})]]],
  ["玻璃门",[[12,onY(4.83,3.7,4.9,.45,1.9,"#5b8fd6")+line([4.3,4.84,.45],[4.3,4.84,1.9],"#fff",.05)]]],
  ["侧窗",[[13,winX(7.21,1.3,2.5,1.6,2.9,{})+winX(7.21,3.1,4.3,1.6,2.9,{})]]],
- ["橙色屋檐",[[14,box(.8,.7,3.75,6.6,4.3,.32,"#ff8a5b")+box(.8,.7,4.07,6.6,4.3,.12,"#ffb08a")]]],
+ ["橙色屋檐",[[14,box(.8,.7,3.75,6.6,4.3,.32,"#ff8a5b")+box(.8,.7,4.07,6.6,4.3,.12,"#ffb08a")+skylight(2,1.33,4.19,4.2,"#52859a")]]],
  ["哑铃招牌",[[15,M(()=>{const[X,Y]=P(4,4.9,4.9);return `<rect x="${X-1.1}" y="${Y-.45}" width="2.2" height=".8" rx=".4" fill="#ff8a5b" stroke="#fff" stroke-width=".06"/><path d="M${X-.55} ${Y-.05}h1.1M${X-.55} ${Y-.3}v.5M${X+.55} ${Y-.3}v.5M${X-.72} ${Y-.18}v.26M${X+.72} ${Y-.18}v.26" stroke="#fff" stroke-width=".1" stroke-linecap="round"/>`;})+line([4,4.9,4.2],[4,4.9,4.5],"#888",.05)]]],
  ["室外泳池",[[20,box(.8,5.6,.2,6.2,3.6,.27,"#e9eef0",{top:"#f2f6f7"})+onZ(.48,1.15,6.65,5.95,8.85,"#5ec3e6")+onZ(.481,1.15,6.65,5.95,6.25,"#4aa9cf")+M(()=>{let s="";[[2,7],[3.6,7.9],[5.2,6.8],[2.8,8.4],[5.8,8.2]].forEach(([x,y],i)=>{const[X,Y]=P(x,y,.49);s+=`<path class="dwave" style="animation-delay:${i*.4}s" d="M${X-.3} ${Y}q.15-.1.3 0t.3 0" stroke="#fff" stroke-width=".05" fill="none"/>`;});return s;})+line([1.15,7.4,.49],[6.65,7.4,.49],"#fff",.03,.6)]]],
  ["泳池梯",[[21,line([6.4,6.2,.48],[6.4,6.2,1.2],"#c9ced3",.06)+line([6.4,6.7,.48],[6.4,6.7,1.2],"#c9ced3",.06)]]],
  ["救生圈",[[22,circY(9.25,1.3,1.4,.4,"none",' stroke="#fff" stroke-width=".18"')+circY(9.26,1.3,1.4,.4,"none",' stroke="#ef6f6c" stroke-width=".18" stroke-dasharray=".32 .32"')+box(.9,9.2,.45,.1,.1,1.6,"#999",{edge:false})]]],
  ["遮阳伞和躺椅",[[30,line([8.2,6.6,.45],[8.2,6.6,2.6],"#555",.06)+cone(8.2,6.6,2.2,1.25,.7,"#ff8a5b")+box(7.5,7.4,.45,1.6,.6,.3,"#fff")+poly([[7.5,7.4,.75],[7.5,8,.75],[7.2,8,1.25],[7.2,7.4,1.25]],"#f2f2f2")]]],
- ["盆栽",[[31,plant(.5,4.9,.45,.8,"fern","#c9a46c")+plant(7.6,4.9,.45,.8,"snake","#7aa6b5")]]],
+ ["盆栽",[[31,plant(.5,4.9,.45,.8,"fern","#c9a46c")+plant(7.6,4.9,.45,.8,"snake","#7aa6b5")+planter(7.53,1.17,.45,4,true)]]],
  ["彩旗",[[40,flag(9.3,1.2,.45,3.6,"#ff8a5b","#fff")+flag(9.3,3.2,.45,3.6,"#5b8fd6")]]],
  ["自行车",[[41,bike(7.6,9.5,.45,"#2f8f7a")]]]]});
 /* 4 汽车 · car rental garage, forecourt, barrier */
@@ -3269,27 +3362,27 @@ D.car=()=>({base:paving("#d9d6cf","#b3ada2")+M(()=>{let s="";[5.9,7.9].forEach(y
  ["加油机",[[31,box(2.6,6.4,.45,.7,.5,1.5,"#e0554f")+onY(6.91,2.7,3.2,1.2,1.7,"#2f3640")+line([3.3,6.6,1.6],[3.6,6.8,1],"#2f3640",.06)]]],
  ["轮胎堆",[[32,cyl(4.4,7.2,.45,.4,.3,"#2f3640")+cyl(4.4,7.2,.75,.4,.3,"#3a414a")+cyl(4.4,7.2,1.05,.4,.3,"#2f3640")]]],
  ["路灯",[[33,lamp(9.3,1.3)]]],
- ["灌木",[[5,bush(.6,1.5,.45,.6)+bush(6.6,1.2,.45,.7,"#5fae6e",["#ffd166"])]]]]});
+ ["灌木",[[5,bush(.6,1.5,.45,.6)+bush(6.6,1.2,.45,.7,"#5fae6e",["#ffd166"])+tree(7.65,1.48,.45,1.04,"#559f71")+planter(8.89,2.05,.45,4,true)]]]]});
 /* 5 银行 · classical bank with columns, pediment, clock, ATM, flag */
 D.bank=()=>({base:paving("#ebe5d6","#c8bfaa"),parts:[
  ["台阶",[[10,box(1,5.6,.45,6.8,1.6,.2,"#e2dccb")+box(1,5.6,.65,6.8,1.1,.2,"#ebe5d6")+box(1,5.6,.85,6.8,.6,.2,"#f2eddf")]]],
  ["主体墙",[[11,shadow(4.4,3.4,.45,3.6,.2)+box(1.2,1.2,.45,6.4,4.4,3.8,"#fbf6ea")+bricksX(7.6,1.2,5.6,.45,4.25,"#efe6cf")]]],
  ["大门",[[12,doorY(5.61,3.7,5.1,1.05,3.2,"#7a5a3a",{glass:"#ffe6b3"})]]],
- ["立柱",[[13,[1.6,2.7,5.9,7].map(x=>shadow(x,6,1.05,.3,.12)+cyl(x,6,1.05,.22,3.2,"#f3ead6")+box(x-.32,5.68,4.25,.64,.64,.12,"#e8dcc0")).join("")]]],
+ ["立柱",[[13,[1.6,2.7,5.9,7].map(x=>shadow(x,6,1.05,.3,.12)+cyl(x,6,1.05,.22,3.2,"#f3ead6")+box(x-.32,5.68,4.25,.64,.64,.12,"#e8dcc0")).join("")+[1.6,2.7,5.9,7].map(x=>cyl(x,6,1.06,.32,.2,"#c2a06c")+cyl(x,6,4,.33,.2,"#d5b375")).join("")]]],
  ["檐口",[[14,box(1,1,4.25,6.8,5.4,.38,"#e8dcc0")+box(.9,.9,4.63,7,5.6,.12,"#f6efde")]]],
- ["三角山墙",[[15,poly([[7.9,.9,4.75],[7.9,6.5,4.75],[4.4,6.5,6.3],[4.4,.9,6.3]],"#d4bf92")+poly([[.9,6.5,4.75],[7.9,6.5,4.75],[4.4,6.5,6.3]],"#f3ead6")+line([1.5,6.51,4.85],[7.3,6.51,4.85],"#e0d0aa",.06)]]],
+ ["三角山墙",[[15,poly([[7.9,.9,4.75],[7.9,6.5,4.75],[4.4,6.5,6.3],[4.4,.9,6.3]],"#d4bf92")+poly([[.9,6.5,4.75],[7.9,6.5,4.75],[4.4,6.5,6.3]],"#f3ead6")+line([1.5,6.51,4.85],[7.3,6.51,4.85],"#e0d0aa",.06)+pline([[.9,6.51,4.76],[4.4,6.51,6.31],[7.9,6.51,4.76]],"#a87945",.18)+[1.3,2.42,3.54,4.66,5.78].map(y=>line([4.4,y,6.31],[7.9,y,4.76],"#b69660",.075)).join("")]]],
  ["大钟",[[16,M(()=>{const[X,Y]=P(4.4,6.52,5.3);return `<g transform="translate(${X} ${Y}) skewY(30) translate(0 ${(-X*Math.tan(Math.PI/6)).toFixed(3)})"><circle r=".42" fill="#fff" stroke="#c9a46c" stroke-width=".07"/><path d="M0 0V-.28M0 0L.2 .08" stroke="#3a3a3a" stroke-width=".05"/><g class="dclock"><path d="M0 0L-.02 .3" stroke="#e0554f" stroke-width=".03"/></g></g>`;})]]],
  ["侧窗",[[17,winX(7.61,1.8,3,1.9,3.5,{})+winX(7.61,3.8,5,1.9,3.5,{})]]],
  ["旗杆",[[30,flag(8.8,1.6,.45,5,"#4a7fc1","#fff")]]],
  ["ATM 机",[[31,box(8.6,4.2,.45,.7,1,1.7,"#9aa3ad")+onX(9.31,4.35,5.05,1.2,1.8,"#2f5d9a")+onX(9.32,4.45,4.95,1.3,1.7,"#8fd3ff")+box(9.31,4.4,.95,.15,.6,.12,"#3a414a")]]],
- ["盆栽",[[32,plant(.6,7.6,.45,.9,"tree","#c9a46c")+plant(7.9,7.6,.45,.9,"tree","#c9a46c")]]],
+ ["盆栽",[[32,plant(.6,7.6,.45,.9,"tree","#c9a46c")+plant(7.9,7.6,.45,.9,"tree","#c9a46c")+planter(.87,8.15,.45,3)+planter(5.79,8.15,.45,3)]]],
  ["路灯",[[33,lamp(9.2,8.8)]]]]});
 /* 6 课程讲授 · brick lecture hall, golden dome, noticeboard */
 D.course=()=>({base:grass("#a3d48f")+stones([[4,7],[4.2,8],[4.4,9]]),parts:[
  ["教学楼墙体",[[10,shadow(4,3.3,.45,3.8,.2)+box(.9,1.2,.45,6.2,4.2,3.5,"#d9876a")+bricksY(5.4,.9,7.1,.45,3.95,"#c4705a")+bricksX(7.1,1.2,5.4,.45,3.95,"#b86650")]]],
  ["白色长窗",[[11,[1.3,2.5,5,6.1].map(x=>winY(5.41,x,x+.75,1.3,3.3,{})).join("")+winX(7.11,1.7,2.7,1.3,3.3,{})+winX(7.11,3.6,4.6,1.3,3.3,{})]]],
  ["拱门",[[12,doorY(5.41,3.4,4.6,.45,2.8,"#3f6aa0",{glass:"#d8f1f7"})+M(()=>{const[X,Y]=P(4,5.42,2.95);return `<path d="M${X-.6} ${Y+.35}a.6 .6 0 0 1 1.2 -.7" stroke="#fff" stroke-width=".12" fill="none"/>`;})]]],
- ["白色檐口",[[13,box(.75,1.05,3.95,6.5,4.5,.3,"#f6efe4")]]],
+ ["白色檐口",[[13,box(.75,1.05,3.95,6.5,4.5,.3,"#f6efe4")+pline([[.75,5.55,3.92],[7.25,5.55,3.92],[7.25,1.05,3.92]],"#985e3e",.18)+planter(7.3,1.66,.45,4,true)]]],
  ["鼓座",[[14,cyl(4,3.3,4.25,1.6,1,"#f3ead6")+M(()=>{let s="";[-.9,-.3,.3,.9].forEach(d=>{const[X,Y]=P(4+d*.7,3.3+d*.7+1.4,4.6);s+=`<rect x="${X-.1}" y="${Y-.35}" width=".2" height=".4" rx=".1" fill="#a9d3e8"/>`;});return s;})]]],
  ["金色圆顶",[[15,M(()=>{const[X,Y]=P(4,3.3,5.25);const rx=1.6*1.2247;return `<path d="M${X-rx} ${Y}A${rx} ${rx*.95} 0 0 1 ${X+rx} ${Y}A${rx} ${rx*.4} 0 0 1 ${X-rx} ${Y}Z" fill="#f0b94a"/><path d="M${X} ${Y-rx*.95}A${rx} ${rx*.95} 0 0 1 ${X+rx} ${Y}A${rx} ${rx*.4} 0 0 1 ${X} ${Y+rx*.4}Z" fill="#d99c2e"/><path d="M${X-rx*.6} ${Y-rx*.35}A${rx*.7} ${rx*.7} 0 0 1 ${X-rx*.1} ${Y-rx*.85}" stroke="#fff" stroke-width=".14" fill="none" opacity=".55"/>`;})+cone(4,3.3,7.1,.25,1,"#f0b94a")]]],
  ["公告栏",[[30,box(7.6,6.6,.45,.1,.1,1.8,"#7a5236",{edge:false})+box(9.1,6.6,.45,.1,.1,1.8,"#7a5236",{edge:false})+onY(6.72,7.5,9.3,1.2,2.4,"#b98a5a")+onY(6.73,7.6,9.2,1.3,2.3,"#e8d3b0")+[["#fff",7.7,8.3,1.5,2.1],["#ffd166",8.4,8.9,1.7,2.2],["#8fd3ff",8.5,9.1,1.35,1.6]].map(([c,a,b,z0,z1])=>onY(6.74,a,b,z0,z1,c)).join("")]]],
@@ -3299,9 +3392,9 @@ D.course=()=>({base:grass("#a3d48f")+stones([[4,7],[4.2,8],[4.4,9]]),parts:[
  ["路灯",[[33,lamp(6.2,9.2)]]]]});
 /* 7 作业 · study tower, outdoor study table, paper planes */
 D.assign=()=>({base:paving("#e4e6e8","#b9bec4"),parts:[
- ["自习楼",[[10,shadow(3.6,3.6,.45,3,.2)+box(1.4,1.4,.45,4.4,4.4,6.6,"#9fc4ea")]]],
+ ["自习楼",[[10,shadow(3.6,3.6,.45,3,.2)+box(1.4,1.4,.45,4.4,4.4,6.6,"#9fc4ea")+[2.42,4.03,5.63].map(z=>pline([[1.41,5.81,z],[5.81,5.81,z],[5.81,1.4,z]],"#5980a7",.13)).join("")]]],
  ["窗户网格",[[11,[1.1,2.7,4.3].map((z,r)=>[1.8,3.1,4.4].map((x,i)=>winY(5.81,x,x+.8,z,z+1,{warm:(r+i)%3===0})).join("")+[1.8,3.1,4.4].map((y,i)=>winX(5.81,y,y+.8,z,z+1,{warm:(r+i)%2===1})).join("")).join("")]]],
- ["楼顶",[[12,box(1.3,1.3,7.05,4.6,4.6,.18,"#5e8fc6")+box(2,2,7.23,1.2,1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(4.6,2.4,7.9);return line([4.6,2.4,7.23],[4.6,2.4,7.8],"#888",.05)+`<path d="M${X-.4} ${Y}a.45 .3 0 0 0 .8 0z" fill="#e9eef0" stroke="#999" stroke-width=".03"/>`;})]]],
+ ["楼顶",[[12,box(1.3,1.3,7.05,4.6,4.6,.18,"#5e8fc6")+box(2,2,7.23,1.2,1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(4.6,2.4,7.9);return line([4.6,2.4,7.23],[4.6,2.4,7.8],"#888",.05)+`<path d="M${X-.4} ${Y}a.45 .3 0 0 0 .8 0z" fill="#e9eef0" stroke="#999" stroke-width=".03"/>`;})+railing(1.42,5.8,7.23,4.4,false)+railing(5.82,1.44,7.23,4.36,true)+planter(2.15,4.7,7.23,4)]]],
  ["入口雨棚",[[13,doorY(5.81,2.8,3.8,.45,2.3,"#3f6aa0",{glass:"#d8f1f7"})+box(2.5,5.81,2.5,1.6,.9,.12,"#ef8a5c")]]],
  ["户外学习桌",[[30,shadow(7.4,7.4,.45,1.2,.14)+box(6.6,6.6,1.35,1.8,1.6,.12,"#c9a46c")+[[6.7,6.7],[8.3,6.7],[6.7,8.1],[8.3,8.1]].map(([x,y])=>box(x,y,.45,.1,.1,.9,"#8a6242",{edge:false})).join("")]]],
  ["笔记本电脑",[[31,box(7,7,1.47,.7,.5,.04,"#c9ced3")+poly([[7,7,1.51],[7.7,7,1.51],[7.7,7,2],[7,7,2]],"#3a414a")+poly([[7.05,7.01,1.55],[7.65,7.01,1.55],[7.65,7.01,1.95],[7.05,7.01,1.95]],"#8fd3ff")]]],
@@ -3314,21 +3407,21 @@ D.assign=()=>({base:paving("#e4e6e8","#b9bec4"),parts:[
 /* 8 图书馆 · sandstone library, arched window, book sign, ivy */
 D.lib=()=>({base:grass("#b2d99a")+stones([[3.8,6.6],[3.9,7.6],[4,8.6]]),parts:[
  ["图书馆墙体",[[10,shadow(4,3.2,.45,3.8,.2)+box(.9,1,.45,6.4,4.6,3.6,"#f1dcb6")+bricksY(5.6,.9,7.3,.45,4.05,"#e3c99c")]]],
- ["坡屋顶",[[11,gable(.65,.75,4.05,6.9,5.1,1.9,"#9a6b4a",true)]]],
+ ["坡屋顶",[[11,gable(.65,.75,4.05,6.9,5.1,1.9,"#9a6b4a",true)+[2.43,5.7].map(x=>dormer(x,5.32,4.47,"#8a533b")).join("")]]],
  ["拱形大窗",[[12,[1.3,5.3].map(x=>winY(5.61,x,x+1.2,1.5,3.2,{warm:true})+M(()=>{const[X,Y]=P(x+.6,5.62,3.25);return `<path d="M${X-.62} ${Y+.36}a.65 .5 0 0 1 1.25-.72" stroke="#fbf7ee" stroke-width=".16" fill="#bfe3f2"/>`;})).join("")]]],
  ["正门和台阶",[[13,doorY(5.61,3.3,4.6,.85,3,"#6b4a32",{glass:"#ffe6b3"})+box(3,5.6,.45,1.9,.9,.2,"#e2d4b6")+box(3,5.6,.65,1.9,.5,.2,"#ece0c6")]]],
- ["侧窗",[[14,winX(7.31,1.5,2.6,1.6,3,{curtain:"#f4e1b5"})+winX(7.31,3.4,4.5,1.6,3,{curtain:"#f4e1b5"})]]],
+ ["侧窗",[[14,winX(7.31,1.5,2.6,1.6,3,{curtain:"#f4e1b5"})+winX(7.31,3.4,4.5,1.6,3,{curtain:"#f4e1b5"})+planter(7.52,1.65,.45,4,true)]]],
  ["书本招牌",[[15,M(()=>{const[X,Y]=P(7.32,3,4.9);return `<g transform="translate(${X} ${Y}) skewY(-30) translate(0 ${(X*Math.tan(Math.PI/6)).toFixed(3)})"><path d="M-.7 -.3q.35-.2.7 0q.35-.2.7 0v.7q-.35-.2-.7 0q-.35-.2-.7 0z" fill="#fff" stroke="#9a6b4a" stroke-width=".06"/><path d="M0 -.3v.7" stroke="#9a6b4a" stroke-width=".05"/></g>`;})]]],
  ["常春藤",[[16,M(()=>{let s="";[[1,1.2],[1.3,2],[1.1,2.8],[1.5,3.5],[6.9,1.5],[7,2.4]].forEach(([x,z],i)=>{const[X,Y]=P(x,5.62,z);s+=`<circle cx="${X}" cy="${Y}" r=".28" fill="${i%2?"#4f9a57":"#5fae6e"}"/>`;});return s;})]]],
- ["还书箱",[[30,box(6.4,6.6,.45,.8,.6,1.2,"#3f7fb5")+onY(7.21,6.5,7.1,1.2,1.35,"#2f3640")+signY(7.22,6.5,7.1,.75,1.05,"#fff","").replace('<text','<text fill="#3f7fb5"')]]],
+ ["还书箱",[[30,box(6.4,6.6,.45,.8,.6,1.2,"#3f7fb5")+onY(7.21,6.5,7.1,1.2,1.35,"#2f3640")+DIO.K.facade(6.8,7.22,.93,false,`<path d="M-.29-.21L0-.12 .29-.21V.15L0 .24-.29 .15Z" fill="#fff4cf"/><path d="M0-.12V.24" stroke="#557a9e" stroke-width=".05"/>`)]]],
  ["阅读长椅",[[31,bench(1,6.8,.45,1.8,"#8a6242")]]],
  ["树木",[[5,tree(8.7,1.2,.45,1.1,"#4f9a57")],[32,tree(8.9,8.6,.45,.85,"#6cb874")]]],
  ["路灯",[[33,lamp(2.6,9.2)+lamp(5.9,9.2)]]]]});
 /* 9 大学设施 · sports hall, running track, hoop, vending machine */
 D.facility=()=>({base:grass("#9fd08a")+M(()=>{const ring=(rx,ry,c,w)=>pline(Array.from({length:41},(_,i)=>{const a=i/40*Math.PI*2;return[5.2+rx*Math.cos(a),7.5+ry*Math.sin(a),.46];}),c,w);return ring(4.2,2,"#c9705a",.55)+ring(4.2,2,"#fff",.03)+ring(3.75,1.65,"#fff",.03);}),parts:[
  ["体育馆墙",[[10,shadow(3.6,2.6,.45,3,.2)+box(.8,.8,.45,5.6,3.8,2.8,"#d8eccf")]]],
- ["弧形屋顶",[[11,M(()=>{let s="";const n=8;for(let i=0;i<n;i++){const a0=i/n*Math.PI,a1=(i+1)/n*Math.PI;const y0=.6+(1-Math.cos(a0))/2*4.2,y1=.6+(1-Math.cos(a1))/2*4.2,z0=3.25+Math.sin(a0)*1.3,z1=3.25+Math.sin(a1)*1.3;s+=poly([[.6,y0,z0],[6.6,y0,z0],[6.6,y1,z1],[.6,y1,z1]],i<n/2?"#4f9a57":"#5fae6e");}return s+poly(Array.from({length:17},(_,i)=>{const a=i/16*Math.PI;return[6.6,.6+(1-Math.cos(a))/2*4.2,3.25+Math.sin(a)*1.3];}),"#c3e0b8");})]]],
- ["大门和窗",[[12,doorY(4.61,2.6,3.8,.45,2.2,"#3f8f5a",{glass:"#d8f1f7"})+winY(4.62,4.4,5.8,1.2,2.4,{})+winX(6.41,1.3,2.5,1.2,2.4,{})+winX(6.41,3.1,4.2,1.2,2.4,{})]]],
+ ["弧形屋顶",[[11,M(()=>{let s="";const n=8;for(let i=0;i<n;i++){const a0=i/n*Math.PI,a1=(i+1)/n*Math.PI;const y0=.6+(1-Math.cos(a0))/2*4.2,y1=.6+(1-Math.cos(a1))/2*4.2,z0=3.25+Math.sin(a0)*1.3,z1=3.25+Math.sin(a1)*1.3;s+=poly([[.6,y0,z0],[6.6,y0,z0],[6.6,y1,z1],[.6,y1,z1]],i<n/2?"#4f9a57":"#5fae6e");}return s+poly(Array.from({length:17},(_,i)=>{const a=i/16*Math.PI;return[6.6,.6+(1-Math.cos(a))/2*4.2,3.25+Math.sin(a)*1.3];}),"#c3e0b8");})+[.65,2.1,3.59,5.1,6.6].map(x=>pline(Array.from({length:9},(_,i)=>[x,2.7-2.1*Math.cos(i*Math.PI/8),3.26+1.3*Math.sin(i*Math.PI/8)]),"#fff3cd",.104)).join("")+line([.6,4.81,3.25],[6.6,4.81,3.25],"#2d7a50",.18)]]],
+ ["大门和窗",[[12,doorY(4.61,2.6,3.8,.45,2.2,"#3f8f5a",{glass:"#d8f1f7"})+winY(4.62,4.4,5.8,1.2,2.4,{})+winX(6.41,1.3,2.5,1.2,2.4,{})+winX(6.41,3.1,4.2,1.2,2.4,{})+winY(4.62,1.26,2.1,1.2,2.4,{})]]],
  ["篮球架",[[30,box(8.6,2,.45,.15,.15,2.8,"#555",{edge:false})+box(8.2,1.7,3.25,.12,1.4,.9,"#fff")+onX(8.33,2.1,2.7,3.4,3.85,"#ef6f6c")+circZ(3.35,8,2.4,.28,"none",' stroke="#ef8a5c" stroke-width=".06"')]]],
  ["篮球",[[31,M(()=>{const[X,Y]=P(7.6,3.6,.75);return `<g class="dbounce"><circle cx="${X}" cy="${Y}" r=".28" fill="#ef8a5c"/><path d="M${X-.28} ${Y}h.56M${X} ${Y-.28}v.56" stroke="#7a3a2a" stroke-width=".03"/></g>`;})+shadow(7.6,3.6,.45,.25,.15)]]],
  ["自动售货机",[[32,box(7.6,4.6,.45,.7,.6,1.8,"#ef6f6c")+onY(5.21,7.7,8.2,.9,2,"#bfe3f2")+M(()=>{let s="";for(let z=1;z<2;z+=.3)for(let x=7.75;x<8.15;x+=.15)s+=onY(5.22,x,x+.1,z,z+.15,["#ffd166","#7cc47a","#5b8fd6"][Math.round(x*7+z*3)%3]);return s;})]]],
@@ -3338,7 +3431,7 @@ D.facility=()=>({base:grass("#9fd08a")+M(()=>{const ring=(rx,ry,c,w)=>pline(Arra
 /* 10 经济 · glass tower, stock ticker, flags, fountain */
 D.lec_econ=()=>({base:paving("#e3e6ea","#b8bec6"),parts:[
  ["玻璃高楼",[[10,shadow(3.6,3.4,.45,3,.22)+box(1.8,1.6,.45,3.6,3.6,8.2,"#a8c8ee")]]],
- ["玻璃幕墙",[[11,M(()=>{let s="";for(let z=1;z<8.6;z+=.6){s+=line([1.8,5.21,z],[5.4,5.21,z],"#e3eefb",.05)+line([5.41,1.6,z],[5.41,5.2,z],"#c8daf0",.05);}for(let x=2.4;x<5.4;x+=.6)s+=line([x,5.21,.45],[x,5.21,8.65],"#e3eefb",.03);return s+poly([[2,5.22,1.5],[3.2,5.22,7.8],[3.7,5.22,7.8],[2.5,5.22,1.5]],"#fff",' opacity=".3"');})]]],
+ ["玻璃幕墙",[[11,M(()=>{let s="";for(let z=1;z<8.6;z+=.6){s+=line([1.8,5.21,z],[5.4,5.21,z],"#e3eefb",.05)+line([5.41,1.6,z],[5.41,5.2,z],"#c8daf0",.05);}for(let x=2.4;x<5.4;x+=.6)s+=line([x,5.21,.45],[x,5.21,8.65],"#e3eefb",.03);return s+poly([[2,5.22,1.5],[3.2,5.22,7.8],[3.7,5.22,7.8],[2.5,5.22,1.5]],"#fff",' opacity=".3"');})+[2.5,4.9,7.3].map(z=>pline([[1.8,5.22,z],[5.42,5.22,z],[5.42,1.6,z]],"#507eaa",.17)).join("")+poly([[1.8,5.23,2.8],[4.5,5.23,8.62],[5.3,5.23,8.62],[1.8,5.23,1.03]],"#ffffff",' opacity=".32"')]]],
  ["楼顶天线",[[12,box(1.7,1.5,8.65,3.8,3.8,.18,"#6f9bd1")+box(2.6,2.4,8.83,1.6,1.6,.6,"#dfe7f1")+line([3.4,3.2,9.4],[3.4,3.2,11],"#888",.06)+M(()=>{const[X,Y]=P(3.4,3.2,11);return `<g class="dblink">${glow(X,Y,.4,"#ff6b6b",.8)}<circle cx="${X}" cy="${Y}" r=".12" fill="#ff4d4d"/></g>`;})]]],
  ["副楼",[[20,shadow(7.8,6.5,.45,2,.18)+box(6.4,5,.45,2.8,3,2.8,"#e7eef8")+winY(8.01,6.8,8.8,1.3,2.5,{})]]],
  ["行情电子屏",[[21,onX(9.21,5.3,7.7,1.2,3,"#1f2a36")+M(()=>{let s="";[[5.6,.5,"#4cd18c"],[6.1,.9,"#4cd18c"],[6.6,.4,"#ff6b6b"],[7.1,1.1,"#4cd18c"]].forEach(([y,h,c],i)=>{const[a,b]=P(9.22,y,1.35),[,d]=P(9.22,y,1.35+h);s+=`<g class="dbar" style="animation-delay:${i*.35}s"><path d="M${a} ${b}V${d}" stroke="${c}" stroke-width=".26"/></g>`;});return s;})]]],
@@ -3350,7 +3443,7 @@ D.lec_econ=()=>({base:paving("#e3e6ea","#b8bec6"),parts:[
 /* 11 生物 · greenhouse, pond with lilies, beehive, butterflies */
 D.lec_bio=()=>({base:grass("#a6d48c"),parts:[
  ["温室骨架",[[10,shadow(3.8,2.9,.45,3.2,.15)+box(.9,1,.45,5.8,3.8,2.2,"#cfeedd",{l:"#d9f2e4cc",r:"#bfe3d0cc",top:"#e6f7ee"})]]],
- ["玻璃屋顶",[[11,gable(.8,.9,2.65,6,4,1.8,"#c4ebd4")+M(()=>{let s="";for(let x=1.4;x<6.8;x+=.8)s+=line([x,4.9,2.65],[x,2.9,4.45],"#fff",.04)+line([x,4.81,.45],[x,4.81,2.65],"#fff",.04);return s;})]]],
+ ["玻璃屋顶",[[11,gable(.8,.9,2.65,6,4,1.8,"#c4ebd4")+M(()=>{let s="";for(let x=1.4;x<6.8;x+=.8)s+=line([x,4.9,2.65],[x,2.9,4.45],"#fff",.04)+line([x,4.81,.45],[x,4.81,2.65],"#fff",.04);return s;})+line([.8,4.9,2.65],[6.8,4.9,2.65],"#47896e",.18)+line([.8,2.9,4.45],[6.8,2.9,4.45],"#52816c",.14)+pline([[6.8,.9,2.65],[6.8,2.9,4.45],[6.8,4.9,2.65]],"#4e8f73",.14)]]],
  ["温室植物",[[12,plant(1.6,4.3,.45,.8,"fern","#c9a46c","#4f9e5f")+plant(3,4.3,.45,.8,"flower","#c9a46c","#5fae6e")+plant(4.4,4.3,.45,.85,"snake","#c9a46c","#3f8f5a")+plant(5.8,4.3,.45,.8,"fern","#c9a46c","#5fae6e")]]],
  ["温室门",[[13,onX(6.71,2.2,3.2,.45,2.3,"#bfe3d0")+line([6.72,2.7,.45],[6.72,2.7,2.3],"#fff",.05)]]],
  ["池塘",[[20,M(()=>{const pts=Array.from({length:30},(_,i)=>{const a=i/30*Math.PI*2;return[6.8+2*Math.cos(a),7.4+1.4*Math.sin(a),.46];});return poly(pts,"#6fc3df")+poly(pts.map(p=>[6.8+(p[0]-6.8)*.82,7.4+(p[1]-7.4)*.82,.47]),"#86d1e8");})+M(()=>{let s="";[[6,7],[7.5,7.8],[7.2,6.6]].forEach(([x,y],i)=>{const[X,Y]=P(x,y,.48);s+=`<ellipse cx="${X}" cy="${Y}" rx=".35" ry=".2" fill="#5fae6e"/>${i===1?`<circle cx="${X}" cy="${Y-.05}" r=".1" fill="#ff8fa3"/>`:""}<path class="dwave" style="animation-delay:${i*.6}s" d="M${X-.5} ${Y+.3}q.2-.1.4 0" stroke="#fff" stroke-width=".04" fill="none"/>`;});return s;})]]],
@@ -3364,7 +3457,7 @@ D.lec_bio=()=>({base:grass("#a6d48c"),parts:[
 D.lec_agri=()=>({base:grass("#b4d98f")+M(()=>{let s="";for(let i=0;i<5;i++){const y=6.2+i*.75;s+=poly([[4.6,y,.46],[9.6,y,.46],[9.6,y+.45,.46],[4.6,y+.45,.46]],"#9a7350");for(let x=4.9;x<9.5;x+=.6){const[X,Y]=P(x,y+.22,.5);s+=`<g class="dsway2"><path d="M${X} ${Y}v-.35M${X} ${Y-.2}l-.12-.1M${X} ${Y-.28}l.12-.1" stroke="${i%2?"#7cc47a":"#e9c46a"}" stroke-width=".06" stroke-linecap="round"/></g>`;}}return s;}),parts:[
  ["红谷仓",[[10,shadow(2.8,2.6,.45,2.8,.2)+box(.8,.8,.45,4,3.6,2.8,"#d9534f")+planksY(4.4,.8,4.8,.45,3.25,"#c0443f",.4,true)+planksX(4.8,.8,4.4,.45,3.25,"#b23c38",.4,true)]]],
  ["谷仓屋顶",[[11,gable(.6,.6,3.25,4.4,4,1.9,"#7a3532",true)]]],
- ["白色大门",[[12,onY(4.41,1.9,3.6,.45,2.5,"#f6efe2")+line([1.9,4.42,.45],[3.6,4.42,2.5],"#d9534f",.08)+line([3.6,4.42,.45],[1.9,4.42,2.5],"#d9534f",.08)+onX(4.81,1.6,2.6,2,2.8,"#f6efe2")]]],
+ ["白色大门",[[12,onY(4.41,1.9,3.6,.45,2.5,"#f6efe2")+line([1.9,4.42,.45],[3.6,4.42,2.5],"#d9534f",.08)+line([3.6,4.42,.45],[1.9,4.42,2.5],"#d9534f",.08)+onX(4.81,1.6,2.6,2,2.8,"#f6efe2")+winY(4.42,1.04,1.68,1.39,2.29,{})+winY(4.42,3.87,4.53,1.39,2.29,{})+planter(4.97,3,.45,2,true)]]],
  ["粮仓",[[13,shadow(6.6,2,.45,1.2,.18)+cyl(6.6,2,.45,1.05,4.4,"#e6e1d3")+M(()=>{let s="";const[X,Yb]=P(6.6,2,.45);for(let k=1;k<5;k++)s+=`<path d="M${X-1.29},${Yb-k*.9}A1.29 .74 0 0 0 ${X+1.29},${Yb-k*.9}" stroke="#c9c1ad" stroke-width=".05" fill="none"/>`;return s;})+cone(6.6,2,4.85,1.1,1,"#b23c38")]]],
  ["风向标",[[14,line([6.6,2,5.85],[6.6,2,6.7],"#555",.05)+M(()=>{const[X,Y]=P(6.6,2,6.6);return `<g class="dturn"><path d="M${X-.5} ${Y}h1l-.15-.15M${X-.5} ${Y}l.15.2" stroke="#3a3a3a" stroke-width=".07" fill="none"/></g>`;})]]],
  ["拖拉机",[[30,shadow(2.6,7.2,.45,1.2,.18)+box(1.6,6.6,.85,2,1.1,.7,"#4f9a57")+box(1.7,6.7,1.55,.9,.9,.8,"#5fae6e")+onY(7.61,1.8,2.5,1.65,2.25,"#bfe3f2")+circY(7.72,3.2,.8,.38,"#2f3640")+circY(7.73,3.2,.8,.16,"#e9c46a")+circY(7.72,1.9,.9,.5,"#2f3640")+circY(7.73,1.9,.9,.22,"#e9c46a")+line([3.4,6.9,1.55],[3.4,6.9,2],"#555",.06)+smoke(3.4,6.9,2.1)]]],
@@ -3376,7 +3469,7 @@ D.lec_agri=()=>({base:grass("#b4d98f")+M(()=>{let s="";for(let i=0;i<5;i++){cons
 /* 13 环境 · wind turbines, solar array, recycling bins, eco house */
 D.lec_env=()=>({base:grass("#a9d68f"),parts:[
  ["生态小屋",[[10,shadow(2.6,2.6,.45,2.2,.18)+box(1,1,.45,3.4,3.2,2.3,"#f3ead6")+planksY(4.2,1,4.4,.45,2.75,"#e2d6bc",.35,true)+winY(4.21,2.6,3.8,1.2,2.2,{warm:true})+doorY(4.21,1.3,2.2,.45,2.2,"#6aa56f")]]],
- ["绿植屋顶",[[11,box(.85,.85,2.75,3.7,3.5,.3,"#8a6242",{top:"#6cb874"})+M(()=>{let s="";[[1.4,1.4],[2.6,1.6],[3.8,2.2],[1.8,3],[3.2,3.4]].forEach(([x,y],i)=>{const[X,Y]=P(x,y,3.05);s+=`<circle cx="${X}" cy="${Y-.12}" r=".2" fill="${["#4f9a57","#7cc47a","#5fae6e"][i%3]}"/>`;});return s;})]]],
+ ["绿植屋顶",[[11,box(.85,.85,2.75,3.7,3.5,.3,"#8a6242",{top:"#6cb874"})+M(()=>{let s="";[[1.4,1.4],[2.6,1.6],[3.8,2.2],[1.8,3],[3.2,3.4]].forEach(([x,y],i)=>{const[X,Y]=P(x,y,3.05);s+=`<circle cx="${X}" cy="${Y-.12}" r=".2" fill="${["#4f9a57","#7cc47a","#5fae6e"][i%3]}"/>`;});return s;})+[1.46,2.46,3.42].map(x=>bush(x,3.37,3.05,.86,"#328669",["#ffe06a","#fff"])).join("")+winX(4.41,1.41,2.64,1.21,2.22,{flowers:"#a56845"})]]],
  ["太阳能板阵列",[[20,M(()=>{let s="";[[5.4,5.6],[5.4,7.2],[5.4,8.8]].forEach(([x,y])=>{s+=box(x+.3,y-.1,.45,.1,.1,.6,"#888",{edge:false})+box(x+3,y-.1,.45,.1,.1,.6,"#888",{edge:false})+poly([[x,y-.6,1.05],[x+3.4,y-.6,1.05],[x+3.4,y+.3,.6],[x,y+.3,.6]],"#2f5d9a")+[.85,1.7,2.55].map(d=>line([x+d,y-.6,1.05],[x+d,y+.3,.6],"#9cc3f0",.025)).join("")+line([x,y-.15,.83],[x+3.4,y-.15,.83],"#9cc3f0",.025);});return s;})]]],
  ["风车（大）",[[30,M(()=>{const[a,b]=P(7.2,1.6,.45),[c,d]=P(7.2,1.6,8.4);return shadow(7.2,1.6,.45,.4)+`<path d="M${a-.13} ${b}L${c-.05} ${d}h.1L${a+.13} ${b}z" fill="#f4f6f7"/><g class="dspin" style="animation-duration:3.6s"><path d="M${c} ${d}l-.18-2.8h.36z M${c} ${d}l2.45 1.35-.2.3z M${c} ${d}l-2.25 1.6-.15-.32z" fill="#fff" stroke="#cfd6dc" stroke-width=".04"/></g><circle cx="${c}" cy="${d}" r=".2" fill="#e2e8ee" stroke="#cfd6dc" stroke-width=".04"/>`;})]]],
  ["风车（小）",[[31,M(()=>{const[a,b]=P(9.2,3.8,.45),[c,d]=P(9.2,3.8,6);return shadow(9.2,3.8,.45,.3)+`<path d="M${a-.1} ${b}L${c-.04} ${d}h.08L${a+.1} ${b}z" fill="#f4f6f7"/><g class="dspin" style="animation-duration:2.8s"><path d="M${c} ${d}l-.14-2h.28z M${c} ${d}l1.75 .95-.15.24z M${c} ${d}l-1.6 1.15-.12-.25z" fill="#fff" stroke="#cfd6dc" stroke-width=".04"/></g><circle cx="${c}" cy="${d}" r=".15" fill="#e2e8ee"/>`;})]]],
@@ -3386,7 +3479,7 @@ D.lec_env=()=>({base:grass("#a9d68f"),parts:[
  ["灌木",[[5,bush(5.2,.8,.45,.6)+bush(4.6,4.6,.45,.55,"#5fae6e",["#fff"])]]]]});
 /* 14 地理 · observatory dome, rock strata, rotating globe, weather station */
 D.lec_geo=()=>({base:grass("#b5d79a")+stones([[3.4,6.6],[3.7,7.6],[4,8.6]]),parts:[
- ["观测站墙",[[10,shadow(3,2.8,.45,2.6,.2)+box(.9,.9,.45,4.2,3.8,2.8,"#e3dccd")+winY(4.71,1.3,2.3,1.3,2.4,{})+winX(5.11,1.4,2.4,1.3,2.4,{})+doorY(4.71,2.9,3.9,.45,2.2,"#6b7a8a")]]],
+ ["观测站墙",[[10,shadow(3,2.8,.45,2.6,.2)+box(.9,.9,.45,4.2,3.8,2.8,"#e3dccd")+winY(4.71,1.3,2.3,1.3,2.4,{})+winX(5.11,1.4,2.4,1.3,2.4,{})+doorY(4.71,2.9,3.9,.45,2.2,"#6b7a8a")+winX(5.11,3.04,4.15,1.3,2.4,{})+planter(5.32,1.74,.45,3,true)+pline([[.86,4.76,3.24],[5.16,4.76,3.24],[5.16,.85,3.24]],"#536890",.22)]]],
  ["观测穹顶",[[11,M(()=>{const[X,Y]=P(3,2.8,3.25);const r=1.9*1.2247;return `<path d="M${X-r} ${Y}A${r} ${r} 0 0 1 ${X+r} ${Y}A${r} ${r*.45} 0 0 1 ${X-r} ${Y}Z" fill="#7da6d6"/><path d="M${X} ${Y-r}A${r} ${r} 0 0 1 ${X+r} ${Y}A${r} ${r*.45} 0 0 1 ${X} ${Y+r*.45}Z" fill="#6a93c4"/><path d="M${X-.18} ${Y-r+.05}L${X-.3} ${Y+.2}H${X+.3}L${X+.18} ${Y-r+.05}z" fill="#2f4a6a"/><path d="M${X-r*.6} ${Y-r*.4}A${r*.7} ${r*.7} 0 0 1 ${X-r*.1} ${Y-r*.88}" stroke="#fff" stroke-width=".14" fill="none" opacity=".5"/>`;})]]],
  ["望远镜",[[12,M(()=>{const[X,Y]=P(3,2.8,4.6);return `<path d="M${X} ${Y-.2}l1.1-1" stroke="#cfd6dc" stroke-width=".3" stroke-linecap="round"/><circle cx="${X+1.15}" cy="${Y-1.25}" r=".16" fill="#9cc3f0"/>`;})]]],
  ["地层岩石",[[20,M(()=>{let s="",z=.45;[["#c9a46c",.4],["#a0703f",.35],["#d9c7a0",.3],["#8a6242",.35],["#e3d3b0",.25]].forEach(([c,h],i)=>{const w=2.6-i*.35;s+=box(6+i*.17,5.8+i*.17,z,w,w*.8,h,c,{edge:false});z+=h;});return shadow(7.3,6.9,.45,1.6,.15)+s;})]]],
@@ -3398,8 +3491,8 @@ D.lec_geo=()=>({base:grass("#b5d79a")+stones([[3.4,6.6],[3.7,7.6],[4,8.6]]),part
 /* 15 化学 · lab block, smoking chimney, gas tanks, bubbling flask */
 D.lec_chem=()=>({base:paving("#e6e2ee","#bdb6cc"),parts:[
  ["实验楼墙",[[10,shadow(3.7,3,.45,3.4,.2)+box(1,1,.45,5.6,4,3.4,"#e9e2f7")]]],
- ["实验室窗",[[11,[1.3,2.6,4,5.3].map((x,i)=>winY(5.01,x,x+.9,1.3,2.3,{warm:i%2===0})+winY(5.01,x,x+.9,2.6,3.5,{})).join("")+winX(6.61,1.4,2.6,1.3,2.3,{})+winX(6.61,3.2,4.4,1.3,2.3,{warm:true})]]],
- ["屋顶设备",[[12,box(.9,.9,3.85,5.8,4.2,.2,"#9e88d8")+box(4.6,1.4,4.05,1.3,1.1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(5.25,1.95,4.66);return `<g class="dspin" style="animation-duration:1.2s"><path d="M${X-.35} ${Y}h.7M${X} ${Y-.2}v.4" stroke="#7a8590" stroke-width=".08"/></g>`;})]]],
+ ["实验室窗",[[11,[1.3,2.6,4,5.3].map((x,i)=>winY(5.01,x,x+.9,1.3,2.3,{warm:i%2===0})+winY(5.01,x,x+.9,2.6,3.5,{})).join("")+winX(6.61,1.4,2.6,1.3,2.3,{})+winX(6.61,3.2,4.4,1.3,2.3,{warm:true})+planter(2.1,5.12,.45,5,false,"#8575ac")]]],
+ ["屋顶设备",[[12,box(.9,.9,3.85,5.8,4.2,.2,"#9e88d8")+box(4.6,1.4,4.05,1.3,1.1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(5.25,1.95,4.66);return `<g class="dspin" style="animation-duration:1.2s"><path d="M${X-.35} ${Y}h.7M${X} ${Y-.2}v.4" stroke="#7a8590" stroke-width=".08"/></g>`;})+railing(1,5,4.05,5.6,false)+skylight(2.86,3,4.05,2.7,"#7a74a9")]]],
  ["烟囱",[[13,cyl(2,2,4.05,.38,2,"#b9a9e0")+cyl(2,2,6,.45,.18,"#9e88d8")+smoke(2,2,6.4)]]],
  ["储气罐",[[20,[["#ef6f6c",7.6,1.4],["#5b8fd6",8.5,1.9],["#ffd166",9.2,2.8]].map(([c,x,y])=>shadow(x,y,.45,.35,.14)+cyl(x,y,.45,.32,1.6,c)+cyl(x,y,2.05,.15,.18,"#888")).join("")]]],
  ["管道",[[21,pline([[6.61,4,2.8],[8,4,2.8],[8,2.4,2.8],[8.5,1.9,2.2]],"#9aa3ad",.14)+pline([[6.61,4.4,1.2],[8.8,4.4,1.2],[8.8,3,1.2]],"#c9ced3",.12)]]],
@@ -3489,7 +3582,7 @@ function wSel(key,i){const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[k
  const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}}
 
 /* ============ Harbour (专项能力): nine bespoke station dioramas + animated harbour map ============ */
-(function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,shade}=DIO.K;
+(function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,shade,dormer,arcade,planter,railing,lifeRing,skylight}=DIO.K;
 const M=f=>f();
 const F="font-family=\"var(--font-body)\"";
 /* text painted on a face: Y face (front-left), X face (front-right), Z (ground) */
@@ -3517,9 +3610,9 @@ const H={};
 /* 1 数字字母 · harbour post office */
 H.num=()=>({base:paving("#ece3d2"),parts:[
  ["邮局墙体",[[10,shadow(3.5,3.2,.45,3,.2)+box(1,1,.45,5,4.4,3.2,"#f7e1c4")+planksX(6,1,5.4,.45,3.65,shade("#f7e1c4",-.08),.45,true)]]],
- ["红瓦屋顶",[[11,gable(.7,.7,3.65,5.6,5,1.9,"#d9534f",true)]]],
+ ["红瓦屋顶",[[11,gable(.7,.7,3.65,5.6,5,1.9,"#d9534f",true)+dormer(3.39,5.05,4.17,"#b24241")]]],
  ["蓝色大门",[[12,doorY(5.41,1.6,2.7,.45,2.7,"#3f7fb5",{glass:"#d8f1f7"})+box(1.4,5.4,.45,1.5,.5,.15,"#d8cfbd")]]],
- ["窗户和花箱",[[13,winY(5.42,3.4,5.4,1.4,2.7,{curtain:"#fff",flowers:"#ef6f6c"})+winX(6.01,1.5,2.8,1.4,2.7,{})+winX(6.01,3.7,5,1.4,2.7,{curtain:"#fff"})]]],
+ ["窗户和花箱",[[13,winY(5.42,3.4,5.4,1.4,2.7,{curtain:"#fff",flowers:"#ef6f6c"})+winX(6.01,1.5,2.8,1.4,2.7,{})+winX(6.01,3.7,5,1.4,2.7,{curtain:"#fff"})+planter(6.33,1.58,.45,4,true)]]],
  ["POST 招牌",[[14,onY(5.43,1.3,5.7,2.95,3.5,"#3f7fb5")+tY(5.44,3.5,3.22,"POST · No.12",.38)]]],
  ["门前数字地砖",[[4,[["1","#ffd166"],["2","#5bb8d9"],["3","#ef8a5c"]].map(([n,c],i)=>onZ(.46,1.3+i*1.3,2.3+i*1.3,7.6,8.6,c)+tZ(1.8+i*1.3,8.1,.47,n,.62)).join("")]]],
  ["邮筒",[[30,shadow(6.6,6.6,.45,.4)+cyl(6.6,6.6,.45,.36,1.3,"#d9483b")+cyl(6.6,6.6,1.75,.4,.14,"#b8382e")+M(()=>{const[X,Y]=P(6.6,6.98,1.5);return `<rect x="${X-.2}" y="${Y-.05}" width=".4" height=".09" fill="#3a2a2a"/>`;})]]],
@@ -3533,13 +3626,13 @@ H.num=()=>({base:paving("#ece3d2"),parts:[
 const clock=(axis,a,b,z)=>{const inner=`<circle r=".95" fill="#fffdf6" stroke="#c9a96e" stroke-width=".16"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M0 -.78V-.66" transform="rotate(${i*30})" stroke="#5a4a3a" stroke-width="${i%3?.04:.08}"/>`).join("")}<path d="M0 0L.38 -.2" stroke="#3a3a3a" stroke-width=".08" stroke-linecap="round"/><g class="dclock"><path d="M0 .08V-.7" stroke="#d9534f" stroke-width=".05" stroke-linecap="round"/></g><circle r=".07" fill="#3a3a3a"/>`;return axis==="y"?gY(a,b,z,inner):gX(a,b,z,inner);};
 H.date=()=>({base:paving("#e9e1d0"),parts:[
  ["钟楼塔身",[[10,shadow(4.3,3.8,.45,1.9,.22)+box(3,2.5,.45,2.6,2.6,6.4,"#f1e4cc")+bricksY(5.1,3,5.6,.45,2.4,shade("#f1e4cc",-.12))+bricksX(5.6,2.5,5.1,.45,2.4,shade("#f1e4cc",-.2))]]],
- ["塔檐",[[11,box(2.8,2.3,6.85,3,3,.25,"#c9b48e")+box(2.85,2.35,4.4,2.9,2.9,.14,"#d9c7a3")]]],
+ ["塔檐",[[11,box(2.8,2.3,6.85,3,3,.25,"#c9b48e")+box(2.85,2.35,4.4,2.9,2.9,.14,"#d9c7a3")+pline([[3,5.11,2.56],[5.61,5.11,2.56],[5.61,2.5,2.56]],"#b68342",.16)+[3.68,4.92].map(x=>arcade(x,5.12,2.86,false,"#396587","#fff4d7",.63)).join("")]]],
  ["尖顶",[[12,pyr(2.8,2.3,7.1,3,3,2.6,"#3f7fb5")]]],
  ["钟面",[[13,clock("y",5.11,4.3,5.65)+clock("x",5.61,3.8,5.65)]]],
  ["门窗",[[14,doorY(5.11,3.75,4.85,.45,2.3,"#7a5236",{glass:"#f4e1b5"})+winX(5.61,3.3,4.3,2.8,3.9,{})]]],
  ["塔顶旗",[[15,flag(4.3,3.8,9.7,1.2,"#ef6f6c")]]],
  ["日历看板",[[30,line([6.6,8.4,.45],[6.6,8.4,1.3],"#5a4a3a",.08)+line([8.6,8.4,.45],[8.6,8.4,1.3],"#5a4a3a",.08)+onY(8.41,6.3,8.9,1.2,3.4,"#fffdf6")+onY(8.42,6.3,8.9,2.8,3.4,"#ef6f6c")+tY(8.43,7.6,3.1,"MAY",.36)+tY(8.43,7.6,2,"31",.95,"#3a3a3a",900)]]],
- ["长椅",[[31,bench(1,6.4,.45,1.8,"#7a6fb8")]]],
+ ["长椅",[[31,bench(1,6.4,.45,1.8,"#7a6fb8")+tree(1.3,4.31,.45,1.36,"#679f5b")+planter(5.8,3.13,.45,3,true)]]],
  ["花坛",[[5,box(6.4,.6,.45,3,1.2,.5,"#bdb5a5")+bush(7.1,1.2,.95,.5,"#6cb874",["#ff7a8a","#fff"])+bush(8.5,1.2,.95,.5,"#5fae6e",["#ffd166"])]]],
  ["鸽子",[[40,[[3.4,8.4],[4.2,8.9],[2.6,9.1]].map(([x,y],i)=>{const[X,Y]=P(x,y,.45);return `<g class="dpeck" style="animation-delay:${i*.6}s"><ellipse cx="${X}" cy="${Y-.18}" rx=".22" ry=".15" fill="#9aa3b5"/><circle cx="${X+.18}" cy="${Y-.32}" r=".09" fill="#7d879b"/><path d="M${X+.26} ${Y-.32}l.08.03-.08.03z" fill="#e9a23b"/></g>`;}).join("")]]],
  ["路灯",[[33,lamp(9.3,9.3)+lamp(.7,3.2)]]]]});
@@ -3547,7 +3640,7 @@ H.date=()=>({base:paving("#e9e1d0"),parts:[
 H.letter=()=>({base:deck("#d6b48a"),parts:[
  ["港务处",[[10,shadow(3,3,.45,2.6,.2)+box(1,1,.45,4.4,4,2.8,"#e8eef3")+planksY(5,1,5.4,.45,3.25,shade("#e8eef3",-.1),.42,true)]]],
  ["屋顶",[[11,gable(.75,.75,3.25,4.9,4.5,1.6,"#2f5d7a",true)]]],
- ["门窗",[[12,doorY(5.01,1.5,2.5,.45,2.6,"#2f5d7a",{glass:"#d8f1f7"})+winY(5.02,3.1,4.9,1.4,2.6,{curtain:"#fff"})+winX(5.41,1.6,4.4,1.4,2.6,{})]]],
+ ["门窗",[[12,doorY(5.01,1.5,2.5,.45,2.6,"#2f5d7a",{glass:"#d8f1f7"})+winY(5.02,3.1,4.9,1.4,2.6,{curtain:"#fff"})+winX(5.41,1.6,4.4,1.4,2.6,{})+lifeRing(5.44,3,1.02,true)+planter(3.07,5.4,.45,3)]]],
  ["名牌",[[13,onX(5.42,1.4,4.6,2.72,3.18,"#ef8a5c")+tX(5.43,3,2.95,"HARBOUR MASTER",.3)]]],
  ["信号桅杆",[[20,shadow(7.5,2.5,.45,.3)+box(7.42,2.42,.45,.16,.16,8.4,"#e8e1d2")+line([6.4,2.5,7.6],[8.6,2.5,7.6],"#e8e1d2",.1)+lifebuoy("y",2.6,7.5,1.9)]]],
  ["字母信号旗",[[21,M(()=>{let s="";const runs=[[[8.6,2.5,7.6],[9.5,8.6,.9],"SPELL"],[[6.4,2.5,7.6],[6.2,9.3,.9],"NAME"]];const cols=["#ef6f6c","#ffd166","#3f8fc6","#7cc47a","#b5a2ec"];
@@ -3565,11 +3658,11 @@ H.map=()=>({base:paving("#e4ddcc"),parts:[
  ["望远镜",[[30,line([8.4,8.4,.45],[8.6,8.2,1.6],"#3f4a52",.06)+line([8.9,8.6,.45],[8.6,8.2,1.6],"#3f4a52",.06)+line([8.4,7.9,.45],[8.6,8.2,1.6],"#3f4a52",.06)+line([8.3,8.6,1.55],[9.3,7.5,2.2],"#c9a96e",.28)+line([9.25,7.55,2.17],[9.45,7.35,2.3],"#8a6242",.34)]]],
  ["游客",[[31,person(3,8.3,.45,"#ef8a5c")+person(3.7,8.8,.45,"#3f8fc6","#ffd166")]]],
  ["树",[[6,tree(.9,8.8,.45,1,"#6cb874")],[7,tree(9,4.6,.45,.9,"#5fae6e")]]],
- ["长椅",[[22,bench(.8,4.4,.45,1.7)]]],
+ ["长椅",[[22,bench(.8,4.4,.45,1.7)+planter(.94,2.97,.45,3)+planter(8.98,5.55,.45,3,true)]]],
  ["路灯",[[33,lamp(9.3,9.3)]]]]});
 /* 5 辨音识别 · radio station with antenna and sound waves */
 H.sound=()=>({base:grass(),parts:[
- ["广播站",[[10,shadow(3,3.4,.45,2.6,.2)+box(1,1.4,.45,4.4,4,2.8,"#f3ede0")+box(.85,1.25,3.25,4.7,4.3,.3,"#5b6b80")]]],
+ ["广播站",[[10,shadow(3,3.4,.45,2.6,.2)+box(1,1.4,.45,4.4,4,2.8,"#f3ede0")+box(.85,1.25,3.25,4.7,4.3,.3,"#5b6b80")+railing(5.41,1.5,3.49,3.74,true)+planter(5.83,1.93,.45,4,true)]]],
  ["门窗",[[11,doorY(5.41,1.5,2.4,.45,2.5,"#5b6b80",{glass:"#d8f1f7"})+winY(5.42,2.9,5,1.3,2.6,{})+winX(5.41,1.9,3.3,1.3,2.6,{warm:true})+winX(5.41,3.8,5.2,1.3,2.6,{})]]],
  ["ON AIR 灯牌",[[12,box(2.4,5.3,3.55,2.6,.2,.6,"#3a2a2a")+M(()=>{const[X,Y]=P(3.7,5.51,3.85);return glow(X,Y,1,"#ff8a7a",.35);})+`<g class="dblink">${tY(5.52,3.7,3.85,"ON AIR",.36,"#ff6b5b",900)}</g>`]]],
  ["卫星天线",[[13,M(()=>{const[X,Y]=P(2.2,2.6,3.55);return `<path d="M${X} ${Y}v-.5" stroke="#5b6b80" stroke-width=".08"/><ellipse cx="${X+.05}" cy="${Y-.9}" rx=".7" ry=".45" transform="rotate(-25 ${X} ${Y-.9})" fill="#e9eef3" stroke="#9aa3ad" stroke-width=".05"/><path d="M${X+.05} ${Y-.9}l.4-.45" stroke="#5b6b80" stroke-width=".05"/>`;})]]],
@@ -3585,12 +3678,12 @@ H.sound=()=>({base:grass(),parts:[
 H.spell=()=>({base:paving("#efe6d4"),parts:[
  ["小学堂",[[10,shadow(3.2,3,.45,2.6,.2)+box(1,1,.45,4.6,4,2.9,"#fbe9d0")+planksX(5.6,1,5,.45,3.35,shade("#fbe9d0",-.1),.42,true)]]],
  ["屋顶",[[11,gable(.75,.75,3.35,5.1,4.5,1.7,"#7a6fb8",true)]]],
- ["小钟亭",[[12,box(3,2.6,4.4,.9,.9,.9,"#fffdf6")+pyr(2.85,2.45,5.3,1.2,1.2,.8,"#7a6fb8")+M(()=>{const[X,Y]=P(3.45,3.5,4.85);return `<g class="dsway"><path d="M${X-.18} ${Y+.2}q0-.45.18-.45t.18 .45z" fill="#e9b84a"/></g>`;})]]],
+ ["小钟亭",[[12,box(3,2.6,4.4,.9,.9,.9,"#fffdf6")+pyr(2.85,2.45,5.3,1.2,1.2,.8,"#7a6fb8")+M(()=>{const[X,Y]=P(3.45,3.5,4.85);return `<g class="dsway"><path d="M${X-.18} ${Y+.2}q0-.45.18-.45t.18 .45z" fill="#e9b84a"/></g>`;})+arcade(3.46,3.52,4.53,false,"#75483c","#ffda83",.31)]]],
  ["门窗",[[13,doorY(5.01,3.7,4.7,.45,2.6,"#7a6fb8",{glass:"#d8f1f7"})+winY(5.02,1.5,3.2,1.4,2.6,{flowers:"#ffd166"})+winX(5.61,1.6,4.4,1.4,2.6,{curtain:"#fff"})]]],
  ["听写黑板",[[30,line([6.6,7.4,.45],[6.9,7.2,2.6],"#8a6242",.08)+line([8.8,7.4,.45],[8.5,7.2,2.6],"#8a6242",.08)+onY(7.3,6.3,9.1,1.2,3,"#8a6242")+onY(7.31,6.42,8.98,1.3,2.9,"#2f4a3a")+tY(7.32,7.7,2.35,"harbour",.5,"#fffdf6",700)+tY(7.32,7.7,1.7,"✓ ✓ ✗",.34,"#ffd166",700)]]],
  ["书本堆",[[31,M(()=>{let s=shadow(2.2,7.6,.45,.7);const cs=["#ef6f6c","#3f8fc6","#ffd166","#7cc47a","#b5a2ec"];for(let i=0;i<5;i++)s+=box(1.6+((i*13)%3)*.05,7.1,.45+i*.22,1.2,.9,.2,cs[i],{top:"#fffdf6"});return s;})]]],
  ["字母气球",[[60,[["A","#ef6f6c",8.6,2.4,6.4],["B","#5bb8d9",9.2,3.4,5.8],["C","#ffd166",8.2,3.6,6.9]].map(([ch,c,x,y,z],i)=>{const[X,Y]=P(x,y,z),[X0,Y0]=P(8.8,4.2,.45);return `<path d="M${X0} ${Y0}Q${X0-.3} ${(Y+Y0)/2} ${X} ${Y+.55}" stroke="#9a8a7a" stroke-width=".025" fill="none"/><g class="dbob" style="animation-delay:${i*.5}s"><ellipse cx="${X}" cy="${Y}" rx=".5" ry=".6" fill="${c}"/><ellipse cx="${X-.17}" cy="${Y-.22}" rx=".12" ry=".18" fill="#fff" opacity=".5"/><text x="${X}" y="${Y+.03}" font-size=".5" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#fff" ${F}>${ch}</text></g>`;}).join("")]]],
- ["长椅",[[32,bench(.9,6.2,.45,1.6,"#7a6fb8")]]],
+ ["长椅",[[32,bench(.9,6.2,.45,1.6,"#7a6fb8")+tree(1.15,4.95,.45,1.09,"#6eaf62")+planter(5.78,1.53,.45,4,true)]]],
  ["花盆",[[5,plant(6.3,1,.45,.9,"flower","#c9a46c")+plant(7.4,1,.45,.8,"leaf")]]],
  ["路灯",[[34,lamp(9.3,9.3)]]]]});
 /* 7 单复数 · container yard: BOX vs BOXES */
@@ -3609,32 +3702,32 @@ H.plural=()=>({base:paving("#dfe3e6","#b9c0c6"),parts:[
 H.pred=()=>({base:paving("#ece3d2"),parts:[
  ["塔身",[[10,shadow(4.2,4.2,.45,2.2,.2)+box(3.2,3.2,.45,2.6,2.6,4.4,"#f7e1c4")+planksX(5.8,3.2,5.8,.45,4.85,shade("#f7e1c4",-.08),.45,true)]]],
  ["蓝色小门",[[11,doorY(5.81,3.8,4.9,.45,2.2,"#3f7fb5",{glass:"#d8f1f7"})]]],
- ["瞭望窗",[[12,winY(5.82,3.6,5.4,3,4.3,{curtain:"#fff"})]]],
- ["观景平台",[[13,box(2.7,2.7,4.85,3.6,3.6,.3,"#b48f6b",{top:"#cfae88"})+line([2.7,6.3,5.15],[6.3,6.3,5.15],"#8a6242",.05)+line([6.3,2.7,5.15],[6.3,6.3,5.15],"#8a6242",.05)]]],
+ ["瞭望窗",[[12,winY(5.82,3.6,5.4,3,4.3,{curtain:"#fff"})+winX(5.81,3.6,5.4,3,4.3,{})+lifeRing(5.82,4.55,1.66,true)]]],
+ ["观景平台",[[13,box(2.7,2.7,4.85,3.6,3.6,.3,"#b48f6b",{top:"#cfae88"})+line([2.7,6.3,5.15],[6.3,6.3,5.15],"#8a6242",.05)+line([6.3,2.7,5.15],[6.3,6.3,5.15],"#8a6242",.05)+railing(2.71,6.28,5.15,3.57,false)+railing(6.28,2.72,5.15,3.56,true)]]],
  ["尖顶",[[14,gable(2.9,2.9,5.15,3.2,3.2,1.5,"#ef8a5c",true)]]],
  ["望远镜",[[30,box(7.4,6.6,.45,.18,.18,1.2,"#3f4a52")+box(7.1,6.5,1.6,.9,.35,.35,"#5b6b80")]]],
  ["LOOKOUT 招牌",[[31,onY(5.83,3.4,5.6,2.4,2.85,"#ffd166")+tY(5.84,4.5,2.55,"LOOKOUT",.3)]]],
- ["灌木",[[5,bush(.8,.8,.45,.5,"#6cb874",["#ff7a8a"])+bush(9.1,1.2,.45,.5,"#5fae6e")]]],
+ ["灌木",[[5,bush(.8,.8,.45,.5,"#6cb874",["#ff7a8a"])+bush(9.1,1.2,.45,.5,"#5fae6e")+tree(1.59,4.68,.45,1.26,"#47916f")+planter(6.06,3.21,.45,3,true)+planter(1.22,6.16,.45,3)]]],
  ["系船柱",[[32,bollard(9.3,8.8)+bollard(1,8.8)]]],
  ["路灯",[[34,lamp(9.3,5.6)]]]]});
 /* 11 否定转折 · signal station */
 H.turn=()=>({base:paving("#e4ddcc"),parts:[
  ["信号站小屋",[[10,shadow(3.2,3,.45,2.6,.2)+box(1,1,.45,4.4,3.6,2.8,"#eaf3f7")+planksX(5.4,1,4.6,.45,3.25,shade("#eaf3f7",-.08),.45,true)]]],
  ["红白屋顶",[[11,gable(.8,.8,3.25,4.8,4,1.5,"#ef6f6c",true)]]],
- ["门和窗",[[12,doorY(4.61,1.5,2.5,.45,2.4,"#8a5a3a")+winY(4.62,3,4.9,1.3,2.5,{warm:true})]]],
+ ["门和窗",[[12,doorY(4.61,1.5,2.5,.45,2.4,"#8a5a3a")+winY(4.62,3,4.9,1.3,2.5,{warm:true})+winX(5.42,1.66,3.98,1.3,2.4,{flowers:"#b65d41"})+planter(3.34,4.89,.45,3)]]],
  ["信号桅杆",[[20,box(7.2,3,.45,.25,.25,6,"#3f4a52")]]],
  ["转向信号臂",[[21,box(6.1,3.05,5.4,2.4,.15,.3,"#ffd166")+box(7.3,3.05,4.2,1.8,.15,.3,"#ef6f6c")]]],
  ["信号灯",[[22,box(6.95,2.85,6.45,.7,.6,.6,"#2f3640")+circY(2.84,7.3,6.75,.18,"#ffe27a")]]],
  ["转弯箭头地标",[[4,onZ(.46,6,9.4,6.4,7.4,"#ffd166")+tZ(7.7,6.9,.47,"BUT →",.5)]]],
  ["警示锥",[[30,cone(2,7.6,.45,.2,.6,"#ff8a3d")+cone(3,8.2,.45,.2,.6,"#ff8a3d")]]],
  ["系船柱",[[32,bollard(9.4,9.3)+bollard(1,9.3)]]],
- ["灌木",[[5,bush(9.2,1,.45,.5,"#5fae6e",["#ffd166"])]]]]});
+ ["灌木",[[5,bush(9.2,1,.45,.5,"#5fae6e",["#ffd166"])+tree(.97,5.55,.45,1.07,"#458768")+planter(8.89,2.06,.45,4,true)]]]]});
 /* 12 指代并列 · twin warehouses */
 H.ref=()=>({base:paving("#dfe3e6","#b9c0c6"),parts:[
  ["左仓库",[[10,shadow(2.2,2.4,.45,2,.2)+box(.6,.8,.45,3.2,3.4,2.6,"#7cc47a")]]],
  ["右仓库",[[11,shadow(7.6,2.4,.45,2,.2)+box(6,.8,.45,3.2,3.4,2.6,"#5bb8d9")]]],
  ["屋顶",[[12,gable(.4,.6,3.05,3.6,3.8,1.2,"#3b4a5a",true)+gable(5.8,.6,3.05,3.6,3.8,1.2,"#3b4a5a",true)]]],
- ["仓库大门",[[13,doorY(4.21,1.2,3.2,.45,2.4,"#4f9a57")+doorY(4.21,6.6,8.6,.45,2.4,"#3f8fc6")]]],
+ ["仓库大门",[[13,doorY(4.21,1.2,3.2,.45,2.4,"#4f9a57")+doorY(4.21,6.6,8.6,.45,2.4,"#3f8fc6")+[1.2,6.6].map(x=>pline([[x,4.23,.54],[x+2,4.23,2.32],[x,4.23,2.32],[x+2,4.23,.54]],"#ffe8ba",.14)).join("")+winX(9.21,1.45,3.58,1.52,2.54,{})]]],
  ["A · B 标牌",[[14,onY(4.22,1.6,2.8,2.5,2.95,"#fff")+tY(4.23,2.2,2.6,"A",.36)+onY(4.22,7,8.2,2.5,2.95,"#fff")+tY(4.23,7.6,2.6,"B",.36)]]],
  ["连廊",[[20,box(3.8,1.8,2,2.2,1.2,.9,"#ffd166",{top:"#ffe39a"})]]],
  ["货箱堆",[[30,crate(4.4,6,.45,.8,"#c79d6a")+crate(5.3,6,.45,.8,"#e0b47a")+crate(4.85,6,1.25,.7,"#b58a5a")]]],
@@ -3644,7 +3737,7 @@ H.ref=()=>({base:paving("#dfe3e6","#b9c0c6"),parts:[
 /* 8 语境捕捉 · fishing pier */
 H.ctx=()=>({base:sea()+box(0,0,.3,10,2.6,.6,"#b9b2a3",{top:"#e4ddcc"})+M(()=>{let s="";for(let v=1.3;v<10;v+=1.3)s+=line([v,0,.901],[v,2.6,.901],"#d6cebd",.02);return s;}),parts:[
  ["渔网架",[[8,line([.8,.8,.9],[.8,.8,3],"#8a6242",.08)+line([3.6,.8,.9],[3.6,.8,3],"#8a6242",.08)+M(()=>{let s="";for(let i=0;i<=7;i++){const x=.8+i*.4;s+=line([x,.82,2.9],[x,.82,1.2],"#6b8a9a",.025);}for(let z=1.3;z<=2.9;z+=.4)s+=pline(sag([.8,.82,z],[3.6,.82,z],7,.12),"#6b8a9a",.025);return s;})]]],
- ["渔具小屋",[[10,shadow(7.5,1.3,.9,1.6,.18)+box(5.8,.3,.9,3.4,1.9,2.1,"#e8734f")+planksY(2.2,5.8,9.2,.9,3,shade("#e8734f",-.15),.4,true)+gable(5.6,.1,3,3.8,2.3,1.2,"#3b4a5a",true)+doorY(2.21,6.2,7.1,.9,2.6,"#8a5a3a")+winY(2.21,7.7,8.8,1.6,2.5,{warm:true})+lifebuoy("x",9.21,1.2,2,"#ffd166")]]],
+ ["渔具小屋",[[10,shadow(7.5,1.3,.9,1.6,.18)+box(5.8,.3,.9,3.4,1.9,2.1,"#e8734f")+planksY(2.2,5.8,9.2,.9,3,shade("#e8734f",-.15),.4,true)+gable(5.6,.1,3,3.8,2.3,1.2,"#3b4a5a",true)+doorY(2.21,6.2,7.1,.9,2.6,"#8a5a3a")+winY(2.21,7.7,8.8,1.6,2.5,{warm:true})+lifeRing(9.23,1.27,2.01,true)]]],
  ["木栈桥",[[20,[[3.1,3.4],[4.7,3.4],[3.1,6.2],[4.7,6.2],[3.1,9],[4.7,9]].map(([x,y])=>box(x,y,0,.25,.25,1,"#6b5040")).join("")+box(3,2.6,.95,2,6.9,.25,"#b48f6b",{top:"#cfae88"})+planksZ(1.201,3,5,2.6,9.5,"#a7835f",.45,true)]]],
  ["渔船",[[30,`<g class="dbob">${M(()=>{const pts=[[6,4.6,.25],[9.4,4.6,.25],[9.8,5.6,.25],[9.4,6.6,.25],[6,6.6,.25]];let s=poly([[6,6.6,.25],[9.4,6.6,.25],[9.4,6.6,1],[6,6.6,1]],"#3f8fc6")+poly([[9.4,4.6,.25],[9.8,5.6,.25],[9.8,5.6,1],[9.4,4.6,1]],"#2f6f9f")+poly([[9.4,6.6,.25],[9.8,5.6,.25],[9.8,5.6,1],[9.4,6.6,1]],"#3577a8")+poly(pts.map(p=>[p[0],p[1],1]),"#f6efe2")+onY(6.61,6,9.4,.7,.85,"#fff");
    s+=box(6.6,5,1,1.5,1.2,1,"#fff")+winX(8.11,5.2,6,1.35,1.8,{})+line([8.8,5.6,1],[8.8,5.6,4],"#8a6242",.07)+line([8.8,5.6,3.8],[6.2,5.6,1.4],"#8a6242",.04)+tY(6.62,7.7,.62,"LUCKY",.3,"#3f8fc6");return s;})}</g>`]]],
@@ -3657,7 +3750,7 @@ H.ctx=()=>({base:sea()+box(0,0,.3,10,2.6,.6,"#b9b2a3",{top:"#e4ddcc"})+M(()=>{le
 /* 9 同义替换 · ferry terminal (big ≈ large) */
 H.para=()=>({base:sea()+box(0,0,.3,10,6.3,.6,"#9c7a58",{top:"#d9bf98"})+planksZ(.901,0,10,0,6.3,"#c4a67e",.7),parts:[
  ["候船厅",[[10,shadow(3.8,2.6,.9,3,.18)+box(1,.7,.9,5.6,3.6,2.6,"#eef4f8")+onY(4.31,1.3,6.3,1.2,3.2,"#bfe3f2")+M(()=>{let s="";for(let x=2.1;x<6.3;x+=.85)s+=line([x,4.32,1.2],[x,4.32,3.2],"#fff",.05);return s;})+doorY(4.33,3.4,4.4,.9,2.6,"#3f8fc6",{glass:"#d8f1f7"})]]],
- ["屋顶",[[11,box(.7,.4,3.5,6.2,4.3,.3,"#3f8fc6")+box(.7,4.55,3.35,6.2,.25,.15,"#2f6f9f")]]],
+ ["屋顶",[[11,box(.7,.4,3.5,6.2,4.3,.3,"#3f8fc6")+box(.7,4.55,3.35,6.2,.25,.15,"#2f6f9f")+skylight(2.02,1.44,3.8,3.58,"#457398")]]],
  ["同义标牌",[[12,box(1.9,4.4,3.8,3.8,.15,.9,"#2f3a48")+tY(4.56,3.8,4.25,"big ≈ large",.42,"#ffd166",800)]]],
  ["时刻表",[[13,onX(6.61,1,4,1.3,2.9,"#2f3a48")+tX(6.62,2.5,2.45,"buy ⇄ purchase",.3,"#7ee0b0",700)+tX(6.62,2.5,1.8,"fast ⇄ rapid",.3,"#7ee0b0",700)]]],
  ["屋顶旗帜",[[14,flag(1.2,.7,3.8,1.5,"#ef6f6c")+flag(6.2,.7,3.8,1.5,"#ffd166")]]],
@@ -4238,7 +4331,7 @@ function hub(s){const sj=SUBJ[s],U=LUX[s],d=dueItems(s).length,c=counts(s),t=DAT
  const zones=U.zones.map((gs,i)=>{const p=zoneProg(s,gs);const fr=p.n?p.d/p.n:0;return `<div class="lxz"><span class="lxzn">${ZONE[s][i][0]}</span><b>${esc(ZONE[s][i][1])}</b><span class="bar"><i style="width:${(fr*100).toFixed(0)}%"></i></span><em>${p.d}/${p.n} 组</em></div>`;}).join("");
  const legend=c.map((n,i)=>`<span style="--c:${LVCOL[i]}"><i></i>${LEVELS[i]} <b>${n}</b></span>`).join("");
  return `${resumeBanner(s)}${backlogBanner(s)}<section class="hx ${s}">
-  <div class="hxstage lxcard ${s}"><span class="lxtop">${luxScene(s)}</span>
+  <div class="hxstage lxcard ${s}">${hubScene(s)}
    ${(()=>{const b=GRAND.built(s),nx=GRAND.labels(s)[b.c];return `<span class="hxcap"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${(b.c/b.N*100).toFixed(0)}%"></i></span><em>${b.c}/${b.N}</em>${nx?`<span class="nxchip">下一件：<b>${esc(nx)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`}</span>`;})()}</div>
   <div class="cside">
    <div class="tgrid">
@@ -4576,6 +4669,50 @@ function gradeListeningDrill(dk,d,response){
    写作 · 写作城堡（主堡=城堡，城墙与四塔=话题词，书写阁=段落构建，羽毛笔风向标…）
    部件随该科进度依次建成，未建成部件以浅色虚影显示。 */
 const GRAND=(function(){
+const {facade,dormer,arcade,planter,railing,lifeRing}=DIO.K;
+function belfry(x,y,z,w,c){
+ // Two cornices framing the clock storey and a pair of side louvers.
+ const trim=(h,paint)=>pline([[x-w,y,h],[x,y,h],[x,y-w,h]],paint,.16);
+ return trim(z-.14,c)+trim(z-.29,"#f6d399")+trim(z-2.53,c)+trim(z-2.39,"#fff2d1")+
+ [.3,.7].map(t=>arcade(x,y-w*t,z-2.04,true,"#45637a","#fff0ce",.49)).join("");
+}
+function galleryDome(x,y,z,r){
+ const [u,v]=P(x,y,z),a=r*1.2247,b=r*.7071;
+ const arc=`M${-a} 0A${a} ${b} 0 0 0 ${a} 0`;
+ return `<g transform="translate(${u} ${v})">
+ ${[-.84,-.46,0,.46,.84].map(t=>`<path d="M0 ${-r*1.1}Q${a*t} ${-r*.89} ${a*t} ${b*Math.sqrt(1-t*t)}" stroke="#f8db92" stroke-width=".063" fill="none"/>`).join("")}
+ <path d="${arc}" fill="none" stroke="#346354" stroke-width=".22"/>
+ <path d="${arc}" fill="none" stroke="#ffda89" stroke-width=".103"/>
+ ${[-.86,-.57,-.2,.2,.57,.86].map(t=>`<path d="M${a*t} ${b*Math.sqrt(1-t*t)+.66}v-.27a.14 .14 0 0 1 .28 0v.27z" fill="#42625e"/>`).join("")}
+ <path d="${arc}" transform="translate(0 .8)" fill="none" stroke="#ad8046" stroke-width=".11"/>
+ </g>`;
+}
+function pennant(x,y,z,side,c){
+ return facade(x,y,z,side,`<path d="M-.42 0H.42V1.12L0 1.48-.42 1.12Z" fill="${c}" stroke="#ffcf78" stroke-width=".09"/>
+ <path d="M0 .19L.095 .5 .28 .62 .095 .74 0 1.05-.095 .74-.28 .62-.095 .5Z" fill="#ffdc88"/>
+ <path d="M-.55 0H.55" stroke="#985934" stroke-width=".12" stroke-linecap="round"/>`);
+}
+function lanternRoom(){
+ const [u,v]=P(10.3,1.7,8.24);
+ return `<g transform="translate(${u} ${v})">
+ <path d="M-.65 .11V-.96M0 .43V-.64M.65 .11V-.96" stroke="#364f65" stroke-width=".095"/>
+ <path d="M-.25-1.4L0-1.84 .25-1.4 0-.96Z" fill="#fff6cd" opacity=".9" transform="translate(0 1)"/>
+ </g>`+railing(9.3,2.7,8.24,2,false)+railing(11.3,.7,8.24,2,true);
+}
+function towerBase(x,y,z,r,h){
+ const [u,v]=P(x,y,z);
+ return `<g transform="translate(${u} ${v})">
+ ${[.32,h-.14,h+.18].map((t,i)=>`<path d="M${-r*1.2247} ${-t}a${r*1.2247} ${r*.7071} 0 0 0 ${r*2.4494} 0" stroke="${i===2?"#fff1c9":"#b9926a"}" stroke-width=".14" fill="none"/>`).join("")}
+ ${[-.59,.59].map(t=>`<path d="M${t-.11} ${.5-h*.63}v-.48a.115 .115 0 0 1 .23 0v.48Z" fill="#475572" stroke="#b7926a" stroke-width=".055"/>`).join("")}</g>`;
+}
+function velvetStage(){
+ return facade(8.88,9,.45+3.2,true,`<path d="M-1.3 0H1.3V2.6H-1.3Z" fill="#482636"/>
+ <path d="M-1.3 0H1.3V2.6H.83L1.04 1.49Q.31 1.23 0 .43Q-.31 1.23-1.04 1.49L-.83 2.6H-1.3Z" fill="#c9374b"/>
+ ${[-1,1].map(i=>`<g transform="scale(${i} 1)"><path d="M.53 .22Q.54 .89 1.07 1.34M.93 .32L1.18 1.33M1.15 1.59L1.06 2.56" stroke="#90243a" stroke-width=".097" fill="none"/>
+ <path d="M.05 .4Q.32 1.13 1.03 1.47H1.3M0 .31Q.65 .86 1.3 .31" fill="none" stroke="#ffcf68" stroke-width=".095"/></g>`).join("")}
+ <path d="M-1.32 0H1.32V.29H-1.32Z" fill="#f9bf52"/><path d="M0 .03L.28 .27 0 .53-.28 .27Z" fill="#fff1b9"/>`);
+}
+
 const{P,poly,line,pline,box,onY,onX,onZ,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lantern,bunting,shade}=DIO.K;
 const M=f=>f();
 const flag=(x,y,z,h,c)=>{const[X,Y]=P(x,y,z);return line([x,y,z],[x,y,z+h],"#5a4a3a",.07)+`<path class="dflag" d="M${X} ${Y-h}l1.1 .32l-1.1 .36z" fill="${c}"/>`;};
@@ -4584,7 +4721,7 @@ const dome=(cx,cy,z,r,c,hk)=>{const[X,Y]=P(cx,cy,z),rx=r*1.2247,ry=r*.7071,h=r*(
  return `<path d="M${X-rx},${Y}A${rx} ${h} 0 0 1 ${X+rx},${Y}A${rx} ${ry} 0 0 1 ${X-rx},${Y}Z" fill="${c}"/><path d="M${X},${Y-h}A${rx} ${h} 0 0 1 ${X+rx},${Y}A${rx} ${ry} 0 0 1 ${X},${Y+ry}Z" fill="${shade(c,-.18)}"/>`+
  [.35,.7].map(f=>`<path d="M${X-rx*f},${Y+ry*Math.sqrt(1-f*f)*.98}Q${X-rx*f*.9},${Y-h*.75} ${X},${Y-h}" stroke="${shade(c,.25)}" stroke-width=".05" fill="none"/>`).join("")+
  `<path d="M${X-rx*.55},${Y-h*.45}Q${X-rx*.45},${Y-h*.85} ${X-rx*.05},${Y-h*.97}" stroke="#fff" stroke-width=".12" fill="none" opacity=".45" stroke-linecap="round"/>`;};
-const cols=(y,x0,x1,n,z,h,c)=>{let s="";for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1);s+=cyl(x,y,z,.22,h,c);}return s;};
+const cols=(y,x0,x1,n,z,h,c)=>{let s="";for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1);s+=cyl(x,y,z,.22,h,c)+cyl(x,y,z,.32,.23,"#d1b07b")+cyl(x,y,z+h-.24,.32,.22,"#d1b07b")+cyl(x,y,z+.19,.28,.09,"#fff3d9");}return s;};
 const pedY=(y,x0,x1,z,h,c)=>poly([[x0,y,z],[x1,y,z],[(x0+x1)/2,y,z+h]],c)+poly([[x0+.35,y+.01,z+.12],[x1-.35,y+.01,z+.12],[(x0+x1)/2,y+.01,z+h-.3]],shade(c,-.07));
 const pile=(x,y,z0,z1)=>box(x,y,z0,.34,.34,z1-z0,"#5b4a3b",{edge:false});
 const boat=(x,y,c)=>{const[X,Y]=P(x,y,.05);return `<g class="dboat"><path d="M${X-1.3} ${Y-.3}h2.6l-.5.65h-1.6z" fill="${c}"/><path d="M${X-1.3} ${Y-.3}h2.6" stroke="#fff" stroke-width=".08"/><path d="M${X} ${Y-.3}V${Y-2.6}" stroke="#5a4a3a" stroke-width=".07"/><path d="M${X+.08} ${Y-2.5}l1.05 2.05h-1.05z" fill="#fffdf6"/><path d="M${X-.08} ${Y-2.2}l-.8 1.75h.8z" fill="#ffe2c9"/></g>`;};
@@ -4599,60 +4736,60 @@ D.L=()=>{const WD="#b48f6b";
  const Z=.42;
  return{base,parts:[
   ["主楼（水上小屋）",[[20,shadow(5.5,5,Z,3.6,.22)+box(3,2.8,Z,5,4.4,3.3,"#f3ead8")+planksY(7.2,3,8,Z,Z+3.3,shade("#f3ead8",-.1),.45)+planksX(8,2.8,7.2,Z,Z+3.3,shade("#f3ead8",-.16),.45)]]],
-  ["主楼屋顶",[[21,gable(2.7,2.5,Z+3.3,5.6,5,2.3,"#2f6f9a",true)]]],
+  ["主楼屋顶",[[21,gable(2.7,2.5,Z+3.3,5.6,5,2.3,"#2f6f9a",true)+dormer(5.45,6.97,Z+3.79,"#3977a4")]]],
   ["主楼门窗",[[22,doorY(7.21,4.9,6.1,Z,Z+2.3,"#2f6f9a",{glass:"#d8f1f7"})+winY(7.22,3.4,4.5,Z+1.3,Z+2.5,{curtain:"#fff",flowers:"#c96f4a"})+winY(7.22,6.5,7.6,Z+1.3,Z+2.5,{curtain:"#fff",flowers:"#c96f4a"})+winX(8.01,3.4,4.8,Z+1.3,Z+2.5,{warm:1})+winX(8.01,5.4,6.8,Z+1.3,Z+2.5,{warm:1})]]],
-  ["灯塔",[[12,shadow(10.3,1.7,Z,1.4,.2)+cyl(10.3,1.7,Z,1.05,2.4,"#fdfbf6")+cyl(10.3,1.7,Z+2.4,.98,1.6,"#e2574c")+cyl(10.3,1.7,Z+4,.92,2.2,"#fdfbf6")+cyl(10.3,1.7,Z+6.2,.88,1.4,"#e2574c")+box(9.3,.7,Z+7.6,2,2,.22,"#3a4a55",{edge:false})]]],
-  ["灯塔灯室",[[13,cyl(10.3,1.7,Z+7.82,.62,1.05,"#bfe8f5")+M(()=>{const[X,Y]=P(10.3,1.7,Z+8.35);return glow(X,Y,1.1,"#ffe08a",.75)+`<path class="dbeam" d="M${X} ${Y}l-6 -1.6v1.2z" fill="#fff3c4" opacity=".55"/>`;})+cone(10.3,1.7,Z+8.87,.82,1.3,"#e2574c")]]],
+  ["灯塔",[[12,shadow(10.3,1.7,Z,1.4,.2)+cyl(10.3,1.7,Z,1.05,2.4,"#fdfbf6")+cyl(10.3,1.7,Z+2.4,.98,1.6,"#e2574c")+cyl(10.3,1.7,Z+4,.92,2.2,"#fdfbf6")+cyl(10.3,1.7,Z+6.2,.88,1.4,"#e2574c")+box(9.3,.7,Z+7.6,2,2,.22,"#3a4a55",{edge:false})+M(()=>{const [u,v]=P(10.3,1.7,Z);return `<path d="M${u-1.33} ${v-.15}a1.33 .75 0 0 0 2.66 0" stroke="#496578" stroke-width=".29" fill="none"/>`;})+[1.26,5.15].map(t=>{const [u,v]=P(10.3,1.7,Z+t);return `<circle cx="${u}" cy="${v+.69}" r=".24" fill="#315877" stroke="#e0ae60" stroke-width=".11"/>`;}).join("")]]],
+  ["灯塔灯室",[[13,cyl(10.3,1.7,Z+7.82,.62,1.05,"#bfe8f5")+M(()=>{const[X,Y]=P(10.3,1.7,Z+8.35);return glow(X,Y,1.1,"#ffe08a",.75)+`<path class="dbeam" d="M${X} ${Y}l-6 -1.6v1.2z" fill="#fff3c4" opacity=".55"/>`;})+cone(10.3,1.7,Z+8.87,.82,1.3,"#e2574c")+lanternRoom()]]],
   ["钟楼",[[14,shadow(1.5,2,Z,1.3,.2)+box(.6,1.1,Z,1.8,1.8,6.2,"#efe0c4")+bricksY(2.9,.6,2.4,Z,Z+6.2,shade("#efe0c4",-.12))+bricksX(2.4,1.1,2.9,Z,Z+6.2,shade("#efe0c4",-.2))+box(.45,.95,Z+6.2,2.1,2.1,.2,"#c9b48e")]]],
-  ["钟楼尖顶",[[15,pyr(.45,.95,Z+6.4,2.1,2.1,2.4,"#3f7fb5")+M(()=>{const[X,Y]=P(1.5,2.91,Z+5);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".62" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.42M0 0L.3 .12" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})+flag(1.5,2,Z+8.8,1.2,"#ef6f6c")]]],
+  ["钟楼尖顶",[[15,pyr(.45,.95,Z+6.4,2.1,2.1,2.4,"#3f7fb5")+M(()=>{const[X,Y]=P(1.5,2.91,Z+5);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".62" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.42M0 0L.3 .12" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})+flag(1.5,2,Z+8.8,1.2,"#ef6f6c")+belfry(2.4,2.9,Z+6.2,1.8,"#426884")]]],
   ["连廊",[[16,box(8,3.3,Z,1.9,1.6,1.9,"#e6dcc6")+winX(9.91,3.6,4.6,Z+.7,Z+1.5,{})+gable(7.9,3.1,Z+1.9,2.1,2,.7,"#2f6f9a")]]],
-  ["港务处",[[30,shadow(9.5,8.8,Z,2,.2)+box(8.3,7.6,Z,2.8,2.6,2.3,"#e8eef3")+planksY(10.2,8.3,11.1,Z,Z+2.3,shade("#e8eef3",-.1),.42,true)+gable(8.1,7.4,Z+2.3,3.2,3,1.3,"#d9534f",true)+doorY(10.21,8.7,9.6,Z,Z+1.8,"#2f5d7a",{glass:"#d8f1f7"})+winX(11.11,8,9.3,Z+.9,Z+1.8,{})]]],
+  ["港务处",[[30,shadow(9.5,8.8,Z,2,.2)+box(8.3,7.6,Z,2.8,2.6,2.3,"#e8eef3")+planksY(10.2,8.3,11.1,Z,Z+2.3,shade("#e8eef3",-.1),.42,true)+gable(8.1,7.4,Z+2.3,3.2,3,1.3,"#d9534f",true)+doorY(10.21,8.7,9.6,Z,Z+1.8,"#2f5d7a",{glass:"#d8f1f7"})+winX(11.11,8,9.3,Z+.9,Z+1.8,{})+lifeRing(10.43,10.24,Z+1.2)]]],
   ["信号旗",[[31,line([11.2,11.2,Z],[11.2,11.2,Z+4.6],"#5a4a3a",.08)+M(()=>{const a=P(9.7,8.9,Z+3.6),b=P(11.2,11.2,Z+4.5);let s=`<path d="M${a}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2+.5} ${b}" stroke="#7a6a5a" stroke-width=".04" fill="none"/>`;["#ef6f6c","#ffd166","#5aa3d9","#fff","#6cb874"].forEach((c,i)=>{const f=(i+.5)/5,X=a[0]+(b[0]-a[0])*f,Y=a[1]+(b[1]-a[1])*f+Math.sin(f*Math.PI)*.42;s+=`<path d="M${X-.22} ${Y}h.44l-.22.5z" fill="${c}"/>`;});return s;})]]],
-  ["仓库",[[28,shadow(2.3,9.4,Z,2,.2)+box(.8,8.1,Z,3.2,3,2.1,"#c96f4a")+planksY(11.1,.8,4,Z,Z+2.1,shade("#c96f4a",-.12),.4,true)+gable(.6,7.9,Z+2.1,3.6,3.4,1.2,"#5b4a3b",true)+onY(11.11,1.6,3.2,Z,Z+1.6,"#7a4a32")+line([1.6,11.12,Z],[3.2,11.12,Z+1.6],"#5a3726",.06)+line([3.2,11.12,Z],[1.6,11.12,Z+1.6],"#5a3726",.06)]]],
+  ["仓库",[[28,shadow(2.3,9.4,Z,2,.2)+box(.8,8.1,Z,3.2,3,2.1,"#c96f4a")+planksY(11.1,.8,4,Z,Z+2.1,shade("#c96f4a",-.12),.4,true)+gable(.6,7.9,Z+2.1,3.6,3.4,1.2,"#5b4a3b",true)+onY(11.11,1.6,3.2,Z,Z+1.6,"#7a4a32")+line([1.6,11.12,Z],[3.2,11.12,Z+1.6],"#5a3726",.06)+line([3.2,11.12,Z],[1.6,11.12,Z+1.6],"#5a3726",.06)+line([1.6,11.13,Z],[3.2,11.13,Z+1.6],"#e4b172",.105)+lifeRing(4.02,9.35,Z+1.18,true)]]],
   ["货箱",[[40,crate(4.6,9.6,Z,.9)+crate(4.7,10.6,Z,.75)+crate(4.65,9.7,Z+.9,.7)+barrel(6.2,10.7,Z,.4,.9)]]],
   ["无线电塔",[[11,M(()=>{let s="";const x=6.2,y=1.2,h=7.2;s+=line([x-.5,y,Z],[x,y,Z+h],"#7c8a96",.07)+line([x+.5,y,Z],[x,y,Z+h],"#7c8a96",.07);for(let k=1;k<7;k++){const z=Z+h*k/7,w=.5*(1-k/7);s+=line([x-w,y,z],[x+w,y,z],"#9aa6b0",.04);}const[X,Y]=P(x,y,Z+h);s+=`<circle cx="${X}" cy="${Y}" r=".16" fill="#ef6f6c"/><g class="dwave">${[.6,1,1.4].map(r=>`<path d="M${X+r*.5} ${Y-r}a${r} ${r} 0 0 1 0 ${r*2}" stroke="#5aa3d9" stroke-width=".08" fill="none" opacity="${1-r/2}"/>`).join("")}</g>`;return s;})]]],
-  ["栈桥",[[50,M(()=>{let s="";[[6,12.4],[7.4,12.4],[6,14],[7.4,14]].forEach(([x,y])=>s+=pile(x,y,-1.1,Z-.05));return s;})+box(5.9,11.9,Z-.1,1.9,3,.18,"#c9a57e",{top:"#ddbd96"})+planksZ(Z+.081,5.9,7.8,11.9,14.9,"#b8946c",.5,true)]]],
+  ["栈桥",[[50,M(()=>{let s="";[[6,12.4],[7.4,12.4],[6,14],[7.4,14]].forEach(([x,y])=>s+=pile(x,y,-1.1,Z-.05));return s;})+box(5.9,11.9,Z-.1,1.9,3,.18,"#c9a57e",{top:"#ddbd96"})+planksZ(Z+.081,5.9,7.8,11.9,14.9,"#b8946c",.5,true)+[5.98,7.73].map(x=>railing(x,12.25,Z+.1,2.43,true,"#90613e")).join("")]]],
   ["小船",[[52,boat(9.6,14,"#ef6f6c")+boat(3.2,13.6,"#3f7fb5")]]],
   ["彩旗",[[45,bunting([[3.2,7.25,Z+3.1],[5.6,7.4,Z+2.7],[8.2,7.25,Z+3.1]])]]],
   ["路灯",[[46,lamp(8.3,11.3,Z)+lamp(5.3,11.3,Z)+lamp(11.3,5,Z)]]],
-  ["花箱",[[47,plant(2.6,7.8,Z,.85,"flower","#d9774e","#e86a7a")+plant(8.5,6.9,Z,.75,"fern","#3f7fb5")+plant(11.2,2.7,Z,.7,"leafy","#d9774e")]]],
+  ["花箱",[[27,planter(6.48,7.51,Z,2)],[29,planter(8.31,5.42,Z,2,true)],[18,plant(11.2,2.7,Z,.82,"leafy","#d9774e")],[47,plant(.56,11.47,Z,.85,"flower","#cc674b")]]],
   ["海鸥",[[60,M(()=>{let s="";[[3,1,12],[8,0,13],[4.5,-1,11.5]].forEach(([x,y,z],i)=>{const[X,Y]=P(x,y,z);s+=`<path class="dflyb" style="animation-delay:${i*.7}s" d="M${X-.5} ${Y}q.25-.3.5 0q.25-.3.5 0" stroke="#5a6a80" stroke-width=".09" fill="none" stroke-linecap="round"/>`;});return s;})]]]]};};
 
 /* ---------------- 阅读学院 ---------------- */
 D.R=()=>{const ST="#f4ead6",SD=shade(ST,-.12),Z=.45;
  const base=shadow(6,6,0,8.2,.2)+box(0,0,0,12,12,.45,"#9c7b56",{top:"#a9d68f"})+M(()=>{let s=onZ(.452,5.6,10.2,8.9,12,"#e7dcc6")+onZ(.452,9.4,12,5.7,8.9,"#e7dcc6");return s;})+box(-.1,11.55,0,12.2,.45,.5,"#94744f",{top:"#9ccb83"})+box(11.55,-.1,0,.45,11.65,.5,"#86684a",{top:"#94c27b"});
  return{base,parts:[
-  ["主馆（书房）",[[20,shadow(7,6.5,Z,3.4,.22)+box(4.6,3.6,Z,5,5,3.8,ST)+bricksY(8.6,4.6,9.6,Z,Z+3.8,SD)+bricksX(9.6,3.6,8.6,Z,Z+3.8,shade(ST,-.2))+box(4.4,3.4,Z+3.8,5.4,5.4,.35,"#e3d3b2")]]],
-  ["主馆窗",[[21,winRowY(8.61,4.7,9.5,3,Z+.6,Z+2.9,{warm:1,curtain:"#c96f4a"})+winRowX(9.61,3.7,6.4,2,Z+.6,Z+2.9,{warm:1})]]],
-  ["穹顶",[[22,cyl(7.1,6.1,Z+4.15,1.55,.9,"#efe3c8")+dome(7.1,6.1,Z+5.05,1.55,"#4f9a7a",1.1)]]],
+  ["主馆（书房）",[[20,shadow(7,6.5,Z,3.4,.22)+box(4.6,3.6,Z,5,5,3.8,ST)+bricksY(8.6,4.6,9.6,Z,Z+3.8,SD)+bricksX(9.6,3.6,8.6,Z,Z+3.8,shade(ST,-.2))+box(4.4,3.4,Z+3.8,5.4,5.4,.35,"#e3d3b2")+pline([[4.4,8.8,Z+3.84],[9.8,8.8,Z+3.84],[9.8,3.4,Z+3.84]],"#987745",.17)]]],
+  ["主馆窗",[[21,winRowY(8.61,4.7,9.5,3,Z+.6,Z+2.9,{warm:1,curtain:"#c96f4a"})+[4.44,6.06,7.68].map(y=>arcade(9.61,y,Z+.65,true,"#497c85","#fff2ce",1.08)).join("")]]],
+  ["穹顶",[[22,cyl(7.1,6.1,Z+4.15,1.55,.9,"#efe3c8")+dome(7.1,6.1,Z+5.05,1.55,"#4f9a7a",1.1)+galleryDome(7.1,6.1,Z+5.05,1.55)]]],
   ["穹顶灯亭",[[23,cyl(7.1,6.1,Z+6.75,.36,.55,"#efe3c8")+cone(7.1,6.1,Z+7.3,.48,.9,"#c9a24a")+M(()=>{const[X,Y]=P(7.1,6.1,Z+8.3);return `<circle cx="${X}" cy="${Y}" r=".14" fill="#ffd166"/>`;})]]],
   ["柱廊",[[30,box(5,8.6,Z,4.2,1.4,.3,"#ece2cc")+cols(9.7,5.4,8.8,4,Z+.3,2.9,"#fbf6ea")+box(4.9,8.6,Z+3.2,4.4,1.5,.45,"#efe3c8")]]],
-  ["山花",[[31,pedY(10.1,4.9,9.3,Z+3.65,1.25,"#f3e8d0")+M(()=>{const[X,Y]=P(7.1,10.11,Z+4.05);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><path d="M-.55 0q.55-.3 .55 0q0-.3 .55 0v-.5q-.55-.3-.55 0q0-.3-.55 0z" fill="#c96f4a"/></g>`;})]]],
-  ["台阶",[[29,box(5.4,10.1,0,3.4,.5,.32,"#e3d8c2",{edge:false})+box(5.4,10.6,0,3.4,.5,.16,"#e9dfcb",{edge:false})]]],
-  ["左翼",[[18,shadow(2,7,Z,2.4,.2)+box(.7,4.2,Z,3.9,4.6,2.8,ST)+bricksY(8.8,.7,4.6,Z,Z+2.8,SD)+box(.5,4,Z+2.8,4.3,5,.3,"#e3d3b2")+winRowY(8.81,.9,4.4,3,Z+.6,Z+2.2,{})+gable(.6,4.1,Z+3.1,4.1,4.8,1.3,"#3f6f8f",true)]]],
+  ["山花",[[31,pedY(10.1,4.9,9.3,Z+3.65,1.25,"#f3e8d0")+M(()=>{const[X,Y]=P(7.1,10.11,Z+4.05);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><path d="M-.55 0q.55-.3 .55 0q0-.3 .55 0v-.5q-.55-.3-.55 0q0-.3-.55 0z" fill="#c96f4a"/></g>`;})+pline([[4.85,10.12,Z+3.64],[7.1,10.12,Z+4.94],[9.35,10.12,Z+3.64]],"#559579",.212)+line([4.94,10.12,Z+3.65],[9.26,10.12,Z+3.65],"#c19041",.14)]]],
+  ["台阶",[[29,box(5.3,10,Z,3.6,1.12,.1,"#c6ac87")+box(5.3,10,Z+.1,3.6,.68,.1,"#dbc5a8")+box(5.3,10,Z+.2,3.6,.32,.1,"#efe1c5")]]],
+  ["左翼",[[18,shadow(2,7,Z,2.4,.2)+box(.7,4.2,Z,3.9,4.6,2.8,ST)+bricksY(8.8,.7,4.6,Z,Z+2.8,SD)+box(.5,4,Z+2.8,4.3,5,.3,"#e3d3b2")+winRowY(8.81,.9,4.4,3,Z+.6,Z+2.2,{})+gable(.6,4.1,Z+3.1,4.1,4.8,1.3,"#3f6f8f",true)+dormer(2.35,8.35,Z+3.41,"#3f6f8f")]]],
   ["右翼",[[17,shadow(7,1.8,Z,2.4,.2)+box(4.8,.7,Z,4.8,2.9,2.8,ST)+bricksX(9.6,.7,3.6,Z,Z+2.8,shade(ST,-.2))+box(4.6,.5,Z+2.8,5.2,3.3,.3,"#e3d3b2")+winRowX(9.61,.9,3.4,2,Z+.6,Z+2.2,{})]]],
   ["天文台",[[19,cyl(7.4,2.1,Z+3.1,1.05,.8,"#e9e1d2")+dome(7.4,2.1,Z+3.9,1.05,"#cfd8e2",1)+M(()=>{const[X,Y]=P(7.4,2.1,Z+3.9);return `<path d="M${X+.1} ${Y-1.05}l.55 .1l-.15 1.05h-.4z" fill="#3a4a5a"/><path d="M${X+.35} ${Y-.8}l1.2 -1.1" stroke="#6b7a8a" stroke-width=".22" stroke-linecap="round"/>`;})]]],
-  ["钟塔",[[10,shadow(1.6,1.6,Z,1.3,.2)+box(.7,.7,Z,1.9,1.9,6.6,ST)+bricksY(2.6,.7,2.6,Z,Z+6.6,SD)+bricksX(2.6,.7,2.6,Z,Z+6.6,shade(ST,-.2))+winY(2.61,1.25,2.05,Z+4.4,Z+5.6,{glass:"#5a6a7a"})+pyr(.55,.55,Z+6.6,2.2,2.2,2.5,"#3f6f8f")+flag(1.65,1.65,Z+9.1,1.1,"#ffd166")+M(()=>{const[X,Y]=P(2.61,1.65,Z+3.3);return `<g transform="matrix(.866 -.5 0 1 ${X} ${Y})"><circle r=".6" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.4M0 0L.28 .1" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})]]],
+  ["钟塔",[[10,shadow(1.6,1.6,Z,1.3,.2)+box(.7,.7,Z,1.9,1.9,6.6,ST)+bricksY(2.6,.7,2.6,Z,Z+6.6,SD)+bricksX(2.6,.7,2.6,Z,Z+6.6,shade(ST,-.2))+winY(2.61,1.25,2.05,Z+4.4,Z+5.6,{glass:"#5a6a7a"})+pyr(.55,.55,Z+6.6,2.2,2.2,2.5,"#3f6f8f")+flag(1.65,1.65,Z+9.1,1.1,"#ffd166")+M(()=>{const[X,Y]=P(2.61,1.65,Z+3.3);return `<g transform="matrix(.866 -.5 0 1 ${X} ${Y})"><circle r=".6" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.4M0 0L.28 .1" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})+belfry(2.6,2.6,Z+6.6,1.9,"#538772")]]],
   ["温室",[[35,shadow(2.2,10.2,Z,1.9,.18)+M(()=>{const x=.8,y=9.3,w=3,d=2.2,h=1.8,g="#cdeee6";let s=box(x,y,Z,w,d,.25,"#e3d8c2",{edge:false})+onY(y+d,x,x+w,Z+.25,Z+h,g,' opacity=".85"')+onX(x+w,y,y+d,Z+.25,Z+h,shade(g,-.08),' opacity=".85"');s+=poly([[x,y+d,Z+h],[x+w,y+d,Z+h],[x+w,y+d/2,Z+h+1],[x,y+d/2,Z+h+1]],"#def5ee",' opacity=".9"')+poly([[x+w,y,Z+h],[x+w,y+d,Z+h],[x+w,y+d/2,Z+h+1]],shade(g,-.12));for(let k=0;k<=4;k++)s+=line([x+w*k/4,y+d,Z+.25],[x+w*k/4,y+d,Z+h],"#fff",.05)+line([x+w*k/4,y+d,Z+h],[x+w*k/4,y+d/2,Z+h+1],"#fff",.05);s+=plant(x+.7,y+1.6,Z+.25,.6,"fern","#d9774e")+plant(x+2.1,y+1.5,Z+.25,.6,"flower","#d9774e","#e86a7a");return s;})]]],
   ["打开的书",[[40,box(10,9.8,Z,1,1,.8,"#d9cdb4")+M(()=>{const[X,Y]=P(10.5,10.3,Z+.8);return `<path d="M${X} ${Y}l-1.3 -.45v-.9l1.3 .45z" fill="#fffdf6" stroke="#c9b48e" stroke-width=".05"/><path d="M${X} ${Y}l1.3 -.45v-.9l-1.3 .45z" fill="#f3ecdd" stroke="#c9b48e" stroke-width=".05"/>${[.25,.45,.65].map(f=>`<path d="M${X-1.15} ${Y-.4-f*.7+.15}l1 .35" stroke="#b9ab90" stroke-width=".04"/>`).join("")}`;})]]],
   ["喷泉",[[42,cyl(10.8,7.3,Z,.9,.35,"#e3d8c2")+M(()=>{const[X,Y]=P(10.8,7.3,Z+.36);return `<ellipse cx="${X}" cy="${Y}" rx="1" ry=".55" fill="#8fd0e6"/><path class="dfount" d="M${X} ${Y}q-.5-1.2 0-1.6q.5.4 0 1.6" fill="#cfefff" opacity=".85"/>`;})]]],
   ["树",[[8,tree(.7,11,Z,.85,"#5fae6e")+tree(11.2,.8,Z,.85,"#6cb874")],[44,tree(11.3,11.2,Z,.75,"#5fae6e")]]],
-  ["长椅路灯",[[43,lamp(9.5,10.9,Z)+lamp(4.8,11,Z)]]],
+  ["长椅路灯",[[43,lamp(9.5,10.9,Z)+lamp(4.8,11,Z)+planter(10.1,2.25,Z,4,true)+planter(10,8.48,Z,2,true)+planter(3.98,10.24,Z,1)]]],
   ["横幅",[[32,M(()=>{let s="";[5.5,8.5].forEach((x,i)=>{s+=onY(10.15,x-.35,x+.35,Z+1.1,Z+2.8,i?"#3f7fb5":"#5a9e6f");});return s;})]]],
   ["鸽子",[[60,M(()=>{let s="";[[3,0,11],[9,-1,12.5]].forEach(([x,y,z],i)=>{const[X,Y]=P(x,y,z);s+=`<path class="dflyb" style="animation-delay:${i*.8}s" d="M${X-.5} ${Y}q.25-.3.5 0q.25-.3.5 0" stroke="#5a6a80" stroke-width=".09" fill="none" stroke-linecap="round"/>`;});return s;})]]]]};};
 
 /* ---------------- 写作城堡 ---------------- */
 D.W=()=>{const ST="#ece4d6",SD=shade(ST,-.14),Z=.45,RF="#d9606e";
- const tower=(x,y,r,h,o)=>cyl(x,y,Z,r,h,ST)+cyl(x,y,Z+h,r+.18,.35,shade(ST,-.04))+cone(x,y,Z+h+.35,r+.3,r*2.4,o||RF)+M(()=>{const[X,Y]=P(x+r*.7,y+r*.7,Z+h*.62);return `<rect x="${X-.15}" y="${Y-.4}" width=".3" height=".62" rx=".15" fill="#4a5a6a"/>`;});
+ const tower=(x,y,r,h,o)=>cyl(x,y,Z,r,h,ST)+cyl(x,y,Z+h,r+.18,.35,shade(ST,-.04))+cone(x,y,Z+h+.35,r+.3,r*2.4,o||RF)+towerBase(x,y,Z,r,h)+M(()=>{const[X,Y]=P(x+r*.7,y+r*.7,Z+h*.62);return `<rect x="${X-.15}" y="${Y-.4}" width=".3" height=".62" rx=".15" fill="#4a5a6a"/>`;});
  const base=shadow(6,6,0,8.4,.2)+box(0,0,0,12,12,.45,"#9c7b56",{top:"#a9d68f"})+M(()=>{let s="";for(let i=0;i<18;i++){const x=.5+((i*37)%113)/10,y=.5+((i*53)%113)/10;if(x>1.4&&x<10.6&&y>1.4&&y<10.6)continue;const[X,Y]=P(x,y,.46);s+=`<path d="M${X-.08} ${Y}l.05-.2M${X+.05} ${Y}l.03-.16" stroke="#7fae66" stroke-width=".045" stroke-linecap="round"/>`;}return s;})+box(-.1,11.55,0,12.2,.45,.5,"#94744f",{top:"#9ccb83"})+box(11.55,-.1,0,.45,11.65,.5,"#86684a",{top:"#94c27b"})+onZ(.452,1.5,10.5,1.5,10.5,"#e3dccd");
  return{base,parts:[
   ["主堡（城堡）",[[20,shadow(6,6,Z,3,.25)+box(4,4,Z,4,4,5.4,ST)+bricksY(8,4,8,Z,Z+5.4,SD)+bricksX(8,4,8,Z,Z+5.4,shade(ST,-.22))+box(3.85,3.85,Z+5.4,4.3,4.3,.3,shade(ST,-.04))+merlons(3.85,8.15,8.15,8.15,Z+5.7,ST,.3)+merlons(8.15,3.85,8.15,8.15,Z+5.7,shade(ST,-.1),.3)]]],
-  ["主堡窗",[[21,winY(8.01,4.6,5.5,Z+3.3,Z+4.5,{glass:"#5a6a7a"})+winY(8.01,6.5,7.4,Z+3.3,Z+4.5,{glass:"#5a6a7a"})+winX(8.01,4.6,5.5,Z+3.3,Z+4.5,{glass:"#5a6a7a"})+winX(8.01,6.5,7.4,Z+3.3,Z+4.5,{glass:"#5a6a7a"})]]],
+  ["主堡窗",[[21,[5.03,6.97].map(t=>arcade(t,8.02,Z+3.13,false,"#45617c","#fff1d2",.88)+arcade(8.02,t,Z+3.13,true,"#364864","#ffefcd",.88)).join("")+pennant(8.03,6,Z+4.91,true,"#c64965")]]],
   ["主堡角楼",[[22,[[4.3,4.3],[7.7,4.3],[4.3,7.7],[7.7,7.7]].map(([x,y])=>cyl(x,y,Z+5.7,.42,1.2,ST)+cone(x,y,Z+6.9,.58,1.5,RF)).join("")]]],
   ["羽毛笔风向标",[[23,line([6,6,Z+5.7],[6,6,Z+9.2],"#5a4a3a",.08)+M(()=>{const[X,Y]=P(6,6,Z+9.2);return `<g class="dvane"><path d="M${X-.1} ${Y+.1}q.9-1.9 2.2-2.2q-.4 1.4-2 2.3z" fill="#fffdf6" stroke="#c9a96e" stroke-width=".05"/><path d="M${X-.1} ${Y+.1}l1.6-1.75" stroke="#c9a96e" stroke-width=".05"/><circle cx="${X-.14}" cy="${Y+.16}" r=".1" fill="#3a4a6a"/></g>`;})]]],
   ["后城墙",[[8,box(1.1,1.1,Z,9.8,.8,2.4,ST)+merlons(1.1,1.1,10.9,1.1,Z+2.4,ST,.8)+box(1.1,1.1,Z,.8,9.8,2.4,ST)+bricksX(1.9,1.9,10.9,Z,Z+2.4,SD)+merlons(1.1,1.1,1.1,10.9,Z+2.4,ST,.8)]]],
-  ["前城墙",[[40,box(1.9,10.1,Z,8.2,.8,1.9,ST)+bricksY(10.9,1.9,10.1,Z,Z+1.9,SD)+merlons(1.9,10.5,10.1,10.5,Z+1.9,ST,.8)+box(10.1,1.9,Z,.8,8.2,1.9,ST)+bricksX(10.9,1.9,10.1,Z,Z+1.9,shade(ST,-.22))+merlons(10.5,1.9,10.5,10.1,Z+1.9,shade(ST,-.1),.8)]]],
-  ["城门楼",[[44,box(4.6,10,Z,2.8,1.4,3.2,shade(ST,-.03))+bricksY(11.4,4.6,7.4,Z,Z+3.2,SD)+merlons(4.6,11.1,7.4,11.1,Z+3.2,ST,.5)+M(()=>{const a=P(5.4,11.41,Z),b=P(6.6,11.41,Z),c=P(6,11.41,Z+2.1);return `<path d="M${a}L${a[0]} ${a[1]-1.4}Q${c[0]} ${c[1]-.4} ${b[0]} ${b[1]-1.4}L${b}Z" fill="#3a2e28"/>${[0,1,2,3].map(k=>`<path d="M${a[0]+.25+k*.28} ${a[1]-1.5+k*.16}v1.45" stroke="#8a8a8a" stroke-width=".05"/>`).join("")}`;})+flag(4.8,11.2,Z+3.6,1.1,"#5aa3d9")+flag(7.2,11.2,Z+3.6,1.1,"#5aa3d9")]]],
+  ["前城墙",[[40,box(1.9,10.1,Z,8.2,.8,1.9,ST)+bricksY(10.9,1.9,10.1,Z,Z+1.9,SD)+merlons(1.9,10.5,10.1,10.5,Z+1.9,ST,.8)+box(10.1,1.9,Z,.8,8.2,1.9,ST)+bricksX(10.9,1.9,10.1,Z,Z+1.9,shade(ST,-.22))+merlons(10.5,1.9,10.5,10.1,Z+1.9,shade(ST,-.1),.8)+pline([[1.9,10.91,Z+1.82],[10.9,10.91,Z+1.82],[10.91,1.9,Z+1.82]],"#b59470",.17)+[3.33,8.62].map(x=>pennant(x,10.92,Z+1.76,false,"#7760a8")).join("")+[3.6,6,8.4].map(y=>pennant(10.92,y,Z+1.76,true,"#ab4960")).join("")]]],
+  ["城门楼",[[44,box(4.6,10,Z,2.8,1.4,3.2,shade(ST,-.03))+bricksY(11.4,4.6,7.4,Z,Z+3.2,SD)+merlons(4.6,11.1,7.4,11.1,Z+3.2,ST,.5)+M(()=>{const a=P(5.4,11.41,Z),b=P(6.6,11.41,Z),c=P(6,11.41,Z+2.1);return `<path d="M${a}L${a[0]} ${a[1]-1.4}Q${c[0]} ${c[1]-.4} ${b[0]} ${b[1]-1.4}L${b}Z" fill="#3a2e28"/>${[0,1,2,3].map(k=>`<path d="M${a[0]+.25+k*.28} ${a[1]-1.5+k*.16}v1.45" stroke="#8a8a8a" stroke-width=".05"/>`).join("")}`;})+flag(4.8,11.2,Z+3.6,1.1,"#5aa3d9")+flag(7.2,11.2,Z+3.6,1.1,"#5aa3d9")+facade(6,11.43,Z,false,`<path d="M-.77 0V-1.36Q0-2.67 .77-1.36V0" fill="none" stroke="#af875c" stroke-width=".17"/><path d="M0-2.03L-.41-2.38V-2.89H.41V-2.38Z" fill="#b13f59" stroke="#daa653" stroke-width=".1"/><path d="M0-2.35V-2.77M-.21-2.56H.21" stroke="#ffe79b" stroke-width=".1"/>`)]]],
   ["吊桥",[[46,poly([[5.3,11.45,Z],[6.7,11.45,Z],[6.7,13.4,.1],[5.3,13.4,.1]],"#a77b54")+planksZ(.2,5.3,6.7,11.5,13.4,"#8a6242",.4,true)+line([5.3,11.45,Z+1.4],[5.3,13.3,.2],"#5a4a3a",.04)+line([6.7,11.45,Z+1.4],[6.7,13.3,.2],"#5a4a3a",.04)]]],
   ["后塔",[[9,tower(1.5,1.5,.95,4.6)+flag(1.5,1.5,Z+7.7,1.2,"#ffd166")]]],
   ["左塔",[[38,tower(1.5,10.5,.95,3.6,"#7a6fb8")+flag(1.5,10.5,Z+6.5,1.1,"#ef6f6c")]]],
@@ -4661,7 +4798,7 @@ D.W=()=>{const ST="#ece4d6",SD=shade(ST,-.14),Z=.45,RF="#d9606e";
   ["书写阁",[[16,shadow(3,6,Z,1.8,.2)+box(1.9,4.3,Z,2,3.4,3.2,"#f3dfe2")+bricksY(7.7,1.9,3.9,Z,Z+3.2,shade("#f3dfe2",-.12))+gable(1.75,4.1,Z+3.2,2.3,3.8,1.4,"#5a6fa8",true)+M(()=>{const[X,Y]=P(2.9,7.71,Z+2);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".55" fill="#ffd98a" stroke="#fbf7ee" stroke-width=".14"/><path d="M-.55 0h1.1M0 -.55v1.1" stroke="#fbf7ee" stroke-width=".08"/></g>`;})]]],
   ["卷轴横幅",[[24,M(()=>{const x=6;return onY(8.02,x-.55,x+.55,Z+1,Z+2.8,"#fffdf6")+onY(8.03,x-.55,x+.55,Z+1.55,Z+1.62,"#c9b48e")+onY(8.03,x-.55,x+.55,Z+1.85,Z+1.92,"#c9b48e")+onY(8.03,x-.55,x+.55,Z+2.15,Z+2.22,"#c9b48e")+box(x-.7,7.95,Z+2.8,1.4,.12,.15,"#a77b54",{edge:false})+box(x-.7,7.95,Z+.88,1.4,.12,.15,"#a77b54",{edge:false});})]]],
   ["火把",[[47,lantern(4.3,11.5,Z+2.2)+lantern(7.7,11.5,Z+2.2)]]],
-  ["花园",[[41,bush(3,9,Z,.6,"#6cb874",["#ff7a8a","#fff"])+bush(9,3,Z,.6,"#5fae6e",["#ffd166"])+bush(9,8.6,Z,.55,"#6cb874",["#ff9ab0"])]]],
+  ["花园",[[41,bush(3,9,Z,.6,"#6cb874",["#ff7a8a","#fff"])+bush(9,3,Z,.6,"#5fae6e",["#ffd166"])+bush(9,8.6,Z,.55,"#6cb874",["#ff9ab0"])+[2.62,3.51,8.39,9.25].map(x=>bush(x,11.27,Z,.92,"#55965c",["#fff2b4","#ff8c86"])).join("")+[2.79,5.26,7.66,8.51].map(y=>bush(11.34,y,Z,.83,"#489569",["#ff8195","#fff"])).join("")]]],
   ["树",[[49,tree(11.4,7.2,Z,.6,"#5fae6e")+tree(.6,6.8,Z,.6,"#6cb874")]]],
   ["飞鸟",[[60,M(()=>{let s="";[[2,-1,12],[9,-1.5,13]].forEach(([x,y,z],i)=>{const[X,Y]=P(x,y,z);s+=`<path class="dflyb" style="animation-delay:${i*.8}s" d="M${X-.5} ${Y}q.25-.3.5 0q.25-.3.5 0" stroke="#5a6a80" stroke-width=".09" fill="none" stroke-linecap="round"/>`;});return s;})]]]]};};
 
@@ -4669,22 +4806,22 @@ D.W=()=>{const ST="#ece4d6",SD=shade(ST,-.14),Z=.45,RF="#d9606e";
 D.S=()=>{const ST="#f6e6cc",SD=shade(ST,-.12),OR="#e08a3c",Z=.45;
  const base=shadow(6,6,0,8.2,.2)+box(0,0,0,12,12,.45,"#9c7b56",{top:"#a9d68f"})+onZ(.452,1.2,10.8,1.2,10.8,"#eadcc3")+M(()=>{let s="";for(let i=1;i<10;i++)s+=line([1.2+i,1.2,.455],[1.2+i,10.8,.455],"#ddcdb0",.03)+line([1.2,1.2+i,.455],[10.8,1.2+i,.455],"#ddcdb0",.03);return s;})+box(-.1,11.55,0,12.2,.45,.5,"#94744f",{top:"#9ccb83"})+box(11.55,-.1,0,.45,11.65,.5,"#86684a",{top:"#94c27b"});
  return{base,parts:[
-  ["剧场主厅",[[20,shadow(5.8,5.3,Z,3.6,.22)+box(3,2.8,Z,5.6,4.6,3.8,ST)+bricksY(7.4,3,8.6,Z,Z+3.8,SD)+bricksX(8.6,2.8,7.4,Z,Z+3.8,shade(ST,-.2))+box(2.85,2.65,Z+3.8,5.9,4.9,.3,"#efd7b2")]]],
-  ["剧场屋顶",[[21,gable(2.75,2.55,Z+4.1,6.1,5.1,2.1,OR,true)+M(()=>{const[X,Y]=P(5.8,7.66,Z+4.9);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".55" fill="#fff6e6" stroke="#c9a96e" stroke-width=".1"/><path d="M-.25 -.05a.25 .25 0 0 0 .5 0M-.22 -.22h.01M.22 -.22h.01" stroke="#b0632a" stroke-width=".09" fill="none" stroke-linecap="round"/></g>`;})]]],
-  ["拱门门廊",[[22,M(()=>{const a=P(4.9,7.41,Z),b=P(6.7,7.41,Z),c=P(5.8,7.41,Z+2.6);return `<path d="M${a}L${a[0]} ${a[1]-1.7}Q${c[0]} ${c[1]-.5} ${b[0]} ${b[1]-1.7}L${b}Z" fill="#7a3b2a"/><path d="M${a[0]+.1} ${a[1]-1.6}Q${c[0]} ${c[1]-.35} ${b[0]-.1} ${b[1]-1.6}" stroke="#ffd98a" stroke-width=".1" fill="none"/>`;})+box(4.5,7.4,Z+2.7,2.6,.9,.18,"#b0632a",{edge:false})+winY(7.41,3.3,4.3,Z+1.2,Z+2.6,{warm:1})+winY(7.41,7.3,8.3,Z+1.2,Z+2.6,{warm:1})+winX(8.61,3.4,4.8,Z+1.2,Z+2.6,{warm:1})+winX(8.61,5.4,6.8,Z+1.2,Z+2.6,{warm:1})]]],
+  ["剧场主厅",[[20,shadow(5.8,5.3,Z,3.6,.22)+box(3,2.8,Z,5.6,4.6,3.8,ST)+bricksY(7.4,3,8.6,Z,Z+3.8,SD)+bricksX(8.6,2.8,7.4,Z,Z+3.8,shade(ST,-.2))+box(2.85,2.65,Z+3.8,5.9,4.9,.3,"#efd7b2")+pline([[2.85,7.55,Z+3.82],[8.75,7.55,Z+3.82],[8.75,2.65,Z+3.82]],"#8b4131",.22)]]],
+  ["剧场屋顶",[[21,gable(2.75,2.55,Z+4.1,6.1,5.1,2.1,OR,true)+M(()=>{const[X,Y]=P(5.8,7.66,Z+4.9);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".55" fill="#fff6e6" stroke="#c9a96e" stroke-width=".1"/><path d="M-.25 -.05a.25 .25 0 0 0 .5 0M-.22 -.22h.01M.22 -.22h.01" stroke="#b0632a" stroke-width=".09" fill="none" stroke-linecap="round"/></g>`;})+[3.99,7.54].map(x=>dormer(x,7.05,Z+4.6,"#c4612f")).join("")]]],
+  ["拱门门廊",[[22,M(()=>{const a=P(4.9,7.41,Z),b=P(6.7,7.41,Z),c=P(5.8,7.41,Z+2.6);return `<path d="M${a}L${a[0]} ${a[1]-1.7}Q${c[0]} ${c[1]-.5} ${b[0]} ${b[1]-1.7}L${b}Z" fill="#7a3b2a"/><path d="M${a[0]+.1} ${a[1]-1.6}Q${c[0]} ${c[1]-.35} ${b[0]-.1} ${b[1]-1.6}" stroke="#ffd98a" stroke-width=".1" fill="none"/>`;})+box(4.5,7.4,Z+2.7,2.6,.9,.18,"#b0632a",{edge:false})+winY(7.41,3.3,4.3,Z+1.2,Z+2.6,{warm:1})+winY(7.41,7.3,8.3,Z+1.2,Z+2.6,{warm:1})+[3.62,5.1,6.58].map(y=>arcade(8.61,y,Z+.77,true,"#a03550","#ffe5a2",1.02)).join("")]]],
   ["灯牌",[[23,onY(7.42,4.3,7.3,Z+3,Z+3.7,"#3a2e45")+M(()=>{let s="";for(let i=0;i<9;i++){const[X,Y]=P(4.45+i*.35,7.43,Z+3.08);s+=`<circle class="dmarq" style="animation-delay:${i*.12}s" cx="${X}" cy="${Y}" r=".07" fill="#ffd166"/>`;const[X2,Y2]=P(4.45+i*.35,7.43,Z+3.62);s+=`<circle class="dmarq" style="animation-delay:${i*.12+.5}s" cx="${X2}" cy="${Y2}" r=".07" fill="#ffd166"/>`;}const[X,Y]=P(5.8,7.43,Z+3.35);s+=`<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><path d="M-.9 0h1.8" stroke="#ff9db1" stroke-width=".14" stroke-linecap="round"/></g>`;return s;})]]],
-  ["户外舞台",[[40,shadow(10,9,Z,1.8,.2)+box(8.6,7.6,Z,2.8,2.8,.6,"#8a5a3a",{top:"#c58a5a"})+planksZ(Z+.601,8.6,11.4,7.6,10.4,"#b07a4c",.45)+box(8.6,7.6,Z+.6,.25,2.8,2.6,"#6e4630")+box(8.6,7.6,Z+3.2,2.8,2.8,.3,"#6e4630")]]],
-  ["红色幕布",[[41,M(()=>{const s0=onX(8.86,7.7,8.8,Z+.6,Z+3.2,"#c9343e")+onX(8.86,9.2,10.3,Z+.6,Z+3.2,"#c9343e");let s=s0;for(let k=0;k<6;k++){const y=7.75+k*.18;s+=line([8.87,y,Z+.6],[8.87,y,Z+3.2],"#a5222c",.03);}for(let k=0;k<6;k++){const y=9.25+k*.18;s+=line([8.87,y,Z+.6],[8.87,y,Z+3.2],"#a5222c",.03);}s+=onX(8.87,7.7,10.3,Z+2.9,Z+3.2,"#e0b24a");return s;})]]],
+  ["户外舞台",[[40,shadow(10,9,Z,1.8,.2)+box(8.6,7.6,Z,2.8,2.8,.6,"#8a5a3a",{top:"#c58a5a"})+planksZ(Z+.601,8.6,11.4,7.6,10.4,"#b07a4c",.45)+box(8.6,7.6,Z+.6,.25,2.8,2.6,"#6e4630")+box(8.6,7.6,Z+3.2,2.8,2.8,.3,"#6e4630")+railing(11.4,7.6,Z+3.5,2.8,true,"#834033")+railing(8.6,10.4,Z+3.5,2.8,false,"#834033")]]],
+  ["红色幕布",[[41,velvetStage()]]],
   ["聚光灯",[[42,M(()=>{let s="";[[9.2,7.8],[9.2,10.2]].forEach(([x,y])=>{const[X,Y]=P(x,y,Z+3.5);const[X2,Y2]=P(10.2,9,Z+.62);s+=`<path d="M${X} ${Y}L${X2-.7} ${Y2}L${X2+.7} ${Y2}Z" fill="#fff6c8" opacity=".35"/><circle cx="${X}" cy="${Y}" r=".16" fill="#3a3a3a"/>`;});return s;})]]],
   ["观众席",[[44,M(()=>{let s="";for(let r=0;r<2;r++)for(let c=0;c<4;c++)s+=box(8.9+c*.62,10.9+r*.55,Z,.45,.35,.32+r*.12,"#d9606e",{edge:false});return s;})]]],
   ["录音室",[[15,shadow(2,6,Z,1.6,.2)+box(.7,4.3,Z,2.3,3.2,2.8,"#e9eef5")+planksY(7.5,.7,3,Z,Z+2.8,shade("#e9eef5",-.08),.4,true)+box(.6,4.2,Z+2.8,2.5,3.4,.25,"#c9d3de")+winY(7.51,1,2.6,Z+.9,Z+2.1,{glass:"#b9d9ee"})+M(()=>{const[X,Y]=P(1.85,7.52,Z+2.45);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><rect x="-.55" y="-.16" width="1.1" height=".32" rx=".08" fill="#e2574c"/><circle class="donair" r=".07" cx="-.38" fill="#fff"/></g>`;})]]],
   ["麦克风雕塑",[[30,box(1.4,9,Z,1,1,.35,"#d9cdb4")+cyl(1.9,9.5,Z+.35,.12,1.9,"#6b7a86")+M(()=>{const[X,Y]=P(1.9,9.5,Z+2.25);return `<rect x="${X-.42}" y="${Y-1.3}" width=".84" height="1.3" rx=".42" fill="#4a5662"/><rect x="${X-.42}" y="${Y-1.3}" width=".84" height="1.3" rx=".42" fill="url(#none)" stroke="#9aa6b0" stroke-width=".06"/>${[.3,.55,.8,1.05].map(d=>`<path d="M${X-.38} ${Y-d}h.76" stroke="#8d99a4" stroke-width=".04"/>`).join("")}<path d="M${X-.6} ${Y-.7}q0 .75 .6 .75q.6 0 .6-.75" stroke="#6b7a86" stroke-width=".08" fill="none"/>`;})]]],
   ["对话气泡",[[31,line([4,10.6,Z],[4,10.6,Z+2.6],"#5a4a3a",.07)+M(()=>{const[X,Y]=P(4,10.6,Z+3);return `<g class="dbubble"><path d="M${X-.9} ${Y-.6}h1.8a.35 .35 0 0 1 .35 .35v.75a.35 .35 0 0 1-.35 .35h-1.1l-.45 .4v-.4h-.25a.35 .35 0 0 1-.35-.35v-.75a.35 .35 0 0 1 .35-.35z" fill="#fff" stroke="${OR}" stroke-width=".07"/>${[-.4,0,.4].map(d=>`<circle cx="${X+d}" cy="${Y-.12}" r=".1" fill="${OR}"/>`).join("")}</g>`;})]]],
-  ["钟塔",[[10,shadow(10.3,1.8,Z,1.2,.2)+box(9.4,.9,Z,1.8,1.8,6.2,ST)+bricksY(2.7,9.4,11.2,Z,Z+6.2,SD)+bricksX(11.2,.9,2.7,Z,Z+6.2,shade(ST,-.2))+winY(2.71,9.9,10.7,Z+4.3,Z+5.4,{glass:"#5a6a7a"})+pyr(9.25,.75,Z+6.2,2.1,2.1,2.3,OR)+flag(10.3,1.8,Z+8.5,1.1,"#ffd166")+M(()=>{const[X,Y]=P(10.3,2.71,Z+3.2);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".55" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.38M0 0L.26 .1" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})]]],
+  ["钟塔",[[10,shadow(10.3,1.8,Z,1.2,.2)+box(9.4,.9,Z,1.8,1.8,6.2,ST)+bricksY(2.7,9.4,11.2,Z,Z+6.2,SD)+bricksX(11.2,.9,2.7,Z,Z+6.2,shade(ST,-.2))+winY(2.71,9.9,10.7,Z+4.3,Z+5.4,{glass:"#5a6a7a"})+pyr(9.25,.75,Z+6.2,2.1,2.1,2.3,OR)+flag(10.3,1.8,Z+8.5,1.1,"#ffd166")+M(()=>{const[X,Y]=P(10.3,2.71,Z+3.2);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".55" fill="#fffdf6" stroke="#c9a96e" stroke-width=".1"/><path d="M0 0V-.38M0 0L.26 .1" stroke="#3a3a3a" stroke-width=".07" stroke-linecap="round"/></g>`;})+belfry(11.2,2.7,Z+6.2,1.8,"#a25539")+arcade(11.21,1.8,Z+.75,true,"#6d4556","#ffe0a1",.9)]]],
   ["咖啡角",[[34,shadow(6.2,10.1,Z,1.3,.18)+box(5.4,9.3,Z,1.8,1.5,1.5,"#fff4e3")+M(()=>{let s="";for(let k=0;k<6;k++)s+=poly([[5.3+k*.33,10.8,Z+1.9],[5.63+k*.33,10.8,Z+1.9],[5.63+k*.33,11.3,Z+1.45],[5.3+k*.33,11.3,Z+1.45]],k%2?"#fff":OR);return s;})+onY(10.81,5.6,7,Z+.5,Z+1.2,"#7a4a32")+plant(7.6,10.6,Z,.55,"flower","#d9774e","#e86a7a")]]],
   ["彩旗灯串",[[46,bunting([[3,7.4,Z+3.9],[6,8.2,Z+3.4],[8.7,7.6,Z+3.5]])]]],
   ["路灯",[[47,lamp(8.2,11.3,Z)+lamp(1,8,Z)+lamp(11.3,6.5,Z)]]],
-  ["花坛树木",[[8,tree(.8,1,Z,.7,"#5fae6e")+tree(6.8,.7,Z,.65,"#6cb874")],[48,bush(11.2,11.3,Z,.5,"#6cb874",["#ff9ab0"])+bush(3,11.2,Z,.5,"#5fae6e",["#ffd166"])]]],
+  ["花坛树木",[[8,tree(.8,1,Z,.7,"#5fae6e")+tree(6.8,.7,Z,.65,"#6cb874")],[48,bush(11.2,11.3,Z,.5,"#6cb874",["#ff9ab0"])+bush(3,11.2,Z,.5,"#5fae6e",["#ffd166"])+planter(9,3.55,Z,4,true)+planter(4.67,11.2,Z,3)+plant(2.8,8,Z,1.18,"flower","#9f4f3b")]]],
   ["飞鸟",[[60,M(()=>{let s="";[[3,-1,12],[8,-1,12.6]].forEach(([x,y,z],i)=>{const[X,Y]=P(x,y,z);s+=`<path class="dflyb" style="animation-delay:${i*.8}s" d="M${X-.5} ${Y}q.25-.3.5 0q.25-.3.5 0" stroke="#5a6a80" stroke-width=".09" fill="none" stroke-linecap="round"/>`;});return s;})]]]]};};
 
 const NAME={L:"听力港湾",R:"阅读学院",W:"写作城堡",S:"口语剧场"},cache={};
@@ -4701,7 +4838,11 @@ function built(s){const h=heroBuild(s),N=total(s);return{N,c:h.N?Math.round(h.c/
 return{svg,place,total,built,NAME,VB,labels:s=>get(s).parts.map(p=>p[0])};})();
 
 /* luxScene: one grand compound on the island (replaces hero + satellite ring) */
-function luxScene(s,preview=false){const U=LUX[s];const W=420,H=270,cx=210,cy=200;let g=wrnd(s.charCodeAt(0)*7);const b=preview?{c:GRAND.total(s)}:GRAND.built(s);
+function hubScene(s){
+ const sky=FESTATM[festNow()]?.sky||LUX[s].sky;
+ return `<span class="lxtop" style="--hub-sky:linear-gradient(${sky[0]},${sky[1]})">${luxScene(s,undefined,true)}<span class="hub-label" aria-hidden="true">${LUX[s].en.toUpperCase()}</span></span>`;
+}
+function luxScene(s,preview=false,hub=false){const U=LUX[s];const W=420,H=270,cx=210,cy=200;let g=wrnd(s.charCodeAt(0)*7);const b=preview?{c:GRAND.total(s)}:GRAND.built(s);
  let o=`<defs><linearGradient id="lx${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.sky[0]}"/><stop offset="1" stop-color="${U.sky[1]}"/></linearGradient>
   <radialGradient id="lxg${s}" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <linearGradient id="lxe${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.edge}"/><stop offset="1" stop-color="${cHex2(U.edge,.7)}"/></linearGradient></defs>
@@ -4716,8 +4857,8 @@ function luxScene(s,preview=false){const U=LUX[s];const W=420,H=270,cx=210,cy=20
  /* grand compound: grid centre (6,6) → screen (0,6) in grid units; scale so the 12×12 footprint fills the plateau */
  const sc=10.6,w=GRAND.VB.w*sc,x0=cx-w/2,y0=cy+46-(12-GRAND.VB.y)*sc;
  o+=`<g class="lxhero">${GRAND.place(GRAND.svg(s,b.c),x0.toFixed(1),y0.toFixed(1),w)}</g>`+front.join("");
- o+=`<g transform="translate(18,18)"><path d="M0 0h118l-10 13l10 13H0z" fill="var(--${s})"/><path d="M0 26l8 7V26z" fill="${cHex2("#555555",1)}" opacity=".35"/><text x="12" y="18" font-size="12.5" font-weight="900" fill="#fff" letter-spacing="1.5" font-family="var(--display)">${U.en.toUpperCase()}</text></g>`;
- return `<svg class="lxsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`;}
+ if(!hub)o+=`<g transform="translate(0,22)"><path d="M0 0h118l-10 13l10 13H0z" fill="var(--${s})"/><text x="12" y="18" font-size="12.5" font-weight="900" fill="#fff" letter-spacing="1.5" font-family="var(--display)">${U.en.toUpperCase()}</text></g>`;
+ return `<svg class="lxsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid ${hub?"meet":"slice"}" aria-hidden="true">${o}</svg>`;}
 /* 首页封面：三科大型复合建筑（全部建成的样子作展示） */
 function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${homeIsland(s)}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage">${one("R","cv-r")}${one("W","cv-w")}${one("L","cv-l")}</div>`;}
@@ -5044,7 +5185,7 @@ function spTopicCard(t,i){const p=spTopicProg(t[0]),done=p.n&&p.d>=p.n,n=spItems
 function spHub(){const nx=spNext(),b=GRAND.built("S"),lb=GRAND.labels("S")[b.c],pr=spProg(SPK_TOPICS),tot=spRecTotal();
  const fan=SPK_TOPICS.slice(0,5).map((t,i)=>`<span class="dfc" style="--tc:${t[3]};--r:${(i-2)*7}deg;--y:${Math.abs(i-2)*7}px;--i:${i}"><span class="dthumb">${spThumb(t)}</span><em>${esc(t[1].replace("经济与","").replace("能源与",""))}</em></span>`).join("");
  return `<section class="hx S">
-  <div class="hxstage lxcard S"><span class="lxtop">${luxScene("S")}</span><span class="hxcap"><b>${GRAND.NAME.S}</b><span class="hxbar"><i style="width:${(b.c/b.N*100).toFixed(0)}%"></i></span><em>${b.c}/${b.N}</em>${lb?`<span class="nxchip">下一件：<b>${esc(lb)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`}</span></div>
+  <div class="hxstage lxcard S">${hubScene("S")}<span class="hxcap"><b>${GRAND.NAME.S}</b><span class="hxbar"><i style="width:${(b.c/b.N*100).toFixed(0)}%"></i></span><em>${b.c}/${b.N}</em>${lb?`<span class="nxchip">下一件：<b>${esc(lb)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`}</span></div>
   <div class="cside"><div class="tgrid">
    ${nx?`<button class="tcard hot" data-step="续" data-spstart="${nx.k}:${nx.i}"><div><h3>继续学习</h3><p class="meta" style="margin-top:6px">${esc(nx.name)} · <b>Set ${nx.i+1}</b></p><p class="small muted" style="margin-top:4px">约 ${Math.max(4,spSets(nx.k)[nx.i].length)} 分钟</p></div><span class="go-t">开始 →</span></button>`:`<div class="tcard hot" data-step="续"><div><h3>继续学习</h3><p class="meta" style="margin-top:6px">全部话题都练过了</p></div></div>`}
    <div class="tcard" data-step="录"><div><h3>我的录音</h3><p class="meta" style="margin-top:6px">共录 <b>${tot}</b> 次</p><p class="small muted" style="margin-top:4px">${spWordsDone()} / ${DATA.S.items.length} 词完成三步</p></div></div>
@@ -6245,7 +6386,7 @@ function ipDecorate(){const v=(location.hash.slice(1)||"home").split("-")[0];con
  /* 首页封面：海上游泳圈的小孩 + 招手的小鸟 */
  const cv=root.querySelector(".cover.cv2");if(cv&&!cv.querySelector(".ipw")){cv.insertAdjacentHTML("beforeend",ipImg("kid_ring","ip-cv-kid water")+ipImg("bird_wave","ip-cv-bird fly"));}
  /* 科目页大图：每科一个形象站在岛边 */
- root.querySelectorAll(".hxstage.lxcard").forEach(st=>{if(st.querySelector(".ipw"))return;const s=["L","R","W","S"].find(c=>st.classList.contains(c));if(s)st.insertAdjacentHTML("beforeend",ipImg(IP_HUB[s],"ip-hub ip-"+s));});
+ root.querySelectorAll(".hxstage.lxcard").forEach(st=>{if(st.querySelector(".ipw"))return;const s=["L","R","W","S"].find(c=>st.classList.contains(c));if(s)st.querySelector(".lxtop").insertAdjacentHTML("beforeend",ipImg(IP_HUB[s],"ip-hub ip-"+s));});
  /* 复习 / 语料库 / 学习报告：标题旁一个形象，沿用原页头样式 */
  const B=IP_BAN[v],ph=root.querySelector(".pagehead");
  if(B&&ph&&!ph.querySelector(".ipw")){const h1=ph.querySelector("h1");if(h1){h1.classList.add("iph1");h1.insertAdjacentHTML("afterend",ipImg(B,"ip-head"));h1.parentElement.classList.add("ipheadbox");}}
@@ -6853,7 +6994,7 @@ function festFx(k,s){const R=n=>{let x=Math.sin(n*99.1+s.charCodeAt(0))*1e4;retu
  if(k==="leaf")for(let i=0;i<18;i++)o+=`<path class="fleaf" style="animation-delay:${(R(i)*6).toFixed(1)}s;animation-duration:${(6+R(i+3)*4).toFixed(1)}s" transform="translate(${(R(i+1)*420).toFixed(0)} ${(R(i+2)*120-30).toFixed(0)})" d="M0 -4Q3.5 0 0 4Q-3.5 0 0 -4Z" fill="${["#e5793a","#d4483a","#f2b632","#c9672e"][i%4]}"/>`;
  if(k==="snow"||k==="snowlite")for(let i=0;i<(k==="snow"?40:16);i++)o+=`<circle class="fsnow" style="animation-delay:${(R(i)*6).toFixed(1)}s;animation-duration:${(5+R(i+7)*4).toFixed(1)}s" cx="${(R(i+1)*420).toFixed(0)}" cy="${(R(i+2)*150-30).toFixed(0)}" r="${(1+R(i+3)*1.6).toFixed(1)}" fill="#fff"/>`;
  return o;}
-{const _lx=luxScene;luxScene=function(s,k=festNow()){let h=_lx.call(this,s,arguments.length>1);const A=k&&FESTATM[k],T=FESTDECO[s];if(!A||!T||!T[k])return h;
+{const _lx=luxScene;luxScene=function(s,k=festNow(),hub=false){let h=_lx.call(this,s,!hub&&arguments.length>1,hub);const A=k&&FESTATM[k],T=FESTDECO[s];if(!A||!T||!T[k])return h;
  const sky=`<defs><linearGradient id="fsk${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.sky[0]}"/><stop offset="1" stop-color="${A.sky[1]}"/></linearGradient><radialGradient id="fmg${s}"><stop offset="0" stop-color="#fff4c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient></defs><rect width="420" height="270" fill="url(#fsk${s})"/>`;
  let cel="";if(A.moon===1)cel=`<circle cx="332" cy="58" r="64" fill="url(#fmg${s})"/><circle cx="332" cy="58" r="24" fill="#fff3c2"/><circle cx="324" cy="52" r="4.5" fill="#f1dc95"/><circle cx="340" cy="66" r="3.2" fill="#f1dc95"/><circle cx="338" cy="49" r="2" fill="#f1dc95"/>`;
  else if(A.moon===2)cel=`<circle cx="332" cy="58" r="56" fill="url(#fmg${s})"/><path d="M332 34a24 24 0 1 0 18 38a18 18 0 1 1 -18 -38z" fill="#fff1c0"/>`;
