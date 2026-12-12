@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=1212d">
-<link rel="stylesheet" href="styles/home-map.css?v=1212">
-<link rel="stylesheet" href="styles/practice.css?v=1212f">
+<link rel="stylesheet" href="styles/base.css?v=isles1212">
+<link rel="stylesheet" href="styles/home-map.css?v=isles1212">
+<link rel="stylesheet" href="styles/practice.css?v=isles1212">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
-<link rel="stylesheet" href="styles/motion.css?v=1212">
+<link rel="stylesheet" href="styles/motion.css?v=isles1212">
 
 </head>
 <body>
@@ -626,10 +626,16 @@ function cyl(cx,cy,z,r,h,c,o){o=o||{};const[X,Yb]=P(cx,cy,z),Yt=+(Yb-h).toFixed(
  return `<path d="M${L},${Yb}A${rx} ${ry} 0 0 0 ${R},${Yb}V${Yt}H${L}Z" fill="${c}"/><path d="M${X},${Yb+ry}A${rx} ${ry} 0 0 0 ${R},${Yb}V${Yt}H${X}Z" fill="${shade(c,-.16)}"/><path d="M${L+rx*.25},${Yb+ry*.55}V${Yt+ry*.6}" stroke="#fff" stroke-width="${Math.min(.06,rx*.12)}" opacity=".35"/>${o.noTop?"":`<ellipse cx="${X}" cy="${Yt}" rx="${rx}" ry="${ry}" fill="${o.top||shade(c,.16)}"/>`}`;}
 function cone(cx,cy,z,r,h,c){const[X,Yb]=P(cx,cy,z),rx=r*1.2247,ry=r*.7071,ap=Yb-h;
  return `<path d="M${X-rx},${Yb}A${rx} ${ry} 0 0 0 ${X+rx},${Yb}L${X},${ap}Z" fill="${c}"/><path d="M${X},${Yb+ry}A${rx} ${ry} 0 0 0 ${X+rx},${Yb}L${X},${ap}Z" fill="${shade(c,-.2)}"/><path d="M${X-rx*.45},${Yb+ry*.5}L${X-rx*.05},${ap+.15}" stroke="#fff" stroke-width=".05" opacity=".3"/>`;}
-function pyr(x,y,z,w,d,h,c){const ap=[x+w/2,y+d/2,z+h];return poly([[x,y+d,z],[x+w,y+d,z],ap],c)+poly([[x+w,y,z],[x+w,y+d,z],ap],shade(c,-.22))+line([x,y+d,z],ap,"#fff",.04,.35);}
+function pyr(x,y,z,w,d,h,c){const ap=[x+w/2,y+d/2,z+h];let seam="";
+ for(let j=1;j<=3;j++){const t=j/4;seam+=line([x+w*t/2,y+d-d*t/2,z+h*t],[x+w-w*t/2,y+d-d*t/2,z+h*t],shade(c,.4),.05,.58);}
+ seam+=line([x+w,y+d,z],ap,shade(c,.5),.05,.66);
+ return poly([[x,y+d,z],[x+w,y+d,z],ap],c)+poly([[x+w,y,z],[x+w,y+d,z],ap],shade(c,-.22))+line([x,y+d,z],ap,"#fff",.04,.35)+'<g class="detail">'+seam+'</g>';}
 function gable(x,y,z,w,d,h,c,tiles){let s=poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d/2,z+h],[x,y+d/2,z+h]],c)+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d/2,z+h]],shade(c,-.25));
  if(tiles)for(let k=1;k<5;k++){const t=k/5;s+=line([x,y+d-d/2*t,z+h*t],[x+w,y+d-d/2*t,z+h*t],shade(c,-.15),.04);}
- return s+line([x,y+d/2,z+h],[x+w,y+d/2,z+h],shade(c,.25),.07);}
+ let trim=line([x,y+d,z],[x+w,y+d,z],shade(c,-.32),.10)+line([x,y+d,z+.065],[x+w,y+d,z+.065],shade(c,.4),.055);
+ if(tiles)for(let j=1;j<Math.round(w/.52);j++){
+ const u=x+w*j/Math.round(w/.52);trim+=line([u,y+d,z],[u,y+d/2,z+h],shade(c,.44),.042,.53);}
+ return s+line([x,y+d/2,z+h],[x+w,y+d/2,z+h],shade(c,.25),.07)+'<g class="detail">'+trim+'</g>';}
 const shadow=(x,y,z,r,o)=>{const[X,Y]=P(x,y,z);return `<ellipse cx="${X}" cy="${Y}" rx="${(r*1.25).toFixed(2)}" ry="${(r*.72).toFixed(2)}" fill="#24343c" opacity="${o||.16}" filter="url(#dBl)"/>`;};
 const glow=(X,Y,r,c,o)=>`<circle cx="${X}" cy="${Y}" r="${r}" fill="${c}" opacity="${o||.5}" filter="url(#dBl2)"/>`;
 /* textures */
@@ -641,6 +647,7 @@ const bricksX=(x,y0,y1,z0,z1,c)=>{let s="",r=0;for(let z=z0+.32;z<z1;z+=.32,r++)
 /* windows & doors */
 function winY(y,x0,x1,z0,z1,o){o=o||{};const f=o.frame||"#fbf7ee",g=o.glass||"#bfe3f2",xm=(x0+x1)/2,zm=(z0+z1)/2;
  let s=onY(y,x0-.08,x1+.08,z0-.08,z1+.08,f)+onY(y+.01,x0,x1,z0,z1,g)+poly([[x0,y+.012,z0+(z1-z0)*.35],[x0+(x1-x0)*.45,y+.012,z1],[x0+(x1-x0)*.7,y+.012,z1],[x0,y+.012,z0+(z1-z0)*.05]],"#fff",' opacity=".35"')+line([xm,y+.015,z0],[xm,y+.015,z1],f,.07)+line([x0,y+.015,zm],[x1,y+.015,zm],f,.07);
+ s+='<g class="detail">'+line([x0,y,z1],[x1,y,z1],"#526680",.08,.5)+line([x0,y,z0],[x0,y,z1],"#526680",.065,.38)+line([x0-.12,y,z0-.2],[x1+.12,y,z0-.2],"#83664b",.06,.35)+'</g>';
  if(o.warm)s+=onY(y+.011,x0,x1,z0,z1,"#ffd98a",' opacity=".55"');
  if(o.curtain)s+=onY(y+.02,x0,x0+(x1-x0)*.22,z0+.05,z1,o.curtain)+onY(y+.02,x1-(x1-x0)*.22,x1,z0+.05,z1,o.curtain);
  s+=box(x0-.15,y,z0-.18,x1-x0+.3,.18,.1,f,{edge:false});
@@ -648,6 +655,7 @@ function winY(y,x0,x1,z0,z1,o){o=o||{};const f=o.frame||"#fbf7ee",g=o.glass||"#b
  return s;}
 function winX(x,y0,y1,z0,z1,o){o=o||{};const f=o.frame||"#fbf7ee",g=o.glass||"#a9d3e8",ym=(y0+y1)/2,zm=(z0+z1)/2;
  let s=onX(x,y0-.08,y1+.08,z0-.08,z1+.08,shade(f,-.08))+onX(x+.01,y0,y1,z0,z1,g)+poly([[x+.012,y0,z0+(z1-z0)*.3],[x+.012,y0+(y1-y0)*.4,z1],[x+.012,y0+(y1-y0)*.62,z1],[x+.012,y0,z0+(z1-z0)*.02]],"#fff",' opacity=".3"')+line([x+.015,ym,z0],[x+.015,ym,z1],shade(f,-.08),.07)+line([x+.015,y0,zm],[x+.015,y1,zm],shade(f,-.08),.07);
+ s+='<g class="detail">'+line([x,y0,z1],[x,y1,z1],"#425770",.08,.55)+line([x,y0,z0],[x,y0,z1],"#425770",.065,.48)+'</g>';
  if(o.warm)s+=onX(x+.011,y0,y1,z0,z1,"#ffd98a",' opacity=".5"');
  if(o.curtain)s+=onX(x+.02,y0,y0+(y1-y0)*.22,z0+.05,z1,shade(o.curtain,-.1))+onX(x+.02,y1-(y1-y0)*.22,y1,z0+.05,z1,shade(o.curtain,-.1));
  s+=box(x,y0-.15,z0-.18,.18,y1-y0+.3,.1,f,{edge:false});
@@ -667,7 +675,7 @@ function plant(x,y,z,s,kind,potc,leafc){s=s||1;const L=leafc||"#4f9e5f",D=shade(
  else [-38,-12,14,40,0].forEach((a,i)=>g+=leaf(X,Y,(.62+(i===4?.25:0))*s,.15*s,a,i===4?H:i%2?D:L));
  return shadow(x,y,z,.35*s)+pot(x,y,z,s,potc||"#d9774e")+g;}
 function canopy(cx,cy,z,r,c){const[X,Y]=P(cx,cy,z);const g=shade(c,-.2),h=shade(c,.2),hh=shade(c,.35);let s="";
- [[-.6,.2,.6,g],[.6,.25,.58,g],[-.25,.45,.5,g],[.0,-.2,.75,c],[-.45,-.35,.5,c],[.45,-.3,.52,c],[.15,.2,.5,c],[-.25,-.55,.35,h],[.3,-.6,.3,h],[-.1,-.75,.22,hh]].forEach(([a,b,rr,col])=>s+=`<circle cx="${(X+a*r).toFixed(2)}" cy="${(Y+b*r).toFixed(2)}" r="${(rr*r).toFixed(2)}" fill="${col}"/>`);return s;}
+ [[-.6,.2,.6,g],[.6,.25,.58,g],[-.25,.45,.5,g],[.0,-.2,.75,c],[-.45,-.35,.5,c],[.45,-.3,.52,c],[.15,.2,.5,c],[-.25,-.55,.35,h],[.3,-.6,.3,h],[-.1,-.75,.22,hh],[-.66,-.38,.13,h],[.53,-.33,.12,h],[-.36,-.63,.1,hh]].forEach(([a,b,rr,col])=>s+=`<circle cx="${(X+a*r).toFixed(2)}" cy="${(Y+b*r).toFixed(2)}" r="${(rr*r).toFixed(2)}" fill="${col}"/>`);return s;}
 function tree(x,y,z,s,c){return shadow(x,y,z,.7*s,.2)+box(x-.11*s,y-.11*s,z,.22*s,.22*s,1.1*s,"#8a6242",{edge:false})+canopy(x,y,z+1.65*s,1*s,c||"#5fae6e");}
 function bush(x,y,z,s,c,fl){const[X,Y]=P(x,y,z);const C=c||"#6cb874";let g=`<circle cx="${X-.3*s}" cy="${Y-.15*s}" r="${.32*s}" fill="${shade(C,-.15)}"/><circle cx="${X+.28*s}" cy="${Y-.15*s}" r="${.3*s}" fill="${shade(C,-.1)}"/><circle cx="${X}" cy="${Y-.35*s}" r="${.36*s}" fill="${C}"/>`;if(fl)[[-.3,-.3],[.1,-.55],[.35,-.2],[-.05,-.15]].forEach(([a,b],i)=>g+=`<circle cx="${X+a*s}" cy="${Y+b*s}" r="${.07*s}" fill="${fl[i%fl.length]}"/>`);return shadow(x,y,z,.4*s)+g;}
 /* props */
@@ -911,6 +919,10 @@ function renderNav(){let cur=location.hash.slice(1)||"home";if(cur==="dict")cur=
  $("#dayLabel").textContent=S.day;}
 const VIEWS={};
 const HUBS={listening:"L",reading:"R",writing:"W"};
+
+const mapHeader=document.querySelector('header.topbar');
+const mapSize=()=>document.documentElement.style.setProperty('--map-header',Math.ceil(mapHeader.getBoundingClientRect().height)+'px');
+new ResizeObserver(mapSize).observe(mapHeader);mapSize();
 function route(){const v=location.hash.slice(1)||"home";renderNav();
 const mm=v.startsWith("m-")?v.split("-"):null,wm=v.startsWith("map-")?v.split("-"):null;
  const subj=(mm&&mm[1])||(wm&&wm[1])||HUBS[v]||(v==="review"?revSubj:v==="library"?libSubj:v==="report"?repSubj:null);
@@ -923,19 +935,12 @@ function builtCount(s){const its=DATA[s].items;const r=its.filter(it=>P(s,it.id)
 function lvbar(s){const c=counts(s),t=DATA[s].items.length;return `<div class="lvbar" aria-label="掌握度分布">${c.map((n,i)=>`<i style="width:${n/t*100}%;background:${LVCOL[i]}"></i>`).join("")}</div>
  <div class="legend">${c.map((n,i)=>`<span style="--c:${LVCOL[i]}">${LEVELS[i]} ${n}</span>`).join("")}</div>`;}
 VIEWS.home=function(){
- const plan=planCalc();const due=["L","R","W"].reduce((a,s)=>a+dueItems(s).length,0);
- const daysLeft=Math.max(0,S.set.examDays-S.day);
- const mod=s=>{const d=dueItems(s).length,n=Math.min(newItems(s).length,S.set.newCount[s]),c=counts(s),t=DATA[s].items.length;
-  return `<a class="card modc" href="#${SUBJ[s].hash}"><span class="thumb">${(()=>{const h=heroBuild(s);return DIO.svg(h.k,h.v,h.c);})()}</span><span class="grow">
-   <span class="row"><h2>${SUBJ[s].name}</h2><span class="spacer"></span>${d?`<span class="chip warn">今日复习 ${d}</span>`:""}</span>
-   
-   <span class="meta"><span><b>${planToday(s).list.length}</b>今日新组</span><span><b>${d}</b>复习</span><span><b>${c[3]+c[4]}</b>已掌握</span></span>
-   <span class="row"><span class="bar" style="flex:1"><i style="width:${(c[2]+c[3]+c[4])/t*100}%"></i></span><span class="small muted">${c[2]+c[3]+c[4]}/${t}</span></span></span></a>`;};
+ const due=["L","R","W"].reduce((a,s)=>a+dueItems(s).length,0);
  return `<section class="cover cv2">${coverBg()}
   <div class="ctxt"><h1 class="cvh"><span class="cv-en">IELTS</span><span class="cv-bar" aria-hidden="true"><i style="background:var(--L)"></i><i style="background:var(--R)"></i><i style="background:var(--W)"></i><i style="background:var(--S)"></i></span><span class="cv-zh">语料练习</span></h1>
    <div class="row">${S.saved?`<button class="btn go big" data-act="resume">继续上次的${SUBJ[S.saved.subj].name} →</button>`:(()=>{const f=["L","R","W"].map(x=>planToday(x).list[0]).find(Boolean);return f?`<button class="btn go big" data-set="${f.s}:${f.mid}:${f.i}">继续学习 →</button>`:`<a class="btn go big" href="#listening">从听力开始 →</a>`;})()}<a class="btn big" href="#review">今日复习${due?` <b>${due}</b>`:""}</a></div></div>${coverStage()}</section>
  ${resumeBanner()}${["L","R","W"].map(backlogBanner).join("")}
- <div class="mods lux">${["L","R","W"].map(luxCard).join("")}</div>`;};
+ `;};
 function hub(s){const sj=SUBJ[s];const d=dueItems(s).length,n=Math.min(newItems(s).length,S.set.newCount[s]);const c=counts(s),t=DATA[s].items.length;const built=builtCount(s);
  return `<section class="city">
   <div class="stagep ${s}"><div class="top"><h1>${{L:"Listening",R:"Reading",W:"Writing"}[s]}</h1></div>
@@ -1365,7 +1370,7 @@ function moduleView(s,mid,T){let m=modOf(s,mid);if(!m)return hub(s);
 /* what the next set adds to the miniature */
 function gnList(a){return a.length>5?a.slice(0,4).map(esc).join("、")+` 等 ${a.length} 件`:a.map(esc).join("、");}
 function nextGain(s,m,i){const b=modBuild(s,m);if(i!==nextSetIdx(s,m))return[];const c2=builtOf(b.N,b.p.d+1,b.p.n);return DIO.labels(b.k,b.c,c2);}
-function modSel(s,mid,i){setTimeout(()=>{const rs=document.querySelector("#mmap .route .stop.sel");if(rs){const r=rs.parentNode;r.scrollTo({left:rs.offsetLeft-r.clientWidth/2+rs.offsetWidth/2,behavior:"smooth"});}},0);const m=modOf(s,mid);const n=m.sets().length;i=Math.max(0,Math.min(n-1,i));MSEL[s+":"+mid]=i;
+function modSel(s,mid,i){setTimeout(()=>{const rs=document.querySelector("#mmap .route .stop.sel");if(rs){const r=rs.parentNode;r.scrollTo({left:rs.offsetLeft-r.clientWidth/2+rs.offsetWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}},0);const m=modOf(s,mid);const n=m.sets().length;i=Math.max(0,Math.min(n-1,i));MSEL[s+":"+mid]=i;
  $$("#mmap .stop").forEach(g=>g.classList.toggle("sel",+g.dataset.si===i));$("#setPanel").innerHTML=setPanel(s,m,i);sfx("flip");}
 function goSet(s,mid,i){const mm=$("#mmap");if(!mm||matchMedia("(prefers-reduced-motion: reduce)").matches){startSet(s,mid,i);return;}sfx("whoosh");mm.classList.add("dive");setTimeout(()=>{startSet(s,mid,i);mm.classList.remove("dive");},480);}
 function curMod(){const h=location.hash.slice(1);if(!h.startsWith("m-"))return null;const[,s,mid]=h.split("-");const m=modOf(s,mid);if(!m)return null;if(m.tabbed)return{s,mid:activeTab(s,m),tab:m};return{s,mid};}
@@ -2295,7 +2300,7 @@ function mapView(s,key){const M=WMAPS[key];if(!M)return hub("L");const pr=mapPro
   <div class="wwrap" id="wwrap"><div class="wscroll">${mapSVGW(key)}</div><aside class="winfo" id="winfo">${wInfo(key,WSEL[key])}</aside></div></div>`;}
 function curMap(){const h=location.hash.slice(1);if(!h.startsWith("map-"))return null;const k=h.split("-")[2];return WMAPS[k]?k:null;}
 function wSel(key,i){const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;$$("#wwrap .wstop").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$("#winfo").innerHTML=wInfo(key,i);sfx("flip");
- const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:"smooth"});}}
+ const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}}
 function wGo(key){const M=WMAPS[key],i=WSEL[key],id=M.mods[i];const sv=$("#wwrap svg");if(sv&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sfx("whoosh");sv.style.transformOrigin=`${M.pos[i][0]/W*100}% ${M.pos[i][1]/(key==="scene"?CH:key==="type"?HCH:H)*100}%`;$("#wwrap").classList.add("dive");setTimeout(()=>{location.hash=`m-L-${id}`;},520);}else location.hash=`m-L-${id}`;}
 document.addEventListener("click",e=>{const k=curMap();if(!k||SES)return;const st=e.target.closest("#wwrap .wstop");if(st){const i=+st.dataset.wi;if(WSEL[k]===i)wGo(k);else wSel(k,i);return;}if(e.target.closest("[data-wgo]"))wGo(k);});
 document.addEventListener("keydown",e=>{if(SES||$("#overlay").innerHTML)return;const k=curMap();if(!k||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
@@ -3477,7 +3482,7 @@ function citySVG(preview){const M=WMAPS.scene,key="scene",cur=curStop(key),sel=W
  return `<svg class="wmap city" viewBox="0 0 ${W} ${CH}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="场景词汇城市地图">${s}</svg>`;}
 document.addEventListener("click",e=>{const k=curMap();if(k!=="scene"||SES)return;const lb=e.target.closest(".clabel");if(!lb)return;const i=+lb.dataset.wi;if(WSEL[k]===i)wGo(k);else wSel(k,i);});
 function wSel(key,i){const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;$$("#wwrap .wstop").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$$("#wwrap .clabel").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$("#winfo").innerHTML=wInfo(key,i);sfx("flip");
- const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:"smooth"});}}
+ const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}}
 
 /* ============ Harbour (专项能力): nine bespoke station dioramas + animated harbour map ============ */
 (function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,shade}=DIO.K;
@@ -3933,16 +3938,16 @@ function restoreKnow(t){SES.knownOK=(SES.knownOK||[]).filter(x=>x!==t.id);const 
  SES.queue.splice(j+1,0,...held.map(x=>Object.assign(stripT(x),{att:1})));}
 function curPath(){if(!SES||!SES.setRef)return null;const{s,mid,i}=SES.setRef,m=modOf(s,mid);if(!m||!m.path)return null;const sp=m.sets()[i];return sp&&sp.kind==="path"?(sp.path||{L:"L4",R:"Rtopic",W:"Wcore"}[s]):null;}
 /* ============ home hero: background scenery only; the three subject scenes live in their own stage ============ */
-function coverBg(){const{starsBg,cloud}=ART;const W=1200,H=600,sea=H-110;let r=9;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+function coverBg(){const{starsBg,cloud}=ART;const W=1200,H=600,sea=184;let r=9;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
  let s=`<defs><linearGradient id="seaC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4F6F8"/><stop offset=".35" stop-color="#A5DCF0"/><stop offset="1" stop-color="#6FBDE6"/></linearGradient><radialGradient id="sunC2"><stop offset="0" stop-color="#FFFBE0"/><stop offset=".5" stop-color="#FFE9A8" stop-opacity=".7"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs>`
-  +starsBg(60,W,H*.55,21)+`<circle cx="820" cy="${sea}" r="320" fill="url(#sunC2)"/><circle cx="820" cy="${sea}" r="58" fill="#FFF0C2"/>`
-  +cloud(90,120,2.2,.14,60,80)+cloud(560,70,1.8,.16,50,-70)+cloud(1040,170,2.2,.18,70,-60)
+  +starsBg(60,W,H*.55,21)+`<circle cx="465" cy="${sea}" r="320" fill="url(#sunC2)"/><circle cx="465" cy="${sea}" r="58" fill="#FFF0C2"/>`
+  +cloud(90,120,2.2,.14,60,80)+cloud(510,65,1.8,.16,50,-70)+cloud(1040,170,2.2,.18,70,-60)
   +`<path d="M0 ${sea}L120 ${sea-64}L220 ${sea-28}L330 ${sea-90}L450 ${sea}zM620 ${sea}L760 ${sea-50}L870 ${sea-18}L1010 ${sea-84}L1110 ${sea-32}L1200 ${sea-60}V${sea}z" fill="#C3CDF6" opacity=".8"/><path d="M0 ${sea}L170 ${sea-32}L350 ${sea}zM860 ${sea}L1020 ${sea-38}L1200 ${sea-22}V${sea}z" fill="#A9B8EE" opacity=".85"/><rect x="0" y="${sea}" width="${W}" height="${H-sea}" fill="url(#seaC2)"/>`;
- for(let k=0;k<5;k++)s+=`<ellipse class="tw" style="animation-delay:${-k*.4}s" cx="820" cy="${sea+10+k*16}" rx="${70-k*11}" ry="3.5" fill="#FFF0C2"/>`;
- for(let k=0;k<30;k++){const x=rnd()*W,y=sea+12+rnd()*90;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q6-4 12 0t12 0" stroke="#fff" opacity="${(.15+rnd()*.3).toFixed(2)}" fill="none" stroke-width="1.5" stroke-linecap="round"/>`;}
- s+=`<g class="cl" style="--d:56s;--x:160px"><g transform="translate(140,${sea+52})"><path d="M-14 0h28l-5 7h-18z" fill="#FBE9D0"/><path d="M1-2V-27L15-4z" fill="#fff"/><path d="M-2-4V-21L-12-4z" fill="#F2788F"/></g></g>`
+ for(let k=0;k<5;k++)s+=`<ellipse class="tw" style="animation-delay:${-k*.4}s" cx="465" cy="${sea+10+k*16}" rx="${70-k*11}" ry="3.5" fill="#FFF0C2"/>`;
+ for(let k=0;k<63;k++){const x=rnd()*W,y=sea+12+rnd()*(H-sea-18);s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q6-4 12 0t12 0" stroke="#fff" opacity="${(.15+rnd()*.3).toFixed(2)}" fill="none" stroke-width="1.5" stroke-linecap="round"/>`;}
+ s+=`<g class="cl" style="--d:56s;--x:160px"><g transform="translate(105,${sea+285})"><path d="M-14 0h28l-5 7h-18z" fill="#FBE9D0"/><path d="M1-2V-27L15-4z" fill="#fff"/><path d="M-2-4V-21L-12-4z" fill="#F2788F"/></g></g>`
   +`<g class="birds"><path d="M0 0q6-7 12 0q6-7 12 0M34 14q5-6 10 0q5-6 10 0M-24 18q5-6 10 0q5-6 10 0" stroke="#6474B8" fill="none" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>`;
- return `<svg class="cvbg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;}
+ return `<svg class="cvbg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;}
 function coverStage(){const one=(s,k,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${DIO.svg(k,0)}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage">${one("R","study","cv-r")}${one("W","castle","cv-w")}${one("L","stilt","cv-l")}</div>`;}
 /* ============ listening zone 1 · 场景词汇 entry card: a fan of scene cards (the map itself stays inside) ============ */
@@ -4692,7 +4697,7 @@ function built(s){const h=heroBuild(s),N=total(s);return{N,c:h.N?Math.round(h.c/
 return{svg,place,total,built,NAME,VB,labels:s=>get(s).parts.map(p=>p[0])};})();
 
 /* luxScene: one grand compound on the island (replaces hero + satellite ring) */
-function luxScene(s){const U=LUX[s];const W=420,H=270,cx=210,cy=200;let g=wrnd(s.charCodeAt(0)*7);const b=GRAND.built(s);
+function luxScene(s,preview=false){const U=LUX[s];const W=420,H=270,cx=210,cy=200;let g=wrnd(s.charCodeAt(0)*7);const b=preview?{c:GRAND.total(s)}:GRAND.built(s);
  let o=`<defs><linearGradient id="lx${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.sky[0]}"/><stop offset="1" stop-color="${U.sky[1]}"/></linearGradient>
   <radialGradient id="lxg${s}" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <linearGradient id="lxe${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.edge}"/><stop offset="1" stop-color="${cHex2(U.edge,.7)}"/></linearGradient></defs>
@@ -4710,7 +4715,7 @@ function luxScene(s){const U=LUX[s];const W=420,H=270,cx=210,cy=200;let g=wrnd(s
  o+=`<g transform="translate(18,18)"><path d="M0 0h118l-10 13l10 13H0z" fill="var(--${s})"/><path d="M0 26l8 7V26z" fill="${cHex2("#555555",1)}" opacity=".35"/><text x="12" y="18" font-size="12.5" font-weight="900" fill="#fff" letter-spacing="1.5" font-family="var(--display)">${U.en.toUpperCase()}</text></g>`;
  return `<svg class="lxsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`;}
 /* 首页封面：三科大型复合建筑（全部建成的样子作展示） */
-function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${GRAND.svg(s,GRAND.total(s))}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
+function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${homeIsland(s)}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage">${one("R","cv-r")}${one("W","cv-w")}${one("L","cv-l")}</div>`;}
 
 
@@ -5105,8 +5110,7 @@ function spLuxCard(){const t=DATA.S.items.length,dn=spWordsDone(),pct=t?Math.rou
   <span class="lxbody"><span class="lxhead"><span class="lxtt"><b>口语</b><span>跟读录音 · 共录 ${spRecTotal()} 次</span></span>
    <span class="lxring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#efe7d2" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="url(#lxgoldS)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><defs><linearGradient id="lxgoldS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#e09a1e"/></linearGradient></defs></svg><span><b>${pct}<i>%</i></b><em>已练完</em></span></span></span>
    <span class="lxzones">${z("一区","核心词",pc)}${z("二区","必备通用词",pg)}${z("三区","话题词汇",pr)}</span><span class="lxfoot"><span>${dn} / ${t} 词完成三步</span><span class="lxgo">进入口语 →</span></span></span></a>`;}
-const _homeS=VIEWS.home;VIEWS.home=function(){const h=_homeS();const i=h.lastIndexOf("</div>");return i>0&&h.lastIndexOf('<div class="mods lux">')>=0?h.slice(0,i)+spLuxCard()+h.slice(i):h;};
-function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${GRAND.svg(s,GRAND.total(s))}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
+function coverStage(){const one=(s,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${homeIsland(s)}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage four">${one("R","cv-r")}${one("W","cv-w")}${one("S","cv-s")}${one("L","cv-l")}</div>`;}
 
 /* ============ 听力 / 阅读 / 写作 练习：同款风车式换题 ============
@@ -5876,7 +5880,7 @@ spAllTopics().forEach(t=>{if(!spSingle(t[0]))VIEWS["sp-"+t[0]]=()=>spModule(t[0]
  h=h.replace(/<div class="spstps">[\s\S]*?<\/div>\s*<div class="sp-kv">/,`<div class="sp-stars">${[0,1,2,3,4].map(i=>`<span class="${i<stars?"on":""}">★</span>`).join("")}</div>
    <ol class="sp-route"><li><i></i>每词 ${PATH.length} 步：${PATH.map(x=>x[1]).join(" → ")}</li></ol><div class="sp-kv">`);
  h=h.replace(/<div><span>已录<\/span><b>(\d+)<\/b><\/div>/,(m,r)=>`<div><span>已录</span><b>${r}</b></div><div><span>星级</span><b>${avg==null?"—":stars+"<small> ★</small>"}</b></div>`);
- setTimeout(()=>{const r=$("#sproute"),e=r&&r.querySelector(".sel");if(r&&e)r.scrollTo({left:e.offsetLeft-r.clientWidth/2+e.offsetWidth/2,behavior:"smooth"});},0);
+ setTimeout(()=>{const r=$("#sproute"),e=r&&r.querySelector(".sel");if(r&&e)r.scrollTo({left:e.offsetLeft-r.clientWidth/2+e.offsetWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});},0);
  h=h.replace(/(<button class="btn go big sp-go"[^>]*>[^<]*<\/button>)/,`$1<p class="keyline">${K("←")}${K("→")} 切换 · ${K("Enter")} 开始</p>`);
  return h;};}
 document.addEventListener("keydown",e=>{const m=/^#sp-([a-z_0-9]+)$/.exec(location.hash);if(!m||["core","gen","topics"].includes(m[1])||SP||["INPUT","TEXTAREA"].includes(e.target.tagName))return;const k=m[1];if(!spAllTopics().some(t=>t[0]===k))return;
@@ -6189,13 +6193,13 @@ function fxMapCheck(){const key=curMap();if(!key)return;const cur=curStop(key);S
  setTimeout(()=>{sfx&&sfx("ok");},450);setTimeout(()=>g.classList.remove("fxnew"),2600);}
 window.addEventListener("hashchange",()=>setTimeout(fxMapCheck,60));setTimeout(fxMapCheck,300);
 
-/* 12 首页卡片：跟随鼠标轻微倾斜 */
-document.addEventListener("pointermove",e=>{if(FXRM())return;const c=e.target.closest&&e.target.closest(".modc,.lxcard,.subjcard");$$(".fxtilt").forEach(x=>{if(x!==c){x.classList.remove("fxtilt");x.style.transform="";}});
- if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.classList.add("fxtilt");
- c.style.transform=`perspective(900px) rotateX(${(-py*5).toFixed(2)}deg) rotateY(${(px*7).toFixed(2)}deg) translateY(-3px)`;c.style.setProperty("--mx",((px+.5)*100).toFixed(1)+"%");c.style.setProperty("--my",((py+.5)*100).toFixed(1)+"%");});
-
-/* 13 转场：换页淡入滑入，练习窗口从下方升起 */
-{const _rt=route;route=function(){_rt.apply(this,arguments);const v=$("#view");if(v&&!FXRM()){v.classList.remove("fxin");void v.offsetWidth;v.classList.add("fxin");}};
+/* Re-rendering a filter on the same page should not animate the whole view. */
+{const _rt=route;let lastPage="";
+ route=function(){
+  const page=location.hash||"#home", changed=page!==lastPage;
+  lastPage=page;_rt.apply(this,arguments);
+  $("#view").classList.toggle("fxin",changed&&!FXRM());
+ };
  window.removeEventListener("hashchange",_rt);window.addEventListener("hashchange",route);}
 {const _os=openSession;openSession=function(){const fresh=$("#session").hidden;_os.apply(this,arguments);if(fresh&&!FXRM()){const el=$("#session");el.classList.remove("fxup");void el.offsetWidth;el.classList.add("fxup");}};}
 
@@ -6267,7 +6271,7 @@ function fitDio(root){(root||document).querySelectorAll('svg[viewBox="-11.5 -15 
  return h.slice(0,k+18)+`<div class="repempty" style="--c:var(--${s})">${ipImg("kid_relax","ip-repempty")}<div class="reptx"><b>先练一组，这里就会出现你的进步</b><a class="btn go big" href="#${SUBJ[s].hash}">去练${SUBJ[s].name} →</a></div></div>`;};}
 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-libaz]");if(!b)return;const t=document.getElementById("lib-"+b.dataset.libaz);if(!t)return;
- t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.remove("lflash");void t.offsetWidth;t.classList.add("lflash");});
+ t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"center"});t.classList.remove("lflash");void t.offsetWidth;t.classList.add("lflash");});
 
 const RSRC={"abstract":["C11T2P3"],"access":["C15T2P1"],"accommodation":["C10T3P1"],"aesthetic":["C15T2P1"],"age":["C6T2P2"],"aggressive":["C19T4P3"],"amateur":["C14T2P1"],"anthropologist":["C15T2P3"],"anthropology":["C15T3P1"],"apprenticeship":["C14T2P1"],"approach":["C10T1P2"],"architectural":["C15T2P1"],"authority":["C10T1P3"],"barrier":["C15T2P1"],"belief":["C15T3P1"],"blueprint":["C15T2P1"],"breed":["C15T1P3","C5T4P3"],"character":["C11T4P2"],"circulation":["C14T2P1"],"civilisation":["C10T3P1"],"code":["C15T2P3"],"commission":["C14T2P1"],"community":["C15T2P1"],"compatible":["C10T4P2"],"complexity":["C14T4P1"],"conduct":["C15T3P1"],"consumer":["C10T1P2"],"consumption":["C10T1P2"],"convey":["C15T1P3"],"criterion":["C15T1P3"],"depression":["C10T4P2"],"detailed":["C12T5P3"],"dialogue":["C11T4P2"],"disaster":["C15T3P1"],"discover":["C13T3P3","C15T1P3"],"disregard":["C15T1P3"],"diverse":["C15T2P3"],"document":["C14T2P1"],"domestic":["C10T3P1"],"dominant":["C15T2P3"],"emission":["C10T1P2"],"emotion":["C11T4P2"],"end":["C12T5P3"],"ethical":["C12T5P3"],"ethics":["C15T3P1"],"exact":["C6T1P1"],"exhibition":["C14T2P1"],"exist":["C15T2P3"],"explore":["C15T1P3"],"facilitate":["C15T2P3"],"factor":["C12T5P2"],"feedback":["C15T2P1"],"field":["C15T1P3"],"fundamental":["C15T3P1"],"gamble":["C10T1P3"],"hard-wired":["C10T1P3"],"hierarchy":["C15T2P3"],"horizontally":["C10T1P3"],"humanism":["C15T3P1"],"humanitarian":["C15T3P1"],"hypothesis":["C11T2P3"],"ideology":["C15T3P1"],"ignorance":["C10T4P2"],"implication":["C15T2P1"],"inclination":["C11T2P3"],"influential":["C15T2P1"],"insight":["C15T2P3"],"instinct":["C15T1P3"],"institution":["C12T5P3"],"intelligent":["C10T1P3"],"introverted":["C10T4P2"],"isolated":["C14T4P1"],"judgment":["C10T4P2"],"knowledge":["C15T1P3"],"labour":["C10T1P2"],"landholding":["C14T2P1"],"landscape":["C14T2P1"],"laughter":["C15T2P3"],"limitation":["C15T2P1"],"means":["C12T5P3"],"mimic":["C11T2P3"],"mobility":["C15T2P1"],"motive":["C12T5P2"],"neuron":["C12T7P3","C14T4P1"],"objective":["C15T2P3"],"objectivity":["C11T2P3"],"obligation":["C10T4P2"],"obscure":["C10T3P1"],"optimism":["C10T4P2"],"organised":["C14T4P1"],"original":["C11T2P3"],"pattern":["C12T7P3"],"peculiar":["C15T1P3"],"perception":["C15T2P3"],"personality":["C10T4P2"],"phenomenon":["C10T3P1"],"philosophy":["C15T3P1"],"photograph":["C14T2P1"],"policy":["C10T1P2"],"portrait":["C14T2P1"],"potential":["C15T3P1"],"precise":["C14T4P1"],"predictable":["C12T7P3"],"principle":["C12T5P3"],"prospect":["C14T2P1"],"psychological":["C12T5P2"],"psychologist":["C10T3P1"],"quality":["C15T3P1"],"remarkable":["C15T3P1"],"remote":["C15T1P3"],"replenishment":["C15T2P3"],"resource":["C15T2P3"],"respite":["C15T2P3"],"response":["C15T2P3"],"revolution":["C10T3P1"],"romantic":["C14T2P1"],"scene":["C11T4P2"],"scrutiny":["C12T5P3"],"slant":["C15T1P3"],"social":["C15T2P1"],"society":["C15T3P1"],"sociology":["C15T3P1"],"solution":["C15T2P1"],"source":["C4T4P2"],"souvenir":["C14T2P1"],"specialists":["C15T1P3"],"species":["C14T3P2","C15T1P3"],"status":["C15T2P3"],"stimuli":["C15T2P3"],"structure":["C5T1P2"],"subtle":["C11T4P2"],"sustainable":["C11T1P1","C15T2P1"],"tackle":["C15T2P1"],"tedious":["C15T2P3"],"tool":["C15T2P1"],"tourism":["C10T3P1"],"track":["C11T4P2"],"trait":["C14T4P1"],"transform":["C15T2P1"],"transport":["C15T2P1"],"undertaking":["C14T2P1"],"universal":["C15T2P3"],"urban":["C15T2P1"],"variation":["C11T1P1"],"well-being":["C12T7P1","C15T3P1"],"workplace":["C15T2P3"],"abrupt":["C13T3P3"],"archaeological":["C13T3P3"],"castle":["C16T2P1"],"chronicle":["C12T6P2"],"coincidence of dates":["C10T2P1"],"counter":["C12T8P1"],"daunting":["C13T4P1"],"decline":["C13T3P3"],"descend":["C12T6P1"],"descendants":["C12T6P2"],"disposition":["C13T2P1","C13T2P2"],"dominate":["C13T4P1"],"era":["C16T3P1"],"evaporation":["C13T3P3"],"excavated":["C16T3P1"],"excavation":["C16T4P3"],"exploiting":["C15T1P1"],"feature":["C12T8P1"],"flee":["C12T6P1"],"funeral":["C13T2P1"],"geochemical":["C13T3P3"],"geoglyph":["C16T2P1"],"hindsight":["C12T6P1"],"increase":["C13T4P1"],"introduce":["C12T8P1"],"levy":["C12T8P1"],"life expectancy":["C13T4P1","C14T2P2","C6T2P2"],"locate":["C12T6P1"],"megacity":["C13T3P3"],"milestone":["C12T8P1"],"monopoly":["C13T2P1"],"navigator":["C13T4P1"],"occur":["C12T6P1"],"origin":["C16T2P1"],"patron":["C16T4P1"],"plague":["C15T1P1"],"population burst":["C10T2P1"],"prestige":["C13T4P1"],"proactive":["C13T3P3"],"renaissance":["C16T3P2"],"repeal":["C12T8P1"],"replace":["C13T4P1"],"reputation":["C12T8P1"],"resources":["C15T1P1"],"ritual":["C13T3P3"],"shipbuilding":["C16T3P1"],"shrinking":["C16T3P2"],"sophisticated":["C13T3P3"],"speculation":["C13T3P3"],"spellbound":["C12T6P2"],"spice":["C15T1P1"],"stone age":["C16T3P2"],"suez canal":["C13T4P1"],"superseded":["C16T3P1"],"survey":["C13T3P3"],"survive":["C13T4P1","C16T1P1"],"surviving":["C16T3P1"],"sustainable farming":["C11T2P2"],"techniques":["C16T3P1"],"timber":["C11T2P1","C13T3P1"],"treasure trove":["C11T2P1"],"tribute":["C13T2P1"],"trust":["C11T2P1"],"tunnel":["C16T4P1"],"turnaround":["C13T4P1"],"vanish":["C16T3P2"],"volcanic rocks":["C11T2P2"],"warship":["C16T3P1"],"water-borne disease":["C12T7P2"],"work-based revolution":["C12T7P2"],"acute":["C10T3P2"],"adult":["C14T4P1"],"age-defying":["C14T4P1"],"aging":["C14T4P1"],"amphibian":["C10T4P3"],"ancestral":["C10T4P3"],"animal":["C14T4P1"],"ant":["C14T4P1"],"anti-fungal":["C10T3P2"],"atavism":["C10T4P3"],"brain":["C14T4P1"],"brush":["C13T3P1"],"bud":["C10T4P3"],"cancer":["C14T4P1","C6T3P3"],"cell":["C14T4P1"],"charcoal":["C13T3P1"],"chemical":["C14T4P1"],"coir":["C13T3P1"],"colony":["C14T4P1"],"coral":["C13T3P1"],"creativity":["C16T1P1"],"crop plants":["C16T3P3"],"deteriorate":["C14T4P1"],"disease":["C14T4P1"],"diversity":["C13T3P1"],"dopamine":["C14T4P1"],"embryo":["C10T4P3","C13T3P1"],"endosperm":["C13T3P1"],"evergreen":["C10T3P2"],"evolution":["C10T4P3"],"evolutionary":["C10T4P3"],"family tree":["C10T4P3"],"fibre":["C13T3P1"],"fossil":["C10T4P3"],"freezing":["C10T3P2"],"fruit fly":["C14T4P1"],"germinate":["C13T3P1"],"hardwood":["C13T3P1"],"hind":["C10T4P3"],"hormone":["C13T3P1"],"host":["C10T3P2"],"immortal":["C14T4P1"],"infestation":["C10T3P2"],"insect":["C14T4P1"],"intensity":["C10T3P2"],"leaf":["C13T3P1"],"light":["C14T4P1"],"light-absorbing":["C10T3P2"],"limb":["C10T4P3"],"liquid":["C13T3P1"],"lizard":["C10T4P3"],"mature":["C13T3P1"],"mice":["C14T4P1"],"microbiome":["C16T2P2"],"moisture":["C13T3P1"],"molecule":["C10T3P2","C13T2P2"],"neural":["C14T4P1"],"nutrient":["C13T3P1","C18T1P2"],"photosynthesis":["C10T3P2"],"pigment":["C10T3P2"],"predator":["C14T2P2","C14T4P1"],"prey":["C14T4P1"],"refuge":["C15T4P1"],"relative":["C13T3P1"],"reproduce":["C14T4P1","C5T4P3"],"robust":["C10T3P2"],"root":["C13T3P1"],"scent":["C14T4P1"],"seedling":["C13T3P1"],"senescence":["C14T4P1"],"sensitive":["C10T3P2"],"shell":["C13T3P1"],"spectrum":["C10T3P2"],"sunblock":["C10T3P2"],"throwback":["C10T4P3"],"toe":["C10T4P3"],"tolerance":["C10T3P2"],"toxins":["C16T2P2"],"trail":["C14T4P1"],"tropical":["C13T3P1"],"twig":["C10T3P2"],"vulnerable":["C10T3P2"],"water-soluble":["C10T3P2"],"worker ant":["C14T4P1"],"worm":["C14T4P1"],"atmosphere":["C13T4P2"],"biodiversity":["C15T2P2"],"biological control":["C8T4P2"],"branch":["C16T1P1"],"collapse":["C7T2P1"],"conservation":["C14T2P2"],"conservative":["C11T1P1"],"decay":["C16T3P2"],"demographic":["C14T2P3"],"despoil":["C11T1P1"],"detrimental":["C13T1P2","C9T2P1"],"disorder":["C9T2P1"],"disturbance":["C15T2P2"],"drought":["C11T1P1"],"ecosystem":["C14T4P3"],"edible":["C11T1P1"],"erode":["C5T3P2"],"evolve":["C16T3P3"],"exhaust":["C8T3P3"],"extinction":["C15T2P2"],"fertile":["C15T1P1"],"fertilise":["C15T2P2"],"flood":["C11T1P1"],"flourish":["C6T2P1"],"fungi":["C10T3P2"],"genetic":["C16T1P1"],"hectare":["C16T1P2"],"herbicide":["C11T1P1"],"hurricane":["C11T1P1"],"hybrid":["C12T7P2"],"incidence":["C11T1P1"],"infectious":["C11T1P1"],"ingredient":["C15T1P1"],"migration":["C10T3P3"],"millennia":["C14T1P1"],"mitigate":["C15T2P2"],"monsoon":["C11T1P1"],"organically":["C11T1P1"],"organism":["C11T2P1","C14T3P2"],"pest":["C8T4P2"],"pesticide":["C11T1P1"],"preserve":["C10T2P1"],"proponent":["C11T1P1"],"renewable":["C11T1P1"],"renewal":["C11T1P1"],"restore":["C14T4P2"],"reverse":["C15T2P2"],"scarce":["C11T2P2"],"scatter":["C4T3P2"],"shelter":["C10T1P1"],"side effects":["C12T6P1"],"specimen":["C15T2P2"],"spread":["C15T2P2"],"supplement":["C14T2P2"],"uncultivated":["C15T1P3"],"vertical":["C11T1P1"],"wipe out":["C10T2P1"],"wreck":["C11T2P1"],"carnivore":["C15T2P2"],"chemical-resistant":["C8T4P2"],"cocktail":["C16T2P2"],"colossal":["C14T4P2"],"flesh":["C14T4P2"],"nasty":["C14T4P2"],"notorious":["C6T4P2"],"outreach":["C14T4P2"],"parasite":["C14T4P2"],"permafrost":["C15T2P2"],"prohibitively":["C11T1P1"],"reservoir":["C14T4P2"],"spectacle":["C9T2P2"],"verdant":["C11T1P1"],"damp":["C12T7P1"],"malaria":["C12T7P1"],"cure":["C12T7P1"],"eradication":["C12T7P1"],"get sick":["C12T7P1"],"halt":["C12T7P1"],"childbirth":["C13T2P2"],"empathetic":["C13T2P2"],"emotion recognition":["C13T2P2"],"anxious":["C13T2P2"],"anxiety":["C13T2P2"],"perplexing":["C13T2P2"],"mental states":["C13T1P2"],"disgust":["C13T1P2"],"boredom":["C13T1P2"],"convinced":["C13T1P2"],"undesirable":["C13T1P2"],"adaptive":["C13T1P2"],"toxic":["C13T1P2"],"painfully":["C13T1P2"],"worryingly":["C13T1P2"],"attention":["C13T1P2"],"suffer":["C13T1P2"],"drug":["C13T1P2"],"deter":["C14T3P2"],"laboratory":["C14T3P2"],"gland":["C14T3P2"],"poison":["C14T3P2"],"intelligence test":["C10T2P2"],"age-norms":["C10T2P2"],"theoretical":["C10T2P2"],"mortality rate":["C6T4P2"],"blood pressure":["C6T2P2"],"disabled":["C6T2P2"],"stress":["C11T4P1"],"mineral":["C9T4P1"],"nutrition":["C6T2P2"],"calorie":["C6T3P3"],"diagnose":["C9T2P1"],"pill":["C6T3P3"],"vaccine":["C9T1P1"],"extraction":["C14T3P2"],"bacteria":["C14T3P2"],"fungus":["C14T3P2"],"outbreak":["C14T2P2"],"impairment":["C9T2P1"],"cough":["C14T2P2"],"immune system":["C6T1P1"],"mortal":["C6T3P3"],"longevity":["C6T3P3"],"malaria-prone areas":["C12T7P1"],"asthma":["C12T7P1"],"health geographers":["C12T7P1"],"discrepancy":["C12T7P1"],"motherly behaviour":["C13T2P2"],"nasal spray":["C13T2P2"],"agitated":["C13T1P2"],"arousal":["C13T1P2"],"mind-wandering":["C13T1P2"],"irritability":["C13T1P2"],"proneness":["C13T1P2"],"threshold":["C13T1P2"],"alleviate":["C13T1P2"],"ailment":["C14T3P2"],"rub":["C14T3P2"],"pharmaceutical science":["C14T3P2"],"mine":["C14T3P2"],"antibiotic resistance":["C14T3P2"],"bewildering":["C14T3P2"],"therapeutic":["C14T3P2"],"potent":["C14T3P2"],"venom":["C14T3P2"],"ubiquity":["C14T3P2"],"pathogenic":["C14T3P2"],"insect-derived medicine":["C14T3P2"],"chronic disease":["C6T3P3"],"germ":["C14T2P2"],"autism":["C9T2P1"],"cholera":["C14T2P2"],"tuberculosis":["C14T2P2"],"saliva":["C6T1P1"],"glucose":["C6T3P3"],"neuroscientist":["C6T2P2"]};
 
@@ -6306,8 +6310,24 @@ function camCtxSet(){const R=SES.setRef,s=R.s,words=new Map(),kps=new Map(),E=CA
  ids.forEach(id=>{const it=item(s,id);if(it&&it.w)words.set(cN(it.w),1);});
  g.filter(x=>!x.ok).forEach(x=>{const it=item(s,x.item);if(it&&it.w)words.set(cN(it.w),3);const k=E[x.err];if(k)kps.set(k,2);});
  camWeakKps(s).forEach((v,k)=>kps.set(k,Math.max(kps.get(k)||0,v)));if(!kps.has(R.mid))kps.set(R.mid,.9);return {s,mid:R.mid,words,kps,acc};}
+const camWordIndexes=new WeakMap();
 function camHitWords(r,words){if(!words||!words.size)return[];const out=new Set();
- if(r.s==="L"){(CAMW[r.id]||[]).forEach(a=>{words.forEach((w,k)=>{if(a===k||cStem(a)===cStem(k)||(k.includes(" ")&&a.includes(k))||(a.includes(" ")&&k.length>3&&(" "+a+" ").includes(" "+k+" ")))out.add(k);});});}
+ if(r.s==="L"){
+  let idx=camWordIndexes.get(words);
+  if(!idx){
+   idx={keys:Array.from(words.keys(),k=>[k,cStem(k),k.includes(" ")]),hits:new Map()};
+   camWordIndexes.set(words,idx);
+  }
+  for(const a of CAMW[r.id]||[]){
+   if(!idx.hits.has(a)){
+    const stem=cStem(a), phrase=a.includes(" ")?" "+a+" ":"", hits=[];
+    for(const [k,base,multi] of idx.keys)
+     if(a===k||stem===base||(multi&&a.includes(k))||(phrase&&k.length>3&&phrase.includes(" "+k+" ")))hits.push(k);
+    idx.hits.set(a,hits);
+   }
+   for(const k of idx.hits.get(a))out.add(k);
+  }
+ }
  else{const set=CAMRW[r.id];if(set)set.forEach(a=>{if(words.has(a))out.add(a);});}
  return[...out];}
 function camScore(r){const c=CAM_NOW;if(!c||c.s!==r.s)return 0;const hw=camHitWords(r,c.words),kp=camKp(r).filter(k=>c.kps.get(k));
@@ -6553,7 +6573,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-bkexp]")){e.pre
 /* ============ 节日装扮：直接装到各科主建筑上 ============ */
 const FESTDECO=(function(){const{P,poly,line,pline,onY,onX,glow,shade}=DIO.K;
  const Z=.42;
- const lan=(x,y,z,s,c)=>{const[X,Y]=P(x,y,z);s=s||1;c=c||"#e5484d";return glow(X,Y,.7*s,"#ffb347",.45)+`<path d="M${X} ${Y-.62*s}V${Y-.36*s}" stroke="#7a4b2e" stroke-width=".04"/><rect x="${X-.15*s}" y="${Y-.4*s}" width="${.3*s}" height=".07" rx=".02" fill="#f2b632"/><ellipse cx="${X}" cy="${Y}" rx="${.3*s}" ry="${.27*s}" fill="${c}"/><ellipse cx="${X-.09*s}" cy="${Y-.05*s}" rx="${.08*s}" ry="${.15*s}" fill="#ff8a8c" opacity=".6"/><rect x="${X-.15*s}" y="${Y+.25*s}" width="${.3*s}" height=".07" rx=".02" fill="#f2b632"/><path d="M${X} ${Y+.32*s}v${.28*s}" stroke="#f2b632" stroke-width=".06"/>`;};
+ const lan=(x,y,z,s,c)=>{const[X,Y]=P(x,y,z);s=s||1;c=c||"#e5484d";return glow(X,Y,.7*s,"#ffb347",.45)+`<path d="M${X} ${Y-.62*s}V${Y-.36*s}" stroke="#7a4b2e" stroke-width=".04"/><rect x="${X-.15*s}" y="${Y-.4*s}" width="${.3*s}" height=".07" rx=".02" fill="#f2b632"/><ellipse cx="${X}" cy="${Y}" rx="${.3*s}" ry="${.27*s}" fill="${c}"/><ellipse cx="${X}" cy="${Y}" rx="${.16*s}" ry="${.26*s}" stroke="#ffdc86" stroke-width=".032" opacity=".8" fill="none"/><ellipse cx="${X-.09*s}" cy="${Y-.05*s}" rx="${.08*s}" ry="${.15*s}" fill="#ff8a8c" opacity=".6"/><rect x="${X-.15*s}" y="${Y+.25*s}" width="${.3*s}" height=".07" rx=".02" fill="#f2b632"/><path d="M${X} ${Y+.32*s}v${.28*s}" stroke="#f2b632" stroke-width=".06"/>`;};
  const lanRow=(x0,x1,y,z,n,s)=>{let o="";for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+.5)/n;o+=lan(x,y,z-.15,s);}return o;};
  const lanRowX=(x,y0,y1,z,n,s)=>{let o="";for(let i=0;i<n;i++){const y=y0+(y1-y0)*(i+.5)/n;o+=lan(x,y,z-.15,s);}return o;};
  const fuY=(x,y,z,s)=>{const[X,Y]=P(x,y,z);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><rect x="${-.26*s}" y="${-.26*s}" width="${.52*s}" height="${.52*s}" transform="rotate(45)" fill="#e5484d" stroke="#ffd166" stroke-width=".03"/><text y="${.13*s}" font-size="${.36*s}" text-anchor="middle" fill="#ffd166" font-weight="900" font-family="serif">福</text></g>`;};
@@ -6561,7 +6581,7 @@ const FESTDECO=(function(){const{P,poly,line,pline,onY,onX,glow,shade}=DIO.K;
  const M2=f=>f();
  const snowGable=(x,y,z,w,d,h)=>poly([[x-.05,y+d+.06,z+.02],[x+w+.05,y+d+.06,z+.02],[x+w+.05,y+d/2,z+h+.08],[x-.05,y+d/2,z+h+.08]],"#f6f9fc")+M2(()=>{let s="";const n=Math.round(w/.45);for(let i=0;i<n;i++){const xx=x+w*(i+.5)/n;const[X,Y]=P(xx,y+d+.06,z+.02);s+=`<path d="M${X-.1} ${Y}l.1 ${.18+((i*7)%3)*.07}l.1 ${-.18-((i*7)%3)*.07}z" fill="#e3f1fb"/>`;}return s;})+line([x+w+.05,y+d+.06,z+.02],[x+w+.05,y+d/2,z+h+.08],"#ffffff",.12)+line([x+w+.05,y+d/2,z+h+.08],[x+w+.05,y,z+.02],"#ffffff",.1);
  const snowCap=(x,y,z,w,d)=>poly([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],"#f6f9fc");
- const lights=(arr,phase)=>{let s=pline(arr,"#3b5a3c",.03);const cs=["#ff5d73","#ffd166","#4fd1b8","#6fa8ff"];let k=0;for(let i=0;i<arr.length-1;i++){const a=arr[i],b=arr[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.round(L/.45));for(let j=0;j<n;j++){const f=j/n,[X,Y]=P(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);const c=cs[k++%4];s+=`<circle cx="${X}" cy="${Y+.06}" r=".24" fill="${c}" opacity=".3"/><circle class="dmarq" style="animation-delay:${(k%4)*.25}s" cx="${X}" cy="${Y+.06}" r=".09" fill="${c}"/>`;}}return s;};
+ const lights=(arr,phase)=>{let s=pline(arr,"#3b5a3c",.03);const cs=["#ff5d73","#ffd166","#4fd1b8","#6fa8ff"];let k=0;for(let i=0;i<arr.length-1;i++){const a=arr[i],b=arr[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.round(L/.45));for(let j=0;j<n;j++){const f=j/n,[X,Y]=P(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);const c=cs[k++%4];s+=`<circle cx="${X}" cy="${Y+.06}" r=".24" fill="${c}" opacity=".3"/><circle class="dmarq" style="animation-delay:${(k%4)*.25}s" cx="${X}" cy="${Y+.06}" r=".12" fill="${c}"/><circle cx="${X-.025}" cy="${Y+.035}" r=".05" fill="#fffee2"/>`;}}return s;};
  const wreathY=(x,y,z)=>{const[X,Y]=P(x,y,z);return `<g transform="matrix(.866 .5 0 1 ${X} ${Y})"><circle r=".34" fill="none" stroke="#2f8262" stroke-width=".16"/><circle r=".34" fill="none" stroke="#5fb36d" stroke-width=".06" stroke-dasharray=".1 .12"/>${[0,1.6,3.2,4.8].map(a=>`<circle cx="${(.34*Math.cos(a)).toFixed(2)}" cy="${(.34*Math.sin(a)).toFixed(2)}" r=".055" fill="#e5484d"/>`).join("")}<path d="M-.14 .3l.14 -.1l.14 .1l-.06 .18l-.08 -.1l-.08 .1z" fill="#e5484d"/></g>`;};
  const pumpkin=(x,y,z,s,face)=>{const[X,Y]=P(x,y,z);s=s||1;return `<ellipse cx="${X}" cy="${Y}" rx="${.42*s}" ry="${.12*s}" fill="#2f4858" opacity=".18"/><g transform="translate(${X} ${Y-.3*s})">${face?`<circle r="${.7*s}" fill="#ffb347" opacity=".25"/>`:""}<ellipse cx="${-.17*s}" rx="${.22*s}" ry="${.3*s}" fill="#e8741f"/><ellipse cx="${.17*s}" rx="${.22*s}" ry="${.3*s}" fill="#e8741f"/><ellipse rx="${.2*s}" ry="${.31*s}" fill="#ff9d3a"/><path d="M0 ${-.3*s}q.04 -.12 .12 -.14" stroke="#5f8f3e" stroke-width="${.06*s}" fill="none"/>${face?`<path d="M${-.17*s} ${-.07*s}l${.07*s} ${-.08*s}l${.07*s} ${.08*s}zM${.03*s} ${-.07*s}l${.07*s} ${-.08*s}l${.07*s} ${.08*s}zM${-.18*s} ${.06*s}q${.18*s} ${.14*s} ${.36*s} 0" fill="#ffe38a" stroke="#ffe38a" stroke-width=".02"/>`:""}</g>`;};
  const ghost=(X,Y,s)=>`<g class="dbubble" transform="translate(${X} ${Y}) scale(${s})"><path d="M-.5 .6Q-.55 -.45 0 -.5Q.55 -.45 .5 .6l-.17 -.16l-.16 .16l-.17 -.16l-.17 .16l-.16 -.16Z" fill="#fff"/><ellipse cx="-.16" cy="-.05" rx=".07" ry=".1" fill="#2f4858"/><ellipse cx=".16" cy="-.05" rx=".07" ry=".1" fill="#2f4858"/><ellipse cy=".18" rx=".08" ry=".11" fill="#2f4858"/></g>`;
@@ -6820,7 +6840,7 @@ function festFx(k,s){const R=n=>{let x=Math.sin(n*99.1+s.charCodeAt(0))*1e4;retu
  if(k==="leaf")for(let i=0;i<18;i++)o+=`<path class="fleaf" style="animation-delay:${(R(i)*6).toFixed(1)}s;animation-duration:${(6+R(i+3)*4).toFixed(1)}s" transform="translate(${(R(i+1)*420).toFixed(0)} ${(R(i+2)*120-30).toFixed(0)})" d="M0 -4Q3.5 0 0 4Q-3.5 0 0 -4Z" fill="${["#e5793a","#d4483a","#f2b632","#c9672e"][i%4]}"/>`;
  if(k==="snow"||k==="snowlite")for(let i=0;i<(k==="snow"?40:16);i++)o+=`<circle class="fsnow" style="animation-delay:${(R(i)*6).toFixed(1)}s;animation-duration:${(5+R(i+7)*4).toFixed(1)}s" cx="${(R(i+1)*420).toFixed(0)}" cy="${(R(i+2)*150-30).toFixed(0)}" r="${(1+R(i+3)*1.6).toFixed(1)}" fill="#fff"/>`;
  return o;}
-{const _lx=luxScene;luxScene=function(s){let h=_lx.apply(this,arguments);const k=festNow(),A=k&&FESTATM[k],T=FESTDECO[s];if(!A||!T||!T[k])return h;
+{const _lx=luxScene;luxScene=function(s,k=festNow()){let h=_lx.call(this,s,arguments.length>1);const A=k&&FESTATM[k],T=FESTDECO[s];if(!A||!T||!T[k])return h;
  const sky=`<defs><linearGradient id="fsk${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.sky[0]}"/><stop offset="1" stop-color="${A.sky[1]}"/></linearGradient><radialGradient id="fmg${s}"><stop offset="0" stop-color="#fff4c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient></defs><rect width="420" height="270" fill="url(#fsk${s})"/>`;
  let cel="";if(A.moon===1)cel=`<circle cx="332" cy="58" r="64" fill="url(#fmg${s})"/><circle cx="332" cy="58" r="24" fill="#fff3c2"/><circle cx="324" cy="52" r="4.5" fill="#f1dc95"/><circle cx="340" cy="66" r="3.2" fill="#f1dc95"/><circle cx="338" cy="49" r="2" fill="#f1dc95"/>`;
  else if(A.moon===2)cel=`<circle cx="332" cy="58" r="56" fill="url(#fmg${s})"/><path d="M332 34a24 24 0 1 0 18 38a18 18 0 1 1 -18 -38z" fill="#fff1c0"/>`;
@@ -6833,7 +6853,7 @@ function festFx(k,s){const R=n=>{let x=Math.sin(n*99.1+s.charCodeAt(0))*1e4;retu
  if(A.tint)h=h.replace(/(<ellipse cx="210" cy="\d+" rx="206")/,`<rect width="420" height="270" fill="${A.tint[0]}" opacity="${A.tint[1]}"/>${cel}$1`);
  if(A.tint)h=h.replace(/(<ellipse cx="210" cy="(\d+)" rx="176" ry="(\d+)"[^>]*\/>)/,(m,e,cy,ry)=>`${e}<ellipse cx="210" cy="${+cy+3}" rx="190" ry="${+ry+7}" fill="${A.tint[0]}" opacity="${A.tint[1]*.9}"/>`);
  /* decorations as their own layer above the building, so they stay bright at night */
- h=h.replace(/<g class="lxhero">(<svg x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"[\s\S]*?<\/svg>)<\/g>/,(m,inner,x,y,w,hh)=>{const V=GRAND.VB;return `<g class="lxhero"${A.hero?` style="filter:${A.hero}"`:""}>${inner}</g><svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="${V.x} ${V.y} ${V.w} ${V.h}" class="festlayer">${T[k]()}</svg>`;});
+ h=h.replace(/<g class="lxhero">(<svg x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"[\s\S]*?<\/svg>)<\/g>/,(m,inner,x,y,w,hh)=>{const V=GRAND.VB;return `<g class="lxhero"><g${A.hero?` style="filter:${A.hero}"`:""}>${inner}</g><svg x="${x}" y="${y}" width="${w}" height="${hh}" viewBox="${V.x} ${V.y} ${V.w} ${V.h}" class="festlayer">${T[k]()}</svg></g>`;});
  if(A.fx==="snow"||A.fx==="snowlite"||A.fx==="rain")h=h.replace(/<\/svg>$/,festFx(A.fx,s)+"</svg>");
  return h;};}
 window.__fest=k=>{FEST_ON=k===undefined?undefined:(k||null);festBody();};
@@ -6859,6 +6879,12 @@ function festNow(){if(FEST_ON!==undefined)return FEST_ON;const st=fSt(),a=festAc
  if(w&&w.k!=="none"&&st.got[w.k]&&FKEY[w.k])return FKEY[w.k].d;return null;}
 function festBody(){const k=festNow();if(k)document.body.dataset.fest=k;else delete document.body.dataset.fest;}
 function festWear(k){const st=fSt();st.wear={k,at:fStr(fToday())};fSave(st);festBody();}
+/* The same seasonal artwork as the subject hub, in the original island coordinates. */
+function homeIsland(s){
+ const svg=GRAND.svg(s,GRAND.total(s)), k=festNow(), decorate=FESTDECO[s]?.[k];
+ if(!decorate)return svg;
+ return svg.replace("</svg>",`<g class="festlayer">${decorate()}</g></svg>`);
+}
 /* 邮票：6 张细绘，其余按节日道具生成 */
 function festStampSvg(k){if(FSTAMP6[k])return FSTAMP6[k];const f=FKEY[k],A=FESTATM[f.d],c=FCOL[k],PR=FESTDECO.PR;
  const holes=Array.from({length:10},(_,j)=>{const v=(6+108*j/9).toFixed(1);return `<circle cx="${v}" cy="6" r="3.4" fill="#f6f1e4"/><circle cx="${v}" cy="114" r="3.4" fill="#f6f1e4"/><circle cx="6" cy="${v}" r="3.4" fill="#f6f1e4"/><circle cx="114" cy="${v}" r="3.4" fill="#f6f1e4"/>`;}).join("");
@@ -6871,8 +6897,9 @@ function festStampSvg(k){if(FSTAMP6[k])return FSTAMP6[k];const f=FKEY[k],A=FESTA
  const back={yuandan:["gifts","champagne"],lichun:["chicks","sprout"],qingrenjie:["giftHeart","giftHeart"],yuanxiao:["tangyuan","lotusLan"],chunfen:["tulips","reel"],fuhuojie:["tulips","chicks"],qingming:["umbrella","tea"],lixia:["berries","cherries"],xiazhi:["ball","icebox"],qixi:["candles","giftHeart"],liqiu:["leafpile","persimmon"],qiufen:["scarecrow","pumpkins"],lidong:["hotpot","wood"],ganenjie:["pie","pumpkins"]}[k]||[];
  const PR2=FESTDECO.PR2,mk=(p,x,y,sc)=>{const nm=Array.isArray(p)?p[0]:p,fn=PR2[nm]||PR[nm];return `<g transform="translate(${x} ${y}) scale(${sc})">${Array.isArray(p)?fn(...p.slice(1)):fn()}</g>`;};
  const gk={yuandan:["#ffd166","#5aa3d9","#ff8a5b","#6fd3c3"],lichun:["#8cc46f","#ffd166","#ff9ab0"],qingrenjie:["#ff5d8f","#ff9ab8","#e5484d"],yuanxiao:["#e5484d","#ffd166"],chunfen:["#8cc46f","#ffd166","#5aa3d9"],fuhuojie:["#ffc4d6","#c5e3ff","#fff0a8","#c9f0c3"],qingming:["#6aa65a","#8cc46f"],lixia:["#ff9ab0","#ffd166","#9fd4ff"],xiazhi:["#ff8a5b","#5aa3d9","#ffd166"],qixi:["#ff8fb8","#c48ae8","#ffd166"],liqiu:["#e5793a","#d4483a","#f2b632"],qiufen:["#e5bd5a","#c9a14a"],lidong:["#ffd166","#fff1b8"],ganenjie:["#e5793a","#f2b632","#c9672e"]}[k]||["#ffd166"];
- let garland=`<path d="M14 30Q60 46 106 30" stroke="#7a6a5a" stroke-width=".8" fill="none"/>`;for(let i=0;i<9;i++){const t=(i+.5)/9,x=14+92*t,y=30+16*4*t*(1-t)*.98;garland+=k==="qingrenjie"||k==="qixi"?`<path transform="translate(${x.toFixed(1)} ${(y+3).toFixed(1)}) scale(2.6)" d="M0 .8C-1.2 0-1 -.9-.5 -.9C-.2 -.9 0 -.6 0 -.4C0 -.6 .2 -.9 .5 -.9C1 -.9 1.2 0 0 .8Z" fill="${gk[i%gk.length]}"/>`:/liqiu|ganenjie/.test(k)?`<path transform="translate(${x.toFixed(1)} ${(y+3).toFixed(1)}) rotate(${i*40})" d="M0 -3Q2.4 0 0 3Q-2.4 0 0 -3Z" fill="${gk[i%gk.length]}"/>`:/yuanxiao|lidong/.test(k)?`<circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="2.6" fill="${gk[i%gk.length]}"/><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="5" fill="${gk[0]}" opacity=".25"/>`:`<path d="M${(x-3).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+6).toFixed(1)}L${(x+3).toFixed(1)} ${y.toFixed(1)}Z" fill="${gk[i%gk.length]}"/>`;}
- const pr=(back[0]?mk(back[0],38,78,17):"")+(back[1]?mk(back[1],82,78,17):"")+props.map((p,i)=>{const[x,y,sc]=[[30,97,21],[60,92,33],[90,97,21]][i];return mk(p,x,y,p==="parasol"||p[0]==="parasol"?sc*.8:sc);}).join("");
+ let garland=`<path d="M14 30Q60 46 106 30" stroke="#7a6a5a" stroke-width=".8" fill="none"/>`;for(let i=0;i<9;i++){const t=(i+.5)/9,x=14+92*t,y=30+32*t*(1-t);garland+=k==="qingrenjie"||k==="qixi"?`<path transform="translate(${x.toFixed(1)} ${(y+3).toFixed(1)}) scale(2.6)" d="M0 .8C-1.2 0-1 -.9-.5 -.9C-.2 -.9 0 -.6 0 -.4C0 -.6 .2 -.9 .5 -.9C1 -.9 1.2 0 0 .8Z" fill="${gk[i%gk.length]}"/>`:/liqiu|ganenjie/.test(k)?`<path transform="translate(${x.toFixed(1)} ${(y+3).toFixed(1)}) rotate(${i*40})" d="M0 -3Q2.4 0 0 3Q-2.4 0 0 -3Z" fill="${gk[i%gk.length]}"/>`:/yuanxiao|lidong/.test(k)?`<circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="2.6" fill="${gk[i%gk.length]}"/><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="5" fill="${gk[0]}" opacity=".25"/>`:`<path d="M${(x-3).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+6).toFixed(1)}L${(x+3).toFixed(1)} ${y.toFixed(1)}Z" fill="${gk[i%gk.length]}"/>`;}
+ const shadeProps=[30,60,90].map((x,i)=>`<ellipse cx="${x}" cy="${i===1?92:97}" rx="${i===1?16:10}" ry="3" fill="#20394b" opacity=".17"/>`).join("");
+ const pr=shadeProps+(back[0]?mk(back[0],38,78,17):"")+(back[1]?mk(back[1],82,78,17):"")+props.map((p,i)=>{const[x,y,sc]=[[30,97,21],[60,92,33],[90,97,21]][i];return mk(p,x,y,p==="parasol"||p[0]==="parasol"?sc*.8:sc);}).join("");
  const fx=festFx(A.fx==="fw2"?"fw2":A.fx,"x").replace(/class="[^"]*"/g,"");
  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cb"><rect x="16" y="16" width="88" height="88" rx="6"/></clipPath></defs><rect x="6" y="6" width="108" height="108" fill="#fff"/>${holes}<g clip-path="url(#cb)">${sky}<g transform="translate(16 16) scale(.2095)">${fx}</g>${cel}${garland}${tile}${pr}</g><rect x="16" y="16" width="88" height="88" rx="6" fill="none" stroke="${c[1]}" stroke-width="1.6"/></svg>`;}
 const _fsCache={};function festStamp(k,cls){const u=_fsCache[k]||(_fsCache[k]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(festStampSvg(k)));return `<img class="${cls||"fstamp"}" src="${u}" alt="${FKEY[k].n}">`;}
@@ -6888,11 +6915,20 @@ function festPop(){if(!FEST_NEW)return;const k=FEST_NEW;FEST_NEW=null;const f=FK
 function festAlbum(){const st=fSt(),cur=festNow(),got=FESTS.filter(f=>st.got[f.k]).length;const curK=(FESTS.find(f=>f.d===cur)||{}).k||"none";
  const sb=(typeof repSubj!=="undefined"&&"LRWS".includes(repSubj)?repSubj:"L");
  const tiles=`<button class="ftile${curK==="none"?" on":""}" data-fwear="none"><span class="fnone"><svg viewBox="0 0 24 24" width="30"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#b9b2a4" stroke-width="2"/><path d="M6 18L18 6" stroke="#b9b2a4" stroke-width="2"/></svg></span><b>不装扮</b></button>`+
-  FESTS.map(f=>{const g=st.got[f.k],nx=!g&&festNext(f);return `<button class="ftile${g?"":" lock"}${curK===f.k?" on":""}" ${g?`data-fwear="${f.k}"`:"disabled"}>${festStamp(f.k)}${curK===f.k?'<i class="fuse">使用中</i>':""}<b>${f.n}</b><span>${g?esc(String(st.got[f.k]).replace(/-/g,".")):nx?(nx.getMonth()+1)+"月"+nx.getDate()+"日":""}</span></button>`;}).join("");
- return `<section class="falbum" id="falbum"><div class="fahead"><h2>节日收藏册 <small>${got} / ${FESTS.length}</small></h2></div><div class="fabody"><div class="faprev">${luxScene(sb)}</div><div class="fagrid">${tiles}</div></div></section>`;}
+  FESTS.map(f=>{const g=st.got[f.k],nx=!g&&festNext(f);return `<button class="ftile${g?"":" lock"}${curK===f.k?" on":""}" ${g?`data-fwear="${f.k}"`:`data-fpreview="${f.k}" aria-label="预览${f.n}装扮，尚未解锁"`}>${festStamp(f.k)}${curK===f.k?'<i class="fuse">使用中</i>':""}<b>${f.n}</b><span>${g?esc(String(st.got[f.k]).replace(/-/g,".")):nx?(nx.getMonth()+1)+"月"+nx.getDate()+"日":""}</span></button>`;}).join("");
+ return `<section class="falbum" id="falbum"><div class="fahead"><h2>节日收藏册 <small>${got} / ${FESTS.length}</small></h2></div><div class="fabody"><div class="fascene" data-subject="${sb}"><div class="faprev">${luxScene(sb)}</div><div class="facaption" aria-live="polite">${curK==="none"?"节日限定":FKEY[curK].n+"装扮"} · ${SUBJ[sb].name}</div><p>点未收藏的邮票可预览完整装扮。节日当天或前后两天完成一组练习，即可收藏。</p></div><div class="fagrid">${tiles}</div></div></section>`;}
 {const _r=VIEWS.report;VIEWS.report=function(){const h=_r.apply(this,arguments);return h.replace('<section class="bkcard"',festAlbum()+'<section class="bkcard"');};}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-fwear]");if(!b)return;festWear(b.dataset.fwear);const el=document.getElementById("falbum");if(el){const y=window.scrollY;el.outerHTML=festAlbum();window.scrollTo(0,y);}});
-document.addEventListener("click",e=>{if(!e.target.closest("[data-falbum]"))return;if(SES)closeSession();if(SP)spClose();setTimeout(()=>{const el=document.getElementById("falbum");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},400);});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-fpreview]");if(!b)return;
+ const album=b.closest(".falbum"),scene=album.querySelector(".fascene"),f=FKEY[b.dataset.fpreview];
+ album.querySelectorAll(".peek").forEach(el=>el.classList.remove("peek"));b.classList.add("peek");
+ scene.querySelector(".faprev").innerHTML=luxScene(scene.dataset.subject,f.d);
+ scene.querySelector(".facaption").textContent=f.n+" · 仅预览";
+ if(scene.getBoundingClientRect().top<mapHeader.offsetHeight)
+  scene.scrollIntoView({block:"start",behavior:FXRM()?"instant":"smooth"});
+});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fwear]");if(!b)return;festWear(b.dataset.fwear);const el=document.getElementById("falbum");if(el){const y=window.scrollY;el.outerHTML=festAlbum();window.scrollTo(0,y);document.querySelector(`[data-fwear="${b.dataset.fwear}"]`)?.focus({preventScroll:true});}});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-falbum]"))return;if(SES)closeSession();if(SP)spClose();setTimeout(()=>{const el=document.getElementById("falbum");if(el)el.scrollIntoView({behavior:FXRM()?"instant":"smooth",block:"start"});},400);});
 festBody();window.addEventListener("hashchange",festBody);
 window.__festT={festCheck,festPop,festActive,festNow,fSt,lux:s=>luxScene(s)};
 

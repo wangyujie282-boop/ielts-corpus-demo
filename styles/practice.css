@@ -837,3 +837,10 @@ reading-trail,listening-trail{display:block;width:100%;min-width:0}
 #session .past-task input{pointer-events:none}
 #session .s-body>.stage>.row:has(.s-title){gap:6px}
 #session .sgplay [data-main]{flex-shrink:0}
+
+/* Keep the paper rim but lighten the cast shadow below the exercise. */
+#sBody .bigcard{box-shadow:inset 0 2px 0 white,0 4px 0 #e8dfc7,0 16px 30px -16px #35485e38}
+#sBody .opt:enabled:hover{transform:translateY(-2px)}
+#sBody .opt:enabled:active{transform:translateY(1px)}
+svg.dio g.ghost{opacity:.49;filter:saturate(.65) brightness(1.12)}
+@media(max-height:800px){.s-body>.stage:not(.wide){margin-top:12px}}

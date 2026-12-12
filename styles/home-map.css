@@ -868,3 +868,98 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
  .mp em{white-space:normal;max-width:100%;overflow-wrap:anywhere}
  .fbody,.wcard .mp,.dentry .mp{min-width:0}
 }
+
+/* Four island entrances, measured against the available sky and water. */
+main:has(.cover.cv2){padding-bottom:0}
+body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
+.cover.cv2{height:clamp(505px,calc(100dvh - var(--map-header,77px) - 54px),880px);min-height:0;padding:14px 3% 14px 5%;grid-template-columns:35% 65%;background:linear-gradient(180deg,#8ecfff 0%,#cae8ff 16%,#ffebd9 32%,#ffdcc6 100%)}
+.cover.cv2 .ctxt{position:relative;z-index:3;padding-bottom:14%;justify-self:start}
+.cover.cv2 .ip-cv-kid{left:22%;bottom:5%;height:clamp(92px,16vh,144px)}
+.cover.cv2 .ip-cv-bird{left:28%;top:12%;height:clamp(62px,10vh,90px)}
+.cover .cvstage.four{container-type:size;min-height:0;align-self:stretch}
+.cover .cvstage.four .cvdio{position:absolute;inset:auto;left:var(--x);top:var(--y);translate:-50% -50%;width:min(var(--w),var(--h));animation-duration:7s}
+.cover .four .cv-r{--x:18%;--y:32%;--w:39cqw;--h:39cqh}
+.cover .four .cv-w{--x:66%;--y:21%;--w:38cqw;--h:36cqh}
+.cover .four .cv-l{--x:37%;--y:73%;--w:44cqw;--h:45cqh}
+.cover .four .cv-s{--x:82%;--y:64%;--w:36cqw;--h:39cqh}
+.cover .four .cvpad{left:4%;right:4%;bottom:6%;height:29%;filter:none;background:radial-gradient(ellipse,rgba(50,120,156,.16),transparent 69%)}
+.cover .four .cvpad::after,.cover .four .cvpad::before{content:"";position:absolute;inset:4% -4%;border:1.5px solid #ffffff80;border-top-color:transparent;border-radius:50%;pointer-events:none}
+.cover .four .cvpad::after{inset:15% 3%;opacity:.7}
+.cover .cvstage.four .cvdio:active .cvart{transform:scale(.98)}
+.cover .cvstage.four .cvdio:is(:hover,:focus-visible) .cvlab{background:white;box-shadow:0 3px 0 #c1dde7,0 7px 16px #23526c30}
+.cover .four .cvart svg{filter:drop-shadow(0 9px 6px rgba(48,87,128,.17));shape-rendering:geometricPrecision}
+.cover .four .cvlab{bottom:0;font-size:1rem;padding:6px 18px;opacity:1;background:#fffef6f5}
+.cover .cvstage.four .cvdio:focus-visible{outline:3px solid #235882;border-radius:22px}
+@media(max-width:1000px){
+ .cover.cv2{grid-template-columns:39% 61%;padding-left:4%;padding-right:2%}
+ .cover.cv2 .ctxt{align-items:flex-start;text-align:left}
+ .cover.cv2 .cvh{align-items:flex-start}
+ .cover.cv2 .cvstage.four{width:100%;aspect-ratio:auto}
+}
+@media(max-width:760px){
+ .cover.cv2{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:16px 8px 6px;gap:6px;height:clamp(500px,calc(100dvh - var(--map-header,150px) - 75px),810px)}
+ .cover.cv2 .ctxt{padding:0;align-items:center;justify-self:center;gap:14px}
+ .cover.cv2 .cvh{align-items:center}
+ .cover.cv2 .ip-cv-kid{left:3%;top:7%;bottom:auto;right:auto;height:clamp(45px,13vw,72px)}
+ .cover.cv2 .ip-cv-bird{display:block;left:auto;right:5%;top:4%;height:clamp(32px,10vw,52px)}
+ .cover .four .cv-r{--x:23%;--y:29%;--w:47cqw;--h:39cqh}
+ .cover .four .cv-w{--x:73%;--y:20%;--w:45cqw;--h:35cqh}
+ .cover .four .cv-l{--x:30%;--y:73%;--w:50cqw;--h:43cqh}
+ .cover .four .cv-s{--x:78%;--y:62%;--w:43cqw;--h:37cqh}
+ .cover .four .cvlab{font-size:.94rem;padding:5px 12px;bottom:-4px}
+ .cover.cv2 .ctxt .row{gap:8px}
+ .cover.cv2 .btn.big{padding:12px 16px;font-size:1rem}
+ .cover.cv2>svg.cvbg{width:158%;left:-29%}
+}
+@media(max-width:365px){.cover.cv2 .ip-cv-kid,.cover.cv2 .ip-cv-bird{display:none}}
+:root{--lift:inset 0 1px 0 #fff,0 2px 3px #7059380b,0 10px 23px -12px #38495c38}
+#view :is(.hxstage,.hxprog,.fcard,.wcard,.setpanel,.mmap,.dentry,.spset,.camcard,.repempty,.bkcard,.tcard){box-shadow:var(--lift)}
+#view .tcard:disabled{opacity:1;background:#faf8ef;color:#676758}
+#view .tcard:disabled .go-t{background:#e8eee9;color:#49635b}
+#view :is(.fcard,.dcard,.wcard,.mback,.route .stop,.wl,.tcard){transition:transform .18s ease-out,box-shadow .18s,border-color .18s}
+@media(hover:hover) and (pointer:fine){
+ #view :is(a.fcard,a.dcard,a.wcard,a.dentry,.wl,.route .stop:not(.sel),button.tcard:enabled):hover{transform:translateY(-3px);box-shadow:0 4px 5px #8068360a,0 14px 26px -12px #38495c50}
+}
+#view :is(a.fcard,a.dcard,a.wcard,.wl,button.tcard:enabled):active{transform:translateY(1px)}
+#view .route .stop.sel{box-shadow:0 4px 9px -3px #bd7c264d}
+#view .route .stop{border-width:2px}
+#view .libgrouped>.wl{content-visibility:auto;contain-intrinsic-block-size:auto 68px}
+:is(main,#session,#spSess,#overlay) :is(a,button,input,select,[tabindex]):focus-visible{outline:3px solid #236397;outline-offset:3px}
+/* Fit a whole route and its action panel on shorter landscape screens. */
+#view .sp-kv div{padding:8px 6px;text-align:center}
+#view .sp-kv b small{white-space:nowrap}
+#view .libgrouped>.wl.lfirst{content-visibility:visible}
+@media(min-width:901px) and (max-height:900px){
+ .mlayout .mdio{padding-top:8px}
+ .mlayout .mdio .bob{width:min(86%,clamp(230px,calc(100dvh - 405px),425px))!important}
+ .mlayout .setpanel{padding:16px 18px;gap:8px}
+ .mlayout .route{padding-block:10px 12px}
+ .mlayout .sp-route li{padding-block:4px}
+ .mlayout .sp-go{min-height:46px}
+ #view .spmod .spstage .mdio{min-height:210px;padding:6px}
+ #view .spmod .spstage .mdio svg{width:min(78%,clamp(218px,calc(100dvh - 445px),410px))!important}
+}
+@media(max-width:760px){
+ #view .mdio .bob{width:min(72%,258px)!important}
+ #view .route{padding-block:12px}
+ .cover.cv2 .ip-cv-kid{left:2%}
+}
+.cover .cvbg .birds{animation-name:coastFlight}
+@keyframes coastFlight{from{transform:translate(-70px,60px)}to{transform:translate(1280px,28px)}}
+/* Transparent SVG corners must not intercept a neighbouring island's label. */
+.cover .cvstage.four .cvdio,.cover .cvstage.four .cvart svg{pointer-events:none}
+.cover .cvstage.four .cvart svg :is(path,rect,ellipse,polygon,circle,line,polyline){pointer-events:visiblePainted}
+.cover .cvstage.four .cvdio .cvlab{pointer-events:auto}
+.cover .cvstage.four .cvdio::before{content:"";position:absolute;inset:35% 20% 16%;pointer-events:auto;border-radius:50%}
+@media(max-width:760px) and (max-height:720px){
+ .cover.cv2{min-height:0;height:clamp(410px,calc(100dvh - var(--map-header) - 10px),540px);padding-top:10px}
+ .cover.cv2 .cvh{flex-direction:row;align-items:baseline;gap:8px}
+ .cover.cv2 .cv-en{font-size:clamp(1.6rem,7.8vw,2.6rem)}
+ .cover.cv2 .cv-zh{font-size:clamp(1.25rem,5.8vw,1.9rem)}
+ .cover.cv2 .cv-bar{position:absolute;top:clamp(31px,8.5vw,46px);width:50%;margin:0;left:25%;gap:4px}
+ .cover.cv2 .cv-bar i{height:4px}
+ .cover.cv2 .ctxt{gap:20px}
+ .cover.cv2 .ip-cv-kid,.cover.cv2 .ip-cv-bird{display:none}
+ .cover.cv2 .btn.big{padding:9px 11px}
+ .cover .four .cvlab{padding:4px 11px;bottom:-8px}
+}
