@@ -850,3 +850,59 @@ reading-trail,listening-trail{display:block;width:100%;min-width:0}
 #sBody .opt:enabled:active{transform:translateY(1px)}
 svg.dio g.ghost{opacity:.49;filter:saturate(.65) brightness(1.12)}
 @media(max-height:800px){.s-body>.stage:not(.wide){margin-top:12px}}
+/* Keep one actionable instruction visible, including on touch screens. */
+#session .sgpred [hidden]{display:none}
+#session .pred-status{padding:.4rem .7rem;border-radius:12px;margin:0 0 .5rem;line-height:1.55}
+#session .pred-status.miss{background:#ffefcd;color:#85430a}
+#session .pred-status.hit{background:#e5f6ea;color:#145b40}
+#session .fb:has(.pred-status.miss){background:#fffdf7;border-color:#ddc9a4}
+#session #sKeys:has(.op-line),#spSess .sp2>.s-keys:has(.op-line){
+ display:flex;flex:none;gap:6px 18px;padding:4px 12px max(10px,env(safe-area-inset-bottom));line-height:1.45
+}
+.op-line{display:flex;gap:.6em;align-items:baseline;color:#364f53;font-size:.94rem}
+.op-line b{flex:none;font-size:.87rem;color:#236357}
+.op-keys{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+@media(min-width:1450px) and (min-height:640px){
+ .session:has(>.s-keys .op-line){padding-right:236px}
+ .session>.s-keys .op-line{position:fixed;right:22px;top:22vh;display:block;width:200px;
+  background:#fffdf5;border:1px solid #dedcca;box-shadow:0 5px 18px #62532b0c;
+  padding:16px 18px;border-radius:18px;font-size:1rem;line-height:1.7;text-align:left}
+ .op-line b{display:block;font-size:1rem;margin-bottom:.4rem}
+}
+@media(max-width:1000px),(max-height:660px),(pointer:coarse){
+ .op-line+.op-keys{display:none}
+}
+@media(max-width:760px){
+ .session .s-count[data-short]{font-size:0}
+ .session .s-count[data-short]::after{content:attr(data-short);font-size:.92rem}
+ .op-line{font-size:.9rem;text-align:left}
+}
+@media(max-height:540px){
+ #session #sKeys:has(.op-line),#spSess .sp2>.s-keys:has(.op-line){padding-block:2px 4px}
+}
+@media(max-width:520px){
+ #session #streak{min-width:0;padding:5px 8px}
+ #session #streak :is(.steps,small){display:none}
+ #session #streak strong{min-width:0;font-size:1.15rem}
+ .session .s-top{gap:6px;padding-inline:10px}
+}
+@media(max-width:360px){#session #streak{display:none}}
+@media(max-width:520px){
+ #spSess .sp2 .deck-top .dots{display:none}
+ #spSess .sp2 .deck-top{gap:6px;margin-bottom:8px}
+ #spSess .sp2 .deck-top .small{white-space:nowrap}
+ #spSess .sp2 .sptally{min-width:0;padding-inline:6px}
+ #spSess .sp2 .sptally strong{font-size:1rem}
+ #spSess .sp2 .spctl{margin-top:12px;gap:7px}
+ #spSess .sp2 .spbtn{gap:4px;white-space:nowrap;padding-inline:8px}
+ #spSess .sp2 .spbtn .ic{width:22px;height:22px}
+ #spSess .sp2 .sprec{flex:none;width:82px;height:82px}
+ .session .deck-top{flex-wrap:wrap}
+ .session .deck-top .dots{max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:360px){
+ #spSess .sp2 .sptally{display:none}
+ #spSess .sp2 .spbtn .ic{display:none}
+ #spSess .sp2 .spbtn{padding-inline:13px}
+ #session #taskNav .btn,#spSess .session.sp2>nav.deck-nav .btn{font-size:clamp(14px,.88rem,15px)}
+}

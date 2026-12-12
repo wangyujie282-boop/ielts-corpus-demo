@@ -608,7 +608,7 @@ function viewQuiz(b,k,G){
     gameRoot.getElementById('qsrc').textContent=`${again?'再来一次 · ':''}原文 · Passage ${partOf(cur)} · 改写练习`;
     qt.innerHTML=markHtml(cur);qt.classList.remove('in');void qt.offsetWidth;qt.classList.add('in');
     
-    msg.textContent='黄色高亮的原文表达，对应哪项教学改写？';
+    msg.textContent='操作提示　读高亮原文，点选意思相同的改写。';
     const done=all.length-queue.length-(again?0:1);
     gameRoot.getElementById('prog').style.width=(100*Math.min(n,all.length)/all.length)+'%';gameRoot.getElementById('cnt').textContent=again?'订正':(n+1)+'/'+all.length;
     const ds=readingDecoys([cur],3,'quiz');
@@ -653,7 +653,7 @@ function viewGame(b,t,G){
   app.innerHTML=`<div class="play"><div class="sky gscene">${fxHtml(ci,16)}<div class="gs-l"><div class="row"><button class="btn sm glass" id="back">← ${native?"退出练习":"返回"}</button><h2 class="grow">剑${b} · ${levelName(t)}</h2></div>
     <div class="row"><span class="rdots" aria-label="第 ${G.r+1}/${R.length} 轮">${dots}</span><span class="rlab">第 ${G.r+1}/${R.length} 轮 · ${rd.lab} <span class="chip d${rd.dif}">${DIFF[rd.dif]}</span></span><span class="grow"></span><b id="combo" class="combo" hidden></b><b id="score" class="score" title="答对 +1；每连对3题额外 +1；整关全对 +3">${G.score} 分</b></div>
     <div class="row"><div class="bar grow"><i id="prog"></i></div><b id="cnt">0/${pairs.length}</b></div></div><div class="gs-isle" id="gisle">${isleSvg(ci,builtCount(ci,doneIn(b),order(b).length))}</div></div>
-  <div class="toast card"><span id="face" class="face">${MASCOT}</span><span id="toast" class="grow">${rd.redo?'订正轮：刚才没一次配对的词组再来一遍，不计分。':RD?`左边是教学改写，右边是原文表达。右边有干扰项。`:`右边有干扰项。`}</span>
+  <div class="toast card"><span id="face" class="face">${MASCOT}</span><div class="grow"><b>操作提示　${RD?"先点左边的改写，再点右边的原文。":"先点左边听录音，再从右边选同义表达。"}</b><div id="toast" aria-live="polite">${rd.redo?'订正轮：刚才没一次配对的词组再来一遍，不计分。':'右边有干扰项。'}</div></div>
     ${sndBtn()}${RD?'':`<button class="btn sm" id="slow" aria-pressed="${!!save.slow}">${save.slow?'🐢 慢速':'🐇 常速'}</button>`}<button class="btn sm" id="hint" ${G.hints?'':'disabled'}>💡 提示 ×<span id="hn">${G.hints}</span></button></div>
   ${streakHtml(G.best)}
   <div class="duo ${pairs.length<=4?'sparse':''} ${RD?'rd2':''}"><section class="card col act" id="colA"><h3><span class="num">1</span>${RD?'教学改写':'听'}</h3><div class="board ag enter">${tiles.map((x,n)=>x.type==='a'?tileHtml(x,n):'').join('')}</div></section>
@@ -786,7 +786,7 @@ function viewBoss(b,seed){
     <div class="hpwrap"><span>妖怪</span><div class="hp"><i id="hp" style="width:100%"></i></div><b id="hpn">${HP}/${HP}</b></div>
     <div class="hero" id="hero"><img src="${native?.assetBase||''}assets/helper-snow.svg" alt="小机器人拿着雪球" width="845" height="747"></div><div class="mon" id="mon">${monsterSvg(ci)}</div><div class="shot" id="shot" aria-hidden="true"></div><div class="dmg" id="dmg"></div></div>
   <div class="card bq ${MODE==='R'?'bqr2':''}">${MODE==='R'?'<div class="rtext" id="say"></div>':`<button class="tile au big" id="say">${SPK}<span>再听一遍</span></button>`}
-    <div class="grow bqr"><div class="tbar"><i id="tm"></i></div><p class="sub" id="bmsg">${prompt()}答对一题打掉妖怪一格血；答错或超时，妖怪会反击。</p><div class="opts" id="opts"></div></div></div></div>`;
+    <div class="grow bqr"><div class="tbar"><i id="tm"></i></div><p class="sub" id="bmsg">操作提示　${prompt()}答对一题打掉妖怪一格血；答错或超时，妖怪会反击。</p><div class="opts" id="opts"></div></div></div></div>`;
   enter();
   const mon=gameRoot.getElementById('mon'),hero=gameRoot.getElementById('hero'),opts=gameRoot.getElementById('opts'),msg=gameRoot.getElementById('bmsg'),tm=gameRoot.getElementById('tm');
   const fx=(el,c,ms)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);if(ms)scheduleView(()=>el.classList.remove(c),ms)};
@@ -797,7 +797,7 @@ function viewBoss(b,seed){
   function renderQuestion(){
     stopSpeech();
     const label=gameRoot.getElementById('review-direction');if(label)label.textContent=reverse?'听题目 · 选原文':cur.edited?'听原文 · 选教学改写':'听原文 · 选题目';
-    msg.textContent=prompt()+'答对一题打掉妖怪一格血；答错或超时，妖怪会反击。';
+    msg.textContent='操作提示　'+prompt()+'答对一题打掉妖怪一格血；答错或超时，妖怪会反击。';
     const ch=shuffle([cur,...(MODE==='R'?readingDecoys([cur],3,'quiz'):decoys(cur.b,[cur],3,cur.q.length>30))]);
     opts.innerHTML=ch.map((p,j)=>`<button class="tile tx c${j}" data-k="${p===cur?1:0}">${esc(shown(p))}</button>`).join('');
     opts.querySelectorAll('button').forEach(e=>e.onclick=()=>pick(e));

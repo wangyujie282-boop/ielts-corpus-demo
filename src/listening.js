@@ -145,7 +145,9 @@ for (const r of [...listening.fine,...(listening.extraFine||[]),...(listening.ca
     Object.assign(d,{record:r.id,group,audio:r.audio,maskEcho:r.maskEcho,sourceLabel:r.source});
     DATA.L.fine2.push(d);
   }
-  add(fineCats[r.scene],insuranceComplete&&r.src!=="jy"&&r.scene==="保险"&&r.group==="01（待补）"?"01":r.group,"");
+  const [cueLabel,cue]=r.scenePrompt||["题面线索",r.question];
+  add(fineCats[r.scene],insuranceComplete&&r.src!=="jy"&&r.scene==="保险"&&r.group==="01（待补）"?"01":r.group,cue||"");
+  if(cue&&!cue.includes("_"))DATA.L.fine2.at(-1).cueLabel=cueLabel;
   if (r.locGroup) add("loc",r.locGroup,r.question);
 }
 // Returning learners keep their current batch membership when using the default order.
@@ -429,10 +431,10 @@ feedback=function(t,res,opts){
     const d=DATA.L.para[t.di];
     if(d&&reviewedParaFeedback.has(d.audio))opts={...opts,note:esc(d.why)};
   }
-  if(t.dk==="pred" || t.dk==="turn"){
+  if(t.dk==="turn"){
     const q=DATA.L.drills[t.dk].items[t.di];
     if(q?.id && q.source){
-      const answer=t.dk==="turn"?q.o[q.a]:res.ok?res.resp.trim():q.a[0];
+      const answer=q.o[q.a];
       opts={...opts,show:'<span class="muted">练习答案：</span><span class="fb-w">'+esc(answer)+'</span>'};
     }
   }
