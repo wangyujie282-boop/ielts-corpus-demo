@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=isles1212">
-<link rel="stylesheet" href="styles/home-map.css?v=coast1212">
-<link rel="stylesheet" href="styles/practice.css?v=guide1212b">
+<link rel="stylesheet" href="styles/home-map.css?v=restore1212">
+<link rel="stylesheet" href="styles/practice.css?v=help1212">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=isles1212">
 
@@ -26,6 +26,7 @@
     <button class="btn sm" id="sExit">← 退出</button>
     <div class="s-head"><span class="s-count" id="sCount"></span><div class="s-prog"><i id="sBar"></i></div></div>
     <div class="streak" id="streak"><small>连击</small><strong id="streakN">×0</strong><span class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <button type="button" class="iconbtn practice-help" data-practice-help aria-haspopup="dialog" aria-label="练习帮助" title="练习帮助">?</button>
     <button class="iconbtn" id="sSfx" type="button"></button>
   </div>
   <div class="s-body" id="sBody"></div>
@@ -38,6 +39,7 @@
 </div>
 <button id="devBtn" hidden aria-hidden="true" style="display:none"></button>
 <div id="overlay"></div>
+<dialog id="practiceGuide" aria-labelledby="guideTitle"></dialog>
 
 <script>
 (function(){
@@ -1548,18 +1550,18 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-adv]");if(
  const m=e.target.closest("[data-min]");if(m){S.set.minutes=+m.dataset.min;save();route();}});
 /* in-progress session persistence (§3.7) */
 function persist(){if(!SES||SES.mode!=="session")return;S.saved={subj:SES.subj,mode:SES.mode,title:SES.title,queue:SES.queue,pos:SES.pos,st:SES.st,res:SES.res,start:SES.start,draft:SES.draft,id:SES.id,combo:SES.combo,best:SES.best,built0:SES.built0};save();}
-function resumeSession(){const sv=S.saved;if(!sv)return;SES=Object.assign(newSes(sv.subj,sv.mode,sv.title),sv);SES.pos=sv.pos-1;S.saved=null;openSession();const savedTask=sv.queue[sv.pos];const d=sv.subj==="L"&&savedTask?.st===4&&contextFillHeld(item("L",savedTask.id))?"":SES.draft;advance();if(d&&SES?.queue[SES.pos]===savedTask){const inp=$("#sBody input.ans, #sBody .gapline input");if(inp){inp.value=d;SES.draft=d;toast("已恢复上次的输入草稿");}}}
+function resumeSession(){const sv=S.saved;if(!sv)return;SES=Object.assign(newSes(sv.subj,sv.mode,sv.title),sv);SES.pos=sv.pos-1;S.saved=null;openSession();withPracticeGuide(SES,()=>{const savedTask=sv.queue[sv.pos];const d=sv.subj==="L"&&savedTask?.st===4&&contextFillHeld(item("L",savedTask.id))?"":SES.draft;advance();if(d&&SES?.queue[SES.pos]===savedTask){const inp=$("#sBody input.ans, #sBody .gapline input");if(inp){inp.value=d;SES.draft=d;toast("已恢复上次的输入草稿");}}});}
 function discardSaved(){const sv=S.saved;if(!sv)return;
  const ids=new Set(Object.keys(sv.st));sv.queue.forEach(t=>{if(t.kind==="deck")t.ids.forEach(i=>ids.add(i));});
  ids.forEach(id=>{const st=sv.st[id]||{isNew:true};if(st.isNew&&!st.done){const p=P(sv.subj,id);if(p.r==null&&!p.pendingCheck){p.level=0;p.firstDay=null;}}});S.saved=null;save();}
 
-function openSession(){const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
-function closeSession(){cancelListeningPreview();$("#session").hidden=true;document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
+function openSession(){$("#session [data-practice-help]").hidden=false;const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
+function closeSession(){if(practiceDialog.open)practiceDialog.close();cancelListeningPreview();$("#session").hidden=true;document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
 $("#sExit").onclick=()=>{if(!SES)return closeSession();if(SES.mode==="session"){persist();toast("进度已保存，可在首页或科目页继续");}closeSession();};
 $("#sSfx").onclick=()=>{S.set.sfx=!S.set.sfx;save();paintSfx();mixFx();if(S.set.sfx)ding(1);};
 function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"true":"false");b.innerHTML=S.set.sfx?ICON.sndOn+'<span class="sr">关闭音效</span>':ICON.sndOff+'<span class="sr">打开音效</span>';b.title=S.set.sfx?"音效：开":"音效：关";}
 function updateCombo(){streakUpdate();}
-// Keep the instruction visible even when there is no keyboard.
+// Contextual instructions shown in practice help.
 function taskGuide(t){
  if(!t)return "";
  if(SES.browse)return "用上一个、下一个回看，回到当前题后继续作答。";
@@ -1583,13 +1585,134 @@ function taskGuide(t){
  };
  return action[SES.subj]?.[t.st]||($("#sBody input")?"按题干要求输入答案，再提交。":"读题后点选答案，核对反馈后继续。");
 }
-function guideLine(text){
- return text?`<span class="op-line"><b>操作提示</b>${esc(text)}</span>`:"";
+// A guide belongs to the exercise format. Sets, rounds and individual
+// questions share it. Only an explicit dismissal marks it as seen.
+const practiceDialog=$("#practiceGuide"),practicePlans=new WeakMap(),seenGuides=new Set();
+const exerciseSteps={
+ L:{1:"认识",2:"听音辨词",3:"拼写",4:"语境填空",5:"听音辨义"},
+ R:{1:"认识",2:"选词义",3:"语境选义",4:"同义配对",5:"原文定位",6:"查找同义表达",7:"同义配对",8:"看中文选词"},
+ W:{1:"认识",2:"选词",3:"拼写",4:"搭配连线",5:"搭配辨错",6:"选词填空",7:"句式转换",8:"语境选词",9:"搭配选词",10:"选句",11:"排序"}
+};
+const guideDrills={
+ num:["听录音","填写数字或编号","提交"],
+ letter:["听录音","按顺序拼写","提交"],
+ date:["听录音","填写时间或日期","提交"],
+ plural:["听词尾","写出完整词形","提交"],
+ mapv:["听方位词","选意思","看示意图"],
+ mapq:["看起点","听路线","选位置"],
+ pred:["预判信息类型","听录音","填空"],
+ turn:["听对话","辨别转折","选最终答案"],
+ ref:["听录音","判断指代","选答案"],
+ fine2:["听句子","逐格听写","核对解析"],
+ spchal:["听单词","拼写","核对答案"],
+ para:["听录音","选择同义表达"]
+};
+function practicePlan(session){
+ if(session===SP){
+  const steps=uniq(session.queue.map(q=>spStepName(spIt(q.id),q.st)).filter(Boolean));
+  return {key:"S."+spArea(session.k)+(session.list?".list":""),s:"S",steps,
+   tips:["点「原音」听示范，再点「录音」跟读。","说完点「停止」，用「我的」回听或重录。"]};
+ }
+ const s=session.subj,t=session.queue[session.pos]||session.queue[0];
+ const drill=t.dk||session.drill;
+ if(drill){
+  const steps=guideDrills[drill]||["读题","作答","核对答案"];
+  const note=drill==="pred"?"先选空格需要的信息类型，录音会自动播放。":taskGuide(t);
+  return {key:s+"."+drill,s,steps,tips:[note,drill==="pred"?"听完填写答案，点「提交答案」核对。":"点播放按钮可以重听，核对后点「下一个」。"]};
+ }
+ const path=curPath();
+ const stages=new Set(session.queue.map(q=>q.kind==="deck"?1:["diag","verify","verify-know"].includes(q.kind)?VERIFY[s].st:q.st));
+ const mixed=session.mode==="session";
+ if(mixed&&stages.has(1))for(let i=2;i<=TARGET[s];i++)stages.add(i);
+ const order={Lsc:[1,5,3],L4e:[1,2,3,5],L4:[1,2,4,3],Wtopic:[1,8,9,3],Wt1:[1,4,6,7],Wcol:[1,4,5,6]};
+ const sorted=uniq([...(order[path]||[]),...Array.from(stages).sort((a,b)=>a-b)]).filter(st=>stages.has(st));
+ const steps=uniq(sorted.map(n=>exerciseSteps[s][n]).filter(Boolean));
+ const tips=[];
+ if(stages.has(1))tips.push("点「下一个」翻卡，最后一张点「开始练习」。");
+ if(s==="L"){
+  const choice=stages.has(2)||stages.has(5);
+  if(choice)tips.push("听音选"+(stages.has(2)&&stages.has(5)?"单词或词义":stages.has(5)?"词义":"单词")+"，没听清可点「重播」。");
+  if(stages.has(3)||stages.has(4))tips.push("输入答案，按 Enter 或点「提交」核对。");
+ }else if(s==="W"&&stages.has(10)){
+  tips.push("选出四个切题的句子，再拖动卡片排成一段。","确认顺序后提交，查看范文和解析。");
+ }else if(stages.size===1&&!stages.has(1)){
+  tips.push(taskGuide({...t,st:sorted[0]}));
+ }else if(stages.size>1){
+  if(stages.has(4)||stages.has(7)&&s==="R")tips.push("左右各点一项进行配对，点错可重新选择。");
+  else tips.push(s==="R"?"读清单词或例句，点选符合题意的选项。":"根据题干和上下文点选合适的词。");
+  if(s==="W"&&[3,6,7].some(n=>stages.has(n)))tips.push("填空时输入答案，提交后核对。");
+  if(s==="R"&&stages.has(5))tips.push("在原文中拖选或点选对应片段，再确认。");
+ }
+ const type=path||(mixed?(session.wrongBook?"wrong":"review"):sorted.join("-"));
+ return {s,key:s+"."+type,steps:steps.length?steps:["读题","作答","核对答案"],tips};
 }
 function setKeys(html){
- const guide=taskGuide(SES?.guideTask||SES?.liveTask);
- $("#sKeys").innerHTML=guideLine(guide)+(html&&(!guide||html.includes("<"))?' <span class="op-keys">'+html+'</span>':"");
+ const el=$("#sKeys");
+ el.hidden=!!SES?.liveTask;
+ el.innerHTML=html?`<span class="op-keys">${html}</span>`:"";
 }
+function guideSeen(key){
+ try{return seenGuides.has(key)||localStorage.getItem(key)==="1";}catch{return seenGuides.has(key);}
+}
+function withPracticeGuide(session,start){
+ if(!session||!session.queue.length||practicePlans.has(session))return start();
+ if(session===SES)$("#sBody").replaceChildren();
+ const plan=practicePlan(session);
+ practicePlans.set(session,plan);
+ if(guideSeen(KEY+".help."+plan.key))return start();
+ if(session===SES){
+  taskNav.hidden=true;$("#sKeys").hidden=true;
+  KB={};cancelListeningPreview();
+ }
+ showPracticeGuide(session,start);
+}
+function showPracticeGuide(session,start){
+ const plan=practicePlans.get(session);
+ if(!plan||practiceDialog.open)return;
+ const {s,steps,tips}=plan;
+ const speaking=s==="S",initial=!!start;
+ const subject=speaking?"口语":SUBJ[s].name;
+ const question=speaking?spCur():session.guideTask;
+ const now=initial||!question?"":speaking?spGuide(question.st,spIt(question.id),question):taskGuide(question);
+ const keys=initial?"":$(speaking?"#spSess .op-keys":"#sKeys .op-keys")?.innerHTML||"";
+ const actions=now && (speaking||question.kind!=="deck"||session.browse)?[now]:tips;
+ const started=Date.now();
+ practiceDialog.dataset.subject=s;
+ practiceDialog.innerHTML=`
+  <div class="guide-head">
+    ${ipImg("bird_teacher","guide-bird")}
+    <div><div class="guide-subject">${subject}练习</div><h2 id="guideTitle">操作提示</h2></div>
+    <button type="button" class="guide-x" aria-label="关闭提示" data-dismiss>×</button>
+  </div>
+  <ol class="guide-steps" aria-label="练习环节">${steps.map(step=>`<li>${esc(step)}</li>`).join("")}</ol>
+  <ul class="guide-tips">${actions.filter(Boolean).map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+  ${keys?`<div class="guide-shortcuts">${keys}</div>`:""}
+  <button type="button" class="btn go" autofocus data-dismiss>${initial?"开始练习":"继续练习"} →</button>`;
+ const active=()=>session===(speaking?SP:SES);
+ function dismiss(){
+  if(!practiceDialog.open)return;
+  practiceDialog.close();
+  if(!active())return;
+  if(!speaking)session.start+=Date.now()-started;
+  if(initial){
+   const key=KEY+".help."+plan.key;
+   seenGuides.add(key);
+   try{localStorage.setItem(key,"1");}catch{}
+   start();
+  }else if(document.activeElement?.matches("[data-practice-help]"))document.activeElement.blur();
+ }
+ practiceDialog.onclick=e=>{if(e.target.closest("[data-dismiss]"))dismiss();};
+ practiceDialog.oncancel=e=>{e.preventDefault();dismiss();};
+ practiceDialog.showModal();
+}
+window.addEventListener("keydown",event=>{
+ if(practiceDialog.open)event.stopImmediatePropagation();
+},true);
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-practice-help]");
+ if(button)showPracticeGuide(button.closest("#spSess")?SP:SES);
+});
+
 function spGuide(st,it,q){
  if(SP.recState==="on")return "说完点「停止」保存录音，再点「我的」回听。";
  if(q.lastBlob)return "点「我的」回听，想再试一次可点「重录」。";
@@ -1633,7 +1756,7 @@ function advance(){
    if(later&&!t.deferred){t.deferred=true;SES.queue.splice(SES.pos,1);SES.queue.push(t);SES.pos--;return advance();}
    const p=P(SES.subj,t.id);p.pendingCheck=true;p.checkStage=t.st;p.checkV=t.v;p.level=1;st.done=true;st.pending=true;return advance();}}
  if(t.kind==="deck"&&SES.mode==="session")t.ids.forEach(id=>{const p=P(SES.subj,id);if(p.level===0){p.level=1;p.firstDay=S.day;}});
- progress();persist();render(t);}
+ progress();persist();withPracticeGuide(SES,()=>render(t));}
 
 /* ---------- results ---------- */
 function record(t,res){
@@ -1684,7 +1807,7 @@ function onResult(t,res){
   break;
  }}
 function finish(){
- taskNav.hidden=true;SES.guideTask=null;SES.liveTask=null;
+ taskNav.hidden=true;SES.guideTask=null;SES.liveTask=null;$("#session [data-practice-help]").hidden=true;
  const s=SES.subj;
  if(SES.mode==="session"){
   Object.entries(SES.st).forEach(([id,st])=>{const p=P(s,id);if(st.isNew&&!st.done){p.level=1;p.r=-1;p.due=S.day+1;st.unfinished=true;}});
@@ -2437,7 +2560,11 @@ function readingChart(){
  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${MapArt.atlasLandscape(true,w,h)}${trail}
   ${points.map(([x,y],i)=>MapArt.group(x,y,1,coastSite(true,i,levels[i]))).join("")}</svg>`;
 }
+function sceneEntry(){const pr=mapProg("scene");const ks=["rent","travel","lib","course","lec_bio"];
+ const fan=ks.map((k,i)=>{const m=modOf("L","sc_"+k);if(!m)return"";const accent=["#c96d40","#397e9b","#78659e"][WMAPS.scene.districts.findIndex(d=>d.stops.some(([id])=>id==="sc_"+k))];return `<span class="dfc" style="--tc:${accent};--r:${(i-2)*7}deg;--y:${Math.abs(i-2)*7}px;--i:${i}"><span class="dthumb">${DIO.svg("c_"+k,0,null,0,"",false)}</span><em>${esc(m.name.replace("讲座 · ",""))}</em></span>`;}).join("");
+ return `<a class="dentry scentry" href="#map-L-scene"><span class="dpt"><b>场景词汇</b><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="go-t">进入 →</span></span><span class="dfan">${fan}</span></a>`;}
 function mapEntry(key,hot=[]){
+ if(key==="scene")return sceneEntry();
  const reading=key==="reading",M=WMAPS[key];
  const pr=reading?modProg("R",XXL_MOD):mapProg(key);
  const summary=reading?"剑 10–21 阅读真题":M.districts.map(d=>`<span>${d.name} ${d.stops.length} 站</span>`).join("");
@@ -2594,13 +2721,12 @@ function coastChart(key,preview=false){
    ${j?`<use href="#coast-bg-${key}"/>`:`<g id="coast-bg-${key}" pointer-events="none">${bg}</g>`}
    ${split?region(p):M.districts.map(region).join("")}</svg>`).join("");
 }
-function wInfo(key,i){
- const M=WMAPS[key],id=M.mods[i],m=modOf("L",id),p=modProg("L",m);
- return `<div class="coast-name"><span>第 ${i+1} / ${M.mods.length} 站</span><b>${esc(m.name)}</b></div>
-  <span class="coast-progress"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span>${p.d}/${p.n} ${id==="para"?"关":"组"}</span>
-  <span class="keyline">${K("←","→")} 选择　${K("Enter")} 进入</span>
-  <button class="btn go wi-go" data-wgo>进入 →</button>`;
-}
+function wInfo(key,i){const M=WMAPS[key],id=M.mods[i],m=modOf("L",id),p=modProg("L",m);
+ const src=m.tabbed?`<div class="wsrc">${openTabs("L",m).map(c=>{const cm=modOf("L",c),cp=modProg("L",cm);return `<span><b>${sourceName(cm)}</b> ${cp.d}/${cp.n} 组</span>`;}).join("")}</div>`:"";
+ return `<div class="wi-h"><span class="eyebrow">第 ${i+1} 站 · 共 ${M.mods.length} 站</span><b>${esc(m.name)}</b></div>
+  <div class="wi-p"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span><em>${p.d}/${p.n} ${id==="para"?"关":"组"}</em></div>${src}
+  <div class="wi-b">${p.d>=p.n&&p.n?"★ 本站已完成":p.d?"进行中":"还没开始"}</div>
+  <button class="btn go wi-go" data-wgo>进入 →</button><p class="keyline">${K("←","→")} 选择 · ${K("Enter")} 进入</p>`;}
 function wSel(key,i,keyboard=false){
  const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;
  $$("#wwrap .wstop").forEach(el=>{
@@ -2625,7 +2751,7 @@ coastNarrow.addEventListener("change",()=>{
  if(key&&surface)surface.innerHTML=coastChart(key);
 });
 function mapView(s,key){const M=WMAPS[key];if(!M)return hub("L");const pr=mapProg(key);if(WSEL[key]==null)WSEL[key]=curStop(key);
- return `<div class="mpage wpage" style="--c:var(--L);--aspect:${1200/M.height}">
+ return `<div class="mpage wpage" style="--c:var(--L)">
   <div class="mtop"><a class="mback" href="#listening">← 听力</a><div class="mt"><h1>${esc(M.name)}</h1></div>
    <div class="wstat"><span>已建成 <b>${pr.b}</b> / ${pr.t} 座</span><div class="bar thick"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></div><b>${pr.d}/${pr.n} 组</b></div></div>
   <div class="wwrap" id="wwrap"><div class="wscroll">${coastChart(key)}</div><aside class="winfo" id="winfo" aria-live="polite">${wInfo(key,WSEL[key])}</aside></div></div>`;}
@@ -3093,7 +3219,7 @@ function dictEntry(){const pr=dictProg();const ks=["accom","lib","travel","bio",
  return `<a class="dentry" href="#dict"><span class="dpt"><b>语句精听</b><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="go-t">进入 →</span></span><span class="dfan">${fan}</span></a>`;}
 function modulesHTML(s){const cards=g=>mods(s).filter(m=>m.group===g).map(m=>modCard(s,m)).join("");
  if(s==="L"){const hc=hotCounts();const hot=HARB.filter(h=>(hc[h[0]]||0)>=3).map(h=>h[1]);
-  return `<section class="zone">${zoneHead("L",0)}<div class="pcards lvcards four">${cards("level")}</div><div class="z1scene">${mapEntry("scene")}</div></section>
+  return `<section class="zone">${zoneHead("L",0)}<div class="pcards lvcards four">${cards("level")}</div><div class="z1scene">${sceneEntry()}</div></section>
   <section class="zone">${zoneHead("L",1)}${mapEntry("type",hot)}</section>
   <section class="zone">${zoneHead("L",2)}${dictEntry()}</section>`;}
  if(s==="R")return `<section class="zone">${zoneHead("R",0)}${fCards("R","core")}</section>
@@ -5111,7 +5237,7 @@ function spStart(k,i){const ids=spSets(k)[i];if(!ids)return;const its=ids.map(id
  const t=spAllTopics().find(x=>x[0]===k);SP={k,i,name:t?t[1]:"",queue:q,pos:0,recs:0,shown:false};
  let el=$("#spSess");if(!el){el=document.createElement("div");el.id="spSess";document.body.appendChild(el);}
  el.hidden=false;document.body.style.overflow="hidden";sfx("whoosh");spDraw();}
-function spClose(){if(SP&&SP.mr&&SP.mr.state==="recording")try{SP.mr.stop();}catch(e){}if(SP&&SP.stream)SP.stream.getTracks().forEach(t=>t.stop());spStopAudio();SP=null;const el=$("#spSess");if(el){el.hidden=true;el.innerHTML="";}document.body.style.overflow="";route();}
+function spClose(){if(practiceDialog.open)practiceDialog.close();if(SP&&SP.mr&&SP.mr.state==="recording")try{SP.mr.stop();}catch(e){}if(SP&&SP.stream)SP.stream.getTracks().forEach(t=>t.stop());spStopAudio();SP=null;const el=$("#spSess");if(el){el.hidden=true;el.innerHTML="";}document.body.style.overflow="";route();}
 function spCur(){return SP&&SP.queue[SP.pos];}
 /* 朗读评测 · AGPL-3.0-or-later */
 let spModelState={phase:"idle",percent:0};
@@ -6103,7 +6229,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
  el.innerHTML=`<div class="session S sp2" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div>
   <div class="s-top"><button class="btn sm" data-spx type="button">← 退出</button>
    <div class="s-head"><span class="s-count" data-short="${SP.list?"":"第 "+(SP.i+1)+" 组 · "}${SP.pos+1} / ${SP.queue.length}">${esc(SP.name)}${SP.list?"":` · Set ${SP.i+1}`} · ${esc(stepNm)} · ${SP.pos+1} / ${SP.queue.length}</span><div class="s-prog"><i style="width:${pct}%"></i></div></div>
-   <div class="streak sptally" title="本组收集的星星"><small>星星</small><strong>${spStar(true)} <span class="sptn">${spTally()}</span></strong></div></div>
+   <div class="streak sptally" title="本组收集的星星"><small>星星</small><strong>${spStar(true)} <span class="sptn">${spTally()}</span></strong></div><button type="button" class="iconbtn practice-help" data-practice-help aria-haspopup="dialog" aria-label="练习帮助" title="练习帮助">?</button></div>
   <div class="s-body"><div class="stage sp2stage">
    <div class="deck-top"><b>${esc(stepNm)}</b><span class="muted small">${gi+1} / ${grp.length}</span><span class="spacer"></span><div class="dots">${grp.map((x,j)=>`<i class="${j===gi?"on":""} ${j<gi?"done":""}"></i>`).join("")}</div></div>
    <div class="bigcard spcard st${st} ${anim?"wmin":""}">${card}</div>
@@ -6115,8 +6241,8 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
    ${SP.err?`<div class="sperr">${esc(SP.err)}</div>`:""}
   </div></div>
   <nav class="deck-nav" aria-label="口语练习翻页"><button class="btn ghost" data-spprev type="button" ${SP.pos?"":"disabled"}>← 上一个</button><button type="button" class="btn ghost" data-spanswer ${SP.recState||SP.requesting?"disabled":""}>不确定，看答案</button><span class="spacer"></span><button class="btn S" data-spnext type="button">下一个 →</button></nav>
-  <div class="s-keys">${guideLine(spGuide(st,it,q))}<span class="op-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 我的 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</span></div></div>`;
- if(!SP.autoPlayed){SP.autoPlayed=true;if(![4,7,8].includes(st))setTimeout(()=>{if(spCur()===q&&!SP.recState&&!SP.requesting)spOrig();},250);}};
+  <div class="s-keys" hidden><span class="op-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 我的 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</span></div></div>`;
+ if(!SP.autoPlayed){SP.autoPlayed=true;withPracticeGuide(SP,()=>{if(![4,7,8].includes(st))setTimeout(()=>{if(spCur()===q&&!practiceDialog.open&&!SP.recState&&!SP.requesting)spOrig();},250);});}};
 
 /* ---------- 每组结尾：评分汇总 ---------- */
 spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&!SP.list&&SP.queue.some(q=>q.lastBlob))spState().done[SP.k+":"+SP.i]=true;save();

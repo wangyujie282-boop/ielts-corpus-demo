@@ -357,6 +357,13 @@ button.pitem.go:hover,button.pitem.rv:hover{transform:translateY(-2px);}
 .wcl{animation:mcl var(--d) linear infinite alternate;}
 .wboat{animation:wbt var(--d) ease-in-out infinite alternate;}
 .winfo{top:90px;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:22px;background:#fffdf6f0;border:1px solid #e6dfcc;box-shadow:0 12px 26px #5259411f;backdrop-filter:blur(4px);}
+.winfo .wi-h b{display:block;font-size:1.375rem;margin-top:2px;}
+.winfo .wi-p{display:flex;align-items:center;gap:8px;}
+.winfo .wi-p .bar{flex:1;height:8px;display:block;}
+.winfo .wi-p em{font-style:normal;font:800 0.875rem/1 var(--num);}
+.winfo .wsrc{display:flex;gap:10px;font-size:0.875rem;font-weight:700;color:var(--soft);}
+.winfo .wsrc b{color:var(--fg);}
+.winfo .wi-b{font-size:0.875rem;font-weight:700;color:var(--soft);}
 .winfo .wi-go{justify-content:center;}
 .winfo .keyline{margin:0;}
 .ghost{opacity:.2;filter:grayscale(1) brightness(1.55);}
@@ -972,7 +979,6 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 /* The subject preview and interactive chart share the same illustration. */
 .coast-entry{--ink:#337ca9;display:grid;grid-template-columns:1fr min(50%,440px);align-items:center;gap:18px;padding:12px;overflow:hidden;background:linear-gradient(110deg,#fffdf6 31%,#eff8f5);border:1px solid var(--edge);border-radius:24px;color:var(--fg);text-decoration:none;box-shadow:var(--lift);transition:transform .2s,box-shadow .2s}
 .coast-entry.reading{--ink:#41865d;background:linear-gradient(100deg,#fffdf6 40%,#ebf3df)}
-.coast-entry.scene{background:linear-gradient(100deg,#fffdf6 36%,#eef4e4)}
 .coast-copy{padding:10px 0 12px clamp(4px,2vw,24px);display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .coast-copy>b{font-size:1.5rem;line-height:1.3;font-weight:900}
 .coast-summary>span{white-space:nowrap}
@@ -992,7 +998,7 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  .coast-entry:hover .coast-preview>svg{transform:scale(1.025)}
  .coast-entry:hover .coast-go span{transform:translateX(4px)}
 }
-.wpage .wwrap{display:block;position:relative;isolation:isolate}
+.wwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start;}
 .wpage .wscroll{max-width:100%;min-width:0;background:transparent;border:0;border-radius:24px;box-shadow:0 6px 20px #32597616;outline:1px solid #fff9;overflow:hidden}
 .coast-pane{background:#c9e3e3;transition:transform .36s ease-in,opacity .34s}
 .coast-pane.depart{transform:scale(1.9);opacity:0}
@@ -1016,17 +1022,13 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 }
 .coast-sails{animation:coast-drift 6s ease-in-out infinite alternate}
 @keyframes coast-drift{to{transform:translate(6px,-2px)}}
-.wpage .winfo{position:relative;top:auto;bottom:0;margin-top:12px;display:flex;flex-direction:row;align-items:center;gap:16px;padding:12px 16px;min-height:70px;background:#fffdf5f7;z-index:3}
-.coast-name{display:flex;gap:12px;align-items:center;font-weight:800}
-.coast-name span{font:800 .94rem var(--num);color:#876132;white-space:nowrap}
-.coast-name b{font-size:1.15rem}
-.winfo .coast-progress{width:min(21vw,245px);margin-right:auto}
-.winfo .wi-go{flex:none;padding:10px 25px}
-.wpage .winfo .ip-winfo{position:relative;order:-1;height:44px;right:auto;top:auto}
-.wpage .ip-winfo:after{display:none}
-.wpage{max-width:min(100%,max(868px,calc((100svh - 300px)*var(--aspect))));margin:auto}
+@media(min-width:761px) and (max-width:1050px){
+ .wwrap{grid-template-columns:minmax(0,1fr) 205px;gap:12px}
+ .wwrap .winfo{padding:14px;top:54px}
+ .wwrap .ip-winfo{height:66px;top:-49px;right:0}
+ .wwrap .keyline{display:none}
+}
 @media(max-width:1000px){
- .wpage .winfo .keyline,.wpage .winfo .ip-winfo{display:none}
  .coast-entry{gap:10px;grid-template-columns:1fr 48%}
  .coast-summary{font-size:.875rem}
 }
@@ -1035,10 +1037,10 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  .wpage .wwrap .wscroll{width:100%;display:grid;justify-items:center;gap:16px;overflow:visible;outline:none;box-shadow:none}
  .wscroll>.coast-pane{border-radius:20px;max-width:470px;box-shadow:0 6px 20px #32597616}
  .wpage .winfo{position:sticky;order:-1;top:calc(var(--map-header,100px) + 4px);width:100%;padding:8px 12px;min-height:60px;gap:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px;bottom:auto;max-width:470px;margin:0 auto;border-radius:18px}
- .coast-name{gap:8px;flex-wrap:wrap}
- .coast-name b{font-size:1rem}
- .coast-name span{font-size:.85rem}
- .winfo .coast-progress{width:100%}
+ .wpage .winfo :is(.ip-winfo,.keyline,.wi-b,.wsrc){display:none}
+ .wpage .wi-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+ .wpage .wi-h b{font-size:1rem}
+ .wpage .wi-h .eyebrow{font-size:.8rem;letter-spacing:0}
  .winfo .wi-go{grid-column:2;grid-row:1/3;padding:10px 15px}
  .wpage .rtop .rpg{width:min(100%,350px);flex-wrap:nowrap;gap:6px;padding:6px 10px;font-size:.82rem;white-space:nowrap}
  .wpage .rtop .rpg .bar{width:auto;min-width:15px;flex:1 1 20px}
