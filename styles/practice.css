@@ -789,7 +789,12 @@ reading-trail,listening-trail{display:block;width:100%;min-width:0}
 .past-task .stage{animation:none}
 .solution{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
 #session .fb-w.solution{font-size:1.15rem}
-#session .all-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:9px;margin-top:12px}
+#session .all-types{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;margin-top:12px}
+@media(min-width:601px){
+ #session .all-types button{grid-column:span 3}
+ #session .all-types button:is([data-v="sg"],[data-v="pl"],[data-v="unc"]){grid-column:span 4}
+ #session .all-types button:is([data-v="adj"],[data-v="verb"]){grid-column:span 6}
+}
 #session .all-types button{min-height:44px;padding:8px;justify-content:center;line-height:1.3;font-size:1rem}
 #session .sgpred{padding:16px}
 #session .sgpred .formcard{margin-top:8px}
@@ -807,6 +812,7 @@ reading-trail,listening-trail{display:block;width:100%;min-width:0}
 @media(max-width:600px){
  #session .all-types{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #session .all-types button{padding:6px 3px;font-size:.95rem}
+ #session .all-types button[data-v="unc"]{grid-column:1/-1}
  #session .sgpred{padding:10px}
  #taskNav:not([hidden]),#spSess .session.sp2>nav.deck-nav{padding:8px 6px max(8px,env(safe-area-inset-bottom));gap:5px;grid-template-columns:1fr 1.46fr 1fr}
  #taskNav .btn,#spSess .session.sp2>nav.deck-nav .btn{min-width:0;padding:6px 2px;font-size:clamp(.9rem,3.7vw,1rem)}

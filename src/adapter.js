@@ -86,7 +86,7 @@ if(S.writingTaskOneEdition!=='c5-21'){
 const baseChartHTML=chartHTML;
 chartHTML=c=>c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
 const baseRevealHTML=revealHTML;
-revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落')+`<p class="small muted">${esc(q.source||'')}</p>`;
+revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落');
 // Only the active sentence is shown to the learner. Source metadata stays in the corpus.
 for(const [sentence,zh] of Object.entries(CORPUS.sentenceTranslations||{}))sentenceTranslations.set(sentence,zh);
 
@@ -97,12 +97,12 @@ buildMods=function(){
  get('R','rcore').sets=()=>CORPUS.rb.map(b=>rSpec(b,'Rcore'));
  get('R','rcore').desc='293 个核心词 · 30 组 · 使用配套选项';
  Object.entries(CORPUS.rt).forEach(([name,key])=>get('R','rt_'+key).sets=()=>CORPUS.topic_practice_sets.filter(group=>group.topic===name).map(group=>({kind:'path',path:'Rtopic',ids:group.ids,rs:5,short:'主题练习'})));
- get('R','locate').sets=()=>DATA.R.paras.map((p,i)=>({kind:'readingPara',para:p.id,ids:p.qs.map(q=>q.item),short:"段落 "+(i+1),sub:p.source}));
+ get('R','locate').sets=()=>DATA.R.paras.map((p,i)=>({kind:'readingPara',para:p.id,ids:p.qs.map(q=>q.item),short:"段落 "+(i+1)}));
  get('R','pairs').sets=()=>CORPUS.sb.flatMap(b=>b.rounds.map(r=>({kind:'readingPairs',ids:r.answer_pairs.map(p=>p[0]),short:"第 "+r.number+" 轮"})));
  get('W','wcore').sets=()=>CORPUS.wc.map(b=>({kind:'path',path:'Wcore',ids:b.items,rs:5,short:b.title}));
  get('W','wt1').sets=()=>CORPUS.wt.sets.map(b=>{const rounds=b.round_ids.map(id=>CORPUS.wt.rounds.find(r=>r.round_id===id));return {kind:'path',path:'Wt1',ids:rounds.flatMap(r=>r.recognition_and_matching),rr:rounds.map(r=>r.recognition_and_matching),importRounds:rounds,short:b.category};});
  Object.entries(CORPUS.wtmap).forEach(([name,key])=>get('W','wh_'+key).sets=()=>CORPUS.wh.filter(b=>b.category===name).map(b=>({kind:'path',path:'Wtopic',ids:b.rounds.flatMap(r=>r.items),rr:b.rounds.map(r=>r.items),importRounds:b.rounds,short:b.title||b.subtopic,sub:b.subtopic})));
- [1,2].forEach(tk=>get('W','wp'+tk).sets=()=>CORPUS.pg.filter(b=>b.task==='Task '+tk).map(b=>({kind:'para',idx:b.items.map(id=>DATA.W.para.findIndex(q=>q.id===id)),short:b.title})));
+ [1,2].forEach(tk=>get('W','wp'+tk).sets=()=>CORPUS.pg.filter(b=>b.task==='Task '+tk).map(b=>({kind:'para',idx:b.items.map(id=>DATA.W.para.findIndex(q=>q.id===id)),short:b.title.replace("（PDF 1–4）","")})));
  return M;
 };
 MODS=null;
@@ -159,7 +159,7 @@ R8=function(t,it){
  t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
  return `<div class="s-title">看中文，选出英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="word zhw">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;
 };
-R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:q.explanation};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
+R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:studyTip(q.explanation)};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
  return `<div class="row"><div class="s-title">${t._mode==="en"?"句内同义替换 · 选出能替换原词的表达":"句内选义 · 选择本句中的意思"}</div><span class="spacer"></span>${t.v==="calm"?"":timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div>${readAudio(q.prompt,"播放例句")}</div>${optHTML(t._o,t._mode)}`;};
 // Review choices come from a vetted matching round, never random synonyms.
 R6=function(t,it){const b=CORPUS.sb.find(b=>b.items.some(x=>x.id===it.id));const round=b.rounds.find(r=>r.answer_pairs.some(p=>p[0]===it.id));t._opts=shuffle(round.answer_pairs.map(p=>({txt:item('R',p[0]).b,ok:p[0]===it.id})));
@@ -176,7 +176,7 @@ bindTask.W9=t=>chooseBind(t,{err:"用词或搭配错误",show:it=>hl(it.cs||it.e
 RENDER.W[9]=topicCloze;
 RENDER.R[2]=R2;RENDER.R[3]=R3;RENDER.R[6]=R6;RENDER.R[8]=R8;RENDER.W[2]=W2;RENDER.W[8]=W8;
 const baseR5=R5;
-R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+readAudio(p.text,"播放段落")+`<p class="small muted">${p.source?esc(p.source)+' · ':''}自编定位题</p>`;};
+R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+readAudio(p.text,"播放段落");};
 RENDER.R[5]=R5;
 
 document.documentElement.dataset.corpusVersion="2026-12-10-corpus-practice";

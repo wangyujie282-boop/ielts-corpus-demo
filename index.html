@@ -6,7 +6,7 @@
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=isles1212">
 <link rel="stylesheet" href="styles/home-map.css?v=isles1212">
-<link rel="stylesheet" href="styles/practice.css?v=isles1212">
+<link rel="stylesheet" href="styles/practice.css?v=pred13a">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=isles1212">
 
@@ -1017,11 +1017,15 @@ VIEWS.library=function(){const s=libSubj;const dims=LIBDIM[s];
 VIEWS.library_after=function(){$$("#libSeg button").forEach(b=>b.onclick=()=>{libSubj=b.dataset.s;libF={};route();});
  const q=$("#libQ");q.oninput=()=>{libQ=q.value;const pos=q.selectionStart;route();const n=$("#libQ");n.focus();n.setSelectionRange(pos,pos);};
  $$("[data-dim]").forEach(el=>el.onchange=()=>{libF[el.dataset.dim]=el.value;route();});};
+// Preserve useful language tips while keeping source and editorial notes in the data only.
+function studyTip(text){
+ return (text||"").split(/(?<=[。！？])/).filter(line=>!/原书|原表|底表|本题按具体语境取义|本行英文原文|教研|原词条|原资料|原条目|原文写作|本条按 PDF|例句补全了|练习使用 travel/.test(line)).join("").trim();
+}
 function openWord(s,id){const it=item(s,id),p=P(s,id);
  const fields={
   L:()=>[["场景",it.scene],["词频",it.freq],["难度",it.diff],["近音干扰项",(it.dis||[]).join(" / ")],["Part",it.part],["语境原文",it.sent]],
-  R:()=>[["主题",it.topic],["同义替换",(it.syn||[]).join(" ≈ ")],["说明",it.synNote],["出处",it.source]],
-  W:()=>[["话题",it.sub],["搭配",typeof it.col==="string"?it.col:it.col?.f],["搭配解析",it.cw],["另一种写法",it.pair?.[1]],["用法说明",it.usageNote]]
+  R:()=>[["主题",it.topic],["同义替换",(it.syn||[]).join(" ≈ ")],["说明",studyTip(it.synNote)]],
+  W:()=>[["话题",it.sub],["搭配",typeof it.col==="string"?it.col:it.col?.f],["搭配解析",it.cw],["另一种写法",it.pair?.[1]],["用法说明",studyTip(it.usageNote)]]
  };
  const F=fields[s]();
  overlay(`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="词条详情">
@@ -1722,7 +1726,7 @@ function cardHTML(s,it){
   <div class="sentence" style="margin-top:12px">${hl(it.ex)}</div>
   <div class="row" style="margin-top:14px;align-items:baseline"><span class="word" style="font-size:2.375rem">${esc(it.w)}</span><span class="ipa">${esc(it.pos)}</span></div>
   <div class="zh" style="margin-top:4px">${esc(it.zh)}</div><div class="muted" style="font-family:var(--font-word);font-size:1.0625rem">${esc(it.en)}</div>
-  <div style="margin-top:14px"><div class="difflab">同义组</div><div class="row">${[it.w,...it.syn].map((w,i)=>`<span class="chip ${i===0?"R":""}" style="font-family:var(--font-word);font-size:0.9375rem;padding:3px 12px">${esc(w)}</span>${i<it.syn.length?'<span class="muted">≈</span>':""}`).join("")}</div><p class="small muted" style="margin-top:6px">${esc(it.synNote)}</p></div>`;
+  <div style="margin-top:14px"><div class="difflab">同义组</div><div class="row">${[it.w,...it.syn].map((w,i)=>`<span class="chip ${i===0?"R":""}" style="font-family:var(--font-word);font-size:0.9375rem;padding:3px 12px">${esc(w)}</span>${i<it.syn.length?'<span class="muted">≈</span>':""}`).join("")}</div><p class="small muted" style="margin-top:6px">${esc(studyTip(it.synNote))}</p></div>`;
  return `<div class="row"><span class="chip W">${CATS[it.cat]} · ${CATEN[it.cat]}</span></div>
   <div class="word" style="margin-top:12px">${focusMark(it.focus)}</div><div class="ipa">${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div>
   <div class="grpbox"><div class="difflab">同组表达 · ${esc(it.eq.zh)}</div><div class="row">${it.eq.m.map((x,i)=>`<span class="chip ${nz(x)===nz(it.w)?"W":""}" style="font-size:0.875rem;padding:4px 12px">${esc(x)}</span>`).join("")}</div></div>
@@ -1807,10 +1811,10 @@ function listeningWordLimit(it){
  const count=Math.max(...answers.map(a=>String(a).trim().split(/\s+/).length));
  const authored=it.exerciseSource==="自编"||it.exerciseSource?.includes("自编语境");
  if(it.studyNote?.startsWith("长短语")||it.wordLimit?.includes("长短语")||(authored&&count>3))
-  return "教学听写 · 长短语";
+  return "长短语听写";
  if(it.wordLimit)return it.wordLimit;
  // Never reconstruct an original exam instruction from its Part or answer length.
- if(!authored)return count>3?"教学听写 · 长短语":"";
+ if(!authored)return count>3?"长短语听写":"";
  if(answers.some(a=>/\d/.test(a)))return ""; // A missing number/unit instruction is not inferable.
  return ["","ONE WORD ONLY","NO MORE THAN TWO WORDS","NO MORE THAN THREE WORDS"][count]||"";
 }
@@ -2163,7 +2167,7 @@ function bindFine(t){const it=item("L",t.id);const gs=fineGaps(it);wireAudio(it.
 /* ============ 精听 by scenario: each category has 剑雅 and 机经 answer sentences (sample data) ============
    row = [speaker, sentence, answer, key words "a|b", question paraphrase (定位替换 only)] */
 const FINE_SRC={jy:"剑雅",jj:"机经"};
-const fineCardSource=d=>d.record&&d.audio?FINE_SRC[d.src]:"教学示例（非原音）";
+const fineCardSource=d=>d.record&&d.audio?FINE_SRC[d.src]:"示例（非原音）";
 const FINE_CATS=[
  ["loc","答案词定位替换",{jy:[["Officer","The fee covers your classes and accommodation, but not meals.","accommodation","classes","Price includes: lessons and ___"],["Guide","Visitors should bring sturdy boots, as the paths can get very muddy.","boots","muddy","Recommended: strong ___ (paths may be wet)"],["Tutor","The main weakness of your report is the lack of statistics.","statistics","weakness","Problem with the report: not enough ___"]],
   jj:[["Receptionist","Members get a ten percent discount on anything in the café.","discount","anything","Members pay less: a ___ in the café"],["Manager","Staff must wear a helmet at all times on the building site.","helmet","site","Safety rule: always put on a ___"],["Speaker","The museum shop closes half an hour earlier than the galleries.","shop","galleries","Closes before the galleries: the museum ___"]]}],
@@ -2379,7 +2383,7 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
    ${(()=>{const G=SES.dioGain;if(G)return `<div class="grown">${DIO.svg(G.k,G.v,G.c,G.fresh)}</div>`;if(!counts2)return "";const h=heroBuild(s);return `<div class="grown">${DIO.svg(h.k,h.v,h.c)}</div>`;})()}
    ${graded.length?`<div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?"on":"off"}" style="--i:${i}">★</span>`).join("")}</div>`:""}
    <h2>${title}</h2>${SES.heroGain?`<p class="build-reward hero">${esc(SES.heroGain)}</p>`:""}${SES.dioGain&&SES.dioGain.fresh?`<p class="build-reward">${DIO.NAME[SES.dioGain.k]}新增：${gnList(SES.dioGain.labels)}${SES.dioGain.c>=SES.dioGain.N?" · 全部建成！":""}</p>`:""}
-   ${graded.length?`<div class="score-breakdown"><span>${predictionOnly?"听填首次正确率":"首次正确率"}<b>${acc}%</b></span><span>计分题<b>${graded.length}</b></span>${predictionOnly&&predicted.length?`<span>预判正确（单列）<b>${predicted.filter(x=>x.prediction.detail).length} / ${predicted.length}</b></span>`:""}<span>用时<b>${mins}</b> 分钟</span>${SES.best>=2?`<span>最长连击<b>×${SES.best}</b></span>`:""}</div>`:`<p class="small muted" style="z-index:2">浏览了 ${(SES.queue[0].ids||[]).length} 个词，体验模式不记录进度。</p>`}
+   ${graded.length?`<div class="score-breakdown"><span>${predictionOnly?"听填首次正确率":"首次正确率"}<b>${acc}%</b></span><span>计分题<b>${graded.length}</b></span>${predictionOnly&&predicted.length?`<span>预判正确<b>${predicted.filter(x=>x.prediction.detail).length} / ${predicted.length}</b></span>`:""}<span>用时<b>${mins}</b> 分钟</span>${SES.best>=2?`<span>最长连击<b>×${SES.best}</b></span>`:""}</div>`:`<p class="small muted" style="z-index:2">浏览了 ${(SES.queue[0].ids||[]).length} 个词，体验模式不记录进度。</p>`}
   </section>
   ${extra}
   ${graded.length&&Object.keys(errs).length?`<div class="card" style="margin-top:14px"><h3>这一轮的错因</h3><div class="row">${Object.entries(errs).map(([k,v])=>`<span class="chip bad">${esc(k)} × ${v}</span>`).join("")}</div></div>`:""}
@@ -4021,7 +4025,7 @@ function answerFor(t){
  if(k==="fine2")return fineReviewCard(DATA.L.fine2[t.di]).chunk;
  if(k==="mapq"){const q=MAPS[t.di].qs[t.qi];return q.p+" → "+q.a;}
  if(k==="mapv")return MAPVOC[t.di].zh;
- if(k==="pred")return predLabel(d.pb,d.ps)+" · "+d.a[0];
+ if(k==="pred")return predLabel(d)+" · "+d.a[0];
  if(k==="ref"||k==="turn")return d.o[d.a];
  if(k==="para"){const q=DATA.L.para[t.di];return q.o[q.a];}
  if(k==="dict")return DATA.L.dict[t.di].g.join(" · ");
@@ -5430,14 +5434,23 @@ async function repPDFBytes(body){const chunks=body.split('<div class="rbreak"></
 /* ============ 听力策略三站：答案词预判 · 否定转折 · 指代并列 ============ */
 WMAPS.type.mods.push("pred","turn","ref");WMAPS.type.pos=WMAPS.type.mods.map(id=>HARBOR.pos[id]);
 WMAPS.type.desc="12 个站点 · 基础必拿分 4 站 + 薄弱项特训 8 站";
-const PRED_B=[["num","数字",[["money","金额"],["qty","数量"],["code","号码编号"],["pct","百分比"],["meas","度量单位"]]],
- ["time","时间日期",[["clock","钟点"],["date","日期"],["daymon","星期 / 月份"],["year","年份"]]],
- ["noun","名词",[["sg","单数可数"],["pl","复数"],["unc","不可数"]]],
- ["prop","专有名词",[["person","人名"],["place","地名 / 街道"],["org","机构名称"]]],
- ["adj","形容词",[["base","原级"],["comp","比较级 / 最高级"],["col","颜色 / 材质"]]],
- ["verb","动词",[["inf","原形"],["ing","-ing 形式"],["pp","过去分词"]]]];
-const predB=k=>PRED_B.find(x=>x[0]===k),predS=(b,k)=>predB(b)[2].find(x=>x[0]===k),predLab=(b,k)=>predB(b)[1]+" · "+predS(b,k)[1];
-const predLabel=(b,k)=>({sg:"单数可数名词",pl:"复数名词",unc:"不可数名词",base:"形容词原级",comp:"比较级 / 最高级",inf:"动词原形",ing:"动词 -ing 形式",code:"号码 / 编号"}[k]||predS(b,k)[1]);
+// Only the student-facing choice is merged. Keep ps for answer validation and explanations.
+const PRED_OPTIONS=[
+ ["money","金额"],["qty","数字"],["code","号码 / 编号"],["clock","时间"],
+ ["date","日期"],["person","人名"],["place","地名 / 街道"],["org","其他专有名词"],
+ ["sg","单数可数名词"],["pl","复数名词"],["unc","不可数名词"],["adj","形容词"],["verb","动词"]
+];
+const PRED_NAMES=Object.fromEntries(PRED_OPTIONS);
+const PRED_GROUP={meas:"qty",pct:"qty",daymon:"date",year:"date",base:"adj",comp:"adj",col:"adj",inf:"verb",ing:"verb",pp:"verb"};
+const predKey=ps=>PRED_GROUP[ps]||ps;
+function predLabel(d){
+ const label=PRED_NAMES[predKey(d.ps)];
+ const detail={qty:"数量",meas:"度量数值",pct:"百分比",clock:"钟点",year:"年份",
+  daymon:/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(d.a[0])?"星期":"月份",
+  org:"机构名称",base:"原级",comp:/最高级/.test(d.why)?"最高级":"比较级",
+  col:"颜色词",inf:"原形",ing:"-ing 形式",pp:"过去分词"}[d.ps];
+ return detail?label+"（"+detail+"）":label;
+}
 DATA.L.drills.pred={name:"答案词预判",desc:"听前看题，判断空里填什么",items:[
  {p:"Cost for six weeks: £___",s:"The full course lasts six weeks, and it costs eighty-five pounds altogether.",a:["85"],pb:"num",ps:"money",cue:"£",why:"空前有 £，填金额"},
  {p:"Bring: an old ___",s:"You'll get a bit messy, so bring an old shirt to wear over your clothes.",a:["shirt"],pb:"noun",ps:"sg",cue:"an old",why:"an + 形容词后面接单数可数名词"},
@@ -5562,10 +5575,10 @@ function gradePredictionAnswer(q,response){
 
 const _drillHTML_sg=drillHTML;drillHTML=function(t){const k=t.dk;
  if(k==="pred"){const d=DATA.L.drills.pred.items[t.di];
-  return `<div class="row"><div class="s-title">先看题：空里会填什么？</div></div>
+  return `<div class="row"><div class="s-title">先读题，判断空格中需要填写哪类信息，再听录音填写答案。</div></div>
   <div class="bigcard sgpred"><div class="sgplay" hidden>${mainPlay("播放",true)}${scriptPeek(d.s)}</div>
    <div class="formcard ctx2"><div class="fh">Notes</div><div class="fbody"><div class="gapline">${esc(d.p).replace("___",`<input class="ans" ${IN} aria-label="填空" disabled>`)}</div></div></div>
-   <div class="sgchips all-types" role="group" aria-label="选择词类">${PRED_B.flatMap(([b,,types])=>types.map(([v])=>`<button type="button" class="sgchip" data-broad="${b}" data-v="${v}">${esc(predLabel(b,v))}</button>`)).join("")}</div>
+   <div class="sgchips all-types" role="group" aria-label="选择信息类型">${PRED_OPTIONS.map(([key,label])=>`<button type="button" class="sgchip" data-v="${key}">${esc(label)}</button>`).join("")}</div>
    <div class="under" hidden><button class="linkbtn" type="button" data-blank>暂时想不起</button><span class="nudge" id="nudge" hidden>还没输入。再按一次 ${K("Enter")} 表示“暂时想不起”。</span></div></div>`;}
  if(k==="turn"||k==="ref"){const d=DATA.L.drills[k].items[t.di];const ord=sgOrder(t,d.o.length);const conv=d.s.length>1;
   return `<div class="row"><div class="s-title">${k==="turn"?"听完选出最终答案":"听完回答问题"}</div></div>
@@ -5574,29 +5587,29 @@ const _drillHTML_sg=drillHTML;drillHTML=function(t){const k=t.dk;
  return _drillHTML_sg(t);};
 
 const _bindDrill_sg=bindTask.drill;bindTask.drill=t=>{const k=t.dk;
- if(k==="pred"){const d=DATA.L.drills.pred.items[t.di];let pb=null,ps=null,done=false;
-  const reveal=()=>{if(done)return;done=true;const okB=pb===d.pb,okS=okB&&ps===d.ps;
+ if(k==="pred"){const d=DATA.L.drills.pred.items[t.di];let chosen=null,done=false;
+  const reveal=()=>{if(done)return;done=true;const expected=predKey(d.ps),okS=chosen===expected;
    $$("#sBody .sgchip").forEach(b=>b.disabled=true);
-   t._prediction={broad:okB,detail:okS};
+   t._prediction={broad:okS,detail:okS};
    $$("#sBody .all-types .sgchip").forEach(b=>{
-    const right=b.dataset.broad===d.pb&&b.dataset.v===d.ps;
-    b.classList.toggle("right",right);b.classList.toggle("wrong",!right&&b.dataset.broad===pb&&b.dataset.v===ps);
+    const right=b.dataset.v===expected;
+    b.classList.toggle("right",right);b.classList.toggle("wrong",!right&&b.dataset.v===chosen);
    });
    const cue=$("#sBody .gapline");if(d.cue&&!d.cue.includes("…"))cue.innerHTML=cue.innerHTML.replace(esc(d.cue),`<mark class="sgcue">${esc(d.cue)}</mark>`);
-   $("#sBody .all-types").insertAdjacentHTML("beforebegin",`<div class="sgwhy ${okS?"ok":"no"}">${okS?"预判正确":"应为「"+predLabel(d.pb,d.ps)+"」"} · ${esc(d.why)}</div>`);
+   $("#sBody .all-types").insertAdjacentHTML("beforebegin",`<div class="sgwhy ${okS?"ok":"no"}">${okS?"预判正确 · ":"应选 " }${esc(predLabel(d))} · ${esc(d.why)}</div>`);
    const i2=$("#sBody .gapline input");i2.disabled=false;$("#sBody .sgplay").hidden=false;$("#sBody .under").hidden=false;KB.keys={};
    wireAudio(d.lines||d.s,0.95);const btn=$("#sBody .play[data-main]");if(btn)btn.click();setTimeout(()=>i2.focus(),60);
-   const mine=predLabel(pb,ps);
+   const mine=PRED_NAMES[chosen];
    bindAnswer(i2,(val,blank)=>{const okA=!blank&&gradePredictionAnswer(d,val);
-    feedback(t,{ok:okA,resp:val,prediction:{broad:okB,detail:okS},err:okA?null:blank?"暂时想不起":"听填错误"},{hold:true,show:okA?`<span class="fb-w">${esc(val.trim())}</span>`:`<span class="muted">答案：</span><span class="fb-w">${esc(d.a[0])}</span>`,replay:d.s,
-     note:`<div class="sgnote">${okS?"预判正确":"你的预判："+esc(mine)+" ✗"} · 应为：${predLabel(d.pb,d.ps)} · 线索 <mark class="sgcue">${esc(d.cue)}</mark></div>`+sgMark(d.lines||[["",d.s]],[])});});
+    feedback(t,{ok:okA,resp:val,prediction:{broad:okS,detail:okS},err:okA?null:blank?"暂时想不起":"听填错误"},{hold:true,show:okA?`<span class="fb-w">${esc(val.trim())}</span>`:`<span class="muted">答案：</span><span class="fb-w">${esc(d.a[0])}</span>`,replay:d.s,
+     note:`<div class="sgnote">${okS?"预判正确 · ":"你的预判："+esc(mine)+" ✗ · 应选 "}${esc(predLabel(d))} · 线索 <mark class="sgcue">${esc(d.cue)}</mark></div>`+sgMark(d.lines||[["",d.s]],[])});});
    setKeys(`${K("Enter")} 提交 · ${K("Shift","空格")} 重播`);};
   $$("#sBody .all-types .sgchip").forEach(b=>b.onclick=()=>{
-   if(done)return;pb=b.dataset.broad;ps=b.dataset.v;reveal();
+   if(done)return;chosen=b.dataset.v;reveal();
    const submit=document.createElement("button");submit.type="button";submit.className="btn primary";
    submit.textContent="提交答案";submit.onclick=()=>KB.enter?.();$("#sBody .sgplay").append(submit);
   });
-  setKeys("点击词类后自动播放录音");return;}
+  setKeys("选择信息类型后自动播放录音");return;}
  if(k==="turn"||k==="ref"){const d=DATA.L.drills[k].items[t.di];const ord=sgOrder(t,d.o.length);wireAudio(d.s,1);let done=false;
   bindOptions(d.o.length,i=>{if(done)return;done=true;const pickI=ord[i],ok=pickI===d.a;const btns=$$("#sBody .opt");btns[i].classList.add(ok?"right":"wrong");if(!ok)btns[ord.indexOf(d.a)].classList.add("right");
    const marks=k==="turn"?[[d.sig,"sgsig"],[d.bad,"sgbad"],[d.good,"sgok"]]:[...d.tw.map(x=>[x,"sgtw"]),...d.rf.map(x=>[x,"sgrf"])];
@@ -5616,7 +5629,7 @@ const XPSETS=[];
   XPSETS.push({kind:"drill",drill:"xxlL",b,t,idx:[...Array(r).keys()],sub:`剑${b} · Test ${t}`,en:`约 ${r} 轮 · ${n} 组`});});})();
 (function(){const fix=M=>{const m=M.L.find(x=>x.id==="para");if(m){m.desc="消消乐 · 剑 10–21 听力真题同义替换";m.sets=()=>XPSETS;}return M;};const _bm=buildMods;buildMods=function(){return fix(_bm());};if(MODS)fix(MODS);})();
 {const h=HARB.find(x=>x[0]==="para");if(h)h[2]="消消乐 · 剑 10–21 听力真题同义替换";}
-const _setSteps_xp=setSteps;setSteps=function(s,m,spec){if(spec&&spec.drill==="xxlL")return["听发音块，选同义表达（含教学改写）","每轮配完进入下一轮，最后错过的再来一轮","完成后看得分和一次答对数"];return _setSteps_xp.apply(this,arguments);};
+const _setSteps_xp=setSteps;setSteps=function(s,m,spec){if(spec&&spec.drill==="xxlL")return["听发音块，选同义表达","每轮配完进入下一轮，最后错过的再来一轮","完成后看得分和一次答对数"];return _setSteps_xp.apply(this,arguments);};
 let trailStart=null;
 const _startSet_xp=startSet;
 startSet=function(s,mid,i){
@@ -6383,7 +6396,7 @@ function camPassage(r){const id="rp_"+r.b+"_"+r.t+"_"+r.p;if(CAMP[id])return CAM
 
 /* ============ 听力题目指令：每道题第一行直接说清楚要做什么 ============ */
 const L_INSTR={num:"听录音，在空格里写出听到的数字或金额",date:"听录音，在空格里写出听到的日期或时间",letter:"听拼读，按顺序写出听到的字母",plural:"听录音，写出空里的名词，注意是单数还是复数",
- mapv:"听录音，选择与所听方位表达相符的中文意思。",pred:"先读题，选择空格所需的词类，再听录音填空。",turn:"听对话，留意说话人更正的信息，选出最终确定的答案。",ref:"听完，选出问题问的是哪一项",
+ mapv:"听录音，选择与所听方位表达相符的中文意思。",pred:"先读题，判断空格中需要填写哪类信息，再听录音填写答案。",turn:"听对话，留意说话人更正的信息，选出最终确定的答案。",ref:"听完，选出问题问的是哪一项",
  dict:"听句子，把每个空格都填上",fine:"听录音，把空里的每个词都写出来",para:null};
 function setTitle(h,txt){return txt?h.replace(/(<div class="s-title">)([^<]*)/,(_,a)=>a+esc(txt)):h;}
 {const _d=drillHTML;drillHTML=function(t){let h=_d.apply(this,arguments);const k=t.dk;
@@ -7172,7 +7185,7 @@ if(S.writingTaskOneEdition!=='c5-21'){
 const baseChartHTML=chartHTML;
 chartHTML=c=>c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
 const baseRevealHTML=revealHTML;
-revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落')+`<p class="small muted">${esc(q.source||'')}</p>`;
+revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落');
 // Only the active sentence is shown to the learner. Source metadata stays in the corpus.
 for(const [sentence,zh] of Object.entries(CORPUS.sentenceTranslations||{}))sentenceTranslations.set(sentence,zh);
 
@@ -7183,12 +7196,12 @@ buildMods=function(){
  get('R','rcore').sets=()=>CORPUS.rb.map(b=>rSpec(b,'Rcore'));
  get('R','rcore').desc='293 个核心词 · 30 组 · 使用配套选项';
  Object.entries(CORPUS.rt).forEach(([name,key])=>get('R','rt_'+key).sets=()=>CORPUS.topic_practice_sets.filter(group=>group.topic===name).map(group=>({kind:'path',path:'Rtopic',ids:group.ids,rs:5,short:'主题练习'})));
- get('R','locate').sets=()=>DATA.R.paras.map((p,i)=>({kind:'readingPara',para:p.id,ids:p.qs.map(q=>q.item),short:"段落 "+(i+1),sub:p.source}));
+ get('R','locate').sets=()=>DATA.R.paras.map((p,i)=>({kind:'readingPara',para:p.id,ids:p.qs.map(q=>q.item),short:"段落 "+(i+1)}));
  get('R','pairs').sets=()=>CORPUS.sb.flatMap(b=>b.rounds.map(r=>({kind:'readingPairs',ids:r.answer_pairs.map(p=>p[0]),short:"第 "+r.number+" 轮"})));
  get('W','wcore').sets=()=>CORPUS.wc.map(b=>({kind:'path',path:'Wcore',ids:b.items,rs:5,short:b.title}));
  get('W','wt1').sets=()=>CORPUS.wt.sets.map(b=>{const rounds=b.round_ids.map(id=>CORPUS.wt.rounds.find(r=>r.round_id===id));return {kind:'path',path:'Wt1',ids:rounds.flatMap(r=>r.recognition_and_matching),rr:rounds.map(r=>r.recognition_and_matching),importRounds:rounds,short:b.category};});
  Object.entries(CORPUS.wtmap).forEach(([name,key])=>get('W','wh_'+key).sets=()=>CORPUS.wh.filter(b=>b.category===name).map(b=>({kind:'path',path:'Wtopic',ids:b.rounds.flatMap(r=>r.items),rr:b.rounds.map(r=>r.items),importRounds:b.rounds,short:b.title||b.subtopic,sub:b.subtopic})));
- [1,2].forEach(tk=>get('W','wp'+tk).sets=()=>CORPUS.pg.filter(b=>b.task==='Task '+tk).map(b=>({kind:'para',idx:b.items.map(id=>DATA.W.para.findIndex(q=>q.id===id)),short:b.title})));
+ [1,2].forEach(tk=>get('W','wp'+tk).sets=()=>CORPUS.pg.filter(b=>b.task==='Task '+tk).map(b=>({kind:'para',idx:b.items.map(id=>DATA.W.para.findIndex(q=>q.id===id)),short:b.title.replace("（PDF 1–4）","")})));
  return M;
 };
 MODS=null;
@@ -7245,7 +7258,7 @@ R8=function(t,it){
  t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
  return `<div class="s-title">看中文，选出英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="word zhw">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;
 };
-R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:q.explanation};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
+R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:studyTip(q.explanation)};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
  return `<div class="row"><div class="s-title">${t._mode==="en"?"句内同义替换 · 选出能替换原词的表达":"句内选义 · 选择本句中的意思"}</div><span class="spacer"></span>${t.v==="calm"?"":timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div>${readAudio(q.prompt,"播放例句")}</div>${optHTML(t._o,t._mode)}`;};
 // Review choices come from a vetted matching round, never random synonyms.
 R6=function(t,it){const b=CORPUS.sb.find(b=>b.items.some(x=>x.id===it.id));const round=b.rounds.find(r=>r.answer_pairs.some(p=>p[0]===it.id));t._opts=shuffle(round.answer_pairs.map(p=>({txt:item('R',p[0]).b,ok:p[0]===it.id})));
@@ -7262,7 +7275,7 @@ bindTask.W9=t=>chooseBind(t,{err:"用词或搭配错误",show:it=>hl(it.cs||it.e
 RENDER.W[9]=topicCloze;
 RENDER.R[2]=R2;RENDER.R[3]=R3;RENDER.R[6]=R6;RENDER.R[8]=R8;RENDER.W[2]=W2;RENDER.W[8]=W8;
 const baseR5=R5;
-R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+readAudio(p.text,"播放段落")+`<p class="small muted">${p.source?esc(p.source)+' · ':''}自编定位题</p>`;};
+R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+readAudio(p.text,"播放段落");};
 RENDER.R[5]=R5;
 
 document.documentElement.dataset.corpusVersion="2026-12-10-corpus-practice";
@@ -7377,7 +7390,8 @@ for(const d of DATA.L.fine2){
   const clip=Object.entries(listening.recordings).find(([id,v])=>id.startsWith("样例-"+d.src+"-"+d.cat+"-")&&v.audio.text===d.s);
   if(clip)d.audio=clip[1].audio.key;
 }
-DATA.L.items = listening.words;
+DATA.L.items = listening.words.map(it=>it.zh?.endsWith("（原回忆措辞）")
+  ? {...it,zh:it.zh.replace(/（原回忆措辞）$/,"")} : it);
 const sceneKeys = Object.fromEntries(Object.entries(SCN).map(([key,[name]]) => [name.replace("讲座 · ",""),key]));
 DATA.L.scene = listening.scenes;
 for (const it of DATA.L.scene) it.sk = sceneKeys[it.scene];
@@ -7567,7 +7581,7 @@ openWord=function(s,id){
     <div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.ipa)} · ${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div>
     <button class="play soft" data-listen-id="${esc(it.id)}" data-say="${esc(it.spoken||it.w)}" type="button">发音</button>
     ${it.sent?`<button class="play soft" data-listen-id="${esc(it.id)}" data-lines="${esc(JSON.stringify(it.cx))}" data-say="" type="button">听语境</button><p>${esc(cxScript(it))}</p>`:""}
-    <dl class="fields">${[["形式",it.form],["场景",it.scene],[it.spellingOnly?"机经来源":"语境","Part "+it.part],["易错点",it.traps.join("、")],["来源",it.exerciseSource],["听写说明",it.studyNote]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></aside>`);
+    <dl class="fields">${[["形式",it.form],["场景",it.scene],["语境","Part "+it.part],["易错点",it.traps.join("、")],["发音提示",it.studyNote?.startsWith("字母名音标")?it.studyNote:""]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></aside>`);
 };
 SUBJ.L.set="分级词汇 · 场景词汇 · 专项练习 · 机经原音精听";
 S.set.size.L=DATA.L.items.length;
@@ -7731,7 +7745,7 @@ fine2HTML=t=>{
   if(d.maskEcho)html=html.replace(scriptPeek(d.s),"").replaceAll("Greenway is one word.","… is one word.");
   if(d.record==="C14-T2-P1-Q04")html=html.replace(scriptPeek(d.s),"").replaceAll("C-A-W-L-E-Y","…");
 
-  return html+(!d.audio?'<small class="muted">样例 · 系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
+  return html+(!d.audio?'<small class="muted">系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
 };
 // Append at the end of src/listening.js, inside its existing adapter scope.
 (() => {

@@ -108,7 +108,8 @@ for(const d of DATA.L.fine2){
   const clip=Object.entries(listening.recordings).find(([id,v])=>id.startsWith("样例-"+d.src+"-"+d.cat+"-")&&v.audio.text===d.s);
   if(clip)d.audio=clip[1].audio.key;
 }
-DATA.L.items = listening.words;
+DATA.L.items = listening.words.map(it=>it.zh?.endsWith("（原回忆措辞）")
+  ? {...it,zh:it.zh.replace(/（原回忆措辞）$/,"")} : it);
 const sceneKeys = Object.fromEntries(Object.entries(SCN).map(([key,[name]]) => [name.replace("讲座 · ",""),key]));
 DATA.L.scene = listening.scenes;
 for (const it of DATA.L.scene) it.sk = sceneKeys[it.scene];
@@ -298,7 +299,7 @@ openWord=function(s,id){
     <div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.ipa)} · ${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div>
     <button class="play soft" data-listen-id="${esc(it.id)}" data-say="${esc(it.spoken||it.w)}" type="button">发音</button>
     ${it.sent?`<button class="play soft" data-listen-id="${esc(it.id)}" data-lines="${esc(JSON.stringify(it.cx))}" data-say="" type="button">听语境</button><p>${esc(cxScript(it))}</p>`:""}
-    <dl class="fields">${[["形式",it.form],["场景",it.scene],[it.spellingOnly?"机经来源":"语境","Part "+it.part],["易错点",it.traps.join("、")],["来源",it.exerciseSource],["听写说明",it.studyNote]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></aside>`);
+    <dl class="fields">${[["形式",it.form],["场景",it.scene],["语境","Part "+it.part],["易错点",it.traps.join("、")],["发音提示",it.studyNote?.startsWith("字母名音标")?it.studyNote:""]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></aside>`);
 };
 SUBJ.L.set="分级词汇 · 场景词汇 · 专项练习 · 机经原音精听";
 S.set.size.L=DATA.L.items.length;
@@ -462,7 +463,7 @@ fine2HTML=t=>{
   if(d.maskEcho)html=html.replace(scriptPeek(d.s),"").replaceAll("Greenway is one word.","… is one word.");
   if(d.record==="C14-T2-P1-Q04")html=html.replace(scriptPeek(d.s),"").replaceAll("C-A-W-L-E-Y","…");
 
-  return html+(!d.audio?'<small class="muted">样例 · 系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
+  return html+(!d.audio?'<small class="muted">系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
 };
 // Append at the end of src/listening.js, inside its existing adapter scope.
 (() => {
