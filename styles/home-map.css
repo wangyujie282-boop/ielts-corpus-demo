@@ -111,7 +111,7 @@ td.num{font-variant-numeric:tabular-nums;}
 .ps-big b{font:900 3.125rem/1 var(--num);color:var(--fg);}
 .ps-big b small{font-size:1.5rem;margin-left:2px;}
 .ps-bars{display:flex;flex-direction:column;gap:12px;min-width:0;}
-.ps-row{display:grid;grid-template-columns:72px 1fr 70px;gap:12px;align-items:center;}
+.ps-row{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:12px;align-items:center;}
 .ps-l{font-size:0.875rem;font-weight:800;color:var(--soft);}
 .ps-n{font:800 0.875rem/1 var(--num);text-align:right;}
 .bar.thick,.lvbar.thick{height:16px;}
@@ -650,10 +650,10 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .hx{display:grid;gap:18px;margin-bottom:22px;}
 .hxstage{display:block;}
 .hxstage:hover{transform:none;}
-.hxcap{display:flex;align-items:center;gap:12px;padding:14px 20px;font:700 0.875rem var(--font-body);color:var(--muted);}
+.hxcap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;font:700 0.875rem var(--font-body);color:var(--muted);}
 .hxcap b{font:900 1.0625rem var(--display);color:var(--fg);}
 .hxcap em{font:700 0.875rem var(--num);font-style:normal;}
-.hxbar{flex:1;height:8px;border-radius:5px;background:#efe7d2;overflow:hidden;}
+.hxbar{flex:1 1 48px;height:8px;border-radius:5px;background:#efe7d2;overflow:hidden;}
 .hxbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sc),#ffd76a);}
 .hxside{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:14px;}
 .hxtoday,.hxrev{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px 18px 16px;border-radius:24px;border:1.5px solid #ecdcb4;cursor:pointer;font:inherit;color:inherit;box-shadow:inset 0 0 0 4px #fffdf7,inset 0 0 0 5px #f1e3bf,0 8px 20px rgba(90,70,30,.1);transition:transform .2s;}
@@ -819,9 +819,43 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .twall.twW .dgrid>.dcard{flex-basis:calc((100% - 32px)/3);}
 .mback{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 16px 8px 12px;border-radius:999px;background:#fff;border:1.5px solid rgba(0,0,0,.08);box-shadow:0 3px 10px -6px rgba(0,0,0,.25);font:800 0.9375rem var(--font-body);color:#3d4752;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s;}
 .mback:hover{transform:translateX(-2px);border-color:var(--c,#999);color:var(--c,#3d4752);box-shadow:0 5px 14px -6px rgba(0,0,0,.3);}
-.hxstage.lxcard{position:relative;}
+.hxstage.lxcard{position:relative;container-type:inline-size;}
 .lxcard.S{--sc:var(--S);}
 .hx.S .hxprog{--sc:var(--S);}
-.hx.S .cside{container-type:inline-size;}
-.hx.S .progstrip .legend{display:flex;flex-wrap:wrap;}
+.hx .cside{container-type:inline-size;}
+.progstrip .legend{display:flex;flex-wrap:wrap;gap:5px 14px;}
 .modc,.lxcard{transform-style:preserve-3d;position:relative;}
+
+@container (max-width:560px){
+ .hx .progstrip{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 18px}
+ .hx .ps-big{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+ .hx .ps-big b{font-size:2rem}
+}
+
+.hxstage>.ip-hub{top:61cqw;bottom:auto;translate:0 -100%;height:clamp(64px,19cqw,124px);right:4cqw}
+.hx .tcard .meta b{white-space:nowrap}
+@container (max-width:465px){
+ .hxcap{gap:6px 10px;padding:12px 14px}
+ .hxcap>.nxchip{margin-left:auto}
+ .hxcap>b{white-space:nowrap}
+ .hxcap>.nxchip b{font-size:.9rem}
+ .hxcap>.hxbar{min-width:35%}
+ .hx .tcard{padding:16px}
+}
+@media(max-width:400px){
+ .progstrip{padding:14px}
+ .ps-row{gap:6px}
+ .legend span{white-space:normal}
+}
+@media(max-width:760px){
+ .topbar{flex-wrap:wrap;gap:4px 12px;padding-block:6px;background:var(--paper)}
+ .topbar #nav{order:3;flex:1 0 100%;min-width:0;overflow-x:auto;scroll-padding-inline:6px}
+ .topbar #nav a{padding:8px 10px;white-space:nowrap;min-height:40px}
+ .topbar .brandlogo{max-width:48vw;object-fit:contain}
+ .topbar .fsctl button{width:32px;height:32px}
+}
+@media(min-width:761px) and (max-width:1150px){
+ .topbar{flex-wrap:wrap;row-gap:4px}
+ .topbar #nav{order:3;flex-basis:100%}
+ .topbar .nav a{padding-inline:9px}
+}

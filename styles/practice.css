@@ -527,7 +527,6 @@ svg.dio g.ghost{opacity:.42;filter:grayscale(.55) brightness(1.18);}
 @media(max-width:1000px){.twall .dgrid>.dcard,.twall.twW .dgrid>.dcard{flex-basis:calc((100% - 16px)/2)}}
 @media(max-width:560px){.twall .dgrid>.dcard,.twall.twW .dgrid>.dcard{flex-basis:100%}}
 .wwrap .wscroll .wmap.city{max-height:none;width:100%;}
-.progstrip .legend{display:grid;grid-template-columns:repeat(3,max-content);column-gap:14px;row-gap:5px;}
 .fgrid.n1 .fcard{justify-content:flex-start;}
 .fgrid.n1 .fcard .fbody{flex:1;min-width:0;}
 .fgrid.n1 .fcard .fbody .mp{display:flex;align-items:center;gap:12px;width:100%;max-width:none;}
@@ -712,7 +711,6 @@ main{max-width:min(1640px,95vw);}
 #sBody .answer:has(.l3box) [data-submit]{min-width:160px;}
 #sBody:has(#fb .ok) .l3box .scl,#sBody:has(#fb .bad) .l3box [data-grade="ok"]{color:var(--ok);border-color:var(--ok);}
 #sBody:has(#fb .bad) .l3box [data-grade="bad"],#sBody:has(#fb .bad) .l3box [data-grade="miss"]{color:var(--bad);border-color:var(--bad);}
-@media(max-width:760px){.topbar .nav{min-width:0;overflow-x:auto!important}.topbar .brandlogo{max-width:30vw;object-fit:contain}}
 .l3box .scslots{max-width:100%;}
 @media(max-width:760px){.l3box .scl{width:clamp(16px,4vw,28px);height:40px;font-size:1.5rem}}
 .reading-audio{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
