@@ -1277,3 +1277,14 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 @container (aspect-ratio < 17/10){.lesson-sun{transform:scaleY(.65)}}
 @container (aspect-ratio > 3/1){.lesson-sun{transform:scaleX(.8)}}
 @container (aspect-ratio > 18/5){.lesson-sun{transform:scaleX(.65)}}
+.festlayer,.season-air{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .town-hero .feast-sway{animation:feast-bell 4.6s ease-in-out alternate infinite}
+ .feast-light{animation:feast-lamp 3.9s ease-in-out infinite}
+ .town-cover .feast-light{animation-duration:6.5s}
+}
+@keyframes feast-bell{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes feast-lamp{0%,100%{opacity:1}45%{opacity:.48}}
+@media(prefers-reduced-motion:reduce){
+ .festlayer *,.season-air *{animation:none!important}
+}
