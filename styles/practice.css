@@ -547,7 +547,7 @@ b.tyhl{color:#a5650a;background:linear-gradient(transparent 60%,#ffe2a8 60%);fon
 .bigcard.swap-next,.bigcard.swap-r{transform-origin:50% 200%;animation:wmin .5s cubic-bezier(.2,1.15,.35,1)!important;}
 .bigcard.swap-prev,.bigcard.swap-l{transform-origin:50% 200%;animation:wminb .5s cubic-bezier(.2,1.15,.35,1)!important;}
 .reppvf{display:block;width:100%;height:1180px;border:0;margin-top:14px;border-radius:16px;background:#f4efe4;}
-.repact{display:flex;align-items:center;gap:12px;}
+.repact{display:flex;max-width:100%;flex-wrap:wrap;align-items:center;gap:12px;}
 .wbtbl .wbn{font-size:1.125rem;color:#c0412f;}
 .wbleft{display:inline-flex;gap:4px;margin-right:8px;vertical-align:middle;}
 .wbleft i{width:10px;height:10px;border-radius:50%;background:#ece4d4;}
