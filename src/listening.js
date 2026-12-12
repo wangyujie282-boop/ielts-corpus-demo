@@ -1005,7 +1005,7 @@ renderSummary=function(){
   }
   setQueue=function(s,spec){
     const res=base.apply(this,arguments);
-    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.path==="Lsc")return res;
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.path==="Lsc"||spec.path==="Rtopic")return res;
     const out=[];let seg=[];
     const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
     for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}

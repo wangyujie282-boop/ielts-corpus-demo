@@ -154,7 +154,7 @@ function restoreTopicPace(t){
 R2=function(t,it){restoreTopicPace(t);const q=importedQuestion(t,it).meaning_question;t._calm=t.v==='calm'||!it.tp;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
  return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?"":timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div>${readAudio(it.w,"播放单词")}</div>${optHTML(t._opts.map(o=>o.txt))}`;};
 R8=function(t,it){
- const q=importedQuestion(t,it).example_question;
+ const q=importedQuestion(t,it).word_question;
  t.lvc=exTier(t,it);
  t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
  return `<div class="s-title">看中文，选出英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="word zhw">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;
