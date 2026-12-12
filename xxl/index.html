@@ -929,35 +929,261 @@ const AtlasArt=(()=>{
  const light=(x,y,k,c)=>tower(x,y,k,c,"beacon");
  const dome=(x,y,k,c)=>hall(x,y,k,c,"dome");
  const villa=(x,y,k,c,w)=>hall(x,y,k,c,"villa",w);
+ // Hand-drawn elevations share carpentry, highlights and foliage. Each
+ // silhouette has its own proportions, footprint and foreground detail.
+ const cream="#fff1c9",wood="#995f43",ink="#304f62",leaf="#44815c",gold="#edb54e",rose="#d86b58",foam="#97d8cc";
+ const path=(d,c="none",stroke="none",w=1.6)=>`<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const trim=(d,c=cream,w=1.6)=>path(d,"none",c,w);
+ const dot=(x,y,r,c,s="none",sw=1.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${sw}"/>`;
+ const oval=(x,y,w,h,c,opacity=1)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}" opacity="${opacity}"/>`;
+ const cast=(x=0,y=-2,w=47,h=14)=>oval(x,y,w,h,"#474a35",.23);
+ const flip=(x,y,q,body)=>`<g transform="matrix(1 ${q} 0 1 ${x} ${y})">${body}</g>`;
+ const pane=(x,y,s=1,c=ink)=>group(x,y,s,
+  path("M-4 0V-10a4 4 0 0 1 8 0V0Z",c,cream,1.6)+trim("M0-13V0M-4-8H4","#ffda88",1.1)+trim("M-5 1H5",wood,2));
+ const door=(x,y,s=1,c=wood)=>group(x,y,s,
+  path("M-6 0V-14a6 6 0 0 1 12 0V0Z",c,cream,1.7)+path("M-4-11V-14a4 4 0 0 1 8 0V-11Z","#ffcd79")+dot(3,-6,1.2,gold)+trim("M-8 1H8","#ad754f",2.8));
+ const fringe=(x,y,w,c,n=7)=>group(x,y,w/n,repeat(n,i=>group(i,0,1,path("M0 0l.6-1.5h1L1 0Z",i%2?cream:c)+path("M0 0H1V.49Q.5 1.27 0 .49Z",i%2?"#ffe2ad":shade(c,-.18)))));
+ const bulbs=(x,y,w,n=7)=>group(x,y,1,trim(`M0 0q${w/2} 14 ${w} 0`,"#6a5a45",1.3)+repeat(n,i=>{
+  const t=(i+.5)/n;return dot(t*w,28*t*(1-t)+1.7,3,"#ffc665")+dot(t*w,28*t*(1-t)+1,2.1,"#fffbd3");
+ }));
+ const ivy=(x,y,s=1)=>group(x,y,s,trim("M0-1Q4 11-4 18M2 6L9 14",leaf,2)+
+  [[-4,1],[2,3],[-2,7],[6,9],[1,13],[-4,16],[9,14],[-5,21]].map(([u,v],i)=>oval(u,v,3.5,3.1,["#427558","#709d50","#95bd58"][i%3])).join("")+dot(-2,4,2,cream)+dot(6,8,1.7,"#ffae91"));
+ const chimney=(x,y,s)=>group(x,y,s,path("M-5 0V-16H5V0Z","#b96749")+path("M1 0V-16H5V0Z","#884935")+trim("M-6-16H6",wood,4)+trim("M-5-18H5",cream)+
+  oval(1,-24,4,3.4,"#fffdf0",.9)+oval(5,-31,6,4,"#fffdf0",.8)+oval(12,-37,8,4.7,"#fffdf0",.68));
+ const ring=(x,y,s)=>group(x,y,s,dot(0,0,6,"none",cream,3.8)+'<circle r="6" stroke="#df6946" stroke-width="4" stroke-dasharray="4.7 4.725" fill="none"/>');
+ const pool=(x,y,w,h)=>oval(x,y,w,h,"#6eac99")+oval(x,y+2,w-1,h-1,"#89d4d3")+trim(`M${x-w*.65} ${y+2}h9m3 4h6m${w*.55} -5h10`,cream);
+ const star=(x,y,s=1)=>group(x,y,s,path("M0-6L1.8-1.8 6 0 1.8 1.8 0 6-1.8 1.8-6 0-1.8-1.8Z","#ffdb78"));
+
+ function market(){
+  return cast()+chimney(-18,-41,.84)+
+   flip(5,10,-.48,path("M0 0V-32H31V0Z","#d8a76d")+pane(9,-6)+pane(23,-6)+trim("M1-2H30",wood,3))+
+   flip(-37,-10,.48,path("M0 0V-32H42V0Z","#ffdfa4")+door(33,0,1,jade)+path("M4-4V-21H24V-4Z",ink,wood)+trim("M14-20V-5M6-11H22")+fringe(-8,-16,35,red)+trim("M-5-11V2M24-11V2",wood,2.2))+
+   path("M-41-43L-9-62 39-38 6-19Z",jade)+path("M-41-43L-11-68 6-19Z","#62a08a")+path("M-11-68L22-65 39-38 6-19Z","#34796d")+
+   trim("M-41-43L6-19 39-38M-10-68L22-65",cream,2.2)+
+   trim("M-31-42L-11-62M-22-38L-7-53M-10-28L-7-39M-2-57L26-54M2-48L31-45","#ffffff45",1.6)+group(-9,-37,1,oval(0,0,11,6,cream,1)+path("M-7 1q6-9 14 0Q1 4-7 1",honey)+trim("M-4 0l2-2M1 0l2-2",cream,1.1))+
+   group(25,11,1,trim("M0-26V0",wood,2.7)+oval(0,-6,10,4,"#ac7449")+oval(0,-8,10,4,cream)+path("M-17-23Q0-44 17-23Q12-15 8-20Q0-14-8-20Q-13-16-17-23",rose)+path("M-8-20Q-8-28 0-34L8-20Q0-14-8-20",cream)+dot(0,-33,2.2,gold))+
+   flowers(-32,7)+quay(-7,20);
+ }
+ function windmill(){
+  return cast()+hall(32,6,.76,jade)+
+   group(-12,9,1,path("M-21-5L-12-58H12L21-5Q0 5-21-5","#fff1d2")+path("M5-1L4-58H12L21-5Q13-1 5-1","#dfba8a")+
+    path("M-17-57Q0-87 17-57Q2-48-17-57",red)+path("M1-72Q17-64 17-57L6-54Z","#a64836")+
+    trim("M-17-57Q0-50 17-57M-17-27Q1-20 17-27",wood,3)+door(-2,0,1,ocean)+pane(11,-13,.65)+sails(-4,-46))+flowers(-29,13);
+ }
+ function packet(){
+  return pool(-2,10,56,15)+cast(-1,6,45,9)+
+   trim("M-18-33V-75M12-43V-68",ink,2)+flag(12,-56,red)+
+   path("M-26-40L-29-61  -15-64 -13-44Z",rose)+trim("M-30-61L-15-64",ink,6)+trim("M-27-55L-15-57",cream,3)+
+   oval(-28,-73,6,4,"#fff9e8",.8)+oval(-37,-79,9,5,"#fff9e8",.7)+
+   path("M-40-18L-42-32 -3-52 35-35 37-15 0 1Z","#fff7db")+
+   path("M-43-32L-4-52 37-35 -3-14Z",ocean)+
+   flip(-17,-32,.45,path("M0 0V-17H20V0Z",cream)+repeat(3,i=>path(`M${i*6+2}-5v-8h4v8Z`,ink)))+
+   flip(3,-23,-.49,path("M0 0V-17H23V0Z","#e9d3b3")+repeat(3,i=>path(`M${i*7+2}-5v-8h5v8Z`,ink)))+
+   path("M-21-49L4-61 29-50 3-38Z",red)+trim("M-21-49L3-38 29-50",wood,2)+
+   flip(-40,-17,.45,repeat(5,i=>dot(i*7+5,-8,2.5,ink)))+flip(-3,0,-.5,repeat(5,i=>dot(i*7+6,-8,2.5,ink)))+
+   path("M-53-21L-4 1 49-26Q43-2 14 11Q0 19-29 6Q-47-2-53-21",ocean)+path("M-53-21L-4 1 3 13Q-43 9-53-21","#254960")+
+   trim("M-52-21L-4 1 49-26",cream,3)+trim("M-46-11L-2 8 41-14",rose,3)+ring(-27,-8,.94)+ring(23,-12,.87)+trim("M-38 10l26 6m16 1l28-9","#fffae9",2.8);
+ }
+ function opera(){
+  return cast()+path("M-48-14L-1-32 48-12V-2L1 17-48-2Z","#b77b51")+path("M-49-15L0-36 49-15 1 7Z",cream)+
+   flip(-40,-15,.42,path("M0 0V-29H42V0Z",ocean)+repeat(6,i=>trim(`M${i*7+3} 0v-23`,gold,2)))+
+   flip(2,3,-.44,path("M0 0V-34H39V0Z",ink)+repeat(6,i=>trim(`M${i*6+3} 0v-24`,cream,2)))+
+   [[-15,-32,.88,"#a4d5cf"],[7,-27,1.1,"#f9e1ac"],[25,-20,.87,foam],[2,-11,.76,cream]].map(([x,y,s,c])=>group(x,y,s,
+    path("M-31-2Q-23-26-32-54Q-5-47 11-6L-2 2Z",shade(c,-.17))+
+    path("M-32-54Q3-58 25-17L-2 2Q-10-31-32-54",c)+trim("M-31-2Q-23-26-32-54Q3-58 25-17L-2 2Q-10-31-32-54",cream,1.8)+trim("M-30-53Q1-34 11-9","#fffef1",1.3))).join("")+
+   repeat(3,i=>trim(`M${-13-i*3} ${3+i*3}l${14+i*3} ${6+i} ${13+i*3}-${6+i}`,cream,2.3))+flowers(-36,4);
+ }
+ function boatyard(){
+  return cast()+pool(16,10,42,12)+
+   path("M-40-10V-43L-16-71 8-43V7Z","#be7453")+path("M8-43L36-58V-22L8 7Z","#874f3d")+
+   flip(8,6,-.55,repeat(3,i=>pane(6+i*8,-18,.78)))+
+   path("M-45-40L-16-77 11-41 40-57 12-90 -16-77Z",ocean)+path("M-16-77L11-41 40-57 12-90Z","#54869b")+
+   repeat(4,i=>trim(`M${-11+i*5} ${-72+i*6.5}l28-14`,"#295573",1.5))+
+   trim("M-44-41L-16-77 12-40 40-57M-17-77L12-91",cream,2.4)+
+   dot(-16,-50,6,ink,cream,2)+trim("M-21-50h10m-5-5v10")+
+   flip(-35,-9,.36,path("M0 0V-31H34V0Z",ink,cream,2.3)+fringe(0,-29,33,rose,6))+
+   path("M-33-9L-7 5 20 9 4 17-39-4Z","#b38250")+ring(-36,-19,1)+sailboat(13,8,1.54,red)+quay(-25,12);
+ }
+ function fort(){
+  const bastion=(x,y,s)=>group(x,y,s,path("M-15-4V-45H15V-4Q0 3-15-4","#ffd3a1")+path("M2 0V-45H15V-4Q11-1 2 0","#cb8b67")+
+   oval(0,-44,17,6,wood)+path("M-17-45Q0-36 17-45V-35Q0-26-17-35Z","#df9766")+
+   repeat(5,i=>path(`M${-17+7*i} ${-43-((i-2)**2)*.8}v-5h5v9h-5Z`,"#ffe1ad"))+
+   trim("M-17-35Q0-28 17-35",cream,2)+pane(-4,-14,.8)+pane(8,-15,.7));
+  return cast()+flag(1,-75,red)+bastion(0,-15,1.22)+
+   path("M-34 0V-37L0-25 34-39V-1L0 12Z","#dd996a")+path("M-32-36L0-25 32-38V-30L0-17-32-29Z","#ffe5b3")+
+   bastion(-28,1,.95)+bastion(28,1,.95)+door(0,12,1.41,ink)+ivy(-21,-26,.92)+ivy(35,-31,.85)+quay(0,20);
+ }
+
+ function balloon(){
+  return cast()+fir(-32,-7,1.42)+quay(-14,19)+
+   group(-18,3,1,trim("M-12-22V0M14-22V0",wood,3)+path("M-15-17H18L14-29H-9Z",jade)+fringe(-16,-16,33,jade,6)+path("M-14-8H16V0H-14Z","#ab6444")+flowers(-6,1))+
+   group(13,-3,1,trim("M-11-34L-6-5H5L11-34M-18-44L-5 0M18-44L5 0",wood,1.5)+
+    path("M-8-27C-15-38-34-48-30-72C-24-105 24-105 30-72C34-48 15-38 8-27Z","#cd5848")+
+    path("M-6-27C-15-45-36-67-14-89Q0-98 15-89C37-66 13-44 6-27Z",cream)+
+    path("M-3-27C-11-55-15-92 0-94C15-92 11-55 3-27Z","#ee8960")+
+    trim("M-28-57Q-18-44-10-54Q0-42 10-54Q18-44 28-57","#ffcf72",2.8)+trim("M-9-27H9",wood,4)+
+    path("M-10-13H10L7-1Q0 3-7-1Z","#ae6742")+trim("M-10-12H10M-5-8H5",gold,2.8)+flag(10,-4,jade));
+ }
+ function wheel(){
+  const spokes=repeat(10,i=>{
+   const a=i*Math.PI/5,X=Math.sin(a)*39,Y=Math.cos(a)*39;
+   return trim(`M0 0L${X} ${Y}`,cream,1.8)+group(X,Y,1,trim("M0 0V5",ink)+
+    path("M-7 2Q0-4 7 2V12Q0 16-7 12Z",[rose,ocean,honey,jade,plum][i%5],cream,1.4)+path("M-5 4H5V8H-5Z","#fff4c9"));
+  });
+  return cast()+quay(-18,16)+group(0,-49,1,
+   trim("M-24 54L0 0 24 54",ink,6)+
+   dot(0,0,40,"none",red,4)+dot(0,0,33,"none",honey,2.5)+spokes+
+   trim("M-24 54L0 0 24 54","#e98952",3.4)+dot(0,0,8,red,cream,2.5)+star(0,0))+
+   group(-26,8,1,path("M-10 0V-16H10V0Z",rose)+path("M-7-6V-13H7V-6Z",ink)+fringe(-12,-16,24,honey,5))+flowers(29,7);
+ }
+ function spring(){
+  const roof=(x,y,k,c)=>group(x,y,k,
+   path("M-46-13Q-27-8-15-34L12-39Q31-19 46-26Q38-9 4 1Q-25 3-46-13",c)+
+   path("M12-39Q31-19 46-26Q38-9 4 1Q19-15 12-39",shade(c,-.28))+
+   trim("M-46-13Q-27-1 4 1Q38-9 46-26M-18-34L14-40","#ffda8d",2.2)+trim("M-27-10Q-12-10-5-30M-10-5Q2-6 4-31","#84b09a",1.4));
+  return cast()+flip(-34,-3,.34,path("M0 0V-45H38V0Z","#b8513e")+repeat(4,i=>pane(i*9+5,-5,.8,"#ffbf6a")))+
+   flip(4,10,-.48,path("M0 0V-45H29V0Z","#853e34")+door(11,-1,1.1,jade))+
+   path("M-24-35V-60L6-51 28-62V-39Z","#e0814f")+repeat(4,i=>trim(`M${-20+i*10}-56v16`,wood,3))+
+   roof(0,-50,.78,jade)+roof(0,-19,1,"#39726e")+bulbs(-31,-26,34,5)+
+   group(21,11,1,path("M-19-7H19V-1Q1 10-19-1Z",wood)+oval(0,-7,19,6,"#ffda94")+oval(0,-7,16,4,foam)+repeat(3,i=>trim(`M${-10+i*10}-9q-6-5 0-10t0-9`,"#fffcec",2.6)));
+ }
+ function tram(){
+  return cast()+trim("M-45-14L20 18M-28-22L36 10","#5b635e",3)+
+   group(0,-2,1,
+    trim("M-5-45L14-59 -5-74 -21-60 1-44M-19-74H18",ink,2.4)+
+    flip(-42,-10,.48,path("M0 0V-34H55V0Z",red)+path("M0-12V-33H55V-12Z",cream)+repeat(5,i=>path(`M${i*10+3}-15v-14h8v14Z`,ink))+trim("M0-8H55",gold,2.5)+
+     dot(10,1,4,ink)+dot(44,1,4,ink))+
+    flip(13,16,-.5,path("M0 0V-35H26V0Z","#b24437")+path("M0-14V-34H26V-14Z","#f7d498")+path("M3-16V-30H23V-16Z",ink)+trim("M13-30V-16")+dot(13,-8,4,"#ffc34d",cream,2.5)+trim("M-1 1H27",ink,4))+
+    path("M-46-44L-17-59 43-32 13-16Z",jade)+trim("M-45-44L13-16 42-32",ink,3)+path("M-27-45L-16-51 22-33 11-27Z","#79b49a"))+flowers(-34,4)+
+   group(46,-12,.84,trim("M0 0V-51",wood,3.6)+dot(0,-48,8,jade,cream,2)+trim("M-4-48H4M0-48v5",cream,2));
+ }
+ function hotel(){
+  const wing=(x,y,w,h,c)=>flip(x,y,.42,path(`M0 0V-${h}H${w}V0Z`,c)+
+   flip(w,0,-.83,path(`M0 0V-${h}H21V0Z`,shade(c,-.21))+repeat(h/15,i=>pane(10,-4-15*i,.71)))+
+   repeat(h/15,i=>repeat(2,j=>pane(6+j*(w-12),-3-15*i,.72))+trim(`M-1 ${-14-i*15}H${w+1}l21-17`,cream,2.3))+
+   path(`M-2 -${h}l21-17h${w+4}l-21 17Z`,jade)+ivy(w-5,-h,.63));
+  return cast()+wing(-43,-7,30,45,"#ed9a74")+wing(2,6,25,60,"#f9b48a")+
+   wing(-18,5,24,75,"#ffdfa8")+flag(3,-78,red)+
+   flip(-5,12,.42,door(0,0,1.14,jade)+fringe(-13,-16,26,red,5))+
+   flowers(-24,8)+quay(17,17);
+ }
  const ports=[
-  ()=>light(22,-3,1.12,red)+hall(-4,10,.97,ocean)+quay(13,20),
-  ()=>villa(6,-10,.94,red)+hall(30,11,.72,honey)+hall(-13,13,.65,jade)+quay(-29,16),
-  ()=>hall(29,3,.76,jade)+tower(-13,9,1.02,red)+sails(-13,-30),
-  ()=>clock(-24,-4,1.04,ocean)+hall(24,10,1,red)+quay(-10,21),
-  ()=>hall(-20,-4,.71,red)+dome(18,10,1.14,jade)+fir(46,2,.84),
-  ()=>fir(0,-22,1.2)+hall(22,1,1.02,ocean)+hall(-11,13,.72,red)+quay(22,18)+sailboat(41,22,1.08),
-  ()=>tower(-22,0,.87,plum)+tower(26,1,.89,plum)+villa(8,14,.91,red)+flag(2,-50,honey),
-  ()=>villa(6,2,1.24,jade,"#f0b778")+fir(41,1,1.18)+quay(-24,14),
-  ()=>light(-19,-5,1,ocean)+light(23,4,.77,red)+hall(2,15,.62,honey),
-  ()=>dome(-7,1,1.1,ocean)+group(-16,-70,1,'<path d="M0 0l19-14" stroke="#395369" stroke-width="7"/><path d="M16-17l5 7" stroke="#e6ac59" stroke-width="4"/>')+hall(30,12,.73,jade),
-  ()=>tower(5,-13,1,red)+hall(-8,10,.8,red)+hall(34,13,.67,red)+flag(5,-93,honey),
-  ()=>clock(12,-10,1.06,jade)+villa(-7,9,.94,ocean)+hall(33,13,.7,honey)+quay(0,20)
+  ()=>light(22,-3,1.12,red)+hall(-4,10,.97,ocean)+ring(-31,-6,.83)+quay(13,20),
+  market,windmill,packet,opera,boatyard,fort,balloon,wheel,spring,tram,hotel
  ];
- const schools=[
-  ()=>villa(6,9,1.11,red)+fir(40,5,1.25)+books(26,14,.97),
-  ()=>hall(21,-3,1.02,jade)+hall(-6,13,.88,jade)+oak(-46,-3,.95,"#c5893d"),
-  ()=>clock(0,0,1.15,ocean)+hall(33,7,.6,red)+hall(-18,6,.62,red),
-  ()=>dome(8,11,1.35,jade)+fir(-47,1,1.08)+fir(47,1,1.2),
-  ()=>villa(15,10,1.02,plum,"#edd1ac")+tower(-30,0,.83,honey)+books(33,16,.86),
-  ()=>clock(32,-3,.86,red)+hall(12,12,1.2,red,"gable","#fff0c7",4),
-  ()=>tower(11,-9,1.08,jade)+dome(-12,8,.88,honey)+fir(41,4,1.2),
-  ()=>villa(-10,4,.94,ocean)+villa(28,12,.86,ocean,"#f6bd86")+books(-16,19,.86),
-  ()=>oak(-32,-4,1.53,"#c97540")+hall(11,9,1.05,jade)+books(33,16,1.17),
-  ()=>dome(8,10,1.24,plum)+group(-2,-69,1,'<path d="M-1 0L22-18" stroke="#324c65" stroke-width="8"/><path d="M19-22l7 8" stroke="#dbad5e" stroke-width="4"/>'),
-  ()=>clock(-27,1,.95,red)+clock(28,1,.95,red)+hall(8,17,.91,honey,"villa"),
-  ()=>tower(1,-13,1.09,ocean)+tower(-31,1,.8,jade)+tower(30,2,.82,jade)+dome(8,15,.97,red)+flag(1,-101,honey)
- ];
- // The base, skyline and main building are visible from the first visit.
+
+ function schoolhouse(){
+  return chimney(-28,-50,.78)+villa(6,9,1.11,red)+
+   group(-1,-47,1,path("M-8 0V-13L8-16V0Z","#efbd77")+path("M-12-12L0-28 11-15 2-10Z",jade)+trim("M-12-12L2-10 11-15",cream)+dot(0,-4,3,gold,wood,1.7))+
+   ivy(-34,-46,.92)+fir(41,5,1.25)+books(25,14,.94);
+ }
+ function glasshouse(){
+  const wing=(x,y,k)=>group(x,y,k,
+   path("M-20 0V-30A20 20 0 0 1 20-30V0Z","#97d3bc",jade,2)+
+   path("M-20-28L-3-38V0H-20ZM0-37L20-46V-26L0-15Z","#c9edce")+
+   group(0,0,.8,oak(5,-1,.95,"#72b364")+fir(-11,0,1,"#629c67"))+
+   trim("M-10 0V-27Q-9-48 0-49Q10-46 10-27V0M0 0V-48M-19-29H19M-20-6H20M-17-39H17",cream,2)+
+   trim("M-20 0V-30A20 20 0 0 1 20-30V0M-20-15H20",jade,2)+trim("M-21 0H21",wood,5));
+  return cast()+wing(-30,-3,.84)+wing(30,-3,.84)+
+   path("M-24-20V-55Q0-83 24-55V-20Z",jade)+wing(0,7,1.38)+door(0,8,1.22,jade)+
+   star(0,-68)+ivy(-21,-37,.9)+flowers(-28,8)+flowers(24,11,"#ffb0ad");
+ }
+ function court(){
+  const walk=(x,y,d)=>flip(x,y,d,
+   path("M0 0V-24H35V0Z","#ffe0a6")+
+   repeat(3,i=>path(`M${3+i*11} 0v-13a4 4 0 0 1 8 0V0Z`,"#856346",cream,1.5))+
+   path("M-3-22L1-32H36L38-22Z",red)+trim("M-2-22H37",cream,2));
+  return cast()+walk(-45,-6,.38)+walk(10,7,-.38)+clock(0,9,1.22,ocean)+flowers(-24,9)+ivy(16,-20,.76);
+ }
+ function rotunda(){
+  return cast()+oval(0,0,43,13,"#b79162")+oval(0,-3,43,13,cream)+
+   path("M-35-6V-41H35V-6Q0 11-35-6","#be8c63")+door(0,3,1.45,ink)+
+   repeat(6,i=>{const x=[-33,-24,-13,13,24,33][i];return group(x,-Math.pow(x/14,2),1,
+    trim("M0 0V-31","#ddba8f",7)+trim("M-1 0V-31",cream,4)+trim("M-4 0H4M-4-30H4",cream,3.7));})+
+   path("M-39-43Q0-26 39-43V-34Q0-15-39-34Z","#f6d492",wood,1.4)+
+   path("M-38-43Q-23-51-10-75H10Q25-50 38-43Q0-24-38-43",jade)+
+   trim("M-38-43Q0-24 38-43M-19-37L-5-73M19-37L5-73M0-35V-72","#ffdf97",1.7)+
+   path("M-9-72V-86H9V-72Q0-69-9-72",cream)+trim("M-6-74V-84M0-74V-84M6-74V-84",ink,3.6)+path("M-13-84L0-94 13-84Q0-80-13-84",jade)+
+   repeat(3,i=>trim(`M${-10-2*i} ${8+i*3}h${20+4*i}`,"#fff3d6",2.3))+flowers(-36,6);
+ }
+ function treehouse(){
+  return cast()+
+   [[-27,-49,22],[-8,-70,25],[20,-62,21],[36,-42,16],[-35,-27,15]].map(([x,y,r],i)=>group(x,y,1,
+    dot(0,0,r,"#427860")+dot(-2,-5,r*.91,["#719e50","#76b567","#569857"][i%3])+dot(-7,-r*.65,r*.56,"#aaca6f")+dot(1,-r*.76,2.6,"#ffefa0"))).join("")+
+   path("M-21 9Q-4-1-15-36L-28-55 -7-39 -5-74 7-44 30-62 10-32Q6-2 24 7L8 4 0 11-6 4Z",wood)+
+   trim("M-10 2Q-2-8-9-28M1-3V-25","#db9659",2.8)+
+   path("M-32-26L2-16 37-31V-26L2-10-32-20Z","#75472d")+
+   group(5,-21,1,path("M-22-6V-28L-3-45 20-26V-8L-5 1Z","#ebae65")+path("M-4 0V-23L20-29V-8Z","#be7744")+
+    path("M-29-25L-7-49 6-47 27-27-3-21-12-37Z","#bc5445")+trim("M-29-25L-12-37-3-21 27-27",cream,2)+dot(-13,-17,6,ink,cream,2.3)+trim("M-18-17H-8M-13-22V-12",gold,1.4)+trim("M-7-46L20-31M-10-42L12-26","#e78054",1.6)+door(8,-3,.88,jade))+
+   trim("M-33-30L3-19 37-33M-28-28v7M-18-25v7M-7-22v7M3-19v7M14-24v7M26-28v7",wood,2.1)+ivy(29,-31)+flip(7,-13,.37,trim("M0 0l4 24M11 0l4 24",wood,2.8)+repeat(5,i=>trim(`M${i*.85} ${i*5}h11`,"#fad18a",2.2)))+books(-28,7,.75);
+ }
+ function watermill(){
+  return pool(20,6,41,11)+villa(-5,8,1.08,"#678e6d","#f8d9a1")+
+   flip(-44,-13,.48,trim("M0-19H38M0 0V-37M37 0V-37M0-19L10-35M37-19L28-35M13-18V0M27-18V0",wood,2.4))+
+   group(19,-11,1,`<g transform="matrix(.94 -.25 0 1 0 0)">${dot(0,0,25,"none","#744632",6)+dot(0,0,22,"none","#eba45c",3)+
+    repeat(10,i=>`<g transform="rotate(${i*36})">${trim("M0 0V-23",wood,3)+trim("M-4-26H4","#df9555",4)}</g>`)+dot(0,0,5,ink,gold,2)}</g>`)+
+   trim("M1 12h12m13-1h18m-4-4h6",cream,2)+ivy(-44,-47)+flowers(-18,10);
+ }
+
+ function bindery(){
+  const book=(x,y,w,c)=>group(x,y,w/72,
+   path("M-35-18L-3-30 37-19V-3L4 12-35 0Z",shade(c,-.22))+
+   path("M-35-18L-3-31 37-19 4-5Z",c)+
+   path("M-35-18L4-5V12L-35 0Q-40-8-35-18",c)+
+   path("M5-3L35-16V-5L5 9Z",cream)+trim("M7 1L34-11M7 5L34-7","#d2a975",1.2)+
+   trim("M-29-14V0M-25-13V0M-5-7V7","#ffcc67",1.5)+
+   path("M-21-10L-11-7V2L-21-1Z",ink,"#ffdd96",1.6)+trim("M-16-8V0","#ffdd96",1.3));
+  return cast()+book(-2,0,79,jade)+book(6,-17,69,rose)+book(-6,-32,71,ocean)+book(1,-47,61,"#dc923b")+
+   group(2,-66,.96,path("M-23 1V-13Q-7-15 0-6Q10-17 24-11V2Q8-1 0 5Q-13-2-23 1",cream,wood,2)+trim("M0-5V5",honey,2))+
+   door(14,7,.98,wood)+ivy(27,-59,1.12)+flowers(-22,8);
+ }
+ function station(){
+  return cast()+flip(-41,-9,.4,path("M0 0V-40H47V0Z","#d88c60")+repeat(4,i=>pane(5+i*12,-7,1.13)))+
+   path("M-43-50L-22-71 27-52 7-30Z","#71a496")+
+   path("M6-30L25-53 36-43V-9L6 9Z","#e8b379")+trim("M-46-51L7-29 25-53 38-42",jade,4)+
+   group(-21,-42,1,dot(0,0,10,cream,wood,2)+trim("M0-6V0L4 3",ink,2.1))+
+   flip(-47,-9,.36,trim("M0 0H82",wood,4)+path("M3-6V-34H27V-6Z",jade)+path("M7-14V-29H22V-14Z",ink,cream)+trim("M0-35H30",red,4)+path("M27-5V-25H66V-5Z",ink)+
+    trim("M36-22V-6M56-22V-6",gold,2.4)+repeat(3,i=>dot(i*19+15,-4,7,red,ink,2)+dot(i*19+15,-4,2.5,cream))+trim("M14-3H54","#ddd3b1",2.6)+
+    dot(65,-16,11,"#254054",wood,3)+dot(65,-16,5,cream,gold,1.7))+
+   flip(18,0,-.45,pane(7,-17,.92))+chimney(5,-18,1.18)+oval(17,-67,7,5,"#fff9ee",.9)+oval(27,-74,10,6,"#fff9ee",.75)+flowers(37,9);
+ }
+ function forestLodge(){
+  const cap=(x,y,k,c)=>group(x,y,k,
+    path("M-24-1Q-19-17-20-35H18Q17-13 25-1Q2 12-24-1","#ffe7b7")+
+    path("M8 5Q17 0 11-32H19Q17-13 25-1L14 4Z","#d3aa7b")+
+    door(0,5,1.16,jade)+dot(-13,-12,4.8,ink,wood,2)+trim("M-13-16V-8M-17-12H-9")+ivy(15,-23,.8)+
+    oval(0,-32,36,10,"#b77344")+
+    path("M-36-33Q-32-56-13-63Q6-78 23-57Q35-44 36-33Q2-20-36-33",c)+
+    path("M-36-33Q8-28 13-65Q32-55 36-33Q0-20-36-33",shade(c,-.12))+
+    trim("M-36-33Q-2-21 36-33",cream,2.5)+oval(-16,-49,6,4.5,cream)+oval(3,-57,4,3.8,cream)+oval(18,-43,7,5.2,cream)+oval(-4,-37,4,3,cream));
+  return cast()+oak(-35,-7,1.46,"#d78550")+chimney(16,-48,.99)+cap(-4,3,1.05,"#db6550")+cap(34,10,.46,honey)+flowers(-32,7);
+ }
+ function observatory(){
+  return cast()+dome(8,10,1.31,plum)+
+   group(-2,-71,1,trim("M0 0L24-15",ink,10)+trim("M18-17L26-5","#ffbb57",4)+trim("M-6 2L8-7",ocean,8)+trim("M-1 3L9-4",cream,1.2))+
+   star(-27,-71,.8)+star(38,-58,1.2)+star(47,-69,.65)+
+   group(-34,-41,1,path("M5-15A12 12 0 1 0 13 4Q-6 4 5-15","#ffdf82"))+books(19,14,.73);
+ }
+ function alpine(){
+  return cast()+fir(-36,-6,1.82)+fir(41,0,1.28)+chimney(13,-56,1.15)+
+   path("M-41 1L-12-70 18 5Z","#a36643")+
+   path("M-12-70L17-83 47-12 18 5Z","#346e76")+
+   repeat(5,i=>trim(`M${-8+i*5} ${-63+i*12}l29-13`,"#77aea6",2.1))+
+   trim("M-43 3L-12-70 19 6 47-11M-12-70L17-83","#fff3d7",5)+
+   path("M-31-5L-12-51 8-3Z",ink,gold,2.2)+trim("M-12-48V-4M-25-20H0M-19-32H-6",cream,2.2)+
+   door(-11,3,1,red)+bulbs(-31,-15,41,6)+flowers(-29,6)+fir(31,8,1.2);
+ }
+ function castle(){
+  return tower(2,-12,1.08,ocean)+tower(-30,1,.79,jade)+tower(31,2,.85,jade)+
+   path("M-32-24L0-14 35-27V-2L0 13-32 0Z","#f2ba82")+
+   trim("M-31-22L0-12 35-25",cream,4)+door(0,12,1.2,ink)+
+   group(-1,-18,1,path("M-17 2V-33H17V2Q0 10-17 2","#ffe1ac")+
+    path("M-21-30L-1-64 22-30Q0-19-21-30",red)+path("M-1-64L22-30 4-25Z","#b74238")+
+    trim("M-21-30Q0-19 22-30",cream,2.4)+pane(-8,-5,.92)+pane(6,-5,.92))+
+   ivy(-28,-21)+ivy(28,-19)+flag(2,-99,honey)+flowers(-25,8);
+ }
+ const schools=[schoolhouse,glasshouse,court,rotunda,treehouse,watermill,bindery,station,forestLodge,observatory,alpine,castle];
+
  function ground(i,rd){
   const top=["#a4c875","#aecf7d","#99c37d","#bacc73"][i%4],sand=rd?"#d1ab73":"#f7d596";
   const outline="M-70 0Q-73-13-49-18L-32-25Q-10-35 12-28L46-22Q71-17 69-5Q81 4 61 14L27 24Q16 32-18 26L-48 20Q-71 14-70 0Z";
@@ -969,20 +1195,42 @@ const AtlasArt=(()=>{
    <path d="M-62 4Q-40 15-18 11T39 11Q32 23 3 26L-31 20Z" fill="#c9d57b" opacity=".77"/>
    <path d="M3 5Q-17 11-6 18T-17 26" fill="none" stroke="#f3d599" stroke-width="8"/>`;
  }
+ // Keep the 19 construction layers. The centre belongs to the landmark,
+ // so unlocks follow the shore instead of crossing doorways and wheel hubs.
  function site(i,rd){
-  const garden=rd?schools:ports,tree=i%2?oak:fir;
-  const layers=[[0,ground(i,rd)],[1,tree(-48,-7,.95)+fir(40,-13,1)+oak(53,-5,.73,i%4?"#63955a":"#c28b43")],[5,garden[i]()+flowers(i%2?-42:33,9)]];
-  const lantern=(x,y)=>group(x,y,1,'<path d="M0 0v-15" stroke="#534c3c" stroke-width="1.9"/><circle cy="-16" r="4" fill="#fff3ac" stroke="#805938" stroke-width="1.6"/><path d="M-5-19L0-23 5-19Z" fill="#4d6164"/>');
-  const extras=[
-    [1,oak(-29,-20,1.24,"#72984c")],[8,flowers(-33,14)],[8,lantern(18,20)],[6,fir(-54,3,.94)],[9,flowers(41,12)],
-    [7,rd?books(-40,13,.75):sailboat(-61,27,.94)],[1,fir(31,-18,1.38)],[9,flowers(-17,20)],[8,lantern(-48,11)],
-    [8,oak(55,4,.85,"#d67d43")],[8,flowers(28,18)],[1,oak(22,-16,1.31)],[9,lantern(-22,17)],
-    [9,flowers(5,24)],[2,fir(-37,-12,1.27)],[9,flag(51,3,red)]
+  const garden=rd?schools:ports,j=(i+(rd?1:0))%4,side=[1,-1,-1,1,1,-1,1,-1,1,-1,-1,1][i];
+  const greens=["#59905e","#76a95b","#388071","#d48a4b"],petal=["#fff3d3","#ffa084","#ffc659","#f6aeaf"][j];
+  const trees=[
+   fir(-52,-6,.84)+oak(50,-6,.82,greens[j]),
+   oak(-47,-8,.89,greens[0])+fir(45,-9,1.03),
+   fir(-53,-4,.79)+fir(48,-7,.78)+oak(55,-5,.56,greens[1]),
+   oak(52,-5,.69,greens[3])+fir(-47,-8,.85)
   ];
-  return layers.concat(extras);
+  const layers=[[0,ground(i,rd)],[1,trees[j]],[5,garden[i]()]];
+  const lantern=(x,y)=>group(x,y,.83,trim("M0 0V-18","#594934",2.4)+dot(0,-16,8,"#ffefac66")+dot(0,-16,4.1,"#fff5b1",wood,1.6)+path("M-5-19L0-23 5-19Z",ink));
+  const stones=(x,y)=>group(x,y,1,oval(-1,1,6,2.1,"#908865")+oval(-2,0,4,2.5,"#e4ce9e")+oval(5,1,2.4,1.7,"#f4e3bd"));
+  const posy=(x,y,s)=>group(x,y,s,flowers(0,0,petal));
+  const grass=(x,y)=>group(x,y,1,trim("M-3-3L0 0 2-6M3 0L6-2","#769e52",1.6));
+  const bench=(x,y)=>flip(x,y,side*.31,trim("M-7-7V1M7-7V1",wood,1.9)+trim("M-9-6H9M-9-2H9","#d28a51",2.5));
+  const water=()=>group(0,0,1,trim("M-79 10q4 7 12 10M54 27q8-2 15-7","#faffef",2.5));
+  const prize=rd?[()=>posy(-30,12,1),()=>bench(34,11),()=>flag(0,-87,honey),()=>books(-33,12,.82),
+   ()=>posy(34,12,.93),()=>grass(44,9),()=>bench(-30,13),()=>flag(27,-51,red),
+   ()=>posy(9,17,.8),()=>star(-41,-62,.84),()=>books(15,14,.71),()=>bulbs(-33,-20,21,4)]:
+   [()=>sailboat(-61,26,.72),()=>bulbs(6,-20,24,4),()=>quay(22,17),()=>water(),
+    ()=>star(-8,-76,.97),()=>water(),()=>flag(31,-41,jade),()=>bulbs(-21,-24,21,4),
+    ()=>flag(0,-86,red),()=>sailboat(62,26,.68),()=>posy(28,11,.89),()=>bench(-33,11)];
+  return layers.concat([
+   [1,oak(-31*side,-17,.81,greens[(j+1)%4])],[8,posy(-48*side,9,.82)],
+   [7,stones(46*side,12)],[2,fir(55*side,-4,.62)],[6,grass(-33*side,14)],
+   [8,j%2?bench(44*side,10):lantern(47*side,12)],[1,fir(34*side,-16,.95)],
+   [8,grass(30*side,16)],[2,oak(-54*side,0,.59,greens[j])],[9,stones(10*side,22)],
+   [2,grass(60*side,3)],[1,oak(15*side,-24,1,greens[0])],[8,posy(33*side,14,.72)],
+   [1,fir(-28*side,-14,1.14)],[9,j%2?lantern(-55*side,8):grass(-54*side,7)],[9,prize[i]()]
+  ]);
  }
  return {site,oak,fir,sailboat,repeat,group};
 })();
+
 const BUILDS={L:Array.from({length:12},(_,i)=>AtlasArt.site(i,false)),R:Array.from({length:12},(_,i)=>AtlasArt.site(i,true))};
 let BUILD=BUILDS.L;
 const builtCount=(i,done,n)=>done>=n?BUILD[i].length:3+Math.round((BUILD[i].length-3)*done/n);

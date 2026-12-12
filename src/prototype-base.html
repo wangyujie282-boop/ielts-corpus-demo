@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=isles1212">
-<link rel="stylesheet" href="styles/home-map.css?v=atlas1212">
+<link rel="stylesheet" href="styles/home-map.css?v=coast1212">
 <link rel="stylesheet" href="styles/practice.css?v=guide1212b">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=isles1212">
@@ -2396,78 +2396,244 @@ function sceneSets(sk){const its=DATA.L.scene.filter(x=>x.sk===sk);const groups=
  const out=[];groups.forEach(g=>chunkEven(g.ids,8).forEach((ids,k,arr)=>out.push({kind:"path",ids,short:g.sub?(g.sub+(arr.length>1?" "+(k+1):"")):"Set",sub:g.sub?SCN[sk][0]+" · "+g.sub:""})));return out;}
 
 /* ============ WORLD MAPS: each map holds modules as buildings on a trail ============ */
+/* Each district owns a continuous stretch of the route. The cover and full map
+   use the same geometry. On phones each district gets its own viewBox. */
+function coastalMap(name,height,districts){
+ const stops=districts.flatMap(d=>d.stops);
+ return {name,height,districts,mods:stops.map(p=>p[0]),pos:stops.map(p=>p.slice(1,3))};
+}
 const WMAPS={
- type:{name:"专项能力 · 港口",desc:"10 个站点 · 基础训练、薄弱项与听力策略",theme:"harbour",mods:["num","date","letter","map","sound","plural","para"],
-  pos:[[150,610],[330,530],[230,390],[430,320],[620,400],[800,320],[990,390],[900,550],[1070,630]]},
- scene:{name:"场景词汇 · 城市",desc:"15 个场景 · 982 个词 · 每组 15 词",theme:"city",mods:["sc_rent","sc_travel","sc_member","sc_car","sc_bank","sc_course","sc_assign","sc_lib","sc_facility","sc_lec_econ","sc_lec_bio","sc_lec_agri","sc_lec_env","sc_lec_geo","sc_lec_chem"],
-  pos:[[140,640],[370,640],[600,640],[830,640],[1060,640],[1060,450],[830,450],[600,450],[370,450],[140,450],[140,260],[370,260],[600,260],[830,260],[1060,260]]}};
+ type:coastalMap("专项能力 · 港口",602,[
+  {name:"基础必拿分",ink:"#a55936",box:[0,477],stops:[
+   ["num",132,208],["date",124,416],["letter",322,406],["map",313,207]]},
+  {name:"薄弱项特训",ink:"#24617c",box:[477,723],stops:[
+   ["sound",637,212],["plural",845,210],["para",1052,202],
+   ["pred",1053,410],["turn",843,425],["ref",629,409]]}
+ ]),
+ scene:coastalMap("场景词汇 · 城市",712,[
+  {name:"生活街区",ink:"#a55936",box:[0,405],stops:[
+   ["sc_rent",106,183],["sc_travel",281,210],["sc_member",270,395],["sc_car",105,408],["sc_bank",235,573]]},
+  {name:"大学校园",ink:"#2a7462",box:[405,390],stops:[
+   ["sc_course",520,548],["sc_assign",679,467],["sc_lib",520,334],["sc_facility",660,198]]},
+  {name:"学院讲座",ink:"#63558a",box:[795,405],stops:[
+   ["sc_lec_econ",913,207],["sc_lec_bio",1092,187],["sc_lec_agri",1091,384],
+   ["sc_lec_env",914,381],["sc_lec_geo",907,560],["sc_lec_chem",1084,572]]}
+ ])
+};
+const coastNarrow=matchMedia("(max-width:760px)");
+function coastSite(rd,index,level){
+ const layers=MapArt.site(index,rd);
+ const count=level?.n?3+Math.round((layers.length-3)*level.d/level.n):3;
+ return layers.slice(rd?0:1,count).sort((a,b)=>a[0]-b[0]).map(([,art])=>art).join("");
+}
+function readingChart(){
+ const {w,h,points}=MapArt.atlasLayout(true,false);
+ const rec=xxlRead().R?.rec||{};
+ const levels=points.map((_,i)=>{
+  const sets=readingGameSets.filter(t=>t.b===i+10);
+  return {n:sets.length,d:sets.filter(t=>rec[t.b+"-"+t.t]).length};
+ });
+ const trail=MapArt.atlasPaths(true,points,false,levels);
+ return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${MapArt.atlasLandscape(true,w,h)}${trail}
+  ${points.map(([x,y],i)=>MapArt.group(x,y,1,coastSite(true,i,levels[i]))).join("")}</svg>`;
+}
+function mapEntry(key,hot=[]){
+ const reading=key==="reading",M=WMAPS[key];
+ const pr=reading?modProg("R",XXL_MOD):mapProg(key);
+ const summary=reading?"剑 10–21 阅读真题":M.districts.map(d=>`<span>${d.name} ${d.stops.length} 站</span>`).join("");
+ const title=reading?"同义替换 · 书山小径":M.name;
+ return `<a class="coast-entry ${key}" href="#${reading?"m-R-rxxl":"map-L-"+key}">
+   <span class="coast-copy"><b>${title}</b><span class="coast-summary">${summary}</span>
+    ${hot.length?`<span class="small">近期常错　${esc(hot.join("、"))}</span>`:""}
+    <span class="coast-progress"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span>${pr.d}/${pr.n} ${reading?"关":"组"}</span>
+    <span class="coast-go">进入地图 <span>→</span></span>
+   </span>
+   <span class="coast-preview" aria-hidden="true">${reading?readingChart():coastChart(key,true)}</span></a>`;
+}
+
 const WSEL={};
 function mapOfMod(mid){for(const k in WMAPS)if(WMAPS[k].mods.includes(mid))return k;return null;}
 function mapProg(key){let n=0,d=0,b=0;WMAPS[key].mods.forEach(id=>{const m=modOf("L",id);if(!m)return;const p=modProg("L",m);n+=p.n;d+=p.d;if(p.n&&p.d>=p.n)b++;});return{n,d,b,t:WMAPS[key].mods.length};}
 function curStop(key){const M=WMAPS[key];const i=M.mods.findIndex(id=>{const p=modProg("L",modOf("L",id));return p.d<p.n;});return i<0?0:i;}
-const W=1200,H=780;
-function wseg(A,B,i){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],k=(i%2?1:-1)*.18;return `M${A[0]} ${A[1]}Q${(mx-dy*k).toFixed(0)} ${(my+dx*k).toFixed(0)} ${B[0]} ${B[1]}`;}
 function wrnd(seed){let r=seed;return()=>(r=(r*16807)%2147483647)/2147483647;}
 const cloudW=(x,y,k,d)=>`<g class="wcl" style="--d:${d}s"><g transform="translate(${x},${y}) scale(${k})" fill="#fff" opacity=".92"><ellipse rx="46" ry="15"/><ellipse cx="-20" cy="-10" rx="22" ry="17"/><ellipse cx="14" cy="-16" rx="26" ry="21"/></g></g>`;
-const boatW=(x,y,k,c,d)=>`<g class="wboat" style="--d:${d}s"><g transform="translate(${x},${y}) scale(${k})"><path d="M-16 0h32l-6 8h-20z" fill="#f6efe2"/><path d="M1-3V-30L17-5z" fill="#fff"/><path d="M-2-5V-24L-13-5z" fill="${c}"/></g></g>`;
-const treeW=(x,y,k,c)=>`<g transform="translate(${x},${y}) scale(${k||1})"><ellipse cy="10" rx="10" ry="3" fill="#2f5a3a" opacity=".18"/><rect x="-1.6" y="0" width="3.2" height="10" fill="#8a6242"/><circle cy="-4" r="9" fill="${c||"#5fae6e"}"/><circle cx="-4" cy="-7" r="4" fill="#fff" opacity=".18"/></g>`;
-function bgHarbour(){const g=wrnd(5);let s=`<defs><linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe4f7"/><stop offset="1" stop-color="#eaf6f4"/></linearGradient><linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0e6"/><stop offset="1" stop-color="#5fb3d6"/></linearGradient></defs>
- <rect width="${W}" height="${H}" fill="url(#hSky)"/><circle cx="1040" cy="110" r="150" fill="#fff6cf" opacity=".7"/><circle cx="1040" cy="110" r="44" fill="#fff1b0"/>
- <path d="M0 230L120 170L240 210L360 150L470 200L600 140L720 190L860 150L980 200L1100 160L1200 190V300H0Z" fill="#a9c7d8" opacity=".7"/>
- <path d="M0 260Q300 220 600 250T1200 240V${H}H0Z" fill="#cfe7c4"/>
- <path d="M0 ${H}V560Q120 520 260 600T520 680Q640 720 760 700T1000 720Q1100 730 1200 700V${H}Z" fill="url(#hSea)"/>
- <path d="M0 560Q120 520 260 600T520 680Q640 720 760 700T1000 720Q1100 730 1200 700" fill="none" stroke="#f3e2b8" stroke-width="18" stroke-linecap="round"/>`;
- for(let k=0;k<40;k++){const x=g()*W,y=600+g()*170;if(y<620+Math.sin(x/200)*40)continue;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q6-4 12 0t12 0" stroke="#fff" stroke-width="1.6" fill="none" opacity="${(.3+g()*.4).toFixed(2)}"/>`;}
- s+=cloudW(180,90,1.2,44)+cloudW(620,70,1,56)+cloudW(880,160,.8,62)+boatW(140,720,1.2,"#ef6f6c",40)+boatW(640,750,1,"#ffd166",52)+boatW(1120,760,.8,"#5bb8d9",60);
- [[60,330],[520,250],[700,250],[1150,300],[1170,480],[40,470],[560,560],[760,560]].forEach(([x,y],i)=>s+=treeW(x,y,1.1,["#5fae6e","#79c27c","#6cb874"][i%3]));
- s+=`<g transform="translate(1150,560)"><rect x="-10" y="-60" width="20" height="60" fill="#fff"/><rect x="-10" y="-40" width="20" height="10" fill="#e5536a"/><rect x="-10" y="-20" width="20" height="10" fill="#e5536a"/><rect x="-14" y="-72" width="28" height="12" fill="#ffe9a8"/><path d="M-14-72L0-86L14-72z" fill="#e5536a"/></g>`;
- return s;}
-function bgCity(){const g=wrnd(9);let s=`<defs><linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9efe1"/><stop offset="1" stop-color="#f4f1e2"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cSky)"/>`;
- s+=`<path d="M0 140L90 100L170 130L260 80L340 120L420 90L520 130V${H}H0Z" fill="#c9dfcf" opacity=".6"/><path d="M700 140L790 90L880 130L960 100L1060 130L1200 100V${H}H700Z" fill="#c9dfcf" opacity=".6"/><rect y="150" width="${W}" height="${H-150}" fill="#e8efd9"/>`;
- [[40,560,1120,160],[40,370,1120,160],[40,180,1120,160]].forEach(([x,y,w,h])=>{for(let c=0;c<5;c++)s+=`<rect x="${x+c*230+10}" y="${y+10}" width="190" height="${h-20}" rx="18" fill="#dfe8cc"/>`;});
- [[0,545],[0,355],[0,165]].forEach(([x,y])=>s+=`<rect x="${x}" y="${y}" width="${W}" height="22" fill="#d6d0c0"/><path d="M0 ${y+11}H${W}" stroke="#fff" stroke-width="2" stroke-dasharray="14 12"/>`);
- [255,485,715,945].forEach(x=>s+=`<rect x="${x}" y="150" width="22" height="${H-150}" fill="#d6d0c0"/><path d="M${x+11} 150V${H}" stroke="#fff" stroke-width="2" stroke-dasharray="14 12"/>`);
- s+=`<path d="M0 735Q300 700 600 740T1200 725V${H}H0Z" fill="#a9d7e8"/><path d="M0 735Q300 700 600 740T1200 725" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
- for(let k=0;k<60;k++){const x=20+g()*1160,y=190+g()*540;s+=treeW(x,y,.7+g()*.4,["#6cb874","#5fae6e","#8cc46f","#79c27c"][k%4]);}
- s+=cloudW(260,70,1,50)+cloudW(820,60,1.2,60)+`<g transform="translate(1100,70)"><circle r="38" fill="#fff6cf" opacity=".7"/><circle r="18" fill="#fff1b0"/></g>`;
- return s;}
-function bgIslands(){const g=wrnd(13);let s=`<defs><radialGradient id="iSea" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#bfe9f2"/><stop offset="1" stop-color="#78c2dd"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#iSea)"/>`;
- for(let k=0;k<70;k++){const x=g()*W,y=g()*H;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q6-4 12 0t12 0" stroke="#fff" stroke-width="1.6" fill="none" opacity="${(.25+g()*.4).toFixed(2)}"/>`;}
- const isle=(cx,cy,rx,ry,c)=>`<ellipse cx="${cx}" cy="${cy+14}" rx="${rx+16}" ry="${ry+12}" fill="#fff" opacity=".35"/><ellipse cx="${cx}" cy="${cy+8}" rx="${rx+6}" ry="${ry+6}" fill="#f1dfb3"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="${cx-rx*.3}" cy="${cy-ry*.35}" rx="${rx*.45}" ry="${ry*.35}" fill="#fff" opacity=".12"/>`;
- WMAPS.fine.regions.forEach(([lab,cx,cy,ks,ps,rx,ry],i)=>{s+=isle(cx,cy,rx,ry,["#a8d488","#9ccc7d","#b5d98f","#8fc77a"][i]);for(let k=0;k<6;k++)s+=treeW(cx-rx*.85+g()*rx*1.7,cy+ry*.55+g()*ry*.3,.8,["#5fae6e","#79c27c"][k%2]);const[lx,ly]=i===1?[600,600]:[cx,cy-ry-28];s+=`<g transform="translate(${lx},${ly})"><rect x="-74" y="-15" width="148" height="30" rx="15" fill="#fffdf6" stroke="#e3d6b3"/><text y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#5a4a2a">${lab}</text></g>`;});
- s+=isle(600,700,80,40,"#b9dd98");
- s+=cloudW(600,60,1.1,50)+cloudW(120,80,.8,58)+cloudW(1080,90,.9,64)+boatW(590,420,1.2,"#ef6f6c",46)+boatW(1100,720,1,"#ffd166",56)+boatW(80,720,.9,"#5bb8d9",62)+`<g class="wbal" transform="translate(600,250)"><path d="M0-30c-16 0-24 12-24 24c0 12 12 22 18 30h12c6-8 18-18 18-30C24-18 16-30 0-30z" fill="#ff9db0"/><rect x="-6" y="32" width="12" height="9" rx="2" fill="#b98a6a"/></g>`;
- return s;}
-const MAPBG={harbour:bgHarbour,city:bgCity,islands:bgIslands};
-function mapSVGW(key,preview){if(key==="scene")return citySVG(preview);if(key==="type")return harbourSVG(preview);const M=WMAPS[key],cur=curStop(key),sel=WSEL[key]==null?cur:WSEL[key];let trails="";
- for(let i=0;i<M.mods.length-1;i++){const d=wseg(M.pos[i],M.pos[i+1],i);const p=modProg("L",modOf("L",M.mods[i]));const f=p.n?p.d/p.n:0;
-  trails+=`<path d="${d}" fill="none" stroke="#ffffffaa" stroke-width="16" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fffbea" stroke-width="9" stroke-linecap="round"/>`+(f>0?`<path d="${d}" fill="none" stroke="#ffbf2e" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(3)} 1"/>`:"")+`<path d="${d}" fill="none" stroke="#8a7a5a" stroke-opacity=".4" stroke-width="2" stroke-dasharray="3 10"/>`;}
- const stops=M.mods.map((id,i)=>{const m=modOf("L",id);const[x,y]=M.pos[i];const b=modBuild("L",m),p=b.p,done=p.n&&p.d>=p.n;const w=preview?118:128;
-  return `<g class="wstop ${done?"done":""} ${i===cur?"cur":""} ${i===sel&&!preview?"sel":""}" data-wi="${i}" tabindex="-1" role="button" aria-label="${esc(m.name)}，${p.d}/${p.n} 组">
-   <ellipse class="wring" cx="${x}" cy="${y+6}" rx="${w*.46}" ry="${w*.16}"/>
-   <g class="wfl" style="--i:${i}">${dioIn(DIO.svg(b.k,b.v,b.c),x-w/2,y-w*1.02,w)}</g>
-   ${done?`<text x="${x}" y="${y-w*1.02}" text-anchor="middle" class="wstar">★</text>`:i===cur?`<polygon class="wmark" points="${x-10},${y-w*1.04} ${x+10},${y-w*1.04} ${x},${y-w*1.04+15}"/>`:""}
-   ${hotBadge(id,x,y,w,preview)}${preview?"":`<rect class="wpill" x="${x-58}" y="${y+12}" width="116" height="38" rx="19"/><text class="wt1" x="${x}" y="${y+29}" text-anchor="middle">${esc(m.name.replace("讲座 · ",""))}</text><text class="wt2" x="${x}" y="${y+44}" text-anchor="middle">${p.d}/${p.n} 组</text>`}</g>`;}).join("");
- return `<svg class="wmap ${M.theme}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${esc(M.name)}地图">${MAPBG[M.theme]()}${mapGroups(key,preview)}${trails}${stops}</svg>`;}
-function wInfo(key,i){const M=WMAPS[key],id=M.mods[i],m=modOf("L",id),p=modProg("L",m),b=modBuild("L",m);
- const src=m.tabbed?`<div class="wsrc">${openTabs("L",m).map(c=>{const cm=modOf("L",c),cp=modProg("L",cm);return `<span><b>${sourceName(cm)}</b> ${cp.d}/${cp.n} 组</span>`;}).join("")}</div>`:"";
- return `<div class="wi-h"><span class="eyebrow">第 ${i+1} 站 · 共 ${M.mods.length} 站</span><b>${esc(m.name)}</b></div>
-  <div class="wi-p"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span><em>${p.d}/${p.n} 组</em></div>${src}
-  ${key==="scene"||key==="type"?`<div class="wi-b">${p.d>=p.n&&p.n?"★ 本站已完成":p.d?"进行中":"还没开始"}</div>`:`<div class="wi-b">${DIO.NAME[b.k]} · 已建成 ${b.c}/${b.N}</div>`}
-  <button class="btn go wi-go" data-wgo>进入 →</button><p class="keyline">${K("←","→")} 选择 · ${K("Enter")} 进入</p>`;}
+function coastLandscape(key,split){
+ const port=key==="type",H=WMAPS[key].height;
+ const {repeat,group,oak,fir,sailboat}=MapArt;
+ const random=wrnd(port?730:215),dusk=fxDusk();
+ const grad=(id,colors)=>`<linearGradient id="${key}-${id}" x2="0" y2="1">
+  ${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+ const land=port?[
+  "M32 180 Q48 119 139 127 Q187 111 231 130 C317 159 403 110 427 204 Q450 245 413 279 Q383 322 420 372 C458 443 404 511 331 512 Q251 495 193 521 Q44 556 25 449 Q5 387 49 332 Q68 302 36 258 Q16 228 32 180Z",
+  "M534 170 C592 94 694 133 771 140 Q881 166 980 131 C1080 100 1170 154 1166 218 Q1186 268 1147 311 C1127 343 1192 408 1157 451 Q1105 538 1009 504 Q968 498 932 521 Q862 556 784 525 Q725 487 656 500 C554 521 497 459 534 359 Q562 314 534 269 Q499 211 534 170Z"
+ ]:[
+  "M-22 113Q58 85 129 114Q206 140 274 119Q405 83 376 229Q342 339 378 432Q404 508 374 598Q353 700 228 681Q144 634 96 677L-22 689Z",
+  "M438 163 Q452 81 552 116 Q640 143 712 111 Q784 101 768 224 Q738 314 778 399 Q799 458 766 514 Q739 557 763 613 Q776 701 653 660 Q600 630 538 655 Q410 679 435 577 Q450 503 428 445 Q402 383 437 310 Q464 244 438 163Z",
+  "M827 158Q842 76 973 116Q1024 129 1094 108Q1166 86 1220 112V672Q1142 686 1062 673Q958 670 889 663Q816 675 823 592Q811 538 839 470Q849 431 822 367Q795 289 827 228Z"
+ ];
+ const grove=(x,y,k=1)=>group(x,y,k,fir(-11,-5,.91,"#387665")+oak(4,-2,.93,"#689854")+fir(14,7,.78,"#3b8366")+oak(-5,10,.65,"#93b358"));
+ const pier=(x,y)=>group(x,y,1,`<path d="M-17 9L40 34" stroke="#2c6f79" stroke-width="22" opacity=".32"/>
+ <path d="M-31 2L-10-8 53 18 32 30Z" fill="#b78251" stroke="#996637" stroke-width="3"/>
+ ${repeat(8,i=>`<path d="M${-28+8*i} ${1+i*3.45}l17-8" stroke="#f2ce91" stroke-width="3"/>`)}
+ ${[[7,16],[32,27],[49,19]].map(([x,y])=>`<path d="M${x} ${y-6}v16" stroke="#725033" stroke-width="6"/><ellipse cx="${x}" cy="${y-6}" rx="3.3" ry="2.2" fill="#f1d77d"/>`).join("")}`);
+ const sun=port?455:795;
+ let s=`<defs>
+  ${grad("sky",dusk?["#accbdd","#ffdfbc"]:["#a3d9ed","#ffefcb"])}
+  ${grad("sea",port?["#9cd9dd","#72c8cd","#459eae"]:["#aeddd8","#7cbebd","#589fab"])}
+  ${grad("land",port?["#eddba8","#e8d6a9","#d8bf94"]:["#b8d6a6","#cce2ad","#9ac292"])}
+  <radialGradient id="${key}-glow"><stop stop-color="#fff9cc"/><stop offset="1" stop-color="#fff4ce" stop-opacity="0"/></radialGradient>
+  </defs><rect y="83" width="1200" height="${H-83}" fill="url(#${key}-sea)"/>
+  <rect width="1200" height="85" fill="url(#${key}-sky)"/>
+  <circle cx="${sun}" cy="53" r="134" fill="url(#${key}-glow)"/><circle cx="${sun}" cy="48" r="29" fill="#fff7d8"/>
+  <path d="M0 39L86 24 180 49 252 34 396 67 551 58 671 32 819 71 930 35 998 57 1130 26 1200 48V85H0Z" fill="#94b7bb" opacity=".75"/>
+  <path d="M0 52Q53 28 137 59T325 55Q407 87 545 72Q610 44 694 63T829 78Q941 46 1003 71Q1113 28 1200 46V85H0Z" fill="${port?"#72a2ac":"#7ca89a"}"/>
+  <path d="M0 46Q61 48 149 84H0ZM1200 51Q1151 43 996 84H1200Z" fill="${port?"#4e858f":"#527e71"}"/>
+  <path d="M0 85H1200" stroke="#fff3c7" stroke-width="3"/>
+  ${[78,678,1132].map((x,i)=>group(x,14+i*5,.74,'<path d="M-66 11Q-44 5-24 6Q-9-9 5 1Q20-19 39 3Q60 6 71 11Z" fill="#fffef5" opacity=".69"/>')).join("")}
+  ${group(port?647:370,39,.9,'<path d="M0 0q6-6 13 1q5-9 13-4M33-10q5-5 9 1q5-6 10-3M-21 12q4-4 9 1q5-6 10-3" stroke="#426671" stroke-width="2" fill="none" stroke-linecap="round"/>')}
+  ${repeat(11,i=>`<ellipse cx="${sun+random()*38-19}" cy="${91+i*4}" rx="${random()*35+8}" ry="1.4" fill="#fff4c2" opacity="${.9-i*.07}"/>`)}
+  ${repeat(125,i=>group(Math.round(random()*1200),Math.round(102+random()*(H-102)),.6+random(),`<path d="M-12 0H6m5 0h5" stroke="#defcf3" opacity=".65" stroke-width="1.6" stroke-linecap="round"/>`))}
+ `;
+ land.forEach((d,i)=>{
+  s+=`<g stroke-linejoin="round"><path d="${d}" fill="none" stroke="#eeffff" stroke-width="35" opacity=".32" transform="translate(0 10)"/>
+  <path d="${d}" fill="none" stroke="#388d95" stroke-width="27" opacity=".58" transform="translate(0 10)"/>
+  <path d="${d}" fill="#ca9c63" stroke="#fffae9" stroke-width="3" transform="translate(0 13)"/>
+  <path d="${d}" fill="#e6c693" stroke="#ffebbb" stroke-width="5" transform="translate(0 6)"/>
+  <path d="${d}" fill="url(#${key}-land)" stroke="#ffe3ab" stroke-width="8"/>
+  <path d="${d}" fill="none" stroke="#e5edb0" stroke-width="3" transform="translate(0 -4)"/></g>`;
+ });
+ // Hand-shaped meadows and sheltered harbour greens. Clip the soft facets to each bank.
+ const fields=port?[
+  "M-20 91H446L393 166Q335 198 253 169T66 266L0 315Z M178 288Q244 251 303 312L317 337Q226 320 221 390Q200 453 128 459Q102 354 178 288Z",
+  "M502 174Q695 68 846 147Q1068 212 1240 93V0H514ZM510 410Q610 301 695 351T883 340Q971 273 1025 337Q961 367 933 464Q785 395 721 438Q604 485 510 410Z"
+ ]:[
+  "M-30 189Q158 74 244 156T406 192V50H-30ZM-20 322Q170 384 254 333T428 291V431Q169 375-20 437Z",
+  "M345 248Q488 390 591 318T820 294L850 482Q733 427 659 470T353 413Z",
+  "M769 209Q866 305 977 256T1230 234V322Q1093 277 1027 321T764 316ZM769 556Q868 630 1022 567T1230 545V740H763Z"
+ ];
+ land.forEach((d,i)=>{
+  const id=key+"-lawn-"+i;
+  s+=`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">
+   <path d="${fields[i]}" fill="${port?"#adc98c":"#79ad75"}" opacity="${port?.81:.32}"/>
+   ${repeat(port?51:47,j=>group(Math.round(random()*440+(port?i*550:i*401)),Math.round(137+random()*(H-169)),.52+random()*.35,
+     `<path d="${port?"M-5 0h8m-1 5h7":"M-5-4L0 1 3-7M2 1L8-2"}" fill="none" stroke="${j%3?"#fff9cd":"#638e59"}" stroke-linecap="round" stroke-width="2.4" opacity=".6"/>`))}
+  </g>`;
+ });
+
+ if(port){
+  s+=pier(189,521)+pier(961,508);
+  s+=`<g class="coast-sails">${sailboat(283,571,1.46,"#bc6846")}${split?"":sailboat(475,389,1.36,"#296583")}${sailboat(1077,564,1.18,"#b95543")}</g>`;
+ }else{
+  s+='<path d="M404 525q12-5 22 0M781 338h20m-11 7h19M371 286h34m-23 6h21" fill="none" stroke="#d9f5e8" stroke-width="2.5"/>';
+ }
+ const groves=port?[[222,162,.96],[202,354,.75],[392,174,.7],[728,147,.94],[941,343,.94],[730,407,.92]]:
+  [[22,269,.8],[194,142,.84],[173,331,1.1],[334,521,.8],[72,594,1.1],[478,199,1.4],[661,614,.94],[724,337,.78],[488,457,.78],[1007,308,.9],[1170,506,.7],[982,512,.9]];
+ for(const p of groves)s+=grove(...p);
+ return s;
+}
+function coastBridge(x,y,a,n){
+ const {repeat}=MapArt;
+ return `<g transform="translate(${x} ${y}) rotate(${a})">
+ <path d="M-${n} 19Q0 10 ${n} 19V-8Q0-22 -${n}-8Z" fill="#74593d"/>
+ <path d="M-${n} 13Q0 1 ${n} 13V-11Q0-23 -${n}-11Z" fill="#d49d63" stroke="#af7649" stroke-width="2"/>
+ ${repeat(15,i=>`<path d="M${n*(i-7)/7.5} ${.11*(7-i)**2-16}v23" stroke="#996039" stroke-width="2"/>`)}
+ <path d="M-${n} 10Q0-2 ${n} 10M-${n}-13Q0-25 ${n}-13" fill="none" stroke="#ffdfa0" stroke-width="3"/>
+ ${[-n+4,n-4].map(u=>`<path d="M${u}-10v-10M${u} 15V4" stroke="#805133" stroke-width="6" stroke-linecap="round"/>`).join("")}</g>`;
+}
+function coastPaths(key,levels,split){
+ const M=WMAPS[key],port=key==="type";
+ // Offset bends clear of the houses. The straight crossings meet the bridge decks.
+ const bends=port?[[-146,0],[0,36],[155,0],[0,0],[0,80],[0,70],[140,0],[0,56],[0,49]]:
+  [[0,48],[135,0],[0,42],[-68,46],[0,0],[42,52],[0,-35],[-55,-37],[0,0],[0,68],[124,0],[0,42],[-132,0],[0,44]];
+ let s="";
+ bends.forEach(([a,b],i)=>{
+  if(split&&(port?i===3:i===4||i===8))return;
+  const [x,y]=M.pos[i],[u,v]=M.pos[i+1],L=levels[i];
+  const d=`M${x} ${y}Q${(x+u)/2+a} ${(y+v)/2+b} ${u} ${v}`;
+  s+=`<path d="${d}" stroke="#9d895e" stroke-width="19" opacity=".38"/>
+   <path d="${d}" stroke="#ffefc7" stroke-width="15"/>
+   <path d="${d}" stroke="#b6915a" stroke-width="2.6" stroke-dasharray="2 9"/>
+   ${L.d?`<path d="${d}" stroke="#db9332" stroke-width="5" pathLength="1" stroke-dasharray="${L.d/L.n} 1"/>`:""}`;
+ });
+ return `<g fill="none" stroke-linecap="round">${s}</g>`+(split?"":port?coastBridge(477,210,1,64):coastBridge(404,558,-5,47)+coastBridge(797,203,2,50));
+}
+function coastStop(key,i,level,preview,ink){
+ const M=WMAPS[key],id=M.mods[i],[x,y]=M.pos[i],name=modOf("L",id).name.replace("讲座 · ","");
+ const {d,n}=level,done=n>0&&d>=n,selected=WSEL[key]===i;
+ const width=key==="type"?184:160;
+ const tile=id==="para"?MapArt.group(x,y,1.08,`<path d="M0-39L70-1V5L0 44L-70 5V-1Z" fill="#9b7b58"/><path d="M0-39L70-1 0 38-70-1Z" fill="#f1d8a8" stroke="#fff0ce" stroke-width="2"/>${coastSite(false,0)}`):
+  dioIn(DIO.svg(id.startsWith("sc_")?"c_"+id.slice(3):"h_"+id,0,null,0,"",false),x-width/2,y-width*15/23,width);
+ if(preview)return tile;
+ const large=key==="type"&&i>=4&&coastNarrow.matches;
+ const lab=Math.max(55,30+name.length*10),r=key==="type"?59:54;
+ return `<g class="wstop coast-stop${done?" done":""}${selected?" sel":""}" data-wi="${i}" role="button" tabindex="${selected?0:-1}" aria-pressed="${selected}" aria-label="第 ${i+1} 站，${esc(name)}，${d}/${n} ${id==="para"?"关":"组"}" style="--ink:${ink}">
+   <rect x="${x-width*.5}" y="${y-103}" width="${width}" height="${r+148}" fill="transparent" pointer-events="all"/>
+   <ellipse class="coast-ring" cx="${x}" cy="${y+3}" rx="${width*.51}" ry="${width*.287}"/>
+   <g class="wfl">${tile}</g>${key==="type"?hotBadge(id,x,y+60,width,false):""}
+   <g class="coast-label" transform="translate(${x} ${y+r}) scale(${large?1.28:1})">
+    <rect class="plate" x="-${lab}" y="0" width="${lab*2}" height="37" rx="13"/>
+    <circle cx="${19-lab}" cy="18.5" r="13" fill="${done?"#398465":ink}"/>
+    <text class="ns" x="${19-lab}" y="24">${done?"✓":i+1}</text>
+    <text class="nm" x="15" y="25">${esc(name)}</text>
+   </g></g>`;
+}
+function coastChart(key,preview=false){
+ const M=WMAPS[key],split=!preview&&coastNarrow.matches;
+ const levels=M.mods.map(id=>modProg("L",modOf("L",id)));
+ const bg=coastLandscape(key,split)+coastPaths(key,levels,split);
+ function region(d){
+  const x=d.box[0]+d.box[1]/2;
+  const title=`<g transform="translate(${x} 47) scale(${preview?1.42:split&&d.box[1]>600?1.35:1})" class="coast-title">
+    <path d="M-103-19H103L92 0 103 19H-103L-92 0Z" fill="${d.ink}"/>
+    <path d="M-90-15H90M-90 15H90" stroke="#fff1c7" stroke-width="1.1" opacity=".72"/>
+    <text y="7">${d.name}</text></g>`;
+  return title+d.stops.map(([id])=>{const i=M.mods.indexOf(id);return coastStop(key,i,levels[i],preview,d.ink)}).join("");
+ }
+ const panes=split?M.districts:[{box:[0,1200],name:M.name}];
+ return panes.map((p,j)=>`<svg class="coast-pane" viewBox="${p.box[0]} 0 ${p.box[1]} ${M.height}" ${preview?'aria-hidden="true"':`role="group" aria-label="${p.name}地图"`}>
+   ${j?`<use href="#coast-bg-${key}"/>`:`<g id="coast-bg-${key}" pointer-events="none">${bg}</g>`}
+   ${split?region(p):M.districts.map(region).join("")}</svg>`).join("");
+}
+function wInfo(key,i){
+ const M=WMAPS[key],id=M.mods[i],m=modOf("L",id),p=modProg("L",m);
+ return `<div class="coast-name"><span>第 ${i+1} / ${M.mods.length} 站</span><b>${esc(m.name)}</b></div>
+  <span class="coast-progress"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span>${p.d}/${p.n} ${id==="para"?"关":"组"}</span>
+  <span class="keyline">${K("←","→")} 选择　${K("Enter")} 进入</span>
+  <button class="btn go wi-go" data-wgo>进入 →</button>`;
+}
+function wSel(key,i,keyboard=false){
+ const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;
+ $$("#wwrap .wstop").forEach(el=>{
+  const selected=+el.dataset.wi===i;
+  el.classList.toggle("sel",selected);el.setAttribute("aria-pressed",String(selected));
+  el.setAttribute("tabindex",selected?"0":"-1");
+  if(selected&&keyboard){el.focus({preventScroll:true});el.scrollIntoView({block:"nearest",behavior:FXRM()?"instant":"smooth"});}
+ });
+ $("#winfo").innerHTML=wInfo(key,i);sfx("flip");
+}
+function wGo(key){
+ const wrap=$("#wwrap");if(!wrap||wrap.classList.contains("dive"))return;
+ const id=WMAPS[key].mods[WSEL[key]],go=()=>{if(wrap.isConnected&&curMap()===key)location.hash="m-L-"+id;};
+ const station=wrap.querySelector(".coast-stop.sel");
+ if(FXRM()||!station)return go();
+ const svg=station.ownerSVGElement,b=station.getBoundingClientRect(),a=svg.getBoundingClientRect();
+ svg.style.transformOrigin=`${b.x-a.x+b.width/2}px ${b.y-a.y+b.height/2}px`;
+ svg.classList.add("depart");wrap.classList.add("dive");sfx("whoosh");setTimeout(go,335);
+}
+coastNarrow.addEventListener("change",()=>{
+ const key=curMap(),surface=$("#wwrap .wscroll");
+ if(key&&surface)surface.innerHTML=coastChart(key);
+});
 function mapView(s,key){const M=WMAPS[key];if(!M)return hub("L");const pr=mapProg(key);if(WSEL[key]==null)WSEL[key]=curStop(key);
- return `<div class="mpage wpage" style="--c:var(--L)">
+ return `<div class="mpage wpage" style="--c:var(--L);--aspect:${1200/M.height}">
   <div class="mtop"><a class="mback" href="#listening">← 听力</a><div class="mt"><h1>${esc(M.name)}</h1></div>
    <div class="wstat"><span>已建成 <b>${pr.b}</b> / ${pr.t} 座</span><div class="bar thick"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></div><b>${pr.d}/${pr.n} 组</b></div></div>
-  <div class="wwrap" id="wwrap"><div class="wscroll">${mapSVGW(key)}</div><aside class="winfo" id="winfo">${wInfo(key,WSEL[key])}</aside></div></div>`;}
+  <div class="wwrap" id="wwrap"><div class="wscroll">${coastChart(key)}</div><aside class="winfo" id="winfo" aria-live="polite">${wInfo(key,WSEL[key])}</aside></div></div>`;}
 function curMap(){const h=location.hash.slice(1);if(!h.startsWith("map-"))return null;const k=h.split("-")[2];return WMAPS[k]?k:null;}
-function wSel(key,i){const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;$$("#wwrap .wstop").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$("#winfo").innerHTML=wInfo(key,i);sfx("flip");
- const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}}
-function wGo(key){const M=WMAPS[key],i=WSEL[key],id=M.mods[i];const sv=$("#wwrap svg");if(sv&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sfx("whoosh");sv.style.transformOrigin=`${M.pos[i][0]/W*100}% ${M.pos[i][1]/(key==="scene"?CH:key==="type"?HCH:H)*100}%`;$("#wwrap").classList.add("dive");setTimeout(()=>{location.hash=`m-L-${id}`;},520);}else location.hash=`m-L-${id}`;}
 document.addEventListener("click",e=>{const k=curMap();if(!k||SES)return;const st=e.target.closest("#wwrap .wstop");if(st){const i=+st.dataset.wi;if(WSEL[k]===i)wGo(k);else wSel(k,i);return;}if(e.target.closest("[data-wgo]"))wGo(k);});
 document.addEventListener("keydown",e=>{if(SES||$("#overlay").innerHTML)return;const k=curMap();if(!k||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
- if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();wSel(k,WSEL[k]+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();wSel(k,WSEL[k]-1);}else if(e.key==="Enter"){e.preventDefault();wGo(k);}else if(e.key==="Escape"){location.hash="listening";}});
-function mapCards(){return `<div class="wcards">${Object.entries(WMAPS).map(([k,M])=>{const pr=mapProg(k);return `<a class="wcard" href="#map-L-${k}"><span class="wprev">${mapSVGW(k,true)}</span><span class="wct"><b>${esc(M.name)}</b><span>${esc(M.desc)}</span><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="wbuilt">已建成 ${pr.b} / ${pr.t} 座</span></span></a>`;}).join("")}</div>`;}
+ if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();wSel(k,WSEL[k]+1,true);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();wSel(k,WSEL[k]-1,true);}else if((e.key==="Enter"||e.key===" "&&e.target.closest(".coast-stop"))&&!e.target.closest("a,button")){e.preventDefault();wGo(k);}else if(e.key==="Escape"){location.hash="listening";}});
+function mapCards(){return Object.keys(WMAPS).map(k=>mapEntry(k)).join("")}
 
 /* ----- Listening drills ----- */
 const MAP_B={A:[160,40],B:[340,40],C:[40,200],D:[160,200],E:[340,200],F:[460,200]};
@@ -2888,10 +3054,6 @@ const ERR2ST={"听成相近的词":"sound","单复数":"plural","数字错误":"
 function hotCounts(){const c={};[...S.log,...S.drillLog].filter(x=>x.subj==="L"&&!x.ok&&x.err&&x.day>=S.day-6).forEach(x=>{const st=ERR2ST[x.err];if(st)c[st]=(c[st]||0)+1;});return c;}
 function hotRecs(errs){const hc=hotCounts();const out=[];Object.entries(errs).forEach(([e,n])=>{const st=ERR2ST[e];if(!st)return;if((hc[st]||0)>=3||n>=2){const h=HARB.find(x=>x[0]===st);if(h&&!out.some(x=>x[0]==="go:m-L-"+st))out.push(["go:m-L-"+st,h[1]+" · 港口专项",`近期「${e}」错了 ${hc[st]||n} 次`]);}});return out.slice(0,2);}
 function hotBadge(id,x,y,w,preview){if(preview)return"";const st=HARB.find(h=>h[0]===id);if(!st)return"";const n=hotCounts()[id]||0;if(n<3)return"";return `<g class="hotb"><rect x="${x-w*.48}" y="${y-w*.8}" width="74" height="24" rx="12"/><text x="${x-w*.48+37}" y="${y-w*.8+16}" text-anchor="middle">近期常错</text></g>`;}
-function mapGroups(key,preview){if(key!=="type")return"";return `<g class="hgroups"><rect x="60" y="250" width="470" height="470" rx="40"/><rect x="560" y="250" width="590" height="470" rx="40"/>
- <g class="hgl"><rect x="80" y="262" width="${preview?150:230}" height="${preview?40:44}" rx="22"/><text x="${preview?155:195}" y="291" text-anchor="middle">${preview?"基础必拿分":"基础必拿分"}</text></g>
- <g class="hgl b"><rect x="580" y="262" width="${preview?150:210}" height="${preview?40:44}" rx="22"/><text x="${preview?655:685}" y="291" text-anchor="middle">${preview?"薄弱项特训":"薄弱项特训"}</text></g></g>`;}
-
 /* ---------- Listening zone 3: pinned card + tag filter + card wall ---------- */
 const DTAGS=[["all","全部"],["life","日常生存"],["campus","校园学习"],["sci","自然与社科"],["doing","进行中"]];
 const FINE_TAG={ins:["life"],accom:["life"],jobs:["life"],daily:["life"],travel:["life"],health:["life","sci"],sport:["life"],lib:["life","campus"],built:["life","sci"],orient:["campus"],assign:["campus"],research:["campus"],geo:["sci"],bio:["sci"],human:["sci"]};
@@ -2926,14 +3088,13 @@ HUBS.dict="L";
 
 /* ---------- subject pages: three zones ---------- */
 function zoneHead(s,i){const z=ZONE[s][i];return `<div class="zhead"><span class="zn">${z[0]}</span><h2>${z[1]}</h2></div>`;}
-function wideMap(k,extra){const M=WMAPS[k],pr=mapProg(k);return `<a class="wcard wide" href="#map-L-${k}"><span class="wprev">${mapSVGW(k,true)}</span><span class="wct"><b>${esc(M.name.split(" · ")[0])}</b>${extra||""}<span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="wbuilt">已建成 ${pr.b} / ${pr.t} 座</span></span></a>`;}
 function dictEntry(){const pr=dictProg();const ks=["accom","lib","travel","bio","geo"];
  const fan=ks.map((c,i)=>{const m=modOf("L","fc_"+c);if(!m)return"";return `<span class="dfc" style="--tc:${DTCOL[FINE_TAG[c][0]]};--r:${(i-2)*7}deg;--y:${Math.abs(i-2)*7}px;--i:${i}"><span class="dthumb">${dFull(m)}</span><em>${esc(m.name)}</em></span>`;}).join("");
  return `<a class="dentry" href="#dict"><span class="dpt"><b>语句精听</b><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="go-t">进入 →</span></span><span class="dfan">${fan}</span></a>`;}
 function modulesHTML(s){const cards=g=>mods(s).filter(m=>m.group===g).map(m=>modCard(s,m)).join("");
  if(s==="L"){const hc=hotCounts();const hot=HARB.filter(h=>(hc[h[0]]||0)>=3).map(h=>h[1]);
-  return `<section class="zone">${zoneHead("L",0)}<div class="pcards lvcards four">${cards("level")}</div><div class="z1scene">${sceneEntry()}</div></section>
-  <section class="zone">${zoneHead("L",1)}${wideMap("type",`<span class="hg"><span class="chip">基础必拿分 · 数字字母 · 时间日期 · 特殊词拼写 · 地图方位</span><span class="chip">薄弱项特训 · 辨音 · 听音拼写 · 单复数 · 语境捕捉 · 同义替换 · 答案词预判 · 否定转折 · 指代并列</span>${hot.length?`<span class="chip bad">近期常错：${hot.join("、")}</span>`:""}</span>`)}</section>
+  return `<section class="zone">${zoneHead("L",0)}<div class="pcards lvcards four">${cards("level")}</div><div class="z1scene">${mapEntry("scene")}</div></section>
+  <section class="zone">${zoneHead("L",1)}${mapEntry("type",hot)}</section>
   <section class="zone">${zoneHead("L",2)}${dictEntry()}</section>`;}
  if(s==="R")return `<section class="zone">${zoneHead("R",0)}${fCards("R","core")}</section>
   <section class="zone">${zoneHead("R",1)}${topicEntry("R")}</section>
@@ -3095,8 +3256,6 @@ RENDER.R[4]=R4;
 function queueRetry(t){if(t.vk){restoreKnow(t);return;}const r=Object.assign(stripT(t),{kind:"retry",att:2});if(SES.subj==="L"&&t.st===4&&curPath()==="L4"&&!contextNameOptions(item("L",t.id))){r.st=3;r.v=null;}
  if(SES.subj==="W"&&(t.st===10||t.st===11)){r.only=t.st;r.st=t.st;SES.queue.push(r);return;}
  if(t.rd!=null){let j=SES.pos;for(let k=SES.pos+1;k<SES.queue.length;k++)if(SES.queue[k].rd===t.rd)j=k;SES.queue.splice(j+1,0,r);}else ins(r,3);}
-
-function sceneCard(){const pr=mapProg("scene");return `<a class="wcard tall" href="#map-L-scene"><span class="wprev">${mapSVGW("scene",true).replace('preserveAspectRatio="xMidYMid meet"','preserveAspectRatio="xMidYMin slice"')}</span><span class="wct"><span class="row"><b>场景词汇</b><span class="spacer"></span><span class="go-t">进入 →</span></span><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span></span></a>`;}
 
 /* ============ One IELTS answer-matching rule for the whole product ============
    case / spaces / hyphens ignored · numbers as digits or words · ordinals (23rd = twenty-third = 23) ·
@@ -3425,7 +3584,12 @@ D.car=()=>({base:paving("#d9d6cf","#b3ada2")+M(()=>{let s="";[5.9,7.9].forEach(y
  ["车行墙体",[[10,shadow(3.3,2.8,.45,3,.2)+box(1,1,.45,4.8,4,2.8,"#dcd6ee")]]],
  ["卷帘门",[[11,onY(5.01,1.3,3.6,.45,2.4,"#9d93c9")+M(()=>{let s="";for(let z=.65;z<2.4;z+=.22)s+=line([1.3,5.02,z],[3.6,5.02,z],"#8a80b8",.03);return s;})]]],
  ["办公室窗",[[12,winY(5.02,4,5.4,1.2,2.4,{warm:true})+winX(5.81,1.5,2.8,1.2,2.4,{})+winX(5.81,3.4,4.6,1.2,2.4,{})]]],
- ["屋顶",[[13,gable(.75,.75,3.25,5.3,4.5,1.5,"#7a6fb8",true)]]],
+ ["复古车棚",[[13,box(.62,.65,3.25,5.6,5.45,.36,"#496e86")+box(.6,.63,3.61,5.64,5.5,.32,"#f7dfad")+
+   box(.6,.63,3.93,5.64,5.5,.2,"#c65e4d")+[1.06,5.72].map(x=>cyl(x,5.78,.45,.11,2.8,"#a9513c")).join("")+
+   M(()=>{const [x,y]=P(3.4,3.6,4.1);return `<g transform="translate(${x} ${y})">
+    <path d="M-.55 0V-1.7H.55V0Z" fill="#555871"/><path d="M-1-1.7L-3.7-3.7h7.4L1-1.7Z" fill="#e9b65e" stroke="#fff6d2" stroke-width=".19"/>
+    <circle cy="-2.9" r="1.73" fill="#28465c" stroke="#ffefba" stroke-width=".19"/><circle cy="-2.9" r=".96" fill="#f7e1ac"/>
+    <circle cy="-2.9" r=".59" fill="#cc6146"/></g>`})]]],
  ["招牌",[[14,signX(5.82,1.5,4.6,2.6,3.15,"#7a6fb8","CAR HIRE")]]],
  ["红色小车",[[20,car(5.9,6.2,.45,"#ef6f6c")]]],
  ["蓝色小车",[[22,car(5.9,8.2,.45,"#4a90c2")]]],
@@ -3465,7 +3629,10 @@ D.course=()=>({base:grass("#a3d48f")+stones([[4,7],[4.2,8],[4.4,9]]),parts:[
 D.assign=()=>({base:paving("#e4e6e8","#b9bec4"),parts:[
  ["自习楼",[[10,shadow(3.6,3.6,.45,3,.2)+box(1.4,1.4,.45,4.4,4.4,6.6,"#9fc4ea")+[2.42,4.03,5.63].map(z=>pline([[1.41,5.81,z],[5.81,5.81,z],[5.81,1.4,z]],"#5980a7",.13)).join("")]]],
  ["窗户网格",[[11,[1.1,2.7,4.3].map((z,r)=>[1.8,3.1,4.4].map((x,i)=>winY(5.81,x,x+.8,z,z+1,{warm:(r+i)%3===0})).join("")+[1.8,3.1,4.4].map((y,i)=>winX(5.81,y,y+.8,z,z+1,{warm:(r+i)%2===1})).join("")).join("")]]],
- ["楼顶",[[12,box(1.3,1.3,7.05,4.6,4.6,.18,"#5e8fc6")+box(2,2,7.23,1.2,1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(4.6,2.4,7.9);return line([4.6,2.4,7.23],[4.6,2.4,7.8],"#888",.05)+`<path d="M${X-.4} ${Y}a.45 .3 0 0 0 .8 0z" fill="#e9eef0" stroke="#999" stroke-width=".03"/>`;})+railing(1.42,5.8,7.23,4.4,false)+railing(5.82,1.44,7.23,4.36,true)+planter(2.15,4.7,7.23,4)]]],
+ ["彩铅屋顶",[[12,box(1.25,1.25,7.05,4.7,4.7,.28,"#487997")+
+   [[2.4,3.85,2.4,"#d5634a"],[3.45,3.36,3.63,"#f0b243"],[4.54,2.91,2.68,"#4a9d88"]].map(([x,y,h,c])=>
+    cyl(x,y,7.33,.55,h,c)+cyl(x,y,7.55,.57,.22,"#ffe7b2")+cone(x,y,7.33+h,.56,1.26,"#f4d5a1")+cone(x,y,8.07+h,.23,.52,c)).join("")+
+   planter(1.68,5.42,7.35,4)+planter(5.49,1.86,7.35,3,true)]]],
  ["入口雨棚",[[13,doorY(5.81,2.8,3.8,.45,2.3,"#3f6aa0",{glass:"#d8f1f7"})+box(2.5,5.81,2.5,1.6,.9,.12,"#ef8a5c")]]],
  ["户外学习桌",[[30,shadow(7.4,7.4,.45,1.2,.14)+box(6.6,6.6,1.35,1.8,1.6,.12,"#c9a46c")+[[6.7,6.7],[8.3,6.7],[6.7,8.1],[8.3,8.1]].map(([x,y])=>box(x,y,.45,.1,.1,.9,"#8a6242",{edge:false})).join("")]]],
  ["笔记本电脑",[[31,box(7,7,1.47,.7,.5,.04,"#c9ced3")+poly([[7,7,1.51],[7.7,7,1.51],[7.7,7,2],[7,7,2]],"#3a414a")+poly([[7.05,7.01,1.55],[7.65,7.01,1.55],[7.65,7.01,1.95],[7.05,7.01,1.95]],"#8fd3ff")]]],
@@ -3478,7 +3645,27 @@ D.assign=()=>({base:paving("#e4e6e8","#b9bec4"),parts:[
 /* 8 图书馆 · sandstone library, arched window, book sign, ivy */
 D.lib=()=>({base:grass("#b2d99a")+stones([[3.8,6.6],[3.9,7.6],[4,8.6]]),parts:[
  ["图书馆墙体",[[10,shadow(4,3.2,.45,3.8,.2)+box(.9,1,.45,6.4,4.6,3.6,"#f1dcb6")+bricksY(5.6,.9,7.3,.45,4.05,"#e3c99c")]]],
- ["坡屋顶",[[11,gable(.65,.75,4.05,6.9,5.1,1.9,"#9a6b4a",true)+[2.43,5.7].map(x=>dormer(x,5.32,4.47,"#8a533b")).join("")]]],
+ ["翻页书顶",[[11,M(()=>{
+ const leaf=(x,z)=>[x,6,z],back=(x,z)=>[x,.53,z];
+ let s=box(.7,.8,4.05,6.8,5,.32,"#457c78");
+ for(const side of [-1,1]){
+  const ridge=4.1,t=(d,h)=>[ridge+side*d,h];
+  const page=[t(0,4.53),t(.94,5.3),t(2.12,5.98),t(3.72,6.15)];
+  const edge=page.map(([x,h])=>leaf(x,h)),far=page.map(([x,h])=>back(x,h));
+  s+=poly([leaf(ridge,4.26),leaf(ridge+side*3.72,4.26),...edge.slice().reverse()],"#deb17b");
+  if(side>0)s+=onX(7.82,.53,6,4.27,6.15,"#cf9a6c");
+  for(let j=0;j<3;j++)s+=poly([edge[j],edge[j+1],far[j+1],far[j]],side>0?"#fff0bc":"#fffbdd");
+  const across=(d,y)=>[ridge+side*d,y,d<2.12?5.32+(d-.94)*.577:6+(d-2.12)*.106];
+  for(let j=0;j<5;j++){
+   const y=1.52+j*.8;
+   s+=pline([across(.9,y),across(2.12,y),across(j===4?2.46:3.15,y)],j===0?"#c8784c":"#caac77",j===0?.14:.09);
+  }
+  if(side>0)for(let j=1;j<4;j++)s+=line([7.83,.53,4.3+j*.45],[7.83,6,4.3+j*.45],"#f8d99e",.085);
+  for(let j=1;j<4;j++)s+=pline(edge.map(([x,y,z])=>[x,y,4.3+(z-4.3)*j/4]),"#fff0c9",.1);
+  s+=pline([...edge,far[3]],"#3a7572",.16)+pline(far,"#4c9b83",.12);
+ }
+ return s+line(leaf(4.1,4.54),back(4.1,4.54),"#aa7448",.15)+poly([[4.58,6.1,4.91],[5.23,6.1,5.36],[5.23,6.1,3.42],[4.91,6.1,3.78],[4.58,6.1,3.41]],"#db6855");
+})]]],
  ["拱形大窗",[[12,[1.3,5.3].map(x=>winY(5.61,x,x+1.2,1.5,3.2,{warm:true})+M(()=>{const[X,Y]=P(x+.6,5.62,3.25);return `<path d="M${X-.62} ${Y+.36}a.65 .5 0 0 1 1.25-.72" stroke="#fbf7ee" stroke-width=".16" fill="#bfe3f2"/>`;})).join("")]]],
  ["正门和台阶",[[13,doorY(5.61,3.3,4.6,.85,3,"#6b4a32",{glass:"#ffe6b3"})+box(3,5.6,.45,1.9,.9,.2,"#e2d4b6")+box(3,5.6,.65,1.9,.5,.2,"#ece0c6")]]],
  ["侧窗",[[14,winX(7.31,1.5,2.6,1.6,3,{curtain:"#f4e1b5"})+winX(7.31,3.4,4.5,1.6,3,{curtain:"#f4e1b5"})+planter(7.52,1.65,.45,4,true)]]],
@@ -3521,7 +3708,12 @@ D.lec_bio=()=>({base:grass("#a6d48c"),parts:[
  ["青蛙",[[21,M(()=>{const[X,Y]=P(6,7,.5);return `<g class="dhop"><ellipse cx="${X}" cy="${Y-.12}" rx=".16" ry=".12" fill="#3f9a4f"/><circle cx="${X-.07}" cy="${Y-.22}" r=".04" fill="#fff"/><circle cx="${X+.07}" cy="${Y-.22}" r=".04" fill="#fff"/></g>`;})]]],
  ["蜂箱",[[30,box(1.2,7.2,.45,.8,.7,.3,"#c9a46c")+box(1.2,7.2,.75,.8,.7,.45,"#ffd166")+box(1.2,7.2,1.2,.8,.7,.45,"#f6c64a")+box(1.1,7.1,1.65,1,.9,.12,"#a07040")+M(()=>{const[X,Y]=P(1.6,7.6,2.2);return `<g class="dbee"><circle cx="${X}" cy="${Y}" r=".06" fill="#3a2a00"/><circle cx="${X+.5}" cy="${Y-.3}" r=".06" fill="#3a2a00"/></g>`;})]]],
  ["花丛",[[31,bush(2.6,8.8,.45,.6,"#6cb874",["#ff7a8a","#ffd166","#fff"])+bush(3.8,9.1,.45,.55,"#5fae6e",["#f78fb3","#fff"])]]],
- ["蝴蝶",[[60,M(()=>{const[X,Y]=P(4,7,3);return `<g class="dflut"><path d="M${X} ${Y}q-.3-.3-.35 0q.05.25.35 0q.3-.3.35 0q-.05.25-.35 0" fill="#ffb347"/></g><g class="dflut d2"><path d="M${X+1.5} ${Y+.6}q-.25-.25-.3 0q.05.2.3 0q.25-.25.3 0q-.05.2-.3 0" fill="#8fd3ff"/></g>`;})]]],
+ ["蝴蝶风标",[[60,M(()=>{const [x,y]=P(3.7,2.8,4.24);
+ return line([3.7,2.8,4.12],[3.7,2.8,5.84],"#497560",.12)+`<g transform="translate(${x} ${y-2}) rotate(-17)">
+  ${[-1,1].map(a=>`<g transform="scale(${a} 1)"><path d="M0 .1C-1-3.8-4.3-3.7-2.6-1Q-2-.15-1.4 0C-4.6 1.9-.85 3.16 0 .1" fill="#ef9251" stroke="#8a5141" stroke-width=".25"/>
+   <path d="M-.2 0L-2.25-2M-1.65 0H-.1L-1.4 1.5" fill="none" stroke="#ffdb68" stroke-width=".28"/>
+   <circle cx="-2.25" cy="-1.93" r=".37" fill="#fff9e1"/><path d="M0-.4Q0-1.44-.67-1.6" fill="none" stroke="#704539" stroke-width=".12"/></g>`).join("")}
+  <ellipse rx=".27" ry="1.13" fill="#5a3d38"/></g>`})]]],
  ["大树",[[5,tree(8.8,1.4,.45,1.1,"#4f9a57")]]],
  ["显微镜标牌",[[32,line([8.9,4.6,.45],[8.9,4.6,2],"#7a5236",.07)+signX(8.95,4,5.2,1.9,2.5,"#3f9a4f","BIO")]]]]});
 /* 12 农业 · red barn, silo, crop rows, tractor, hay, scarecrow */
@@ -3564,7 +3756,13 @@ D.lec_chem=()=>({base:paving("#e6e2ee","#bdb6cc"),parts:[
  ["实验楼墙",[[10,shadow(3.7,3,.45,3.4,.2)+box(1,1,.45,5.6,4,3.4,"#e9e2f7")]]],
  ["实验室窗",[[11,[1.3,2.6,4,5.3].map((x,i)=>winY(5.01,x,x+.9,1.3,2.3,{warm:i%2===0})+winY(5.01,x,x+.9,2.6,3.5,{})).join("")+winX(6.61,1.4,2.6,1.3,2.3,{})+winX(6.61,3.2,4.4,1.3,2.3,{warm:true})+planter(2.1,5.12,.45,5,false,"#8575ac")]]],
  ["屋顶设备",[[12,box(.9,.9,3.85,5.8,4.2,.2,"#9e88d8")+box(4.6,1.4,4.05,1.3,1.1,.6,"#c9ced3")+M(()=>{const[X,Y]=P(5.25,1.95,4.66);return `<g class="dspin" style="animation-duration:1.2s"><path d="M${X-.35} ${Y}h.7M${X} ${Y-.2}v.4" stroke="#7a8590" stroke-width=".08"/></g>`;})+railing(1,5,4.05,5.6,false)+skylight(2.86,3,4.05,2.7,"#7a74a9")]]],
- ["烟囱",[[13,cyl(2,2,4.05,.38,2,"#b9a9e0")+cyl(2,2,6,.45,.18,"#9e88d8")+smoke(2,2,6.4)]]],
+ ["玻璃烧瓶天窗",[[13,M(()=>{const [x,y]=P(3.2,3.4,4.1);return `<g transform="translate(${x} ${y})">
+   <ellipse rx="2.42" ry=".94" fill="#796897"/>
+   <path d="M-.73-5.7H.73V-4L2.26-1Q3 .64 0 .64Q-3 .64-2.26-1L-.73-4Z" fill="#d3f6f3" stroke="#538596" stroke-width=".18"/>
+   <path d="M-1.31-2.25Q-.8-2.81.1-2.52Q.92-2.19 1.35-2.4L2.06-.9Q2.56.4 0 .4Q-2.56.4-2.06-.9Z" fill="#47b9b7"/>
+   <path d="M-1-5.69H1M-1.6-1.53L-1.1-2.62" stroke="#fff9df" stroke-linecap="round" stroke-width=".38"/>
+   <circle cy="-1.5" r=".27" fill="#fff"/><circle cx="1" cy="-.6" r=".38" fill="#b4f8dc"/>
+   <circle cx=".38" cy="-6.68" r=".48" fill="#7edada" stroke="#fff" stroke-width=".12"/><circle cx="-.25" cy="-7.72" r=".31" fill="#7cd4cd"/></g>`})]]],
  ["储气罐",[[20,[["#ef6f6c",7.6,1.4],["#5b8fd6",8.5,1.9],["#ffd166",9.2,2.8]].map(([c,x,y])=>shadow(x,y,.45,.35,.14)+cyl(x,y,.45,.32,1.6,c)+cyl(x,y,2.05,.15,.18,"#888")).join("")]]],
  ["管道",[[21,pline([[6.61,4,2.8],[8,4,2.8],[8,2.4,2.8],[8.5,1.9,2.2]],"#9aa3ad",.14)+pline([[6.61,4.4,1.2],[8.8,4.4,1.2],[8.8,3,1.2]],"#c9ced3",.12)]]],
  ["烧瓶雕塑",[[30,box(2.2,7,.45,1.2,1.2,.5,"#b9b2a3")+M(()=>{const[X,Y]=P(2.8,7.6,.95);return `<path d="M${X-.25} ${Y-2.3}h.5v.8l.9 1.3q.2.3-.1.3h-2.1q-.3 0-.1-.3l.9-1.3z" fill="#e8f4fb" stroke="#9e88d8" stroke-width=".07"/><path d="M${X-.78} ${Y-.6}l.4-.6h.76l.4.6q.1.15-.08.15h-1.4q-.18 0-.08-.15z" fill="#7ee0b0"/>${[0,1,2].map(i=>`<circle class="dbub" style="animation-delay:${i*.6}s" cx="${X-.15+i*.15}" cy="${Y-.75}" r=".08" fill="#fff"/>`).join("")}`;})]]],
@@ -3574,18 +3772,6 @@ D.lec_chem=()=>({base:paving("#e6e2ee","#bdb6cc"),parts:[
 Object.entries(D).forEach(([k,fn])=>DIO.add("c_"+k,fn,SCN[k]?SCN[k][0].replace("讲座 · ",""):k));
 })();
 
-/* ============ Scene-vocabulary city: three districts, live streets, diorama stations ============ */
-const CH=990;
-const CITY={districts:[{name:"生活街区",x:18,w:404,acc:"#c96d40",top:"#f6ead9",edge:"#ecd3b4",ids:["rent","travel","member","car","bank"]},
-  {name:"大学校园",x:456,w:344,acc:"#397e9b",top:"#e1eed6",edge:"#c3dbb2",ids:["course","assign","lib","facility"]},
-  {name:"学院讲座",x:834,w:348,acc:"#78659e",top:"#ebe6f4",edge:"#d4cbea",ids:["lec_econ","lec_bio","lec_agri","lec_env","lec_geo","lec_chem"]}],
- pos:{rent:[118,380],travel:[318,420],member:[318,645],car:[118,610],bank:[218,860],course:[548,420],assign:[712,470],lib:[712,830],facility:[548,780],
-  lec_econ:[924,380],lec_bio:[1094,420],lec_agri:[1094,645],lec_env:[924,610],lec_geo:[924,840],lec_chem:[1094,875]}};
-WMAPS.scene.pos=WMAPS.scene.mods.map(id=>CITY.pos[id.slice(3)]);WMAPS.scene.desc="15 个场景 · 生活街区 · 大学校园 · 学院讲座";
-const CITY_ICON={rent:"M5 12L12 6L19 12M7 11V18H17V11",travel:"M12 3V21M12 9L3 14M12 9L21 14M12 18L8 21M12 18L16 21",member:"M3 12H21M6 8V16M18 8V16",car:"M4 15V12L7 8H17L20 12V15ZM4 15H20",bank:"M4 9L12 4L20 9ZM6 10V17M10 10V17M14 10V17M18 10V17M4 19H20",
- course:"M2 9L12 5L22 9L12 13ZM6 11V16C9 18 15 18 18 16V11",assign:"M5 19L6 15L16 5L19 8L9 18Z",lib:"M12 7C9 5 6 5 4 6V18C6 17 9 17 12 19C15 17 18 17 20 18V6C18 5 15 5 12 7ZM12 7V19",facility:"M12 4a8 8 0 1 0 .01 0M4 12H20M12 4C9 8 9 16 12 20M12 4C15 8 15 16 12 20",
- lec_econ:"M4 20H20M6 20V13M10 20V9M14 20V12M18 20V6",lec_bio:"M5 19C5 10 10 5 19 5C19 14 14 19 5 19ZM5 19L14 10",lec_agri:"M12 21V6M12 9C10 8 9 6 9 4C11 5 12 7 12 9ZM12 9C14 8 15 6 15 4C13 5 12 7 12 9ZM12 14C10 13 9 11 9 9C11 10 12 12 12 14ZM12 14C14 13 15 11 15 9C13 10 12 12 12 14Z",
- lec_env:"M12 12L12 21M12 12L5 8M12 12L19 8M12 12L12 4",lec_geo:"M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M4 12H20M12 4C9 7 9 17 12 20M12 4C15 7 15 17 12 20",lec_chem:"M9 4H15M10 4V10L5 18C4 19.5 5 20 6 20H18C19 20 20 19.5 19 18L14 10V4M7 15H17"};
 /* scene modules (and matching dictation topics) use the bespoke dioramas */
 const FINE_DIO={accom:"rent",daily:"rent",travel:"travel",sport:"member",ins:"bank",jobs:"lec_econ",built:"lec_econ",lib:"lib",orient:"course",assign:"assign",research:"lec_chem",health:"lec_bio",geo:"lec_geo",bio:"lec_bio",human:"course"};
 function modDesign(s,m){if(s==="L"&&m.group==="scene")return["c_"+m.id.slice(3),0];
@@ -3593,95 +3779,6 @@ function modDesign(s,m){if(s==="L"&&m.group==="scene")return["c_"+m.id.slice(3),
  if(m.children)return["study",1];const list=mods(s).filter(x=>!x.children);const i=Math.max(0,list.indexOf(m));return[DSEQ[s][i%5],(Math.floor(i/5)+(i%5===0&&i>0?1:0))%3];}
 function cTree(x,y,s,c){const d=cHex2(c,.8),h=cHex2(c,1.18);return `<g class="ctree" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(2)})"><ellipse cy="3" rx="13" ry="5" fill="#24343c" opacity=".14"/><path d="M0 2v-12" stroke="#8a6242" stroke-width="3.2"/><g class="csway"><circle cx="-6" cy="-15" r="8" fill="${d}"/><circle cx="6" cy="-16" r="8" fill="${c}"/><circle cy="-23" r="9" fill="${c}"/><circle cx="-3" cy="-26" r="4" fill="${h}"/></g></g>`;}
 function cHex2(h,f){const n=parseInt(h.slice(1),16);const m=v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f)));return"#"+[n>>16,n>>8&255,n&255].map(v=>m(v).toString(16).padStart(2,"0")).join("");}
-function cLamp(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="5" ry="2" fill="#24343c" opacity=".14"/><path d="M0 2V-26" stroke="#3f4a52" stroke-width="2.2"/><circle cy="-28" r="9" fill="#ffe08a" opacity=".35" class="cglow"/><path d="M-4 -31h8l-1.5 5h-5z" fill="#ffe08a" stroke="#3f4a52" stroke-width="1"/></g>`;}
-function cBench(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="3" rx="13" ry="3" fill="#24343c" opacity=".12"/><rect x="-12" y="-6" width="24" height="4" rx="1.5" fill="#a0703f"/><rect x="-12" y="-12" width="24" height="3" rx="1.5" fill="#b8844f"/><path d="M-9 -2v4M9 -2v4" stroke="#3f4a52" stroke-width="2"/></g>`;}
-function cCar(c,d,dur,begin,flip){return `<g><g transform="${flip?"scale(-1,1)":""}"><rect x="-12" y="-6" width="24" height="12" rx="4" fill="${c}"/><rect x="-2" y="-5" width="8" height="10" rx="2" fill="#cfe9f6"/><rect x="-9" y="-5" width="5" height="10" rx="1.5" fill="${cHex2(c,.82)}"/><circle cx="11" cy="-4" r="1.3" fill="#ffe9a0"/><circle cx="11" cy="4" r="1.3" fill="#ffe9a0"/></g><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" rotate="auto" path="${d}"/></g>`;}
-function cWalker(c,dur,begin){return `<g><g transform="translate(0,-9)"><ellipse cy="9" rx="4" ry="1.6" fill="#24343c" opacity=".18"/><rect x="-2.6" y="-2" width="5.2" height="9" rx="2.4" fill="${c}"/><circle cy="-5" r="3" fill="#f2c9a0"/><path d="M-3 -6.5a3 2.4 0 0 1 6 0" fill="#3a2a20"/><rect x="2" y="-1" width="3" height="5" rx="1" fill="#ffd166"/></g><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite"><mpath href="#cityTrail"/></animateMotion></g>`;}
-// Panorama shared by the city and the quayside route.
-function mapHorizon(port){
- const rand=wrnd(port?92:83);
- let s=`<rect x="-700" width="2600" height="130" fill="${port?"#bfdfeb":"#d4e7e5"}"/>
-  <circle cx="936" cy="51" r="102" fill="#fff5ce" opacity=".28"/><circle cx="936" cy="51" r="68" fill="#fff5ce" opacity=".44"/>
-  <circle cx="936" cy="51" r="33" fill="#fff8d3"/>
-  <path d="M-700 53L10 27 128 65 230 44 318 62 456 21 546 54 632 42 846 79 1005 65 1112 25 1240 54 1900 41V108H-700Z" fill="#a1c3c6"/>
-  <path d="M-700 48Q-20 3 121 81Q275 36 434 84Q518 36 668 78L809 59 899 93 1070 63Q1170 26 1320 69L1900 30V108H-700Z" fill="${port?"#81afba":"#86b3a0"}"/>
-  <path d="M-700 48Q37 32 165 95Q254 65 376 77T599 95Q745 50 907 98Q1175 37 1320 74L1900 45V108H-700Z" fill="${port?"#699ba4":"#609883"}"/>
-  <rect x="-700" y="101" width="2600" height="29" fill="#84c5ce"/>
-  <path d="M-700 101H1900" stroke="#fff1cc" stroke-width="2"/>
-  <path d="M592 31q9-8 18 1q8-9 17-4M641 20q6-6 12 2q7-8 13-4M570 49q6-6 12 1q5-6 11-3" fill="none" stroke="#487687" stroke-width="2"/>
-  ${cloudW(112,31,.73,66)}${cloudW(338,19,.88,79)}${cloudW(1095,27,.69,65)}`;
- for(let j=0;j<60;j++){
-  const x=j<13?936+rand()*96-48:rand()*1200;
-  s+=`<path d="M${x} ${103+rand()*21}h${6+rand()*24}" stroke="${j<13?"#fff5c0":"#e7ffff"}" stroke-width="1.8" opacity=".66"/>`;
- }
- for(let i=0;i<41;i++){
-  const x=i*30;
-  if(x>780&&x<1030||port&&x>275&&x<660)continue;
-  const h=12+Math.floor(rand()*14),r=["#be7758","#467184","#bd8b62"][i%3];
-  s+=`<g transform="translate(${x} 101)"><path d="M0 0v-${h}h28V0" fill="${i%2?"#ffe5bb":"#fff2d9"}"/>
-    <path d="M-3 -${h}l7-10h20l7 10Z" fill="${r}"/><path d="M20 0v-${h}h8V0" fill="#745441" opacity=".2"/>
-    <path d="M6 -${h-4}v6m9-6v6m9-6v6" stroke="#60899a" stroke-width="4"/>
-    <ellipse cx="29" cy="-10" rx="7" ry="14" fill="${i%2?"#487c73":"#74a376"}"/></g>`;
- }
- if(port)s+=`<path d="M445 113h49l-10 8h-32Z" fill="#965934"/><path d="M471 110V65L442 110Z" fill="#fff7df"/><path d="M475 110V76L495 110Z" fill="#c76550"/>
-   <g transform="translate(697 101)"><path d="M-14 0L-8-48H8L14 0Z" fill="#fff9df"/><path d="M-11-21H11L10-35H-10Z" fill="#cd6451"/><path d="M-14-48H14M-9-48V-61H9V-48" fill="#ffe3a0" stroke="#38536a" stroke-width="4"/><path d="M-13-62L0-74 13-62" fill="#b4523e"/></g>`;
- else s+=`<g transform="translate(211 101)"><rect x="-14" y="-55" width="28" height="55" fill="#f0c893"/><path d="M-18-55L0-89 18-55Z" fill="#415d73"/><circle cy="-39" r="10" fill="#fff7e2" stroke="#86634a" stroke-width="2"/><path d="M0-46v7l5 3" stroke="#456074" fill="none" stroke-width="2"/><path d="M-5 0V-14Q0-24 5-14V0Z" fill="#885943"/></g>`;
- return s;
-}
-
-function citySVG(preview){const M=WMAPS.scene,key="scene",cur=curStop(key),sel=WSEL[key]==null?cur:WSEL[key];const g=wrnd(31);
- const pts=M.mods.map((_,i)=>M.pos[i]);const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
- let s=`<defs><linearGradient id="cySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f0"/><stop offset=".8" stop-color="#e8f4ea"/></linearGradient>
-  <linearGradient id="cyRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#92d0d4"/><stop offset="1" stop-color="#54acbb"/></linearGradient>
-  <filter id="cyShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#4a3a1a" flood-opacity=".16"/></filter>
-  <pattern id="cyLawn" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="26" height="13" fill="#fff" opacity=".08"/></pattern></defs>
- <rect width="${W}" height="${CH}" fill="url(#cySky)"/>
- ${mapHorizon(false)}
- <g class="cbirds"><path d="M0 0q5-6 10 0q5-6 10 0M24 9q4-5 8 0q4-5 8 0" stroke="#5b6b80" stroke-width="2" fill="none" stroke-linecap="round"/>${rm?"":`<animateMotion dur="38s" repeatCount="indefinite" path="M-60 70C300 30 600 90 1260 40"/>`}</g>
- <rect y="130" width="${W}" height="${CH-130}" fill="#dfe9cf"/>`;
- /* avenue + two streets */
- s+=`<rect y="128" width="${W}" height="36" fill="#babeb2"/><rect y="128" width="${W}" height="4" fill="#ece6d7"/><rect y="160" width="${W}" height="4" fill="#ece6d7"/><path d="M0 146H${W}" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14"/>`;
- [[422,456],[800,834]].forEach(([a,b])=>{s+=`<rect x="${a}" y="164" width="${b-a}" height="${CH-210}" fill="#babeb2"/><path d="M${(a+b)/2} 170V${CH-50}" stroke="#fff" stroke-width="2" stroke-dasharray="14 12"/>`;for(let k=0;k<5;k++)s+=`<rect x="${a+3}" y="${167+k*5}" width="${b-a-6}" height="2.6" fill="#fff" opacity=".85"/>`;});
- /* districts */
- CITY.districts.forEach(D=>{s+=`<g filter="url(#cyShadow)"><rect x="${D.x}" y="176" width="${D.w}" height="750" rx="30" fill="${D.edge}"/><rect x="${D.x+6}" y="182" width="${D.w-12}" height="738" rx="26" fill="${D.top}"/></g><rect x="${D.x+6}" y="182" width="${D.w-12}" height="738" rx="26" fill="url(#cyLawn)"/>`;});
- /* campus plaza fountain + academy statue */
- s+=`<g transform="translate(526,623)"><ellipse rx="54" ry="30" fill="#e9e2d2"/><ellipse rx="44" ry="24" fill="#92d0d4"/><ellipse class="cripple" rx="30" ry="16" fill="none" stroke="#fff" stroke-width="2"/><ellipse class="cripple d2" rx="30" ry="16" fill="none" stroke="#fff" stroke-width="2"/><rect x="-5" y="-26" width="10" height="26" rx="3" fill="#e9e2d2"/><g class="cjet"><path d="M0 -26q-14-18-26 4M0 -26q14-18 26 4M0 -26v-14" stroke="#d6f1fb" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></g>`;
- /* river with boats */
- s+=`<path d="M0 940Q300 918 600 944T1200 932V${CH}H0Z" fill="url(#cyRiver)"/><path d="M0 940Q300 918 600 944T1200 932" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>`;
- for(let k=0;k<7;k++)s+=`<path class="cwave" style="animation-delay:${k*.5}s" d="M${80+k*160} ${962+(k%2)*10}q8-5 16 0t16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
- s+=boatW(260,962,1.1,"#ef6f6c",34)+boatW(880,972,.9,"#ffd166",44);
- /* trees, lamps, benches inside districts, away from stations */
- const avoid=(x,y)=>pts.some(([a,b])=>Math.abs(x-a)<100&&y>b-190&&y<b+72)||(Math.abs(x-526)<75&&Math.abs(y-623)<56);
- const deco=[];for(let k=0,c=0;k<500&&c<28;k++){const D=CITY.districts[k%3];const x=D.x+24+g()*(D.w-48),y=210+g()*700;if(avoid(x,y)||deco.some(([v,,u])=>Math.hypot(u-x,v-y)<41))continue;c++;deco.push([y,cTree(x,y,.75+g()*.4,["#6cb874","#5fae6e","#8cc46f","#79c27c","#4f9a57"][k%5]),x]);}
- [[36,250],[404,250],[36,760],[404,770],[476,250],[780,250],[476,900],[780,640],[852,250],[1164,250],[852,720],[1164,760]].forEach(([x,y])=>{if(!avoid(x,y))deco.push([y,cLamp(x,y)]);});
- [[590,560],[675,700],[220,520],[1010,520]].forEach(([x,y])=>{if(!avoid(x,y))deco.push([y,cBench(x,y)]);});
- /* trail (one continuous path for the walkers) */
- const T=pts.map(([x,y])=>[x,y+16]);let trail=`M${T[0][0]} ${T[0][1]}`,segs="";
- for(let i=0;i<T.length-1;i++){const d=wseg(T[i],T[i+1],i);trail+=d.slice(d.indexOf("Q"));const p=modProg("L",modOf("L",M.mods[i]));const f=p.n?p.d/p.n:0;
-  segs+=`<path d="${d}" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>`+(f>0?`<path d="${d}" fill="none" stroke="#ffc94a" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(3)} 1"/>`:"")+`<path d="${d}" fill="none" stroke="#c9b68a" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round"/>`;}
- s+=`<path id="cityTrail" d="${trail}" fill="none"/>`+segs;
- /* stations (tiles) + scenery, back to front */
- const items=deco.slice();const labels=[];
- M.mods.forEach((mid,i)=>{const sk=mid.slice(3),m=modOf("L",mid),[x,y]=pts[i],p=modProg("L",m),done=p.n&&p.d>=p.n,D=CITY.districts.find(d=>d.ids.includes(sk));const w=180;
-  const tile=dioIn(DIO.svg("c_"+sk,0,null,0,"",false),x-w/2,y-w*1.0,w);
-  items.push([y,`<g class="wstop cstop ${done?"done":""} ${i===cur?"cur":""} ${i===sel&&!preview?"sel":""}" data-wi="${i}" tabindex="-1" role="button" aria-label="${esc(m.name)}，${p.d}/${p.n} 组">
-   <ellipse class="cbase" cx="${x}" cy="${y-w*.35}" rx="${w*.51}" ry="${w*.28}"/>${i===cur&&!done?`<ellipse class="cpulse" cx="${x}" cy="${y-w*.35}" rx="${w*.51}" ry="${w*.28}"/>`:""}
-   <g class="wfl" style="--i:${i}">${tile}</g>
-   ${i===cur&&!done&&!preview?`<g transform="translate(${x},${y-w*.84})"><g class="cpin"><path d="M0 0c-8 0-13-6-13-12a13 13 0 0 1 26 0c0 6-5 12-13 12z" fill="#ffcf4a" stroke="#fff" stroke-width="2.4"/><circle cy="-12" r="4.5" fill="#fff"/></g></g>`:""}
-   ${done?`<g transform="translate(${x+w*.36},${y-w*.82})"><circle r="11" fill="#ffb829" stroke="#fff" stroke-width="2.4"/><path d="M0 -6l1.8 3.8 4.2.5-3.1 2.8.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.8 4.2-.5z" fill="#fff"/></g>`:""}</g>`]);
-  if(!preview){const f=p.n?p.d/p.n:0,nm=esc(m.name.replace("讲座 · ",""));labels.push(`<g class="clabel ${i===sel?"sel":""} ${done?"done":""}" data-wi="${i}"><rect x="${x-66}" y="${y+6}" width="132" height="44" rx="15"/><circle cx="${x-44}" cy="${y+28}" r="13" fill="${D.acc}"/><path d="${CITY_ICON[sk]}" transform="translate(${x-52.5},${y+19.5}) scale(.7)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-   <text class="cl1" x="${x-24}" y="${y+25}">${nm}</text><rect x="${x-24}" y="${y+33}" width="50" height="5" rx="2.5" fill="#ece5d2"/>${f>0?`<rect x="${x-24}" y="${y+33}" width="${(50*f).toFixed(1)}" height="5" rx="2.5" fill="${done?"#ffb829":D.acc}"/>`:""}<text class="cl2" x="${x+30}" y="${y+39}">${p.d}/${p.n}</text></g>`);}});
- items.sort((a,b)=>a[0]-b[0]).forEach(it=>s+=it[1]);
- /* moving traffic + students on the trail */
- if(!rm){s+=cCar("#ef6f6c","M-40 140H1240",22,0)+cCar("#4a90c2","M-40 140H1240",22,-11)+cCar("#ffd166","M1240 154H-40",26,-4)+cCar("#7cc47a","M1240 154H-40",26,-17)+cCar("#b5a2ec",`M439 160V${CH-70}`,20,-3)+cCar("#ef8a5c",`M817 ${CH-70}V160`,22,-9);
-  if(!preview)s+=cWalker("#5b8fd6",90,0)+cWalker("#ef6f6c",90,-30)+cWalker("#2f9e7a",90,-60);}
- CITY.districts.forEach(D=>{s+=`<g class="cdtag"><rect x="${D.x+D.w/2-(preview?58:70)}" y="160" width="${preview?116:140}" height="34" rx="17" fill="${D.acc}" stroke="#fff" stroke-width="3"/><text x="${D.x+D.w/2}" y="183" text-anchor="middle">${D.name}${preview?"":` · ${D.ids.length} 站`}</text></g>`;});
- s+=labels.join("");
- return `<svg class="wmap city" viewBox="0 0 ${W} ${CH}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="场景词汇城市地图">${s}</svg>`;}
-document.addEventListener("click",e=>{const k=curMap();if(k!=="scene"||SES)return;const lb=e.target.closest(".clabel");if(!lb)return;const i=+lb.dataset.wi;if(WSEL[k]===i)wGo(k);else wSel(k,i);});
-function wSel(key,i){const M=WMAPS[key];i=(i+M.mods.length)%M.mods.length;WSEL[key]=i;$$("#wwrap .wstop").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$$("#wwrap .clabel").forEach(g=>g.classList.toggle("sel",+g.dataset.wi===i));$("#winfo").innerHTML=wInfo(key,i);sfx("flip");
- const sc=$("#wwrap .wscroll");if(sc&&sc.scrollWidth>sc.clientWidth){sc.scrollTo({left:M.pos[i][0]/W*sc.scrollWidth-sc.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}}
-
 /* ============ Harbour (专项能力): nine bespoke station dioramas + animated harbour map ============ */
 (function(){const{P,poly,line,pline,box,onY,onX,onZ,circX,circY,circZ,cyl,cone,pyr,gable,shadow,glow,planksZ,planksY,planksX,bricksY,bricksX,winY,winX,doorY,plant,tree,bush,crate,barrel,lantern,lights,bunting,sag,bike,shade,dormer,arcade,planter,railing,lifeRing,skylight}=DIO.K;
 const M=f=>f();
@@ -3766,7 +3863,13 @@ H.sound=()=>({base:grass(),parts:[
  ["广播站",[[10,shadow(3,3.4,.45,2.6,.2)+box(1,1.4,.45,4.4,4,2.8,"#f3ede0")+box(.85,1.25,3.25,4.7,4.3,.3,"#5b6b80")+railing(5.41,1.5,3.49,3.74,true)+planter(5.83,1.93,.45,4,true)]]],
  ["门窗",[[11,doorY(5.41,1.5,2.4,.45,2.5,"#5b6b80",{glass:"#d8f1f7"})+winY(5.42,2.9,5,1.3,2.6,{})+winX(5.41,1.9,3.3,1.3,2.6,{warm:true})+winX(5.41,3.8,5.2,1.3,2.6,{})]]],
  ["ON AIR 灯牌",[[12,box(2.4,5.3,3.55,2.6,.2,.6,"#3a2a2a")+M(()=>{const[X,Y]=P(3.7,5.51,3.85);return glow(X,Y,1,"#ff8a7a",.35);})+`<g class="dblink">${tY(5.52,3.7,3.85,"ON AIR",.36,"#ff6b5b",900)}</g>`]]],
- ["卫星天线",[[13,M(()=>{const[X,Y]=P(2.2,2.6,3.55);return `<path d="M${X} ${Y}v-.5" stroke="#5b6b80" stroke-width=".08"/><ellipse cx="${X+.05}" cy="${Y-.9}" rx=".7" ry=".45" transform="rotate(-25 ${X} ${Y-.9})" fill="#e9eef3" stroke="#9aa3ad" stroke-width=".05"/><path d="M${X+.05} ${Y-.9}l.4-.45" stroke="#5b6b80" stroke-width=".05"/>`;})]]],
+ ["耳机形天线",[[13,M(()=>{const [x,y]=P(3.12,3.13,3.51);
+ return `<g transform="translate(${x} ${y}) rotate(10)">
+  <path d="M-2.6-.8V-2.1a2.6 2.6 0 0 1 5.2 0V-.8" fill="none" stroke="#264657" stroke-width=".56"/>
+  <path d="M-2.21-3.55a2.66 2.66 0 0 1 4.45 0" fill="none" stroke="#efaa44" stroke-width=".53" stroke-linecap="round"/>
+  ${[-1,1].map(a=>`<g transform="scale(${a} 1)"><rect x="1.58" y="-2.43" width="1.66" height="2.66" rx=".8" fill="#e78342" stroke="#6d5039" stroke-width=".12"/>
+   <rect x="1.46" y="-2.43" width=".62" height="2.68" rx=".27" fill="#254c63"/><path d="M2.6-1.95v1" stroke="#ffe6b7" stroke-width=".22"/></g>`).join("")}
+   <path d="M-1.21-1.22v.88M-.58-1.83V.08M0-2.4V0M.58-1.92v1.76M1.18-1.24v.9" stroke="#58b5a3" stroke-width=".35"/></g>`})]]],
  ["信号塔",[[20,M(()=>{const c=[7.8,3],h=9.3,b=.7;let s=shadow(7.8,3,.45,.9);const leg=(dx,dy)=>line([c[0]+dx*b,c[1]+dy*b,.45],[c[0]+dx*.08,c[1]+dy*.08,h],"#d9534f",.07);s+=leg(-1,-1)+leg(1,-1)+leg(-1,1)+leg(1,1);
    for(let z=1.2;z<h-.5;z+=1.3){const r=b*(1-(z-.45)/(h-.45))+.08*(z-.45)/(h-.45),r2=b*(1-(z+1.3-.45)/(h-.45))+.08;s+=line([c[0]-r,c[1]+r,z],[c[0]+r2,c[1]+r2,z+1.3],"#f3f3f3",.04)+line([c[0]+r,c[1]-r,z],[c[0]+r2,c[1]+r2,z+1.3],"#f3f3f3",.04)+line([c[0]-r,c[1]+r,z],[c[0]+r,c[1]+r,z],"#d9534f",.04)+line([c[0]+r,c[1]-r,z],[c[0]+r,c[1]+r,z],"#d9534f",.04);}
    const[X,Y]=P(c[0],c[1],h+.15);return s+`<g class="dblink">${glow(X,Y,.6,"#ff6b5b",.6)}<circle cx="${X}" cy="${Y}" r=".16" fill="#ff4b3b"/></g>`;})]]],
@@ -3805,7 +3908,15 @@ H.pred=()=>({base:paving("#ece3d2"),parts:[
  ["蓝色小门",[[11,doorY(5.81,3.8,4.9,.45,2.2,"#3f7fb5",{glass:"#d8f1f7"})]]],
  ["瞭望窗",[[12,winY(5.82,3.6,5.4,3,4.3,{curtain:"#fff"})+winX(5.81,3.6,5.4,3,4.3,{})+lifeRing(5.82,4.55,1.66,true)]]],
  ["观景平台",[[13,box(2.7,2.7,4.85,3.6,3.6,.3,"#b48f6b",{top:"#cfae88"})+line([2.7,6.3,5.15],[6.3,6.3,5.15],"#8a6242",.05)+line([6.3,2.7,5.15],[6.3,6.3,5.15],"#8a6242",.05)+railing(2.71,6.28,5.15,3.57,false)+railing(6.28,2.72,5.15,3.56,true)]]],
- ["尖顶",[[14,gable(2.9,2.9,5.15,3.2,3.2,1.5,"#ef8a5c",true)]]],
+ ["海风观测台",[[14,cyl(4.5,4.5,5.15,1.72,.28,"#40596b")+cyl(4.5,4.5,5.43,1.52,1.69,"#a1d6db")+
+   [0,.68,1.4,2.2,2.99,3.7,4.4,5.2].map(a=>{
+    const x=4.5+1.53*Math.cos(a),y=4.5+1.53*Math.sin(a);
+    return line([x,y,5.36],[x,y,7.22],"#fff5ce",.14);
+   }).join("")+
+   cone(4.5,4.5,7.12,1.97,1.79,"#d96146")+line([4.5,4.5,8.9],[4.5,4.5,10.55],"#654532",.17)+
+   M(()=>{const [x,y]=P(4.5,4.5,10.41);return `<g transform="translate(${x} ${y})">
+    <path d="M0 0Q1.6-.63 2.6-.23L4 .12L3.64.5L4.04 1Q1.8.13 0 1Z" fill="#dd694f"/>
+    <path d="M.68 .33L1.19 .18M2 .13L2.6 .23" stroke="#fff0d1" stroke-width=".88"/></g>`})]]],
  ["望远镜",[[30,box(7.4,6.6,.45,.18,.18,1.2,"#3f4a52")+box(7.1,6.5,1.6,.9,.35,.35,"#5b6b80")]]],
  ["LOOKOUT 招牌",[[31,onY(5.83,3.4,5.6,2.4,2.85,"#ffd166")+tY(5.84,4.5,2.55,"LOOKOUT",.3)]]],
  ["灌木",[[5,bush(.8,.8,.45,.5,"#6cb874",["#ff7a8a"])+bush(9.1,1.2,.45,.5,"#5fae6e")+tree(1.59,4.68,.45,1.26,"#47916f")+planter(6.06,3.21,.45,3,true)+planter(1.22,6.16,.45,3)]]],
@@ -3814,24 +3925,40 @@ H.pred=()=>({base:paving("#ece3d2"),parts:[
 /* 11 否定转折 · signal station */
 H.turn=()=>({base:paving("#e4ddcc"),parts:[
  ["信号站小屋",[[10,shadow(3.2,3,.45,2.6,.2)+box(1,1,.45,4.4,3.6,2.8,"#eaf3f7")+planksX(5.4,1,4.6,.45,3.25,shade("#eaf3f7",-.08),.45,true)]]],
- ["红白屋顶",[[11,gable(.8,.8,3.25,4.8,4,1.5,"#ef6f6c",true)]]],
+ ["信号站弧形雨棚",[[11,box(.61,.54,3.25,5.16,4.6,.39,"#34675e")+box(.59,.52,3.64,5.2,4.64,.23,"#ffdba5")+
+  M(()=>{
+   const rail=(x,t)=>[x,2.9+2.25*Math.cos(t),3.88+2.08*Math.sin(t)];
+   const pts=Array.from({length:17},(_,j)=>j*Math.PI/16);
+   return poly(pts.map(t=>rail(5.69,t)),"#6fbab2")+
+    [1,2,3].map(j=>line([5.7,2.9,3.88],rail(5.7,j*Math.PI/4),"#fff5d7",.13)).join("")+
+    pts.slice(1).map((t,j)=>poly([rail(.58,t),rail(.58,pts[j]),rail(5.73,pts[j]),rail(5.73,t)],shade("#408879",Math.sin(t)*.32-.16))).join("")+
+    [.59,1.88,3.17,4.46,5.75].map(x=>pline(pts.map(t=>rail(x,t)),"#fff0c4",.115)).join("");
+  })+box(1.11,4.63,2.54,4.2,.94,.19,"#eeac4c")+[1.26,5.19].map(x=>cyl(x,5.32,.45,.09,2.12,"#487562")).join("")]]],
  ["门和窗",[[12,doorY(4.61,1.5,2.5,.45,2.4,"#8a5a3a")+winY(4.62,3,4.9,1.3,2.5,{warm:true})+winX(5.42,1.66,3.98,1.3,2.4,{flowers:"#b65d41"})+planter(3.34,4.89,.45,3)]]],
  ["信号桅杆",[[20,box(7.2,3,.45,.25,.25,6,"#3f4a52")]]],
  ["转向信号臂",[[21,box(6.1,3.05,5.4,2.4,.15,.3,"#ffd166")+box(7.3,3.05,4.2,1.8,.15,.3,"#ef6f6c")]]],
  ["信号灯",[[22,box(6.95,2.85,6.45,.7,.6,.6,"#2f3640")+circY(2.84,7.3,6.75,.18,"#ffe27a")]]],
  ["转弯箭头地标",[[4,onZ(.46,6,9.4,6.4,7.4,"#ffd166")+tZ(7.7,6.9,.47,"BUT →",.5)]]],
- ["警示锥",[[30,cone(2,7.6,.45,.2,.6,"#ff8a3d")+cone(3,8.2,.45,.2,.6,"#ff8a3d")]]],
+ ["花坛和木椅",[[30,bench(2.1,6.1,.45,2.2)+planter(3.69,8.25,.45,5)]]],
  ["系船柱",[[32,bollard(9.4,9.3)+bollard(1,9.3)]]],
  ["灌木",[[5,bush(9.2,1,.45,.5,"#5fae6e",["#ffd166"])+tree(.97,5.55,.45,1.07,"#458768")+planter(8.89,2.06,.45,4,true)]]]]});
 /* 12 指代并列 · twin warehouses */
 H.ref=()=>({base:paving("#dfe3e6","#b9c0c6"),parts:[
- ["左仓库",[[10,shadow(2.2,2.4,.45,2,.2)+box(.6,.8,.45,3.2,3.4,2.6,"#7cc47a")]]],
+ ["圆形储运塔",[[10,shadow(2.2,2.4,.45,2,.2)+cyl(2.2,2.4,.45,1.76,4.92,"#eba456")+
+   [1.04,3.32,4.86].map(z=>cyl(2.2,2.4,z,1.79,.17,"#ffecbf")).join("")]]],
  ["右仓库",[[11,shadow(7.6,2.4,.45,2,.2)+box(6,.8,.45,3.2,3.4,2.6,"#5bb8d9")]]],
- ["屋顶",[[12,gable(.4,.6,3.05,3.6,3.8,1.2,"#3b4a5a",true)+gable(5.8,.6,3.05,3.6,3.8,1.2,"#3b4a5a",true)]]],
+ ["圆顶和锯齿形厂房",[[12,cone(2.2,2.4,5.35,1.99,1.83,"#397f80")+
+   [0,1,2].map(i=>{const x=5.87+i*1.2;
+    return poly([[x,.6,3.05],[x+1.21,.6,4.28],[x+1.21,4.3,4.28],[x,4.3,3.05]],"#37617c")+
+     poly([[x,4.3,3.05],[x+1.21,4.3,4.28],[x+1.21,4.3,3.05]],"#f4c684")+
+     onX(x+1.21,.6,4.3,3.05,4.28,"#a6dcd9")+line([x+1.21,.62,4.28],[x+1.21,4.33,4.28],"#fff4ce",.12)
+   }).join("")]]],
  ["仓库大门",[[13,doorY(4.21,1.2,3.2,.45,2.4,"#4f9a57")+doorY(4.21,6.6,8.6,.45,2.4,"#3f8fc6")+[1.2,6.6].map(x=>pline([[x,4.23,.54],[x+2,4.23,2.32],[x,4.23,2.32],[x+2,4.23,.54]],"#ffe8ba",.14)).join("")+winX(9.21,1.45,3.58,1.52,2.54,{})]]],
  ["A · B 标牌",[[14,onY(4.22,1.6,2.8,2.5,2.95,"#fff")+tY(4.23,2.2,2.6,"A",.36)+onY(4.22,7,8.2,2.5,2.95,"#fff")+tY(4.23,7.6,2.6,"B",.36)]]],
- ["连廊",[[20,box(3.8,1.8,2,2.2,1.2,.9,"#ffd166",{top:"#ffe39a"})]]],
- ["货箱堆",[[30,crate(4.4,6,.45,.8,"#c79d6a")+crate(5.3,6,.45,.8,"#e0b47a")+crate(4.85,6,1.25,.7,"#b58a5a")]]],
+ ["连廊",[[20,box(3.8,1.8,2,2.2,1.2,.9,"#ffd166",{top:"#ffe39a"})+
+  box(3.34,1.52,3,2.97,1.73,.31,"#3b6371")+railing(3.49,3.15,3.3,2.58,false)]]],
+ ["货箱堆",[[30,crate(4.4,6,.45,.8,"#c79d6a")+crate(5.3,6,.45,.8,"#e0b47a")+crate(4.85,6,1.25,.7,"#b58a5a")+
+  planter(1.29,6.47,.45,3)+planter(8.68,6.79,.45,3,true)]]],
  ["叉车路线",[[4,onZ(.46,1,9,5.2,5.5,"#ffd166")]]],
  ["系船柱",[[32,bollard(9.4,9.4)+bollard(.8,9.4)]]],
  ["路灯",[[34,lamp(9.3,7)]]]]});
@@ -3864,106 +3991,6 @@ Object.entries(H).forEach(([k,fn])=>DIO.add("h_"+k,fn,(HARB.find(h=>h[0]===k)||[
 })();
 /* harbour stations use their own dioramas in the module page too */
 const _modDesignH=modDesign;modDesign=function(s,m){if(s==="L"&&HARB.some(h=>h[0]===m.id))return["h_"+m.id,0];return _modDesignH(s,m);};
-/* ---------------- harbour map ---------------- */
-const HCH=990;
-const HARBOR={plates:[{name:"基础必拿分",full:"基础必拿分",x:18,w:468,acc:"#c96d40",top:"#f6e8d0",edge:"#dcc39a",ids:["num","date","letter","map"]},
-  {name:"薄弱项特训",full:"薄弱项特训",x:540,w:642,acc:"#397e9b",top:"#e6f1f5",edge:"#b7d0da",ids:["sound","plural","para","pred","turn","ref"]}],
- pos:{num:[135,450],date:[370,470],letter:[135,780],map:[370,800],sound:[1072,375],spell:[862,815],plural:[1072,595],ctx:[1072,595],para:[862,595],pred:[650,595],turn:[650,375],ref:[862,375]},
- icon:{num:"12",date:"31",letter:"Aa",map:"N",sound:"♪",spell:"Ab",plural:"-s",ctx:"P",para:"≈",pred:"?",turn:"↺",ref:"↔"}};
-WMAPS.type.pos=WMAPS.type.mods.map(id=>HARBOR.pos[id]);
-function hBoat(c,d,dur,begin,k,flip){k=k||1;return `<g><g transform="scale(${flip?-k:k},${k})"><path d="M-18 0h36l-7 9h-22z" fill="#f6efe2"/><path d="M-18 0h36" stroke="${c}" stroke-width="3"/><path d="M1-3V-32L19-5z" fill="#fff"/><path d="M-2-5V-26L-14-5z" fill="${c}"/></g><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${d}"/></g>`;}
-function hTug(d,dur,begin,flip){return `<g><g transform="scale(${flip?-1:1},1)"><path d="M-20 -2h40l-6 10h-28z" fill="#ef6f6c"/><path d="M-20 -2h40" stroke="#fff" stroke-width="2"/><rect x="-10" y="-14" width="16" height="12" rx="2" fill="#fffdf6"/><rect x="-7" y="-11" width="4" height="4" fill="#92d0d4"/><rect x="-1" y="-11" width="4" height="4" fill="#92d0d4"/><rect x="8" y="-20" width="6" height="18" fill="#3f4a52"/><circle class="hpuff" cx="11" cy="-24" r="4" fill="#fff" opacity=".8"/></g><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${d}"/></g>`;}
-function hCrate(x,y,c){return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="12" ry="4" fill="#24343c" opacity=".12"/><path d="M0 -14l11 6v10l-11 6l-11 -6v-10z" fill="${c}"/><path d="M0 -2l11 -6v10l-11 6z" fill="${cHex2(c,.78)}"/><path d="M0 -2l-11 -6v10l11 6z" fill="${cHex2(c,.9)}"/><path d="M0 -14l11 6l-11 6l-11 -6z" fill="${cHex2(c,1.15)}"/></g>`;}
-function hBollard(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="7" ry="3" fill="#24343c" opacity=".14"/><rect x="-4" y="-10" width="8" height="12" rx="3" fill="#3f4a52"/><ellipse cy="-10" rx="5.5" ry="2.4" fill="#566270"/></g>`;}
-function hBarrel(x,y,c){c=c||"#5bb8d9";return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="8" ry="3" fill="#24343c" opacity=".13"/><path d="M-7 -14v14a7 3 0 0 0 14 0v-14z" fill="${c}"/><path d="M-7 -9a7 3 0 0 0 14 0M-7 -4a7 3 0 0 0 14 0" stroke="${cHex2(c,.7)}" stroke-width="1.4" fill="none"/><ellipse cy="-14" rx="7" ry="3" fill="${cHex2(c,1.2)}"/></g>`;}
-function hPlanter(x,y,f){f=f||"#ff8fa3";return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="11" ry="3.5" fill="#24343c" opacity=".12"/><path d="M-10 -8h20l-2 10h-16z" fill="#c9805a"/><rect x="-11" y="-10" width="22" height="3" rx="1.5" fill="#b06a48"/><circle cx="-5" cy="-13" r="5" fill="#6cb874"/><circle cx="4" cy="-14" r="5.5" fill="#5fae6e"/><circle cx="-4" cy="-15" r="2" fill="${f}"/><circle cx="5" cy="-17" r="2" fill="${f}"/><circle cx="1" cy="-12" r="1.8" fill="#fff"/></g>`;}
-function hPerson(x,y,c,flip){c=c||"#ef6f6c";return `<g transform="translate(${x},${y})${flip?" scale(-1,1)":""}"><ellipse cy="1.5" rx="5" ry="2" fill="#24343c" opacity=".16"/><path d="M-2 0v-7M2 0v-7" stroke="#3f4a52" stroke-width="2.2" stroke-linecap="round"/><rect x="-4" y="-15" width="8" height="9" rx="3" fill="${c}"/><circle cy="-18.5" r="3.6" fill="#f2c9a0"/><path d="M-3.6 -19.5a3.6 3.6 0 0 1 7.2 0z" fill="#4a3a30"/></g>`;}
-function hParasol(x,y,c){c=c||"#ef6f6c";return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="16" ry="5" fill="#24343c" opacity=".12"/><rect x="-9" y="-9" width="18" height="3" rx="1.5" fill="#fff" stroke="#d9cdb8"/><path d="M-6 -6v8M6 -6v8" stroke="#8a93a0" stroke-width="1.6"/><path d="M0 -6V-30" stroke="#6b7580" stroke-width="1.6"/><path d="M-17 -28q17 -12 34 0z" fill="${c}"/><path d="M-6 -28q6 -11 12 0z" fill="#fff" opacity=".85"/><rect x="-16" y="-6" width="5" height="7" rx="1.5" fill="#d9a066"/><rect x="11" y="-6" width="5" height="7" rx="1.5" fill="#d9a066"/></g>`;}
-function hBuoy(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="2" rx="6" ry="2.5" fill="#24343c" opacity=".13"/><path d="M0 2V-22" stroke="#8a6242" stroke-width="3"/><circle cy="-16" r="7.5" fill="none" stroke="#ff6b5b" stroke-width="4.5"/><path d="M-6.5 -12.5l2.5 -2.5M6.5 -12.5l-2.5 -2.5M-6.5 -19.5l2.5 2.5M6.5 -19.5l-2.5 2.5" stroke="#fff" stroke-width="3"/></g>`;}
-function hCart(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="3" rx="15" ry="4" fill="#24343c" opacity=".12"/><path d="M-13 -12h22l-3 10h-17z" fill="#5bb8d9"/><path d="M9 -12l5 -6" stroke="#3f4a52" stroke-width="2"/>${hCrate(-3,-11,"#e0b47a").replace(/translate\(([^)]*)\)/,"translate($1) scale(.6)")}<circle cx="-9" cy="0" r="3" fill="#3f4a52"/><circle cx="5" cy="0" r="3" fill="#3f4a52"/></g>`;}
-function hStack(x,y){return `<g>${hCrate(x-9,y+3,"#c79d6a")}${hCrate(x+9,y+3,"#e0b47a")}${hCrate(x,y-8,"#b58a5a")}</g>`;}
-function hNet(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="1" rx="14" ry="5" fill="#24343c" opacity=".1"/><path d="M-13 0q3 -11 13 -11q10 0 13 11z" fill="#6aa3b8"/><path d="M-10 -3l20 0M-7 -7l14 0M-6 0l4 -10M0 0l0 -11M6 0l-4 -10" stroke="#4d8399" stroke-width=".9"/><circle cx="-9" cy="-2" r="2" fill="#ffd166"/><circle cx="8" cy="-3" r="2" fill="#ffd166"/></g>`;}
-function hGull(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="1" rx="4" ry="1.5" fill="#24343c" opacity=".12"/><ellipse cy="-4" rx="5" ry="3.2" fill="#fff" stroke="#cfd6dc" stroke-width=".8"/><circle cx="4" cy="-7" r="2.4" fill="#fff" stroke="#cfd6dc" stroke-width=".8"/><path d="M6 -7l3 .8-3 .8z" fill="#ffb829"/><path d="M-5 -5l-3 -1.5" stroke="#8a93a0" stroke-width="1.6"/></g>`;}
-function hManhole(x,y){return `<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#9fb0bb" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="7" ry="3" fill="none" stroke="#8a9aa5" stroke-width="1" opacity=".5"/>`;}
-function hKiosk(x,y){return `<g transform="translate(${x},${y})"><ellipse cy="4" rx="34" ry="9" fill="#24343c" opacity=".12"/><path d="M-26 -4l26 13l26 -13v-26l-26 -13l-26 13z" fill="#fff7e8"/><path d="M0 9l26 -13v-26l-26 13z" fill="#f0e2c8"/><path d="M-26 -30l26 13l26 -13l-26 -13z" fill="#ffd166"/><path d="M-30 -30l30 15l30 -15v-6l-30 15l-30 -15z" fill="#ef6f6c"/><path d="M-22 -14l18 9v-12l-18 -9z" fill="#bfe3f1"/><path d="M-26 -8l26 13" stroke="#d9a066" stroke-width="3"/><text x="-12" y="-21" font-size="7" font-weight="800" fill="#7a4a2a" transform="skewY(26)" font-family="sans-serif">CAFÉ</text></g>`;}
-function hAnchor(x,y){return `<g transform="translate(${x},${y})" stroke="#5b6b80" stroke-width="3" fill="none" stroke-linecap="round"><circle cy="-22" r="4"/><path d="M0 -18V0M-8 -12H8M-12 -6q4 8 12 8q8 0 12 -8"/></g>`;}
-function hLighthouse(x,y,rm){return `<g transform="translate(${x},${y})"><ellipse cy="6" rx="48" ry="14" fill="#fff" opacity=".35"/><path d="M-40 6q8-22 30-20q16-14 34-2q16 2 16 22z" fill="#9e978a"/><path d="M-30 -4q10-10 24-8q14-8 26 2" fill="none" stroke="#b9b2a3" stroke-width="3"/>
- <path d="M-12 -12L-9 -86H9L12 -12Z" fill="#fff"/><path d="M-11 -32L-10.2 -48H10.2L11 -32Z" fill="#e5536a"/><path d="M-10 -62L-9.4 -74H9.4L10 -62Z" fill="#e5536a"/><rect x="-14" y="-90" width="28" height="5" rx="2" fill="#4a5560"/><rect x="-8" y="-104" width="16" height="14" fill="#ffe9a8"/><path d="M-11 -104L0 -116L11 -104Z" fill="#e5536a"/>
- <g transform="translate(0,-97)"><g class="hbeam"><path d="M0 0L140 -20V20Z" fill="url(#hbBeam)"/><path d="M0 0L-.1 -1V1Z" opacity="0"/></g></g><circle cy="-97" r="9" fill="#fff6c8" opacity=".9"/></g>`;}
-function harbourSVG(preview){const M=WMAPS.type,key="type",cur=curStop(key),sel=WSEL[key]==null?cur:WSEL[key];const g=wrnd(47);
- const pts=M.mods.map((_,i)=>M.pos[i]);const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;const X0=-700,XW=W+1400;
- let s=`<defs><linearGradient id="hbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f4"/><stop offset="1" stop-color="#e8f5f2"/></linearGradient>
-  <linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9edade"/><stop offset=".6" stop-color="#75c4ce"/><stop offset="1" stop-color="#4da2b8"/></linearGradient>
-  <filter id="hbShadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#1f4a66" flood-opacity=".2"/></filter>
-  <pattern id="hbPlank" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="26" height="13" fill="#fff" opacity=".09"/></pattern><pattern id="hbLawn" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="18" height="9" fill="#fff" opacity=".14"/></pattern><linearGradient id="hbBeam" x1="0" x2="1"><stop offset="0" stop-color="#fff4b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff4b8" stop-opacity="0"/></linearGradient>
-  <pattern id="hbStone" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="30" height="15" fill="#fff" opacity=".07"/></pattern></defs>
- <rect x="${X0}" width="${XW}" height="${HCH}" fill="url(#hbSea)"/><rect x="${X0}" width="${XW}" height="140" fill="url(#hbSky)"/>
- ${mapHorizon(true)}`;
- /* seaside road + seawall */
- s+=`<rect x="${X0}" y="124" width="${XW}" height="36" fill="#babeb2"/><rect x="${X0}" y="124" width="${XW}" height="4" fill="#ece6d7"/><path d="M${X0} 142H${W-X0}" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14"/><rect x="${X0}" y="160" width="${XW}" height="10" fill="#d9d1bd"/><rect x="${X0}" y="170" width="${XW}" height="5" fill="#b9b09a"/>`;
- for(let x=-40;x<W+40;x+=60)s+=`<rect x="${x}" y="156" width="6" height="10" rx="2" fill="#8a96a0"/>`;
- /* waves */
- for(let k=0;k<46;k++){const x=X0+g()*XW,y=185+g()*800;if(HARBOR.plates.some(p=>x>p.x-12&&x<p.x+p.w+12&&y>(p.y||176)&&y<(p.y||176)+(p.h||742)))continue;s+=`<path class="cwave" style="animation-delay:${(k%8)*.45}s" d="M${x.toFixed(0)} ${y.toFixed(0)}q7-5 14 0t14 0" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/>`;}
- /* boats in the open sea + channel (behind plates) */
- if(!rm){s+=hBoat("#ffd166",`M513 1040V160`,46,-8,.8)+hTug(`M-120 948H1320`,40,-6)+hBoat("#ef6f6c",`M1320 972H-120`,52,-20,1.05,true)+hBoat("#5bb8d9",`M-120 978H1320`,64,-40,.85);}
- else s+=boatW(260,962,1.1,"#ef6f6c",34)+boatW(880,972,.9,"#ffd166",44);
- /* quay plates */
- HARBOR.plates.forEach(D=>{const Y=D.y||176,HH=D.h||742;s+=`<g filter="url(#hbShadow)"><rect x="${D.x}" y="${Y+6}" width="${D.w}" height="${HH-6}" rx="30" fill="${cHex2(D.edge,.82)}"/><rect x="${D.x}" y="${Y}" width="${D.w}" height="${HH-12}" rx="30" fill="${D.edge}"/><rect x="${D.x+7}" y="${Y+6}" width="${D.w-14}" height="${HH-26}" rx="25" fill="${D.top}"/></g><rect x="${D.x+7}" y="${Y+6}" width="${D.w-14}" height="${HH-26}" rx="25" fill="url(#hbPlank)"/>`;
-  for(let x=D.x+40;x<D.x+D.w-30;x+=70)s+=`<rect x="${x}" y="${Y+HH-12}" width="9" height="20" rx="3" fill="#6b5040"/><ellipse cx="${x+4.5}" cy="${Y+HH+8}" rx="9" ry="3" fill="#fff" opacity=".5"/>`;});
- /* lawns and a boardwalk strip along each quay front */
- const LAWNS=[[200,560,150,120]];LAWNS.forEach(([x,y,w,h])=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="34" fill="#cfe6bd"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="34" fill="url(#hbLawn)"/><rect x="${x+4}" y="${y+h-8}" width="${w-8}" height="8" rx="4" fill="#b8d6a4" opacity=".6"/>`;});
- HARBOR.plates.forEach(D=>{const Y=D.y||176,HH=D.h||742;s+=`<rect x="${D.x+20}" y="${Y+HH-52}" width="${D.w-40}" height="22" rx="8" fill="#c9a27a"/>`;for(let x=D.x+26;x<D.x+D.w-24;x+=16)s+=`<path d="M${x} ${Y+HH-50}V${Y+HH-32}" stroke="#b08a62" stroke-width="1.4"/>`;});
- /* moored boats along plate fronts */
- [[110,940,"#ef8a5c",.9],[700,944,"#7cc47a",.85],[980,938,"#b5a2ec",.8]].forEach(([x,y,c,k],i)=>s+=`<g class="dbobm" style="animation-delay:${i*.8}s">${boatW(x,y,k,c,0).replace('class="wboat"','')}</g>`);
- /* trees / props, away from stations */
- const avoid=(x,y)=>pts.some(([a,b])=>Math.abs(x-a)<104&&y>b-196&&y<b+70)||(y<232)||(y>858);
- const deco=[];const props=[(x,y)=>cBench(x,y),(x,y,k)=>cTree(x,y,.8+g()*.35,["#6cb874","#5fae6e","#8cc46f","#79c27c","#4f9a57"][k%5]),(x,y)=>hCrate(x,y,["#c79d6a","#b58a5a","#ef8a5c","#5bb8d9"][Math.floor(g()*4)]),(x,y)=>hBollard(x,y)];
- for(let k=0,c=0;k<900&&c<20;k++){const D=HARBOR.plates[k%2];const x=D.x+28+g()*(D.w-56),y=240+g()*640;if(avoid(x,y)||deco.some(([v,,u])=>Math.hypot(u-x,v-y)<46)||(((x>960&&x<1180&&y>250&&y<480)||(x>560&&x<1150&&y>690&&y<890))))continue;c++;const t=c%7===6?0:c%7<4?1:c%7===4?2:3;deco.push([y,props[t](x,y,k),x]);}
- /* small props between stations: barrels, planters, people, nets, gulls, buoys */
- const cafe=(x,y)=>((x>960&&x<1180&&y>250&&y<480)||(x>560&&x<1150&&y>690&&y<890));const segD=(x,y)=>{let m=1e9;for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1];const B=b+16,D2=d+16,dx=c-a,dy=D2-B,L=dx*dx+dy*dy||1;let t=((x-a)*dx+(y-B)*dy)/L;t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(x-a-t*dx,y-B-t*dy));}return m;};const near=(x,y)=>cafe(x,y)||segD(x,y)<46||pts.some(([a,b])=>Math.abs(x-a)<92&&y>b-150&&y<b+58)||(y<236)||(y>852)||deco.some(d=>Math.abs(d[0]-y)<14&&Math.abs((d[2]||-999)-x)<22);
- const small=[(x,y)=>hBarrel(x,y,["#5bb8d9","#ef8a5c","#7cc47a","#ffd166"][Math.floor(g()*4)]),(x,y)=>hPlanter(x,y,["#ff8fa3","#ffd166","#b5a2ec"][Math.floor(g()*3)]),(x,y)=>hPerson(x,y,["#ef6f6c","#3f8fc6","#7cc47a","#ffb829","#b5a2ec"][Math.floor(g()*5)],g()<.5),(x,y)=>hNet(x,y),(x,y)=>hGull(x,y),(x,y)=>hBuoy(x,y),(x,y)=>hStack(x,y),(x,y)=>hCart(x,y)];
- for(let k=0,c=0;k<1600&&c<24;k++){const D=HARBOR.plates[k%6===0?0:1];const x=D.x+30+g()*(D.w-60),y=246+g()*600;if(near(x,y))continue;c++;deco.push([y,small[c%small.length](x,y),x]);}
- /* paving details */
- HARBOR.plates.forEach((D,j)=>{for(let k=0;k<7;k++){const x=D.x+50+g()*(D.w-100),y=260+g()*560;if(pts.some(([a,b])=>Math.abs(x-a)<80&&Math.abs(y-b+60)<90))continue;s+=hManhole(x.toFixed(0),y.toFixed(0));}});
- /* café corner in the free slot of the right quay */
- [[1072,800,"k2"],[1015,850,"#3f8fc6"],[1128,850,"#ef6f6c"],[1010,760,"p"],[1135,760,"p"]].forEach(([x,y,t])=>deco.push([y,t==="k2"?hBuoy(x,y)+hAnchor(x,y-8):t==="p"?hPlanter(x,y):hParasol(x,y,t)]));
- [[650,790,"s"],[606,832,"b"],[693,832,"c"],[600,748,"t"],[700,748,"t"],[650,860,"n"]].forEach(([x,y,t])=>deco.push([y,t==="s"?hStack(x,y):t==="b"?hBarrel(x,y):t==="c"?hCart(x,y):t==="p"?hPlanter(x,y,"#ffd166"):t==="n"?hNet(x,y):cTree(x,y,.85,"#6cb874")]));
- [[862,745,"k"],[800,808,"#ef6f6c"],[922,810,"#3f8fc6"],[862,850,"#ffd166"],[775,720,"p"],[950,720,"p"],[770,850,"t"],[955,850,"t"]].forEach(([x,y,t])=>deco.push([y,t==="k"?hKiosk(x,y).replace(`translate(${x},${y})`,`translate(${x},${y}) scale(1.5)`):t==="p"?hPlanter(x,y):t==="t"?cTree(x,y,.9,"#6cb874"):hParasol(x,y,t)]));
- deco.push([404,hPerson(1040,404,"#3f8fc6")],[420,hPerson(1100,420,"#ef6f6c",true)],[372,hGull(1110,372)]);
- LAWNS.forEach(([lx,ly,lw,lh],j)=>{for(let k=0;k<7;k++){const x=lx+20+g()*(lw-40),y=ly+30+g()*(lh-36);if(avoid(x,y))continue;deco.push([y,k%4===3?`<g transform="translate(${x.toFixed(0)},${y.toFixed(0)})"><ellipse rx="12" ry="5" fill="#e98aa0" opacity=".85"/><circle cx="-5" cy="-1" r="2.2" fill="#fff"/><circle cx="4" cy="-2" r="2.2" fill="#ffd166"/><circle cx="1" cy="2" r="2" fill="#fff"/></g>`:cTree(x,y,.75+g()*.4,["#6cb874","#5fae6e","#8cc46f","#4f9a57"][k%4])]);}});
- [[250,640],[960,640]].forEach(([x,y])=>{if(!avoid(x,y))deco.push([y,hAnchor(x,y)]);});
- [[40,250],[468,250],[40,880],[560,250],[1160,250],[760,880]].forEach(([x,y])=>{if(!avoid(x,y))deco.push([y,cLamp(x,y)]);});
- /* trail */
- const T=pts.map(([x,y])=>[x,y+16]);let trail=`M${T[0][0]} ${T[0][1]}`,segs="";
- for(let i=0;i<T.length-1;i++){const d=key==="type"&&M.mods[i]==="map"?
-   `M${T[i].join(" ")}Q436 800 513 775Q861 662 ${T[i+1].join(" ")}`:
-   wseg(T[i],T[i+1],i);trail+=d.slice(d.indexOf("Q"));const p=modProg("L",modOf("L",M.mods[i]));const f=p.n?p.d/p.n:0;
-  segs+=`<path d="${d}" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>`+(f>0?`<path d="${d}" fill="none" stroke="#ffc94a" stroke-width="11" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(3)} 1"/>`:"")+`<path d="${d}" fill="none" stroke="#c9b68a" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round"/>`;}
- s+=`<path id="harbTrail" d="${trail}" fill="none"/>`+segs;
- /* footbridge over the channel */
- s+=`<g transform="translate(513,775) rotate(-18)"><rect x="-44" y="-16" width="88" height="32" rx="6" fill="#b48f6b"/><path d="M-44 -8H44M-44 0H44M-44 8H44" stroke="#9c7a58" stroke-width="1.4"/><path d="M-44 -18H44M-44 18H44" stroke="#7a5a40" stroke-width="3.5" stroke-linecap="round"/>${[-40,-20,0,20,40].map(x=>`<rect x="${x-2}" y="-24" width="4" height="8" fill="#7a5a40"/><rect x="${x-2}" y="14" width="4" height="8" fill="#7a5a40"/>`).join("")}</g>`;
- /* stations */
- const items=deco.slice();const labels=[];
- M.mods.forEach((id,i)=>{const m=modOf("L",id),[x,y]=pts[i],p=modProg("L",m),done=p.n&&p.d>=p.n,D=HARBOR.plates.find(d=>d.ids.includes(id));const w=180;
-  const tile=dioIn(DIO.svg("h_"+id,0,null,0,"",false),x-w/2,y-w*1.0,w);
-  items.push([y,`<g class="wstop cstop ${done?"done":""} ${i===cur?"cur":""} ${i===sel&&!preview?"sel":""}" data-wi="${i}" tabindex="-1" role="button" aria-label="${esc(m.name)}，${p.d}/${p.n} 组">
-   <ellipse class="cbase" cx="${x}" cy="${y-w*.35}" rx="${w*.51}" ry="${w*.28}"/>${i===cur&&!done?`<ellipse class="cpulse" cx="${x}" cy="${y-w*.35}" rx="${w*.51}" ry="${w*.28}"/>`:""}
-   <g class="wfl" style="--i:${i}">${tile}</g>
-   ${i===cur&&!done&&!preview?`<g transform="translate(${x},${y-w*.84})"><g class="cpin"><path d="M0 0c-8 0-13-6-13-12a13 13 0 0 1 26 0c0 6-5 12-13 12z" fill="#ffcf4a" stroke="#fff" stroke-width="2.4"/><circle cy="-12" r="4.5" fill="#fff"/></g></g>`:""}
-   ${done?`<g transform="translate(${x+w*.36},${y-w*.82})"><circle r="11" fill="#ffb829" stroke="#fff" stroke-width="2.4"/><path d="M0 -6l1.8 3.8 4.2.5-3.1 2.8.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.8 4.2-.5z" fill="#fff"/></g>`:""}${hotBadge(id,x,y,w,preview)}</g>`]);
-  if(!preview){const f=p.n?p.d/p.n:0;labels.push(`<g class="clabel ${i===sel?"sel":""} ${done?"done":""}" data-wi="${i}"><rect x="${x-70}" y="${y+6}" width="140" height="44" rx="15"/><circle cx="${x-47}" cy="${y+28}" r="14" fill="${D.acc}"/><text class="hicon" x="${x-47}" y="${y+29}">${HARBOR.icon[id]}</text>
-   <text class="cl1" x="${x-27}" y="${y+25}">${esc(m.name)}</text><rect x="${x-27}" y="${y+33}" width="54" height="5" rx="2.5" fill="#ece5d2"/>${f>0?`<rect x="${x-27}" y="${y+33}" width="${(54*f).toFixed(1)}" height="5" rx="2.5" fill="${done?"#ffb829":D.acc}"/>`:""}<text class="cl2" x="${x+33}" y="${y+39}">${p.d}/${p.n}</text></g>`);}});
- items.sort((a,b)=>a[0]-b[0]).forEach(it=>s+=it[1]);
- /* lighthouse, gulls, traffic, walkers */
- s+=hLighthouse(1150,972,rm);
- if(!rm){s+=cCar("#ef6f6c","M-40 136H1240",22,0)+cCar("#4a90c2","M-40 136H1240",22,-11)+cCar("#ffd166","M1240 150H-40",26,-4)+cCar("#7cc47a","M1240 150H-40",26,-17);
-  s+=`<g><path d="M0 0q6-7 12 0q6-7 12 0" stroke="#5b6b80" stroke-width="2.2" fill="none" stroke-linecap="round"/><animateMotion dur="30s" repeatCount="indefinite" path="M-80 260C300 200 700 330 1280 220"/></g><g><path d="M0 0q5-6 10 0q5-6 10 0M22 8q4-5 8 0q4-5 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><animateMotion dur="38s" begin="-14s" repeatCount="indefinite" path="M1280 560C900 520 500 640 -80 540"/></g>`;
-  if(!preview)s+=cWalker("#5b8fd6",80,0).replace("#cityTrail","#harbTrail")+cWalker("#ef6f6c",80,-27).replace("#cityTrail","#harbTrail")+cWalker("#2f9e7a",80,-54).replace("#cityTrail","#harbTrail");}
- HARBOR.plates.forEach(D=>{const t=preview?D.name:D.full,tw=preview?128:t.length*17+48;s+=`<g class="cdtag"><rect x="${D.x+D.w/2-tw/2}" y="${(D.y||176)-16}" width="${tw}" height="34" rx="17" fill="${D.acc}" stroke="#fff" stroke-width="3"/><text x="${D.x+D.w/2}" y="${(D.y||176)+7}" text-anchor="middle">${t}</text></g>`;});
- s+=labels.join("");
- return `<svg class="wmap city harb" viewBox="0 0 ${W} ${HCH}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="专项能力港口地图">${s}</svg>`;}
-document.addEventListener("click",e=>{const k=curMap();if(k!=="type"||SES)return;const lb=e.target.closest(".clabel");if(!lb)return;const i=+lb.dataset.wi;if(WSEL[k]===i)wGo(k);else wSel(k,i);});
-
 /* ============ visual polish: plan card with per-subject scope ============ */
 function planCard(){const sc=planScope();const P3=["L","R","W"].map(s=>[s,planToday(s)]);const days=S.set.examDays-S.day,learnDays=Math.max(0,days-REVIEW_WEEK);
  const tot=P3.reduce((a,[,p])=>a+p.mins,0),cap=S.set.minutes;const st=tot<=cap?["ok","时间充足"]:tot<=cap*1.25?["warn","有点紧"]:["bad","超出可用时间"];
@@ -4148,10 +4175,6 @@ function coverBg(){const{starsBg,cloud}=ART;const W=1200,H=600,sea=184;let r=9;c
  return `<svg class="cvbg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;}
 function coverStage(){const one=(s,k,cls)=>`<a class="cvdio ${cls}" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvpad"></span><span class="cvart">${DIO.svg(k,0)}</span><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`;
  return `<div class="cvstage">${one("R","study","cv-r")}${one("W","castle","cv-w")}${one("L","stilt","cv-l")}</div>`;}
-/* ============ listening zone 1 · 场景词汇 entry card: a fan of scene cards (the map itself stays inside) ============ */
-function sceneEntry(){const pr=mapProg("scene");const ks=["rent","travel","lib","course","lec_bio"];
- const fan=ks.map((k,i)=>{const m=modOf("L","sc_"+k);if(!m)return"";const D=CITY.districts.find(d=>d.ids.includes(k));return `<span class="dfc" style="--tc:${D.acc};--r:${(i-2)*7}deg;--y:${Math.abs(i-2)*7}px;--i:${i}"><span class="dthumb">${DIO.svg("c_"+k,0,null,0,"",false)}</span><em>${esc(m.name.replace("讲座 · ",""))}</em></span>`;}).join("");
- return `<a class="dentry scentry" href="#map-L-scene"><span class="dpt"><b>场景词汇</b><span class="mp"><span class="bar"><i style="width:${pr.n?pr.d/pr.n*100:0}%"></i></span><em>${pr.d}/${pr.n} 组</em></span><span class="go-t">进入 →</span></span><span class="dfan">${fan}</span></a>`;}
 /* ============ reading / writing zone 2: fan entry card → topic card wall (same language as 精听 and 场景词汇) ============ */
 const TOPIC_UI={R:{title:"主题词汇",hash:"rtopics",map:{soc:["c_member","#ef8a5c"],hist:["c_lec_geo","#c0843a"],bio:["c_lec_bio","#2f9e7a"],edu:["c_lib","#4a8fd8"],eco:["c_lec_agri","#5aa35f"],fin:["c_bank","#d99a1e"],sci:["c_lec_chem","#8467d0"]},fan:["edu","bio","eco","fin","sci"]},
  W:{title:"话题高频词",hash:"wtopics",map:{edu:["c_course","#4a8fd8"],soc:["c_rent","#ef8a5c"],urb:["c_lec_econ","#c0843a"],env:["c_lec_env","#5aa35f"],tec:["c_lec_chem","#8467d0"],med:["c_assign","#e46fa0"]},fan:["edu","soc","urb","env","tec"]}};
@@ -4181,7 +4204,7 @@ document.addEventListener("keydown",e=>{const h=location.hash.slice(1);if(h!=="r
 /* ============ reading / writing zones 1 & 3: wide scene cards ============ */
 function fSteps(s,m){if(m.group==="para")return["6 选 4","逻辑排序","范文解析"];const sp=m.sets()[0];if(!sp)return[];let st=setSteps(s,m,sp)||[];if(st.length&&/：/.test(st[0])){const head=st[0].split("：");st=[...head.slice(1).join("：").split(" → "),...st.slice(1).map(x=>x.replace(/^最后：/,""))];}
  return st.map(x=>x.replace(/（.*?）/g,"").replace(/ · \d+ 秒/,"").split("：")[0].trim()).filter(Boolean);}
-function fCard(s,m){const p=modProg(s,m),done=p.n&&p.d>=p.n;const[k,v]=modDesign(s,m);const n=m.path?uniq(m.sets().flatMap(x=>x.ids)).length:0;const unit=s==="W"&&m.id==="wt1"||m.id==="rsyn"?"条":"词";
+function fCard(s,m){if(s==="R"&&m.id==="rxxl")return mapEntry("reading");const p=modProg(s,m),done=p.n&&p.d>=p.n;const[k,v]=modDesign(s,m);const n=m.path?uniq(m.sets().flatMap(x=>x.ids)).length:0;const unit=s==="W"&&m.id==="wt1"||m.id==="rsyn"?"条":"词";
  return `<a class="fcard ${s} ${done?"done":""}" href="#m-${s}-${m.id}"><span class="fscene"><span class="dglow"></span><span class="dthumb">${DIO.svg(k,v,null,0,"",false)}</span>${done?`<span class="dstar">★</span>`:p.d?`<span class="dbadge">进行中</span>`:""}</span>
   <span class="fbody"><b>${esc(m.name)}</b>
   <span class="mp"><span class="bar"><i style="width:${p.n?p.d/p.n*100:0}%"></i></span><em>${n?`${n} ${unit} · `:""}${p.d}/${p.n} 组</em></span></span><span class="fgo">进入 →</span></a>`;}
@@ -5674,8 +5697,6 @@ async function repPDFBytes(body){const chunks=body.split('<div class="rbreak"></
 
 
 /* ============ 听力策略三站：答案词预判 · 否定转折 · 指代并列 ============ */
-WMAPS.type.mods.push("pred","turn","ref");WMAPS.type.pos=WMAPS.type.mods.map(id=>HARBOR.pos[id]);
-WMAPS.type.desc="12 个站点 · 基础必拿分 4 站 + 薄弱项特训 8 站";
 // Only the student-facing choice is merged. Keep ps for answer validation and explanations.
 const PRED_OPTIONS=[
  ["money","金额"],["qty","数字"],["code","号码 / 编号"],["clock","时间"],
@@ -5987,7 +6008,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=atlas1212";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=coast1212";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -6017,9 +6038,6 @@ moduleView=function(s,mid,T){
  const label=listening?"听力同义替换":"阅读同义替换",map=listening?"浮岛航线":"书山小径";
  return `<${tag} aria-label="${label}"${level}><p role="status">正在加载${map}…</p></${tag}>`;
 };
-const _fCards_xxl=fCards;fCards=function(s,g){const h=_fCards_xxl.apply(this,arguments);if(s!=="R")return h;
- return h.replace(/(href="#m-R-rxxl"[\s\S]*?)<span class="mp">[\s\S]*?<\/em><\/span>/,'$1<span class="mp xxlmp">剑 10–21 阅读真题 · 已通关 '+modProg("R",XXL_MOD).d+' / '+XXL_R_TOTAL+' 关</span>');};
-
 /* 消消乐阅读篇的通关数计入模块进度（同源 localStorage：synpop4） */
 function xxlRead(){if(location.protocol==="file:"&&S.gameCompleted)return Object.fromEntries(Object.entries(S.gameCompleted).map(([m,ids])=>[m,{rec:Object.fromEntries(ids.map(id=>[id,true]))}]));try{return JSON.parse(localStorage.getItem("synpop4")||"{}")}catch(e){return{}}}
 const XXL_R_TOTAL=288;
@@ -6436,23 +6454,13 @@ function fxCannon(){if(FXRM()||typeof PARTS==="undefined")return;const w=innerWi
   if(perfect&&!FXRM())setTimeout(fxCannon,1300);}
  if(!FXRM())bs.forEach(b=>setTimeout(()=>fxRoll(b,900),900));};}
 
-/* 9 港口地图：海面波纹、海鸥、傍晚路灯 */
+/* The cover and the full map use the same evening light. */
 function fxDusk(){const h=new Date().getHours();return h>=17||h<6;}
-{const _hs=harbourSVG;harbourSVG=function(preview){let s=_hs(preview);if(preview)return s;const rm=FXRM();
- let rip="";if(!rm){[[110,962],[700,966],[980,960],[513,700],[513,420],[300,1010],[860,1015],[1050,1000]].forEach(([x,y],i)=>{for(let k=0;k<2;k++)rip+=`<ellipse class="fxrip" cx="${x}" cy="${y}" rx="26" ry="7" style="animation-delay:${(i*.7+k*1.6).toFixed(1)}s"/>`;});
-  rip+=`<g class="fxgulls"><g><path d="M0 0q6-7 12 0q6-7 12 0M18 -14q5-6 10 0q5-6 10 0M-10 -20q4-5 8 0q4-5 8 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><animateMotion dur="24s" begin="-6s" repeatCount="indefinite" path="M-120 420C200 330 600 470 900 360S1200 300 1340 330"/></g></g>`;}
- s=s.replace('fill="url(#hbSea)"/>','fill="url(#hbSea)"/>'+rip);
- if(fxDusk()){s=s.replace('<svg class="wmap city harb"','<svg class="wmap city harb fxdusk"');const tint=`<rect class="fxtint" x="-700" y="0" width="${W+1400}" height="${HCH}" pointer-events="none"/>`;const i=s.indexOf('<g class="cdtag"');s=i>0?s.slice(0,i)+tint+s.slice(i):s;}
- return s;};}
-
-/* 10 进站：拉近 + 白光 */
-{const _wg=wGo;wGo=function(key){if(!FXRM()){const w=$("#wwrap");if(w){const f=document.createElement("div");f.className="fxflash";w.appendChild(f);}}return _wg(key);};}
-
 /* 11 新解锁的站：亮一下 + 升旗 */
 function fxMapCheck(){const key=curMap();if(!key)return;const cur=curStop(key);S.fxCur=S.fxCur||{};const prev=S.fxCur[key];
  if(prev!==cur){S.fxCur[key]=cur;save();}
  if(prev==null||prev===cur||FXRM())return;const g=$(`#wwrap .wstop[data-wi="${cur}"]`);const M=WMAPS[key];if(!g||!M)return;const[x,y]=M.pos[cur];
- g.classList.add("fxnew");const w=180;g.insertAdjacentHTML("beforeend",`<g class="fxflag" transform="translate(${x-w*.34},${y-w*.5})"><path d="M0 0V-44" stroke="#6b5040" stroke-width="3" stroke-linecap="round"/><g class="fxflagcloth"><path d="M1.5 -44h24l-6 8 6 8h-24z" fill="#ef6f6c" stroke="#fff" stroke-width="1.5"/></g></g>`);
+ g.classList.add("fxnew");const w=180;g.insertAdjacentHTML("beforeend",`<g class="fxflag" transform="translate(${x-w*.34},${y-w*.24})"><path d="M0 0V-44" stroke="#6b5040" stroke-width="3" stroke-linecap="round"/><g class="fxflagcloth"><path d="M1.5 -44h24l-6 8 6 8h-24z" fill="#ef6f6c" stroke="#fff" stroke-width="1.5"/></g></g>`);
  setTimeout(()=>{sfx&&sfx("ok");},450);setTimeout(()=>g.classList.remove("fxnew"),2600);}
 window.addEventListener("hashchange",()=>setTimeout(fxMapCheck,60));setTimeout(fxMapCheck,300);
 
@@ -6503,7 +6511,7 @@ function ipDecorate(){const v=(location.hash.slice(1)||"home").split("-")[0];con
  root.querySelectorAll(".empty.rich .eart").forEach(e=>{if(e.querySelector(".ipw"))return;e.innerHTML=ipImg(v==="review"?"kid_relax":"bird_heart","ip-empty");});}
 {let raf=0;const mo=new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;ipDecorate();});});
  const vw=$("#view");if(vw)mo.observe(vw,{childList:true,subtree:true});setTimeout(ipDecorate,50);}
-/* 地图右侧面板：戴眼镜的小鸟老师 */
+/* 地图进度栏：戴眼镜的小鸟老师 */
 {const _wi=wInfo;wInfo=function(){return _wi.apply(this,arguments)+ipImg("bird_teacher","ip-winfo fly");};}
 /* PDF 报告页头：右侧加两个形象，其余沿用原报告样式 */
 {const _rh=repHead;repHead=function(title,col){const h=_rh(title,col);const im=(k,st)=>IP[k]?`<img src="${IP[k]}" alt="" style="${st}">`:"";

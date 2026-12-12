@@ -20,6 +20,20 @@ def json_at(html, marker):
     return value, start, start + length
 
 
+def map_art(source):
+    """Reuse the trail map artwork without loading practice data or starting a game."""
+    trail = (source.parent / "xxl/index.html").read_text()
+
+    def section(start, stop):
+        a = trail.index(start)
+        return trail[a:trail.index(stop, a)]
+
+    return ("\nconst MapArt=(()=>{\n"
+            + section("function shade(hex,f)", "const BUILDS=")
+            + section("function atlasLandscape(", "function atlasStop(")
+            + "return {...AtlasArt,atlasLandscape,atlasLayout,atlasPaths};\n})();\n")
+
+
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
     if key_points is not None:
@@ -28,7 +42,7 @@ def render(template, corpus, src, key_points=None):
     template = template.replace('const KEY="ielts-proto-v24"', 'const KEY="ielts-corpus-github-20261202-v1"')
     template = template.replace('<title>雅思语料训练 · v2.2 原型</title>', '<title>IELTS语料练习 · 听说读写</title>')
     block = ("\n/* Full corpus import: 2026-12-02. Original workbook IDs retained. */\n"
-             + CORPUS + embedded(corpus) + ";\n" + (src / "adapter.js").read_text()
+             + map_art(src) + CORPUS + embedded(corpus) + ";\n" + (src / "adapter.js").read_text()
              + "\n" + (src / "listening.js").read_text() + "\n"
              + (src / "listening_source_02599.js").read_text() + "\n")
     return template.replace(INSERT, block + INSERT)
