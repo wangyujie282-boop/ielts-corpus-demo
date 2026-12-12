@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="styles/base.css?v=1212">
 <link rel="stylesheet" href="styles/home-map.css?v=1212">
 <link rel="stylesheet" href="styles/practice.css?v=1212">
-<link rel="stylesheet" href="styles/speaking.css?v=1212">
+<link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=1212">
 
 </head>
@@ -4697,7 +4697,19 @@ async function spScore(session,q,blob){
  const update=()=>{
   const panel=document.querySelector("#spSess .spscore");
   if(!current())return;
-  if(spCur()===q&&panel)panel.innerHTML=spScorePanel(q);
+  if(spCur()===q&&panel){
+   panel.innerHTML=spScorePanel(q);
+   // Reveal only the finished result. Do not move the page on model progress or after switching questions.
+   if(!state.pending)requestAnimationFrame(()=>{
+    if(!current()||spCur()!==q||!panel.isConnected)return;
+    const body=panel.closest(".s-body");
+    if(!body)return;
+    const bounds=body.getBoundingClientRect(),result=panel.getBoundingClientRect();
+    if(result.bottom>bounds.bottom-12){
+     body.scrollTop+=Math.min(result.top-bounds.top-12,result.bottom-bounds.bottom+12);
+    }
+   });
+  }
   const tally=document.querySelector("#spSess .sptn");
   if(tally)tally.textContent=spTally();
   if(!spCur()&&Number.isFinite(state.score))spFinish(true);
@@ -5597,7 +5609,8 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
     <button class="spbtn mine" data-spmine type="button" ${n?"":"disabled"}><span class="ic">▶</span>我的</button></div>
    <div class="spscore" role="status" aria-live="polite">${spScorePanel(q)}</div>
    ${SP.err?`<div class="sperr">${esc(SP.err)}</div>`:""}
-   <div class="deck-nav"><button class="btn ghost" data-spprev type="button" ${SP.pos?"":"disabled"}>← 上一个</button><span class="muted small">${n?`已录 ${n} 次`:""}</span><span class="spacer"></span><button class="btn S" data-spnext type="button">下一个 →</button></div></div></div>
+  </div></div>
+  <nav class="deck-nav" aria-label="口语练习翻页"><button class="btn ghost" data-spprev type="button" ${SP.pos?"":"disabled"}>← 上一个</button><span class="muted small">${n?`已录 ${n} 次`:""}</span><span class="spacer"></span><button class="btn S" data-spnext type="button">下一个 →</button></nav>
   <div class="s-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 我的 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</div></div>`;
  if(!SP.autoPlayed){SP.autoPlayed=true;if(![4,7,8].includes(st))setTimeout(()=>{if(spCur()===q&&!SP.recState&&!SP.requesting)spOrig();},250);}};
 

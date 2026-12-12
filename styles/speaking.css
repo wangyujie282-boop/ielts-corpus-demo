@@ -199,7 +199,7 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 .spalt .sw i{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:left .2s;}
 .spalt.on .sw{background:#2ec4a6;}
 .spalt.on .sw i{left:16px;}
-#spSess .session.sp2{position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 12% 0,#ffe6cf,transparent 62%),linear-gradient(150deg,#fbf1e6,#f9eedc);}
+#spSess .session.sp2{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 12% 0,#ffe6cf,transparent 62%),linear-gradient(150deg,#fbf1e6,#f9eedc);}
 #spSess .sp2 .s-top{position:sticky;top:0;}
 #spSess .sp2 .s-prog i{background:linear-gradient(90deg,#f2a65a,#e88a3c);}
 #spSess .sp2 .s-body>.stage{margin-top:clamp(8px,5vh,56px);}
@@ -215,7 +215,31 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 #spSess .sp2 .spcard .spsub{margin-top:10px;text-align:left;}
 #spSess .sp2 .spcard .sptask{display:inline-block;margin-bottom:6px;}
 #spSess .sp2 .spctl{margin-top:18px;justify-content:center;}
-#spSess .sp2 .deck-nav{display:flex;align-items:center;gap:10px;margin-top:14px;}
+/* The score scrolls inside the exercise. Navigation keeps its own row. */
+#spSess .sp2 .s-body{min-height:0;padding-bottom:18px;overscroll-behavior:contain}
+#spSess .sp2>.deck-nav{
+ position:relative;z-index:3;flex:none;display:flex;align-items:center;
+ width:100%;max-width:1092px;margin:0 auto;gap:10px;flex-wrap:nowrap;
+ padding:10px 16px max(10px,env(safe-area-inset-bottom));
+ border-top:1px solid #ecdcc6;
+}
+#spSess .sp2>.deck-nav .btn{min-height:44px;white-space:nowrap;flex:none;border-width:1px;border-style:solid;border-color:transparent}
+#spSess .sp2>.s-keys{padding-top:0}
+@media(max-width:520px){
+ #spSess .sp2>.deck-nav{gap:6px;padding-inline:12px}
+ #spSess .sp2>.deck-nav .btn{padding-inline:12px;font-size:.9375rem}
+ #spSess .sp2>.deck-nav .muted{font-size:.875rem}
+}
+@media(max-width:400px){
+ #spSess .sp2>.deck-nav .muted{display:none}
+ #spSess .sprate{padding:10px;gap:6px}
+ #spSess .sprate-fix{gap:5px}
+ #spSess .spfixw{padding:4px 7px}
+}
+@media(max-height:720px){
+ #spSess .sp2>.s-keys{display:none}
+ #spSess .sp2 .s-body>.stage{margin-top:0}
+}
 .btn.S{background:linear-gradient(180deg,#f6b26b,#e88a3c);color:#fff;border:0;box-shadow:0 4px 0 #c86e26;}
 .sptally strong{color:#d0861b;}
 .sptally{background:linear-gradient(95deg,#fff3d6,#fffaf0);border-color:#f3d48a;}
@@ -227,7 +251,7 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 .sps .h{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;}
 .sps.on .b{fill:#ffc22e;stroke:#f2a310;}
 .sps.on .h{opacity:.85;}
-.sprate{display:inline-flex;flex-direction:column;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;background:#fffaf0;border:1.5px solid #f3e2b8;box-shadow:0 6px 16px rgba(200,150,60,.12);}
+.sprate{max-width:100%;min-width:0;display:inline-flex;flex-direction:column;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;background:#fffaf0;border:1.5px solid #f3e2b8;box-shadow:0 6px 16px rgba(200,150,60,.12);}
 .sprate:has(.sprate-fix){border-radius:24px;}
 .sprate-row{display:flex;align-items:center;gap:14px;}
 .sprate-stars{display:inline-flex;gap:4px;font-size:1.875rem;}
@@ -241,7 +265,7 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 .sprate-tip{font-size:0.875rem;font-weight:700;color:#5d6b74;text-align:center;max-width:380px;line-height:1.5;}
 .sprate-row strong[lang=en]{font-family:var(--font-display,inherit);letter-spacing:.01em;}
 .sprate-fix{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;font-size:0.875rem;font-weight:800;color:#a0947a;}
-.spfixw{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 12px;background:#ffe9e0;color:#c2410c;font:700 0.9375rem var(--font-word,inherit);cursor:pointer;}
+.spfixw{max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:4px 10px 4px 12px;background:#ffe9e0;color:#c2410c;font:700 0.9375rem var(--font-word,inherit);cursor:pointer;}
 .spfixw i{font-style:normal;font-size:0.875rem;opacity:.7;}
 .spfixw:hover{background:#ffdccd;}
 .sprate.busy{flex-direction:row;gap:10px;color:#8a7a5c;padding:10px 22px;}
