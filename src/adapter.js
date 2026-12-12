@@ -169,7 +169,7 @@ W2=function(t,it){if(!it.questions)return baseW2(t,it);const q=it.questions;t._o
  return `<div class="s-title">中文选词 · 选出对应的英文</div>${writingChoice(it,true)}${optHTML(t._opts.map(o=>o.txt),'en')}`;};
 W8=function(t,it){
  t._opts=shuffle([{txt:it.w,ok:true},...it.meaningOptions.map(txt=>({txt,ok:false}))]);
- return '<div class="s-title">语境选词 · 读句子，选择合适的表达</div>'+writingChoice(it)+optHTML(t._opts.map(o=>o.txt),'en');
+ return '<div class="s-title">语境选词 · 结合中文和例句选出英文表达</div>'+writingChoice(it,true)+optHTML(t._opts.map(o=>o.txt),'en');
 };
 const topicCloze=W9;
 bindTask.W9=t=>chooseBind(t,{err:"用词或搭配错误",show:it=>hl(it.cs||it.ex),note:it=>esc(it.cw||"")});
