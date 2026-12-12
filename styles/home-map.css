@@ -1065,3 +1065,176 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  .coast-copy .coast-progress{grid-column:1;align-self:center;gap:6px;font-size:.85rem}
  .coast-go{grid-row:auto;grid-column:2;align-self:center}
 }
+
+/* Only the top subject cards share this two-column layout. */
+#view .hx.study-hub{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(305px,1fr)!important;gap:clamp(12px,1.25vw,20px);align-items:stretch;--accent:var(--tint);color:#243f4c}
+.hx.study-hub.L{--tint:#338fbd;--wash:#d7edf3}
+.hx.study-hub.R{--tint:#52a354;--wash:#dbefce}
+.hx.study-hub.W{--tint:#d26851;--wash:#ffe8c8}
+.hx.study-hub.S{--tint:#ef8a26;--wash:#ffe0bf}
+#view .hx.study-hub .hxstage.lxcard,#view .hx.study-hub .study-panel{border-radius:24px;box-shadow:0 3px 0 #9272440b,0 9px 24px #6e5c4210;overflow:hidden;border:1px solid #e8ddc9;background:#fffdf7}
+#view .hx.study-hub .hxstage.lxcard{display:flex;flex-direction:column;min-width:0}
+#view .hx.study-hub .hxstage .lxtop{width:100%;height:auto;aspect-ratio:1.54!important;flex:1 0 auto;display:block;position:relative;border-bottom:none!important;background:var(--wash)}
+#view .hx.study-hub .lxtop .town-hero{position:absolute;width:100%;height:100%;inset:0;background:none}
+#view .hx.study-hub .hub-label{top:6%;left:4.2%;padding:.03em 1.72em .03em .86em;font:900 clamp(11px,3.22cqw,23px)/1.93 var(--display);letter-spacing:.08em;background:linear-gradient(165deg,color-mix(in srgb,var(--tint),white 12%),var(--tint) 70%,color-mix(in srgb,var(--tint),black 11%));clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);border-radius:4px 0 0 4px}
+#view .hx.study-hub .ip-hub{right:1.6%;bottom:1%;height:clamp(49px,14.5cqw,103px);z-index:3}
+#view .hx.study-hub .hxcap{display:flex;align-items:center;flex-wrap:nowrap;gap:3.2%;padding:2.35% 4.5%;background:#fffdf7;white-space:nowrap}
+#view .hx.study-hub .hxcap :is(b,em){font-size:clamp(13px,3.05cqw,20px);font-weight:900;color:#2a4652}
+#view .hx.study-hub .hxcap em{font-size:clamp(12px,2.65cqw,17px)}
+#view .hx.study-hub .hxbar{display:block;height:clamp(7px,1.8cqw,12px);border-radius:30px;background:#e9e6da;overflow:hidden}
+#view .hx.study-hub .hxbar i{background:linear-gradient(180deg,color-mix(in srgb,var(--tint),white 16%),var(--tint));border-radius:inherit}
+.study-panel{display:flex;flex-direction:column;justify-content:space-evenly;container-type:inline-size}
+.study-lead,.study-tools,.study-total{margin-inline:6%}
+.study-lead{padding-block:4.7cqw}
+.study-lead h3{font:950 clamp(21px,8.6cqw,36px)/1.24 var(--display);margin:0 0 3.5cqw;color:#223e4c}
+.study-set{margin:0;font:850 clamp(15px,5.9cqw,24px)/1.35 var(--display)}
+.study-time{color:#567075;font-weight:700;font-size:clamp(13px,4.3cqw,17px);margin:.75cqw 0 0}
+.study-start{display:flex;align-items:center;justify-content:center;width:100%;min-height:43px;height:14.8cqw;margin-top:5.1cqw;gap:.45em;border-radius:999px;border:0;color:#243f4b;background:linear-gradient(175deg,#ffe58a,#ffca45 72%,#ffbd38);box-shadow:inset 0 2px 1px #fff4bd,0 2px #edac2e,0 5px 10px #c87b1417;font:900 clamp(17px,6cqw,25px)/1.25 var(--display)}
+.study-start span{font-size:1.3em;transition:transform .2s}
+.study-tools{border-block:1px solid #e5dcca;display:grid;gap:2cqw;padding-block:4cqw}
+.study-row{width:100%;display:flex;gap:2cqw;border:0;align-items:center;justify-content:flex-start;text-decoration:none;color:inherit;background:#f7f1e5;border-radius:999px;padding:1.8cqw 4cqw;min-height:37px;line-height:1.35}
+.study-row:disabled{color:#395761;opacity:1;cursor:default}
+.study-row strong{font:850 clamp(14px,5.35cqw,21px)/1.35 var(--display)}
+.study-row span{margin-left:auto;font-size:clamp(13px,4.6cqw,18px);font-weight:680}
+.study-row b{font:850 clamp(18px,6cqw,25px)/1 var(--num)}
+.study-mock{color:#7950b8;background:#f1eafd}
+.study-mock b{margin-left:auto}
+.study-total{padding-block:4cqw 5cqw}
+.study-total>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:3.2cqw}
+.study-total b{font:850 clamp(15px,5.75cqw,23px)/1.4 var(--display)}
+.study-total strong{font:950 clamp(22px,8cqw,33px)/1 var(--num)}
+.study-total small{font-size:.71em}
+#view .hx.study-hub .study-total .hxbar{height:clamp(9px,4cqw,16px)}
+#view .hx.study-hub.S .study-tools{padding-block:3cqw}
+#view .hx.study-hub.S .study-lead{padding-bottom:3.4cqw}
+#view .hx.study-hub.S .study-set{font-size:clamp(15px,5.55cqw,23px)}
+@media(hover:hover){.study-start:hover span{transform:translateX(4px)}.study-start:hover,.study-row:enabled:hover,a.study-row:hover{filter:brightness(.965)}}
+.study-start:active,.study-row:enabled:active{transform:translateY(2px)}
+@media(max-width:800px){
+ #view .hx.study-hub{grid-template-columns:minmax(0,1fr)!important}
+ #view .hx.study-hub .hxstage .lxtop{flex:none;max-height:325px}
+ .study-panel{padding:14px 16px;display:grid;grid-template-columns:1fr;gap:10px}
+ .study-lead,.study-tools,.study-total{margin:0;padding:0!important}
+ .study-lead{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px}
+ .study-lead h3{font-size:18px;margin:0}
+ .study-lead p{font-size:14px!important;margin:0}
+ .study-lead .study-time{font-size:12px!important}
+ .study-start{grid-area:1/2/4/3;height:44px;width:auto;font-size:16px;margin:0;padding-inline:16px}
+ .study-tools{border:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+ .study-row{font-size:13px;padding:6px 10px;gap:4px}
+ .study-row :is(strong,span){font-size:13px}.study-mock svg{width:16px}
+ .study-total{display:flex;align-items:center;gap:13px}
+ .study-total>div{margin:0;gap:8px}.study-total strong{font-size:18px}.study-total b{font-size:14px}
+ #view .hx.study-hub .study-total .hxbar{height:9px}
+}
+.cover .cvstage.four .cvart svg.town-cover image{pointer-events:visiblePainted}
+.cover .cvstage.four .cvart svg.town-cover{overflow:visible}
+.town-mini{overflow:visible}
+.town-mini image,.town-mini path{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .dthumb .town-mini,.mthumb .town-mini,.cthumb .town-mini{transition:transform .35s ease-out}
+ .dthumb:hover .town-mini,.mcard:hover .town-mini,.fcard:hover .town-mini{transform:translateY(-2px)}
+ .town-mini .mini-shine{animation:mini-breathe 6s ease-in-out infinite}
+}
+@keyframes mini-breathe{0%,65%,100%{opacity:0}80%{opacity:.86}}
+#view .hx.study-hub.W .hub-label{font-size:clamp(10px,2.74cqw,21px);left:3.7%;top:5%}
+/* Movement is local to the objects in each illustration. */
+.breeze,.wing,.firelight,.second-hand,.waterwheel,.followspot,.glint,.pool-rings,.dial{transform-box:fill-box;transform-origin:50% 50%}
+.dial{transform:scaleY(.5)}
+@media(prefers-reduced-motion:no-preference){
+ .breeze{transform-origin:left center;animation:wave-cloth 3s ease-in-out infinite}
+ .signal,.lampglow,.daystar{animation:light-breath 3.8s ease-in-out infinite alternate}
+ .signal{animation-duration:2s}
+ .glint{animation:light-twinkle 5.5s ease-in-out infinite}
+ .floatboat{animation:hull-float 5s ease-in-out infinite alternate}
+ .town-hero .floatboat{animation:hero-boat 7s ease-in-out infinite alternate}
+ .cloudbank{animation:slow-cloud var(--dt) ease-in-out infinite alternate}
+ .passage{animation:air-passage 13s ease-in-out infinite alternate}
+ .wing{animation:wing-flap 1.8s ease-in-out infinite}
+ .pollen{animation:lightfall 12s linear infinite}
+ .daystar{animation-duration:7s}
+ .beacon-beam{animation:light-sweep 8s ease-in-out infinite}
+ .second-hand{animation:round-trip 60s steps(60) infinite;transform-origin:50% 83.333%}
+ .waterwheel{animation:round-trip 21s linear infinite}
+ .waterdrop{animation:wheel-foam 1.4s ease-out infinite}
+ .lapping{animation:sun-wake 4.5s ease-in-out infinite}
+ .firelight{transform-origin:50% 100%;animation:lantern-flame 1.25s ease-in-out infinite alternate}
+ .pool-rings{animation:pool-spread 3.6s ease-out infinite}
+ .fountain-jet{animation:water-stream 1.97s ease-in-out infinite alternate;transform-origin:center bottom;transform-box:fill-box}
+ .rain-bead{animation:jet-drops 1.48s ease-in infinite}
+ .fall-leaf{animation:leaf-wind 10.2s linear infinite}
+ .marquee-lamp{animation:bulb-run 3.2s ease-in-out infinite}
+ .note-rise{animation:note-wind 4.3s ease-out infinite}
+ .followspot{transform-origin:50% 0;animation:spot-turn 5s ease-in-out infinite alternate}
+ .followspot.reverse{animation-direction:alternate-reverse;animation-duration:6.6s}
+ .steam{animation:tea-wisp 2.65s ease-in-out infinite}
+ .craneload{animation:winch 7s ease-in-out infinite alternate}
+ .new-part{animation:part-settle .46s ease-out backwards}
+}
+@keyframes wave-cloth{0%,100%{transform:scaleX(1) skewY(0deg)}45%{transform:scaleX(.88) skewY(6deg)}74%{transform:scaleX(.96) skewY(-4deg)}}
+@keyframes light-breath{from{opacity:.48}to{opacity:1}}
+@keyframes light-twinkle{0%,25%,75%,100%{opacity:0;transform:scale(.3)}46%{opacity:1;transform:scale(1.12)}}
+@keyframes hull-float{to{transform:translate(2px,-1.5px)}}
+@keyframes hero-boat{to{transform:translate(-36px,-5px)}}
+@keyframes slow-cloud{from{transform:translate(-72px,-4px)}to{transform:translate(112px,9px)}}
+@keyframes air-passage{from{transform:translate(-82px,0)}to{transform:translate(157px,-53px)}}
+@keyframes wing-flap{50%{transform:scaleY(-.54)}}
+@keyframes lightfall{0%{opacity:0}35%,60%{opacity:1}100%{opacity:0;transform:translate(135px,-175px)}}
+@keyframes light-sweep{0%,100%{transform:scaleX(.28) rotate(-9deg);opacity:0}25%,75%{opacity:.8}50%{transform:scaleX(1) rotate(5deg);opacity:.54}}
+@keyframes round-trip{to{transform:rotate(360deg)}}
+@keyframes wheel-foam{0%{opacity:0}45%{opacity:1;transform:translate(-5px,-18px)}100%{transform:translate(-14px,4px);opacity:0}}
+@keyframes sun-wake{0%,100%{opacity:0}50%{opacity:1;transform:translate(12px,3px)}}
+@keyframes lantern-flame{0%,100%{transform:scale(.94,.75) skewX(8deg)}35%{transform:scale(1,1.1) skewX(-4deg)}60%{transform:scaleY(.91) skewX(5deg)}}
+@keyframes pool-spread{0%{transform:scale(.28);opacity:0}28%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes water-stream{from{transform:scaleY(.83)}to{transform:scaleY(1.23)}}
+@keyframes jet-drops{0%{opacity:0}33%{opacity:1}100%{transform:translateY(47px);opacity:0}}
+@keyframes leaf-wind{0%{opacity:0}17%,55%{opacity:1}32%{transform:translate(-42px,72px) rotate(95deg)}65%{transform:translate(6px,152px) rotate(220deg)}100%{opacity:0;transform:translate(-65px,232px) rotate(290deg)}}
+@keyframes bulb-run{0%,48%,100%{opacity:0}16%{opacity:1}}
+@keyframes note-wind{0%{opacity:0}19%,52%{opacity:1}100%{opacity:0;transform:translate(46px,-92px)}}
+@keyframes spot-turn{from{transform:rotate(-12deg);opacity:.12}to{transform:rotate(15deg);opacity:.48}}
+@keyframes tea-wisp{0%{opacity:0}46%{opacity:.85}100%{opacity:0;transform:translate(7px,-37px)}}
+@keyframes winch{45%,100%{transform:translateY(-8px)}}
+@keyframes part-settle{from{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.beacon-beam,.pollen,.rain-bead,.steam,.glint,.fall-leaf,.marquee-lamp{display:none}}
+
+
+@media(prefers-reduced-motion:no-preference){
+ .stream-shine{animation:river-flow 16s linear infinite}
+ .searoute{animation:boat-lane 9s linear infinite}
+ .dial{animation:seek-north 9s ease-in-out infinite}
+ .shore-breeze{transform-box:fill-box;transform-origin:50% 100%;animation:shore-sway var(--sway,6s) ease-in-out infinite alternate}
+ .distant-sail{animation:drifting-sail 26s ease-in-out infinite alternate}
+ .skyline-haze{animation:mist-passage 28s ease-in-out infinite alternate}
+ .town-cover :is(.cloudbank,.pollen,.passage,.note-rise,.fall-leaf,.glint){display:none}
+ .town-cover :is(.marquee-lamp,.pool-rings,.firelight,.breeze,.waterdrop,.followspot){animation-duration:7s}
+}
+@keyframes river-flow{to{stroke-dashoffset:-14}}
+@keyframes boat-lane{to{stroke-dashoffset:-30}}
+@keyframes seek-north{0%,55%,100%{transform:scaleY(.5) rotate(0)}68%{transform:scaleY(.5) rotate(20deg)}80%{transform:scaleY(.5) rotate(-7deg)}}
+@keyframes shore-sway{from{transform:skewX(2.5deg)}to{transform:skewX(-3.5deg)}}
+@keyframes drifting-sail{from{transform:translate(-44px,4px)}to{transform:translate(88px,-9px)}}
+@keyframes mist-passage{from{transform:translateX(-42px)}to{transform:translateX(58px)}}
+
+@media(prefers-reduced-motion:no-preference){
+ .window-dawn{animation:window-warmth 11s ease-in-out infinite}
+ .stage-glow{animation:window-warmth 4s ease-in-out infinite}
+ .garden-flight{animation:butterfly-path 12s ease-in-out infinite}
+ .coastal-bird{animation:gull-path 16s linear infinite}
+ .paper-flight{animation:mail-path 16s ease-in-out infinite}
+}
+@keyframes window-warmth{0%,20%,100%{opacity:0}42%,65%{opacity:.32}}
+@keyframes butterfly-path{0%,100%{transform:translate(-6px,-20px)}24%{transform:translate(-61px,-113px) rotate(-14deg)}53%{transform:translate(43px,-53px) rotate(12deg)}79%{transform:translate(73px,-87px) rotate(-17deg)}}
+@keyframes gull-path{0%,100%{opacity:0}8%,80%{opacity:1}50%{transform:translate(236px,-102px) rotate(-6deg)}100%{transform:translate(515px,-68px) rotate(9deg)}}
+@keyframes mail-path{0%,18%{opacity:0;transform:translate(-48px,40px)}28%{opacity:1}43%{transform:translate(113px,-52px) rotate(20deg)}60%{opacity:1;transform:translate(200px,-79px) rotate(-14deg)}73%,100%{opacity:0;transform:translate(273px,-187px) rotate(-29deg)}}
+.coast-label .station-count{fill:#395467;font-size:15px;text-anchor:end;font-weight:800}
+.coast-stop.sel .station-count{fill:#fff}
+.coast-label .ns{fill:white;font-size:18px}
+.coast-label .nm{font-size:19px}
+.coast-title text{font-size:23px}
+.coast-stop .wfl{pointer-events:none}
+.coast-stop .coast-label{cursor:pointer}
+.coast-stop .coast-ring{stroke:#f7bb49;stroke-width:5;fill:#fff4b6}
+.coast-stop .plate{filter:drop-shadow(0 3px 3px #533f2e22)}
+.coast-pane .coast-stop.sel circle{fill:#fff}
+.coast-pane .coast-stop.sel .ns{fill:var(--ink)}
+.coast-pane .coast-stop.sel .nm{fill:#fff}
