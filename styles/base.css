@@ -20,7 +20,7 @@ p{margin:0;}
 .brand-mark svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 4px 2px #294e6930);}
 .nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;}
 .nav::-webkit-scrollbar{display:none;}
-.nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;color:var(--soft);text-decoration:none;font-weight:800;font-size:0.875rem;white-space:nowrap;transition:background .15s,color .15s,transform .15s;}
+.nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;color:var(--soft);text-decoration:none;font-weight:800;font-size:1.125rem;white-space:nowrap;transition:background .15s,color .15s,transform .15s;}
 .nav a:hover{color:var(--fg);background:#ffffff90;}
 .nav a.on{background:var(--cream);color:var(--fg);box-shadow:inset 0 2px 0 #fff,0 3px 0 #e1e3d6,0 6px 14px #5259410d;}
 .nav a .dot{width:8px;height:8px;border-radius:50%;}
@@ -177,7 +177,6 @@ body[data-fest="xmas"]{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22ht
 @media (max-width:760px){.fabody{grid-template-columns:1fr}.faprev{position:static}}
 @media (min-width:641px) and (max-width:1000px){.topbar{flex-wrap:wrap;row-gap:4px}.topbar .nav{order:3;flex:1 1 100%;justify-content:flex-start}.topbar .fsctl{margin-left:auto}}
 .homohint{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;font:700 0.9375rem/1.4 var(--font-body);color:#2f3b46;}
-.homohint span{font-size:0.875rem;font-weight:800;color:#fff;background:#8a7fc8;border-radius:99px;padding:2px 9px;}
 .homomsg{margin:8px 0 0;text-align:center;font:600 0.875rem/1.5 var(--font-body);color:#b2563a;}
 .setempty{display:grid;place-items:center;min-height:180px;color:var(--soft);font-weight:700;}
 .stowarn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;border-radius:14px;background:#fff4ec;border:1.5px solid #f0b089;box-shadow:0 10px 30px rgba(120,60,20,.15);font-weight:700;color:#8a3d1c;}
@@ -187,3 +186,13 @@ body[data-fest="xmas"]{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22ht
 .micdlg .micic.off{background:#fde8e6;color:#c9443a;}
 .micdlg p{margin:6px 0 18px;line-height:1.7;color:var(--soft);}
 .micdlg .actions{justify-content:center;}
+
+/* All primary interactive text, including custom answer tiles. */
+body :is(button, [role="button"], [role="option"], input[type="button"], input[type="submit"], select, summary, .btn, .opt, .pitem, .tile, .mback, .linkbtn, .ord, .option, a[href]),
+body :is(button,.btn,.opt,[role="button"],[role="option"]) :is(b,strong,span:not(.ic),em){font-weight:800!important}
+@media(max-width:760px){
+ body .topbar #nav{display:grid;grid-template-columns:1fr 1fr 1.32fr 1.72fr;gap:3px;padding-inline:0;overflow:visible}
+ body .topbar #nav :is(a,.navdd){justify-content:center;min-width:0}
+ body .topbar #nav a{padding:5px 0;font-size:min(1.125rem,5.5vw)}
+ body .topbar #nav .dot{display:none}
+}

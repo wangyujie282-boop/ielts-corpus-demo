@@ -182,7 +182,7 @@ function moveSceneCheckpoint(key,ids,part){
   if(pos===0&&!queue[0].i&&!res.length)return;
   const rounds=[...new Set(queue.map(t=>t.rd).filter(v=>v!=null))];
   for(const t of queue)if(t.rd!=null)t.rd=rounds.length>1?rounds.indexOf(t.rd):null;
-  if(part.queue[0]?.sceneSpelling)queue[0].sceneSpelling=true;
+
   S.part[key]={...part,queue,pos,res,rounds:rounds.length>1?rounds.length:0};
 }
 const previousListeningMods = buildMods;
@@ -303,7 +303,7 @@ openWord=function(s,id){
   if(s!=="L"||!it?.tiers)return priorEntryDrawer(s,id);
   overlay(`<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="词条详情">
     <div class="row"><span class="chip L">${it.tiers.map(t=>TIERS.L[t][0]).join(" · ")}</span><span class="spacer"></span><button class="btn sm ghost" data-close>关闭</button></div>
-    <div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.ipa)} · ${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div>${challengeNote(it)}
+    <div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.ipa)} · ${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div>
     <button class="play soft" data-listen-id="${esc(it.id)}" data-say="${esc(it.spoken||it.w)}" type="button">发音</button>
     ${it.sent?`<button class="play soft" data-listen-id="${esc(it.id)}" data-lines="${esc(JSON.stringify(it.cx))}" data-say="" type="button">听语境</button><p>${esc(cxScript(it))}</p>`:""}
     <dl class="fields">${[["形式",it.form],["场景",it.scene],[it.spellingOnly?"机经来源":"语境","Part "+it.part],["易错点",it.traps.join("、")],["来源",it.exerciseSource],["听写说明",it.studyNote]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></aside>`);
@@ -450,11 +450,7 @@ const detachedAudioButton=new MutationObserver(()=>{
 });
 for(const container of [$("#sBody"),$("#overlay")])detachedAudioButton.observe(container,{childList:true,subtree:true});
 const origCard=cardHTML;
-function challengeNote(it){
-  const c=it.challenge;if(!c)return "";
-  return `<div class="hintbox"><b>${esc(c.skill)}</b> · ${esc(c.note)}${c.cefr?`<div class="small muted">原词汇等级：${esc(c.cefr)}</div>`:""}</div>`;
-}
-cardHTML=(s,it)=>origCard(s,it)+(s==="L"?challengeNote(it):"")+(s==="L"&&!it.wordAudio?'<small class="muted">单词发音 · 系统朗读</small>':'');
+cardHTML=(s,it)=>origCard(s,it)+(s==="L"&&!it.wordAudio?'<small class="muted">单词发音 · 系统朗读</small>':'');
 const origContext=RENDER.L[4];
 RENDER.L[4]=(t,it)=>origContext(t,it)+(it.questionAudio?'<button class="linkbtn" type="button" data-question-audio>只听问句</button>':'')+(!it.contextAudio?'<small class="muted">语境音频 · 系统朗读</small>':'');
 document.addEventListener("click",e=>{
@@ -1009,7 +1005,7 @@ renderSummary=function(){
   }
   setQueue=function(s,spec){
     const res=base.apply(this,arguments);
-    if(!res||!Array.isArray(res.queue)||spec.kind!=="path")return res;
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.path==="Lsc")return res;
     const out=[];let seg=[];
     const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
     for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}
