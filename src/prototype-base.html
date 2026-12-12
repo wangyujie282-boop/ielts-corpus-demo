@@ -5370,14 +5370,25 @@ function spStopAudio(){
  if(SPAUDIO)SPAUDIO.pause();
  synth?.cancel();
 }
-function spReference(it,text,opts,feedbackWord=false,sourceText=""){
+function spTrack(it,text,feedbackWord=false,sourceText=""){
  const audio=it.audio||{};
  const word=text.toLowerCase();
  const contextual=feedbackWord&&typeof CORPUS!=="undefined"&&CORPUS.speakingFeedbackContexts?.[it.id]?.[word];
  const track=(contextual&&contextual[0]===sourceText&&contextual[1])||(word===it.w.toLowerCase()&&audio.word)||(text===it.col[0]?.[0]&&audio.phrase)||
    (text===spText(it,3)&&audio.sentence)||
    (feedbackWord&&typeof CORPUS!=="undefined"&&Object.hasOwn(CORPUS.speakingFeedbackAudio||{},word)&&CORPUS.speakingFeedbackAudio[word]);
+ return track && CORPUS.listening.tracks[track] ? track : null;
+}
+function spReference(it,text,opts={},feedbackWord=false,sourceText=""){
+ const track=spTrack(it,text,feedbackWord,sourceText);
  if(SPAUDIO)SPAUDIO.pause();
+ // A missing recording must never fall through to browser speech synthesis.
+ if(!track){
+   if(typeof stopRecording==="function")stopRecording();
+   if(feedbackWord)toast("这个词的录音待补充。");
+   opts.onend?.();
+   return;
+ }
  return speak(text,{...opts,track});
 }
 async function spPlayMine(key,btn){const b=await spGet(key);if(!b)return false;spStopAudio();const u=URL.createObjectURL(b);SPAUDIO=new Audio(u);if(btn)btn.classList.add("playing");SPAUDIO.onended=SPAUDIO.onpause=()=>{if(btn)btn.classList.remove("playing");URL.revokeObjectURL(u);};SPAUDIO.play().catch(()=>{});return true;}
@@ -5440,7 +5451,7 @@ function spScorePanel(q){
  return `<div class="sprate s${Math.floor(n)} ${fresh?"fresh":""}" role="status"><div class="sprate-row">
   <span class="sprate-stars" aria-label="${n} 颗星，满星 5 颗">${[0,1,2,3,4].map(i=>{const c=spStarCls(n,i);return spStar(!!c,c==="half"?"half":"",`--d:${i*110}ms`);}).join("")}</span>
   <strong lang="en">${a.cheer||(a.cheer=spCheer(n))}</strong></div><div class="sprate-tip">${esc(a.advice||(a.advice=spAdvice(a,n)))}</div>
-  ${bad.length?`<div class="sprate-fix"><span>再读准</span>${bad.map(w=>`<button class="spfixw" type="button" data-spsay="${esc(w)}" lang="en">${esc(w)}<i>▶</i></button>`).join("")}</div>`:""}</div>`;}
+  ${bad.length?`<div class="sprate-fix"><span>再读准</span>${bad.map(w=>!spTrack(spIt(q.id),w,true,spText(spIt(q.id),q.st))?`<span class="spfixw" lang="en">${esc(w)}</span>`:`<button class="spfixw" type="button" data-spsay="${esc(w)}" lang="en">${esc(w)}<i>▶</i></button>`).join("")}</div>`:""}</div>`;}
 async function spScore(session,q,blob){
  const item=DATA.S.items.find(it=>it.id===q.id);
  const state={pending:true,message:"准备朗读评分…"};
@@ -6361,6 +6372,7 @@ function spTally(){return SP?SP.queue.reduce((t,q)=>t+(!SP_OPEN.includes(q.st)&&
 /* ---------- 练习界面（统一外观） ---------- */
 spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q)return spFinish();
  const it=spIt(q.id),st=q.st,n=spCnt(it.id,st),pct=SP.pos/SP.queue.length*100,reveal=SP.shown||!SPK_HIDE.includes(st),isRef=SPK_REF.includes(st);
+ const hasRecording=!!spTrack(it,spText(it,st));
  const grp=SP.queue.filter(x=>x.st===st&&spStepName(spIt(x.id),st)===spStepName(it,st)),gi=grp.indexOf(q),stepNm=spStepName(it,st);
  const topic=(spAllTopics().find(t=>t[0]===it.tp)||[])[1]||"";
  const chips=`<div class="row spchips"><span class="chip S">${esc(topic)}</span><span class="chip spstep">${esc(stepNm)}</span></div>`;
@@ -6370,7 +6382,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
  else if(st===5)card=`${chips}<div class="spsen">${esc(spText(it,5))}</div><div class="spsub">${esc(it.w)} · ${esc(it.zh)}</div>`;
  else if(st===7)card=`${chips}<div class="sptask">换一种说法</div><div class="spsen base">${esc(it.base)}</div><div class="sphint">用 <b>${esc(it.w)}</b> 改写${it.col.length?` · 提示：${esc(it.col[0][0])}`:""}</div>${reveal?`<div class="spref"><span>参考说法</span>${esc(it.rep)}</div>`:""}`;
  else if(st===8)card=`${chips}<div class="sptask">用英文说出来</div><div class="spzhs">${esc(it.zhs)}</div><div class="sphint">提示：<b>${esc(it.col.length?it.col[0][0]:it.w)}</b></div>${reveal?`<div class="spref"><span>原句</span>${esc(spText(it,8))}</div>`:""}`;
- else if(st===3)card=reveal?`${chips}<div class="spsen">${esc(spText(it,3))}</div><div class="spsub">${esc(it.w)} · ${esc(it.zh)}</div>`:spRetellHint(it,q,chips);
+ else if(st===3)card=(reveal||!hasRecording)?`${chips}<div class="spsen">${esc(spText(it,3))}</div><div class="spsub">${esc(it.w)} · ${esc(it.zh)}</div>`:spRetellHint(it,q,chips);
  else card=`${chips}<div class="spsen">${esc(it.sen).replace(/\[\[(.+?)\]\]/,reveal?'<mark class="spans">$1</mark>':'<span class="spblank">______</span>')}</div>${reveal?`<div class="spsub">${esc(it.col.length?it.col[0][1]:it.zh)}</div>`:`<div class="spgapzh"><span>空格处</span>${esc(it.col.length?it.col[0][1]:it.zh)}</div>`}`;
  const anim=SP.anim==="in";SP.anim="";
  el.innerHTML=`<div class="session S sp2" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div>
@@ -6381,7 +6393,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
    <div class="deck-top"><b>${esc(stepNm)}</b><span class="muted small">${gi+1} / ${grp.length}</span><span class="spacer"></span><div class="dots">${grp.map((x,j)=>`<i class="${j===gi?"on":""} ${j<gi?"done":""}"></i>`).join("")}</div></div>
    <div class="bigcard spcard st${st} ${anim?"wmin":""}">${card}</div>
    <div class="spctl">
-    <button class="spbtn orig" data-sporig type="button" ${isRef&&!reveal?"disabled":""}><span class="ic">▶</span>${isRef?"参考":"原音"}</button>
+    <button class="spbtn orig" data-sporig type="button" ${!hasRecording&&!isRef?"disabled":""}>${hasRecording?'<span class="ic">▶</span>':""}${hasRecording?(isRef?"参考":"原音"):(isRef?"看参考":"待补录")}</button>
     <button class="sprec ${SP.recState||""}" data-sprec aria-label="录音" type="button"><span class="dot"></span><span class="lab">${SP.recState==="on"?"停止":n?"重录":"录音"}</span></button>
     <button class="spbtn mine" data-spmine type="button" ${n?"":"disabled"}><span class="ic">▶</span>我的</button></div>
    <div class="spscore" role="status" aria-live="polite">${spScorePanel(q)}</div>
@@ -6389,7 +6401,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
   </div></div>
   <nav class="deck-nav" aria-label="口语练习翻页"><button class="btn ghost" data-spprev type="button" ${SP.pos?"":"disabled"}>← 上一个</button><button type="button" class="btn ghost" data-spanswer ${SP.recState||SP.requesting?"disabled":""}>不确定，看答案</button><span class="spacer"></span><button class="btn S" data-spnext type="button">下一个 →</button></nav>
   <div class="s-keys" hidden><span class="op-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 我的 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</span></div></div>`;
- if(!SP.autoPlayed){SP.autoPlayed=true;withPracticeGuide(SP,()=>{if(![4,7,8].includes(st))setTimeout(()=>{if(spCur()===q&&!practiceDialog.open&&!SP.recState&&!SP.requesting)spOrig();},250);});}};
+ if(!SP.autoPlayed){SP.autoPlayed=true;withPracticeGuide(SP,()=>{if(hasRecording&&!isRef)setTimeout(()=>{if(spCur()===q&&!practiceDialog.open&&!SP.recState&&!SP.requesting)spOrig();},250);});}};
 
 /* ---------- 每组结尾：评分汇总 ---------- */
 spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&!SP.list&&SP.queue.some(q=>q.lastBlob))spState().done[SP.k+":"+SP.i]=true;save();
@@ -6477,7 +6489,7 @@ let spLibF={};
  overlay(`<div class="scrim" data-close></div><aside class="drawer spdrawer" data-spitem="${esc(id)}" role="dialog" aria-label="词条详情">
   <div class="row"><span class="chip S">${esc(spDim(it,"zone"))}</span><span class="chip spstep">${esc(topic)}</span><span class="spacer"></span><button class="btn sm ghost" data-close type="button">关闭</button></div>
   <h2 class="spd-w">${esc(it.w)}</h2><div class="spd-ipa">/${esc(it.ph)}/ · ${esc(it.pos)} <b>${esc(it.zh)}</b></div>
-  <div class="row" style="margin:10px 0 4px"><button class="play" type="button" data-spdsay="${esc(it.w)}"><span class="ic">▶</span>发音</button>${sc!=null?`<span class="spd-sc">${spStarRow(spStars(sc))}</span>`:""}</div>
+  <div class="row" style="margin:10px 0 4px">${it.audio?.word?`<button class="play" type="button" data-spdsay="${esc(it.w)}"><span class="ic">▶</span>发音</button>`:'<small class="muted">词音待补录</small>'}${sc!=null?`<span class="spd-sc">${spStarRow(spStars(sc))}</span>`:""}</div>
   ${it.col.length?`<div class="spd-sec"><span>搭配</span><p>${it.col.map(c=>`<b>${esc(c[0])}</b> ${esc(c[1])} ${it.audio?.phrase&&c===it.col[0]?`<button class="linkbtn" type="button" data-spdsay="${esc(c[0])}">听搭配</button>`:""}`).join("<br>")}</p></div>`:""}
   <div class="spd-sec"><span>口语句</span>${it.audio?.sentence?`<button class="linkbtn" type="button" data-spdsay="${esc(spText(it,3))}">听例句</button>`:""}<p lang="en">${esc(it.sen.replace(/\[\[|\]\]/g,""))}</p>${it.zhs?`<p class="muted">${esc(it.zhs)}</p>`:""}</div>
   ${it.base?`<div class="spd-sec"><span>基础说法 → 替换说法</span><p>${esc(it.base)}<br><b>${esc(it.rep)}</b></p></div>`:""}
@@ -6491,7 +6503,7 @@ document.addEventListener("click",e=>{
 
 /* 复述句子：先听不看时只给句子开头（第一个意群），可再要一点提示（最多露出一半），下面附整句中文 */
 function spCuts(it){const plain=spText(it,3),W=plain.split(/\s+/).filter(Boolean),half=Math.max(1,Math.floor(W.length/2));let cuts=[];
- const P=typeof spAnnParse==="function"?spAnnParse((it.ann || SPK_ANN[it.w]),plain.replace(/\[\[|\]\]/g,"")):null;
+ const P=typeof spAnnParse==="function"?spAnnParse((it.ann),plain.replace(/\[\[|\]\]/g,"")):null;
  if(P){let n=0;P.forEach(x=>{if(x.t==="w")n++;else if(x.t==="pause"&&n)cuts.push(n);});}
  const tw=(it.w||"").toLowerCase().split(/\s+/),ti=W.findIndex((w,i)=>W.slice(i,i+tw.length).map(x=>x.toLowerCase().replace(/[^a-z'’-]/g,"")).join(" ")===tw.join(" "));
  if(ti>=0)cuts.push(ti+tw.length);cuts.push(Math.min(3,half),half);
@@ -6636,7 +6648,7 @@ function spAnnParse(a,plain){if(!a)return null;
  const out=[];tokens.forEach(tok=>{if(tok==="|"){out.push({t:"pause"});return;}if(SP_TONE[tok]){out.push({t:"tone",v:SP_TONE[tok]});return;}
   tok.split("_").forEach((w,j,arr)=>{const m=w.match(/^([+-]?)(\[?)(.*?)(\]?)([.,?!;:]*)$/);const lv=m[2]?"main":m[1]==="-"?"weak":"norm";
    out.push({t:"w",w:m[3],p:m[5],lv,link:j<arr.length-1});});});return out;}
-function spAnnHTML(it){const plain=it.sen.replace(/\[\[|\]\]/g,"");const P=spAnnParse(it.ann||SPK_ANN[it.w],plain);if(!P)return null;
+function spAnnHTML(it){const plain=it.sen.replace(/\[\[|\]\]/g,"");const P=spAnnParse(it.ann,plain);if(!P)return null;
  const body=P.map(x=>x.t==="pause"?`<span class="sa-pause" aria-label="停顿">|</span>`:x.t==="tone"?`<span class="sa-tone ${x.v[0]}" data-tone="${x.v[0]}">${x.v[1]}</span>`:
   `<span class="sa-w ${x.lv}" data-lv="${x.lv}">${esc(x.w)}</span>${x.p?`<span class="sa-p">${esc(x.p)}</span>`:""}${x.link?`<span class="sa-lk" aria-label="连读"></span><wbr>`:" "}`).join("");
  return `<div class="sa-legend"><span><b class="sa-w main">Actually</b>句子重音</span><span><b class="sa-w weak">to</b>弱读</span><span><i class="sa-pause">|</i>停顿</span><span><i class="sa-lk"></i>连读</span><span><i class="sa-tone fall">↘</i>降调</span><span><i class="sa-tone rise">↗</i>升调</span></div>
@@ -6659,16 +6671,16 @@ function spAnnCurve(box){const sen=box.querySelector(".sa-sen"),svg=box.querySel
  svg.setAttribute("width",B.width);svg.setAttribute("height",B.height);svg.setAttribute("viewBox",`0 0 ${B.width} ${B.height}`);svg.innerHTML=`<path d="${d}" class="sa-line"/>`;}
 const SP_SENT=st=>st===5||st===3;
 {const _sd=spDraw;spDraw=function(){_sd.apply(this,arguments);if(!SP)return;const q=spCur();if(!q||!SP_SENT(q.st))return;const it=DATA.S.items.find(x=>x.id===q.id);
- const reveal=SP.shown||!SPK_HIDE.includes(q.st);const card=$("#spSess .spcard"),sen=card&&card.querySelector(".spsen");
+ const reveal=SP.shown||!SPK_HIDE.includes(q.st)||!it.audio?.sentence;const card=$("#spSess .spcard"),sen=card&&card.querySelector(".spsen");
  if(reveal&&sen){const h=spAnnHTML(it);if(h){sen.outerHTML=h;card.classList.add("annot");const rd=()=>{const b=$("#spSess .sa-box");if(b)spAnnCurve(b);};requestAnimationFrame(rd);document.fonts.ready.then(rd);card.addEventListener("animationend",rd);}}
- const ctl=$("#spSess .spctl");if(ctl&&!$("#spSess [data-spalt]")){const on=!!S.set.spAlt;ctl.insertAdjacentHTML("afterend",`<div class="spaltrow"><button class="spalt ${on?"on":""}" type="button" data-spalt aria-pressed="${on}"><span class="sw"><i></i></span>交替播放对比<small>${on?"示范 → 我的":"只放我的"}</small></button></div>`);}
- const mb=$("#spSess [data-spmine]");if(mb&&S.set.spAlt)mb.innerHTML=`<span class="ic">▶</span>对比`;};}
+ const ctl=$("#spSess .spctl");if(ctl&&it.audio?.sentence&&!$("#spSess [data-spalt]")){const on=!!S.set.spAlt;ctl.insertAdjacentHTML("afterend",`<div class="spaltrow"><button class="spalt ${on?"on":""}" type="button" data-spalt aria-pressed="${on}"><span class="sw"><i></i></span>交替播放对比<small>${on?"示范 → 我的":"只放我的"}</small></button></div>`);}
+ const mb=$("#spSess [data-spmine]");if(mb&&it.audio?.sentence&&S.set.spAlt)mb.innerHTML=`<span class="ic">▶</span>对比`;};}
 window.addEventListener("resize",()=>{const b=$("#spSess .sa-box");if(b)spAnnCurve(b);});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spalt]");if(!b||!SP)return;S.set.spAlt=!S.set.spAlt;save();sfx&&sfx("flip");
  b.classList.toggle("on",S.set.spAlt);b.setAttribute("aria-pressed",S.set.spAlt);b.querySelector("small").textContent=S.set.spAlt?"示范 → 我的":"只放我的";
  const mb=$("#spSess [data-spmine]");if(mb)mb.innerHTML=`<span class="ic">▶</span>${S.set.spAlt?"对比":"我的"}`;});
 /* 交替：先放示范，放完接着放我的录音 */
-{const _pm=spPlayMine;spPlayMine=async function(key,btn){const q=SP&&spCur();if(!S.set.spAlt||!q||!SP_SENT(q.st))return _pm(key,btn);
+{const _pm=spPlayMine;spPlayMine=async function(key,btn){const q=SP&&spCur();if(!S.set.spAlt||!q||!SP_SENT(q.st)||!spIt(q.id)?.audio?.sentence)return _pm(key,btn);
  const blob=await spGet(key);if(!blob)return false;const it=DATA.S.items.find(x=>x.id===q.id);if(SPAUDIO)SPAUDIO.pause();
  const ob=$("#spSess [data-sporig]");let went=false;const go=()=>{if(went)return;went=true;if(ob)ob.classList.remove("playing");setTimeout(()=>{if(SP&&spCur()===q&&!SP.requesting&&!SP.recState&&btn?.isConnected)_pm(key,btn);},350);};
  spReference(it,spText(it,q.st),{btn:ob,onend:go});return true;};}

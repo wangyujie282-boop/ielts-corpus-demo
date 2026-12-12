@@ -595,40 +595,28 @@ buildMods=function(){
 };
 MODS=null;
 // Preserve recordings keyed by card ID and remap completed sets by their actual members.
-const sampleCards=DATA.S.items;
-for(const card of sampleCards){
-  const fields=CORPUS.speakingLegacyAudio?.[card.id];
-  if(!fields)continue;
-  const scripts={word:card.w,phrase:card.col[0]?.[0],sentence:spText(card,3)};
-  for(const [field,[script,key]] of Object.entries(fields)){
-    if(scripts[field]===script)(card.audio||={})[field]=key;
-  }
-}
 const previousSampleSets=Object.fromEntries(spAllTopics().map(([topic])=>[topic,spSets(topic)]));
-const recordedSpeakingIds=new Set(Object.keys(S.sp?.cnt||{}).map(key=>key.split("|")[0]));
 if(!S.speakingWorkbookEdition){
  const oldSamples=new Set(["core",...(S.olderSpeakingTopics||[])]);
  const oldDone={...(S.sp?.done||{})};
- const completedIds=new Set(), retained=new Set();
+ const completedIds=new Set();
  for(const [topic] of spAllTopics()){
    const originals=previousSampleSets[topic];
    const imported=CORPUS.speaking.filter(row=>row.tp===topic&&topic!=="core").map(row=>row.id);
    const previous=[...(oldSamples.has(topic)?originals:[]),...chunkEven(imported,8)];
    previous.forEach((ids,i)=>{if(oldDone[topic+":"+i])ids.forEach(id=>completedIds.add(id));});
-   if(originals.some(ids=>ids.some(id=>completedIds.has(id)||recordedSpeakingIds.has(id))))retained.add(topic);
  }
- S.speakingLegacyTopics=[...retained];
  S.previousSpeakingCompletedSets=oldDone;
  S.sp=spState();S.sp.done={};
  for(const [topic] of spAllTopics()){
-   const groups=[...CORPUS.speakingSets[topic],...(retained.has(topic)?previousSampleSets[topic]:[])];
+   const groups=CORPUS.speakingSets[topic];
    groups.forEach((ids,i)=>{if(ids.every(id=>completedIds.has(id)))S.sp.done[topic+":"+i]=true;});
  }
  S.speakingWorkbookEdition=1;save();
 }
-const retainedTopics=new Set(S.speakingLegacyTopics||[]);
-DATA.S.items=[...CORPUS.speaking,...sampleCards.filter(row=>retainedTopics.has(row.tp))];
-spSets=topic=>[...(CORPUS.speakingSets[topic]||[]),...(retainedTopics.has(topic)?previousSampleSets[topic]:[])];
+// Keep prior local recordings and scores, but never append obsolete sample exercises.
+DATA.S.items=CORPUS.speaking;
+spSets=topic=>CORPUS.speakingSets[topic]||[];
 
 // The old listening paraphrase quizzes used the same module key and different set boundaries.
 if(!S.paraphraseGameEdition){
