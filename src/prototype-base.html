@@ -6,7 +6,7 @@
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=1212">
 <link rel="stylesheet" href="styles/home-map.css?v=1212">
-<link rel="stylesheet" href="styles/practice.css?v=1212">
+<link rel="stylesheet" href="styles/practice.css?v=1212c">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=1212">
 
@@ -1585,6 +1585,20 @@ function diffLine(user,correct){
  const ops=align(norm(user),norm(correct));let j=0;const C=[...correct];
  const right=ops.filter(o=>o.t!=="e").map(o=>{const ch=C[j++]||o.c;const d=ch===" "?"␣":esc(ch);return o.t==="k"?d:`<u>${d}</u>`;}).join("");
  return `<span class="dl"><s>${esc(user)||"（空）"}</s><span class="arr">→</span><span class="dr">${right}</span></span>`;}
+// Match the sentence on screen, including alternative levels and polysemous items.
+const sentenceTranslations=new Map(Object.entries({"The government should fund more public libraries.":"政府应该资助更多公共图书馆。","Plastic waste is damaging the marine environment.":"塑料垃圾正在破坏海洋环境。","Parents have the main responsibility for their children's education.":"父母对子女的教育负有主要责任。","Studying abroad gives young people the opportunity to grow.":"出国学习让年轻人有机会成长。","It is necessary to limit the number of cars in city centres.":"有必要限制城市中心的车数量。","The main benefit of online learning is flexibility.":"在线学习的主要优势在于灵活性。","Older people have a lot to offer society.":"老年人为社会提供了许多价值。","Each individual should take care of their own health.":"每个人都应该关注自己的健康。","A more practical approach is to tax sugary drinks.":"更实用的办法是对含糖饮料征税。","Housing is a serious issue in many large cities.":"住房是许多大城市的严重问题。","Public campaigns can be an effective way to change habits.":"公共宣传活动可以是改变习惯的有效方式。","Local community centres offer free classes for adults.":"当地社区中心为成年人提供免费课程。","Schools should provide healthy meals for students.":"学校应为学生提供健康的饮食。","Hard work helps people achieve their goals.":"努力工作有助于人们实现目标。","Celebrities have a strong influence on teenagers.":"名人对青少年有着巨大的影响。","Although the sample was small, the difference between the two groups was statistically significant.":"尽管样本量较小，但两组之间的差异在统计上具有显著性。","Prices rose by a significant amount last year.":"去年价格大幅上涨。","Researchers attribute the sharp decline in bee populations since the 1990s partly to the widespread use of pesticides.":"研究人员认为，自20世纪90年代以来蜜蜂数量急剧下降，部分原因在于农药的广泛使用。","There has been a decline in the number of shops in our town.":"我们镇上的店铺数量减少了。","The report fails to address the central question of who should pay for the new flood defences.":"该报告未能解决谁应承担新防洪措施费用这一核心问题。","Our teacher will address your questions at the end of the class.":"老师会在课结束时回答你们的问题。","Wetlands provide an important habitat for migrating birds.":"湿地为迁徙鸟类提供了重要的栖息地。","The rapid pace of technological change makes it difficult for schools to keep their equipment up to date.":"技术变革的迅速发展使得学校难以保持设备处于最新状态。","Thanks to the new medicine, she made a rapid recovery.":"由于使用了新药物，她迅速恢复了健康。","The city aims to build a sustainable transport system by 2035.":"该市计划在2035年前建立可持续交通系统。","An unintended consequence of the ban was that the trade simply moved underground.":"这项禁令带来的意外后果是，贸易活动只能转入地下进行。","She missed the bus and, as a consequence, arrived late for work.":"她没赶上公交车，结果上班迟到了。","The researchers adopted a novel approach, combining satellite images with farmers' records to map soil loss.":"研究人员采用了一种创新方法，将卫星图像与农民记录相结合，以绘制土壤流失情况。","She came up with a novel way to save water at home.":"她想出了一种在家中节约用水的新方法。","Early intervention is widely regarded as crucial to preventing minor reading difficulties from becoming long-term problems.":"早期干预被广泛认为对防止轻微的阅读障碍演变成长期问题至关重要。","Sleep is crucial for good health.":"睡眠对健康至关重要。","The fall in numbers is primarily attributable to habitat loss rather than to hunting, as was once believed.":"数量下降主要归因于栖息地丧失，而非如过去所认为的狩猎行为。","The shop sells primarily books, but it also has a café.":"这家商店主要销售书籍，还设有咖啡馆。","Economists estimate that the scheme will cost around £2 billion over the next decade, although some put the figure far higher.":"经济学家估计，该计划在未来十年将耗资约20亿英镑，不过有些人认为这一数字要高得多。","I estimate that the trip will take about two hours.":"我估计这次旅行大约需要两小时。","Researchers were unable to obtain reliable data from the more remote villages, where few households had ever been surveyed.":"研究人员无法从那些较为偏远的村庄获取可靠数据，因为那里很少有家庭被过问过。","You need to obtain a visa before you travel.":"在旅行之前，你需要获得签证。","Without regular maintenance, the ancient wall paintings would continue to deteriorate at an alarming rate.":"如果没有定期维护，这些古老的壁画将会以惊人的速度继续退化。","His health began to deteriorate after he stopped exercising.":"他停止锻炼后，健康状况开始恶化。","Some critics argue that a degree of job loss is inevitable as manufacturing becomes increasingly automated.":"一些批评者认为，随着制造业越来越自动化，就业减少是不可避免的。","Mistakes are inevitable when you learn something new.":"学习新事物时，错误是不可避免的。","Coastal wetlands can mitigate the impact of storm surges by absorbing large volumes of water.":"沿海湿地可以通过吸收大量水分来减轻风暴潮的影响。","Wearing a seat belt helps mitigate the risk of serious injury.":"系好安全带有助于降低严重受伤的风险。","Cars are a major source of greenhouse gas emissions in cities.":"汽车是城市中温室气体排放的主要来源。","Crops failed across the country after two years of drought.":"经过两年的干旱，全国各地的农作物都失败了。","Traces of pesticides were found in the river near the farms.":"在农场附近的河流中发现了农药痕迹。","Search engines rely on complex algorithms to rank web pages.":"搜索引擎依赖复杂的算法来对网页进行排序。","The team built a working prototype before asking for more funding.":"团队在寻求更多资金之前制作出了可运行的原型。","Some economists fear that automation will replace many office workers.":"一些经济学家担心，自动化将取代许多办公室工作人员。","Lack of exercise is closely linked to rising rates of obesity.":"缺乏锻炼与肥胖率的上升密切相关。","Once you have had the disease, you are usually immune to it.":"一旦感染过该疾病，通常就会对它产生免疫力。","The doctor confirmed the diagnosis after several blood tests.":"经过几次血液检查后，医生确认了诊断结果。","Poor infrastructure makes it difficult to attract new businesses to the area.":"基础设施落后使得该地区难以吸引新企业入驻。","Road congestion costs the economy billions in lost working hours.":"道路拥堵让经济损失了数十亿小时的工作时间。","Workers commute from the suburbs to offices downtown.":"工人从郊区前往市中心的办公室工作。","Excavation of the site began in 1998 and is still continuing.":"该地点的挖掘工作始于1998年，至今仍在继续。","The museum displays artefacts from the Bronze Age.":"博物馆展出了青铜时代的文物。","Writing first developed in the ancient civilisations of Mesopotamia.":"书写最初是在美索不达米亚的古代文明中出现的。","There is little empirical evidence to support the claim that brain-training games improve general intelligence.":"几乎没有实证证据支持“脑训练游戏能提升一般智力”这一说法。","The police found no evidence that he was at the scene.":"警方没有发现任何证明他在现场的证据。","Photosynthesis is the process by which plants convert sunlight into chemical energy.":"光合作用是植物将阳光转化为化学能的过程。","Applying for a passport can be a long process.":"申请护照可能是一个漫长的过程。","Although diet plays a role, genetics appears to be the single most important factor in determining a person's height.":"虽然饮食也起到作用，但遗传似乎是决定一个人身高的最重要因素。","Price is an important factor when people choose a hotel.":"价格是人们选择酒店时的重要因素。","For many coastal communities, fishing remains the primary source of income, despite falling catches.":"对于许多沿海社区来说，尽管渔获量下降，捕鱼仍然是主要收入来源。","Fruit is a good source of vitamins.":"水果是维生素的良好来源。","The new method of dating rock samples is far more accurate than the techniques used in earlier studies.":"这种新的岩石样本年代测定方法比早期研究使用的技术要精确得多。","The cheapest method of travel is by coach.":"最便宜的出行方式是乘巴士。","The study assessed the long-term impact of tourism on the island's fragile coral reefs.":"该研究评估了旅游对岛屿脆弱珊瑚礁的长期影响。","Mobile phones have had a big impact on how we live.":"手机对我们的生活方式产生了巨大影响。","Most earthquakes occur along the boundaries between tectonic plates, where pressure builds up over long periods.":"大多数地震发生在构造板块之间的边界处，那里压力在长时间内逐渐积累。","Accidents often occur on wet roads.":"事故常常发生在湿滑的道路上。","Early reading programmes improve literacy among young children.":"早期阅读计划能提升幼儿的文化素养。","Most adults find it harder to acquire a second language.":"大多数成年人觉得学习第二语言更困难。","Coding has been added to the national curriculum.":"编码已被纳入国家课程。","The company's revenue doubled within three years.":"该公司的收入在三年内翻了一番。","Online reviews strongly influence consumer choices.":"在线评论对消费者选择有着重要影响。","Many firms now invest heavily in renewable energy.":"现在许多企业都在大量投资可再生能源。"}));
+function sentenceTranslation(text){
+ const zh=sentenceTranslations.get((text||"").replace(/[\[\]]/g,"").trim());
+ return zh?`<div class="sentence-zh" lang="zh-CN">${esc(zh)}</div>`:"";
+}
+function readingExample(text){
+ return `<div class="read-example"><div lang="en">${hl(text)}</div>${sentenceTranslation(text)}</div>`;
+}
+function synonymList(it){
+ const syn=[...new Set(it.syn||[])].filter(Boolean);
+ if(!syn.length)return "";
+ return `<section class="synonyms"><div class="difflab">常见同义词</div>${syn.map(w=>`<div lang="en"><b>${esc(it.w)}</b> = ${esc(w)}</div>`).join("")}</section>`;
+}
 function readAudio(text,label){
  if(!text)return "";
  const plain=text.replace(/[\[\]{}]/g,"").trim();
@@ -1601,12 +1615,22 @@ function feedback(t,res,o){cancelListeningPreview();o=o||{};lockInputs();$("#sBo
  if(t.att===1&&t.kind!=="retry"&&SES.mode!=="drill"||SES.mode==="drill"){if(ok){SES.combo++;SES.best=Math.max(SES.best,SES.combo);}else SES.combo=0;}
  sfx(ok?"ok":"bad");updateCombo();
  const head=o.head||(ok?(res.slow?"正确 · 稍慢":"正确"):(res.err||"不对"));
- if(SES.subj==="R"&&t.id&&typeof readAudio==="function"){
+ if(SES.subj==="R"&&t.id&&(t.st===8||t.st===3)){
   const it=item("R",t.id);
-  if(it&&t.st===8)o={...o,hold:true,note:(o.note||"")+readAudio(it.w,"播放单词")+readAudio(exOf(it,t.lvc??2),"播放例句")};
+  const text=t.st===8?exOf(it,t.lvc??2):t._c?.s;
+  if(text){
+   const explanation=t.st===3&&res.resp!=="不确定"?o.note||"":"";
+   o={...o,hold:true,note:readingExample(text)+explanation};
+  }
  }
  const auto=ok&&!o.hold;
  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><div class="fb-row"><span class="fb-ic">${ok?ICON.ok:ICON.bad}</span><b class="fb-h">${esc(head)}</b>${o.show||""}${o.replay?miniPlay(o.replay,o.rate):""}<span class="spacer"></span>${o.correct?"":`<button class="btn sm ${auto?"go":""} fbnext" data-next>下一个 ${K("Enter")}</button>`}</div>${o.note?`<div class="fb-note">${o.note}</div>`:""}${o.correct?`<div class="fb-fix"><input class="fix" ${IN} placeholder="只输入这${/\s/.test(o.correct.trim())?"几个词":"个词"}，不用写整句" aria-label="订正"><span class="fixlab">重新拼写：<b>${esc(o.correct)}</b></span><button type="button" class="btn go" data-fix-next>订正并继续</button></div>`:""}</div>`;
+ const example=$("#fb .read-example");
+ if(example)requestAnimationFrame(()=>{
+  if(!example.isConnected)return;
+  const body=$("#sBody"),fb=$("#fb .fb"),box=body.getBoundingClientRect(),rect=fb.getBoundingClientRect();
+  if(rect.bottom>box.bottom-12)body.scrollTop+=Math.min(rect.top-box.top-8,rect.bottom-box.bottom+12);
+ });
  onResult(t,res);
  if(ok){const an=o.anchor||$("#sBody .opt.right")||$("#sBody .pitem.right")||$("#sBody input.ans")||$("#sBody .gapline input")||$("#fb .fb");rewardAt(an,SES.combo);}
  const owner=SES,pos=SES.pos;const next=()=>{if(SES!==owner||SES.pos!==pos||SES.fbDone)return;SES.fbDone=true;clearTimeout(SES.fbT);advance();};
@@ -1678,7 +1702,7 @@ function renderDeck(t){
  const draw=dir=>{if(s==="R")synth?.cancel();const id=ids[t.i],it=item(s,id),kn=t.kn.includes(id),un=(t.un||[]).includes(id),last=t.i===ids.length-1;
   $("#sBody").innerHTML=`<div class="stage" style="--c:var(--${s})">
    <div class="deck-top"><b>${single?"再看一遍这个词":s==="W"&&item("W",ids[0]).k==="col"?"认识词伙":s==="R"&&item("R",ids[0]).kind==="syn"?"认识同义替换":"认识新词"}${t.rd!=null?` · 第 ${t.rd+1} 轮`:""}</b><span class="muted small">${t.i+1} / ${ids.length}</span><span class="spacer"></span><div class="dots">${ids.map((x,i)=>`<i class="${i===t.i?"on":""} ${t.kn.includes(x)?"kn":(t.un||[]).includes(x)?"un":""}"></i>`).join("")}</div></div>
-   <div class="bigcard ${dir?"swap-"+dir:""}">${cardHTML(s,it)}${s==="R"&&!it.sourceExamples?.length?readingControls(it):""}</div>
+   <div class="bigcard ${dir?"swap-"+dir:""}">${cardHTML(s,it)}${s==="R"?readingControls(it):""}</div>
    <div class="deck-nav"><button class="btn ghost" data-prev ${t.i===0?"disabled":""} aria-label="上一个">← 上一个</button>
     ${canKnow?`<button class="btn knowbtn ${kn?"on":""}" data-know aria-pressed="${kn}">${kn?"✓ ":""}${knowWord} ${K("K")}</button><button class="btn unsurebtn ${un?"on":""}" data-unsure aria-pressed="${un}">${un?"✓ ":""}有点眼熟 ${K("U")}</button>`:""}
     <span class="spacer"></span><button class="btn ${s}" data-nx>${last?(single?"继续练习":SES.mode==="sandbox"?"完成":"开始练习"):"下一个"} →</button></div></div>`;
@@ -2553,14 +2577,14 @@ function cardHTML(s,it){
   <div class="row" style="margin-top:12px;align-items:baseline"><span class="word" style="font-size:2.5rem">${esc(it.w)}</span><span class="ipa">${esc(it.pos)}</span></div>
   <div class="zh" style="margin-top:4px">${esc(it.zh)}</div>
   <div class="sentence" style="margin-top:12px">${hl(it.ex)}</div>
-  ${(it.syn||[]).length?`<div style="margin-top:14px"><div class="difflab">常见同义词</div><div class="row">${it.syn.map(w=>`<span class="chip" style="font-family:var(--font-word);font-size:0.9375rem;padding:3px 12px">${esc(w)}</span>`).join("")}</div></div>`:""}`;}
+  ${synonymList(it)}`;}
  const tag=it.k==="core"?"核心词":it.k==="task1"?"图表词汇 · "+T1SUB[it.sub]:it.k==="topic"?WTOPIC[it.tp][0]+" · "+it.sub:"高分搭配 · "+WSCENE[it.sc];
  const head=`<div class="row"><span class="chip W">${esc(tag)}</span>${it.hard?'<span class="chip warn">易错拼写</span>':""}</div>`;
  if(it.k==="col")return `${head}<div class="word" style="margin-top:12px;font-size:2.25rem"><mark>${esc(it.f)}</mark> ${esc(it.b)}</div><div class="zh">${esc(it.zh)}</div>
   <div class="grpbox"><div class="difflab">同组等价 · 填空时写哪个都算对</div><div class="row">${it.eq.map(x=>`<span class="chip ${normW(x)===normW(it.f)?"W":""}" style="font-size:0.875rem;padding:4px 12px">${esc(x)}</span>`).join("")}</div></div>
   <div class="ex">${hl(it.gap.s.replace("___","["+it.f+"]"))}</div>`;
  if(it.k==="task1"){const tc=trendSVG(it);return `${head}<div class="t1card">${tc?`<div class="t1chart">${tc}</div>`:""}<div class="t1txt"><div class="word" style="font-size:2.125rem">${esc(it.w)}</div><div class="zh">${esc(it.zh)}</div>${it.tr?`<div class="grpbox"><div class="difflab">另一种写法</div><div class="row"><span class="chip W" style="font-size:0.9375rem;padding:4px 12px">${esc(it.pair[1])}</span></div></div>`:""}${it.gap&&it.gap.a.length>1?`<div class="grpbox"><div class="difflab">可以换着用</div><div class="row">${it.gap.a.map(a=>`<span class="chip" style="font-family:var(--font-word);font-size:0.875rem;padding:3px 11px">${esc(a)}</span>`).join("")}</div></div>`:""}</div></div>`;}
- return `${head}<div class="word" style="margin-top:12px">${focusMark(it.focus||it.w)}</div><div class="ipa">${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div><div class="ex">${hl(it.ex)}</div>`;}
+ return `${head}<div class="word" style="margin-top:12px">${focusMark(it.focus||it.w)}</div><div class="ipa">${esc(it.pos)}</div><div class="zh">${esc(it.zh)}</div><div class="ex">${hl(it.ex)}${it.k==="core"?sentenceTranslation(it.ex):""}</div>`;}
 
 /* ---------- shared: choose one ---------- */
 function chooseBind(t,o){const it=item(SES.subj,t.id);let done=false;const t0=Date.now();
@@ -2591,7 +2615,7 @@ function bindMatch(t,o){let sel=0;const map={};const n=t._g.length;const lim=o.t
 /* ---------- Reading ---------- */
 function R2(t,it){const calm=t.v==="calm"||(t.kind==="review"&&!it.tp);const pool=DATA.R.items.filter(x=>x.id!==it.id&&x.zh&&x.kind!=="syn"&&(!x.tp)===(!it.tp));const fb=DATA.R.items.filter(x=>x.id!==it.id&&x.zh&&x.kind!=="syn");
  const others=shuffle(pool.length>=3?pool:fb).slice(0,3);t._opts=shuffle([it,...others]).map(x=>({ok:x.id===it.id,txt:x.zh}));t._calm=calm;
- return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${calm?'<span class="chip">不限时</span>':timerHTML()}</div>
+ return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${calm?"":timerHTML()}</div>
  <div class="bigcard" style="text-align:center;padding:26px"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt))}`;}
 bindTask.R2=t=>{const it=item("R",t.id);const calm=t._calm;const lim=rLimit(2);const stop=calm?(()=>{const t0=Date.now();return()=>Date.now()-t0;})():runTimer(lim);let done=false;
  bindOptions(4,i=>{if(done)return;done=true;const ms=stop();const o=t._opts[i];const ok=o.ok;const slow=!calm&&ok&&ms>lim;if(!calm)logTime(2,ms);
@@ -2619,7 +2643,7 @@ RENDER.R[6]=R6;RENDER.R[7]=R7;
 /* ---------- Writing ---------- */
 function wPool(it,f){const same=DATA.W.items.filter(x=>x.id!==it.id&&x.k===it.k&&(f?f(x):true));return same.length>=3?same:DATA.W.items.filter(x=>x.id!==it.id&&x.k===it.k);}
 function W2(t,it){const pool=wPool(it,x=>(x.sub||x.sc||"")===(it.sub||it.sc||""));t._opts=shuffle([it,...shuffle(pool).slice(0,3)]).map(x=>({ok:x.id===it.id,txt:x.w}));
- return `<div class="s-title">中文选词 · 选出对应的英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="zh" style="font-size:1.875rem;margin:0">${esc(it.zh)}</div>${it.pos?`<div class="ipa">${esc(it.pos)}</div>`:""}</div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
+ return `<div class="s-title">中文选词 · 选择符合语境的英文</div>${writingChoice(it,true)}${optHTML(t._opts.map(o=>o.txt),"en")}`;}
 bindTask.W2=t=>chooseBind(t,{err:"用词错误",show:it=>`<b>${esc(it.w)}</b> = ${esc(it.zh)}`});
 function W3(t,it){return `<div class="s-title">首字母提示拼写</div><div class="bigcard"><div class="zh" style="font-size:1.625rem;margin:0">${esc(it.zh)}</div><div class="ipa">${esc(it.pos||"")}</div>
  ${writingContext(it)}<div class="small muted">按提示拼写本课词条，填写词条形式。</div>${answerRow(it.w.split(/\s+/).map(w=>w[0]+"·".repeat(Math.max(0,w.length-1))).join(" "))}</div>`;}
@@ -2640,7 +2664,7 @@ bindTask.W6=t=>{const it=item("W",t.id);const t0=Date.now();
   const err=ok?null:blank?"暂时想不起":"请核对本空的用词范围与词形";
   feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:alsoLine(it.gap.a,v)}:{show:diffLine(v,it.gap.a[0]),correct:it.gap.a[0],note:it.gap.a.length>1?alsoLine(it.gap.a,it.gap.a[0]):""});});
  setKeys(`${K("Enter")} 提交 · 空着按两次 ${K("Enter")} = 暂时想不起`);};
-function W7(t,it){const r=it.tr;return `<div class="s-title">句式转换 · 换一种写法</div><div class="bigcard"><div class="sentence" style="font-size:1.25rem">${esc(r.s)}</div><div class="trarr">改用名词或名词短语，保留原意</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}</div>${blankRow()}`;}
+function W7(t,it){const r=it.tr;return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}</div>${blankRow()}`;}
 bindTask.W7=t=>{const it=item("W",t.id),r=it.tr;const t0=Date.now();
  bindAnswer($("#sBody .gapline input"),(v,blank)=>{const ok=!blank&&writingMatches(r.a,v);const err=ok?null:blank?"暂时想不起":"请核对名词表达、冠词及原意";
   feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:alsoLine(r.a,v)}:{show:diffLine(v,r.a[0]),correct:r.a[0]});});
@@ -2757,10 +2781,12 @@ function chartHTML(c){const C=["#3f86d0","#e07b5f","#4caf7d"];
 function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}${q.orderCues?`<div class="stance"><b>本题指定的信息顺序</b>${q.orderCues.map(esc).join(" → ")}</div>`:""}</div>`;}
 /* one continuous screen per question: select 4 of 6 → (same screen) drag into order → model paragraph + explanation */
 function scoreFx(t,ok){if(t.att===1&&t.kind!=="retry"||SES.mode==="drill"){if(ok){SES.combo++;SES.best=Math.max(SES.best,SES.combo);}else SES.combo=0;}sfx(ok?"ok":"bad");updateCombo();}
-function pLayout(q,right){return `<div class="pwrap"><div class="pleft">${paraTop(q)}</div><div class="pright" id="pright">${right}</div></div><div id="preveal"></div><div class="pbar" id="pbar"></div>`;}
+function pLayout(q,right,guide=false){
+ const intro=guide?`<section class="para-guide" aria-label="段落构建操作说明"><div><b>1　精准选句</b>读题后，从 6 句中选出 4 句准确、切题的句子。再点一次可取消，选好后点「提交选择」。</div><div><b>2　逻辑排序</b>拖动 4 张卡片排成连贯的段落，也可以按顺序点选卡片。检查衔接后点「提交排序」查看解析。</div></section>`:"";
+ return `${intro}<div class="pwrap"><div class="pleft">${paraTop(q)}</div><div class="pright" id="pright">${right}</div></div><div id="preveal"></div><div class="pbar" id="pbar"></div>`;}
 function W10(t,q){t._c=shuffle([...q.s.map((x,i)=>({t:plainS(x),ok:true,i})),...q.traps.map((x,i)=>({t:x[0],ok:false,tr:i}))]);
  return pLayout(q,`${t.only?`<div class="pretry">补练 · 只重做「精准选句」</div>`:""}<div class="pstep"><span class="pnum on">1</span><b>精准选句</b><span class="muted">选出 4 句准确、切题的句子</span>${t.only?"":`<span class="pnum">2</span><span class="muted">逻辑排序</span>`}</div>
- <div class="psents">${t._c.map((c,i)=>`<button class="psent" data-pi="${i}" type="button"><span class="okey">${i+1}</span><span class="ptx">${esc(c.t)}</span><span class="ptip"></span></button>`).join("")}</div>`);}
+ <div class="psents">${t._c.map((c,i)=>`<button class="psent" data-pi="${i}" type="button"><span class="okey">${i+1}</span><span class="ptx">${esc(c.t)}</span><span class="ptip"></span></button>`).join("")}</div>`,!t.only);}
 function W11(t,q){return pLayout(q,(t.only?`<div class="pretry">补练 · 只重做「逻辑排序」</div>`:"")+orderShell());}
 function orderShell(){return `<div class="pstep"><span class="pnum done">✓</span><span class="muted">精准选句</span><span class="pnum on">2</span><b>逻辑排序</b><span class="muted">把卡片拖进 1–4 号位置；拖到已有卡片上会直接替换</span></div><div id="porder"></div>`;}
 function setBar(html){const b=$("#pbar");if(b)b.innerHTML=html;}
@@ -2773,10 +2799,10 @@ bindTask.W10=t=>{const q=item("W",t.id);$("#sBody .stage").classList.add("wide")
   scoreFx(t,ok);onResult(Object.assign({},t,{st:10}),{ok,resp:JSON.stringify([...sel]),err:ok?null:PTAG[q.traps[bad[0].tr][1]],ms:Date.now()-t0});
   const msg=`<span class="pmsg ${ok?"ok":"bad"}">${ok?"✓ 4 句都选对了。灰色卡片是干扰项，旁边是排雷提示。":`✗ 选中了 ${bad.length} 个干扰项（红色），先看看旁边的排雷提示。${t.only?"":"本组最后会再练一次选句。"}`}</span><span class="spacer"></span>`;
   if(t.only){const last=SES.pos>=SES.queue.length-1;const nx=()=>{if(SES.fbDone)return;SES.fbDone=true;advance();};setBar(msg+`<button class="btn go big" data-pgo type="button">${last?"完成本组":"下一题"} ${K("Enter")}</button>`);$("#pbar [data-pgo]").onclick=nx;KB={enter:nx};setKeys(`${K("Enter")} ${last?"完成本组":"下一题"}`);return;}
-  const go=()=>{if(!$("#pright"))return;clearTimeout(tm);toOrder();};
+  const holder=$("#pright");const go=()=>{if(!holder.isConnected||holder.classList.contains("morph"))return;clearTimeout(tm);toOrder();};
   setBar(msg+`<button class="btn go big" data-pnext type="button">下一步：排序 ${K("Enter")}</button>`);
   $("#pbar [data-pnext]").onclick=go;KB={enter:go};setKeys(`${K("Enter")} 下一步：排序`);const tm=ok?setTimeout(go,2200):null;};
- const toOrder=()=>{const pr=$("#pright");pr.classList.add("morph");setTimeout(()=>{pr.innerHTML=orderShell();pr.classList.remove("morph");bindOrder(t,q);},ok0()?160:160);};
+ const toOrder=()=>{const pr=$("#pright");pr.classList.add("morph");setTimeout(()=>{if(!pr.isConnected)return;pr.innerHTML=orderShell();pr.classList.remove("morph");bindOrder(t,q);pr.scrollIntoView({block:"start"});},ok0()?160:160);};
  const ok0=()=>true;
  KB={keys:{},enter:submit};for(let i=0;i<6;i++)KB.keys[String(i+1)]=()=>tog(i);
  $$("#sBody .psent").forEach(b=>b.onclick=()=>tog(+b.dataset.pi));paint();setKeys(`${K("1","2","3","4","5","6")} 勾选 / 取消 · ${K("Enter")} 提交`);};
@@ -2938,9 +2964,22 @@ function writingGapKey(value){
   .replace(/(\d)\s*(?:per\s?cent\b|%)/g,'$1%').replace(/\bleveling-off\b/g,'leveling off');
 }
 function writingMatches(list,value){return list.some(a=>writingGapKey(a)===writingGapKey(value));}
+function writingChoice(it,hint=false){
+ const detail=hint?`<div class="choice-hint">提示：${esc([it.pos,it.zh].filter(Boolean).join(" "))}</div>`:"";
+ return `<div class="bigcard writing-choice">${detail}${writingContext(it)}</div>`;
+}
+function rewriteSource(s){
+ const phrase=/\b(?:reached (?:its lowest point|a plateau)|returned to its previous level|showed no (?:clear trend|overall change)|remained (?:stable|unchanged)|edged (?:up|down)|levelled off|bottomed out|(?:rose|increased|doubled|grew|climbed|surged|soared|fell|declined|dropped|plunged|halved|decreased|plummeted|fluctuated|peaked|recovered|varied|oscillated)(?: (?:[a-z]+ly|by \d+%|to \d+%|from \d+% to \d+%))?)(?=\s|[.,;]|$)/i;
+ const match=s.match(phrase);
+ if(!match)return esc(s);
+ return esc(s.slice(0,match.index))+"<mark>"+esc(match[0])+"</mark>"+esc(s.slice(match.index+match[0].length));
+}
+function rewriteGuide(){
+ return `<div class="rewrite-guide">把原句中的变化改写成名词短语，保留原意。注意空格前是否已有冠词。<div lang="en">例：Prices <b>fell rapidly</b>. → There was a <b>rapid fall</b> in prices.</div></div>`;
+}
 function writingContext(it){
  if(!it.ex||!it.ex.includes('['))return '';
- return '<div class="sentence" style="font-size:1rem;margin:12px 0">'+esc(it.ex).replace(/\[[^\]]+\]/,'<span class="blank">______</span>')+'</div>';
+ return '<div class="sentence">'+esc(it.ex).replace(/\[[^\]]+\]/,'<span class="blank">______</span>')+'</div>';
 }
 function rewriteHint(answers){
  const words=answers[0].trim().split(/\s+/);
@@ -3760,7 +3799,7 @@ bindTask.R3=t=>{const lim=rLimit(3);const stop=runTimer(lim);let done=false;cons
 /* Writing topic step 2: Chinese → English (active recall) */
 function W8(t,it){const same=wPool(it,x=>x.tp===it.tp&&x.pos===it.pos),rest=wPool(it,x=>x.tp===it.tp&&x.pos!==it.pos);const pool=[...shuffle(same),...shuffle(rest)].slice(0,3);
  t._opts=shuffle([it,...pool]).map(x=>({ok:x.id===it.id,txt:x.w}));
- return `<div class="s-title">语境选词 · 读句子，选择合适的表达</div><div class="bigcard">${writingContext(it)}</div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
+ return `<div class="s-title">语境选词 · 读句子，选择合适的表达</div>${writingChoice(it)}${optHTML(t._opts.map(o=>o.txt),"en")}`;}
 bindTask.W8=t=>chooseBind(t,{err:"词义混淆",show:it=>`${esc(it.zh)} = <b>${esc(it.w)}</b>`});
 /* Writing topic step 3: collocation cloze, distractors are typical Chinglish choices */
 function W9(t,it){if(!it.cs){const pool=wPool(it,x=>x.tp===it.tp&&x.pos===it.pos);t._opts=shuffle([it,...shuffle(pool).slice(0,3)]).map(x=>({ok:x.id===it.id,txt:x.w}));
@@ -3828,7 +3867,7 @@ function trendSVG(it){if(it.k!=="task1"||!["up","down","flat"].includes(it.sub))
 /* ============ Task 1 · 句式转换 on one page ============ */
 const _bindW7one=bindTask.W7;
 function W7g(t,it){if(!t.grp)return W7(t,it);t._g=shuffle([...t.grp]);
- return `<div class="s-title">句式转换 · 改用名词或名词短语，保留原意</div><div class="bigcard gpage">${t._g.map((id,i)=>{const r=item("W",id).tr;return `<div class="grow-i" data-gi="${i}"><span class="gnum">${i+1}</span><div class="gbody"><div class="trsrc">${esc(r.s)}</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}<div class="gmsg"></div></div></div>`;}).join("")}</div>
+ return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard gpage">${t._g.map((id,i)=>{const r=item("W",id).tr;return `<div class="grow-i" data-gi="${i}"><span class="gnum">${i+1}</span><div class="gbody"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}<div class="gmsg"></div></div></div>`;}).join("")}</div>
  <div class="row gact"><span class="gdup" id="gdup"></span><span class="spacer"></span><button class="btn go" data-gsubmit>提交 ${K("Enter")}</button></div>`;}
 bindTask.W7=t=>{if(!t.grp)return _bindW7one(t);const its=t._g.map(id=>item("W",id));const inps=$$("#sBody .gpage input");const t0=Date.now();let done=false;
  inps.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!done){e.preventDefault();e.stopPropagation();const nx=inps.slice(i+1).find(x=>!x.value.trim())||inps.find(x=>!x.value.trim());if(nx&&nx!==el)nx.focus();else submit();}}));
@@ -3908,7 +3947,7 @@ function fCards(s,g){const list=mods(s).filter(m=>m.group===g);return `<div clas
 function samePos(it,pick,n){const all=DATA.R.items.filter(x=>x.id!==it.id&&x.kind!=="syn"&&x.zh);const t1=all.filter(x=>x.pos===it.pos&&(!x.tp)===(!it.tp)),t2=all.filter(x=>x.pos===it.pos&&!t1.includes(x)),t3=all.filter(x=>!t1.includes(x)&&!t2.includes(x));
  const out=[];[t1,t2,t3].forEach(g=>shuffle(g).forEach(x=>{if(out.length<n&&!out.some(y=>pick(y)===pick(x))&&pick(x)!==pick(it))out.push(x);}));return out;}
 function R2(t,it){const calm=t.v==="calm"||(t.kind==="review"&&!it.tp);t._opts=shuffle([it,...samePos(it,x=>x.zh,3)]).map(x=>({ok:x.id===it.id,txt:x.zh}));t._calm=calm;
- return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${calm?'<span class="chip">不限时</span>':timerHTML()}</div>
+ return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${calm?"":timerHTML()}</div>
  <div class="bigcard" style="text-align:center;padding:26px"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt))}`;}
 function R8(t,it){const opts=shuffle([it,...samePos(it,x=>x.w,3)]);t._opts=opts.map(x=>({ok:x.id===it.id,txt:x.w}));
  return `<div class="s-title">例句选词 · 哪个词放进句子里意思通顺？</div><div class="bigcard"><div class="sentence">${esc(it.ex).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
@@ -5510,7 +5549,7 @@ const _renderSummary_cam=renderSummary;renderSummary=function(){_renderSummary_c
 const _moduleView_cam=moduleView;moduleView=function(s,mid,T){const h=_moduleView_cam(s,mid,T);if(s==="L"&&camFine(mid))return h+camCardFine(mid,3);if(s==="R"&&camPickR(mid,1))return h+camCardR(mid,3);if(!(CAM_ST[s]||[]).includes(mid))return h;return h+camCard(s,mid,3);};
 
 /* ============ 阅读三区 · 同义替换消消乐（独立页面 同义替换消消乐.html#R，全屏嵌入） ============ */
-const XXL_SRC="xxl/index.html#R";
+const XXL_SRC="xxl/index.html?v=1212c#R";
 const readingGameSets=Array.from({length:12},(_,i)=>21-i).flatMap(b=>
   [1,2,3,4].flatMap(test=>[1,2,3].flatMap(part=>["","A"].map(tier=>({
     kind:"drill",drill:"xxlR",b,t:test+"-"+part+tier,idx:[],sub:"剑"+b+" · Test "+test+" · Passage "+part+(tier?" · 进阶":" · 基础")
@@ -5528,7 +5567,7 @@ const _moduleView_xxl=moduleView;moduleView=function(s,mid,T){if(s!=="R"||!["rxx
 /* 听力二区「同义替换」站：同样直接嵌入消消乐听力篇（浮岛航线） */
 const _moduleView_xxlL=moduleView;moduleView=function(s,mid,T){if(s!=="L"||mid!=="para")return _moduleView_xxlL(s,mid,T);
  return `<a class="mback" href="#map-L-type">← 专项能力 · 港口地图</a><div class="xxlinline"><iframe id="xxlif" data-back="#map-L-type" src="xxl/index.html#L" title="同义替换消消乐 · 听力" allow="autoplay" scrolling="no" allowtransparency="true"></iframe></div>${camCard("L","para",3)}`;};
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.xxlh){const f=$("#xxlif");if(f&&f.contentWindow===e.source)f.style.height=Math.max(600,d.xxlh)+"px";}
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.xxlh){const f=$("#xxlif");if(f&&f.contentWindow===e.source)f.style.height=Math.max(d.readingMap?0:600,Math.ceil(d.xxlh))+"px";}
  if(d==="xxl-close"&&e.source===$("#xxlif")?.contentWindow&&!$("#xxlwrap"))location.hash=$("#xxlif").dataset.back||"#reading";});
 document.addEventListener("click",e=>{if(e.target.closest("[data-xxlgo]"))xxlOpen();});
 const _fCards_xxl=fCards;fCards=function(s,g){const h=_fCards_xxl.apply(this,arguments);if(s!=="R")return h;
@@ -6159,9 +6198,9 @@ function rFloat(anchor,html){if(!anchor)return;const r=anchor.getBoundingClientR
 {const _b3=bindTask.R3;bindTask.R3=t=>{if(t.v!=="calm")return _b3(t);let done=false;const it=item("R",t.id),t0=Date.now();
  bindOptions(t._o.length,i=>{if(done)return;done=true;const v=t._o[i],ok=v===t._c.o[0];const btns=$$("#sBody .opt");btns[i].classList.add(ok?"right":"wrong");if(!ok)btns[t._o.indexOf(t._c.o[0])].classList.add("right");
   const mean=`<b>${esc(it.w)}</b> ${posZh(it)}`;
-  const note=t._mode==="en"?`${mean}<span class="r3syn">≈ ${it.syn.map(esc).join(" / ")}</span><div class="sentence" style="font-size:0.9375rem;margin-top:6px">${hl(t._c.s)}</div>`:`${mean}<div class="r3why">${esc(t._c.why||"")}</div>`;
+  const note=t._mode==="en"?`${mean}<span class="r3syn">≈ ${it.syn.map(esc).join(" / ")}</span>`:`${mean}<div class="r3why">${esc(t._c.why||"")}</div>`;
   feedback(t,{ok,resp:v,ms:Date.now()-t0,err:ok?null:(t._mode==="en"?"同义替换未识别":"语境义项判断错误")},ok?{}:{note});
-  if(ok){rFloat(btns[i],mean);clearTimeout(SES.fbT);SES.fbT=setTimeout(()=>{if(!btns[i].isConnected||!SES||SES.fbDone)return;SES.fbDone=true;advance();},1300);}});
+  if(ok)rFloat(btns[i],mean);});
  setKeys(`${K("1","2","3","4")} 选择`);};}
 /* 阅读答错 / 不确定：反馈里补上这个词的词性和中文 */
 {const _f=feedback;feedback=function(t,res,o){o=o||{};if(SES&&SES.subj==="R"&&t&&t.id&&res&&!res.ok){const it=item("R",t.id);if(it&&it.zh){const sh=o.show||"";if(!sh.includes(it.zh)&&!(o.note||"").includes(it.zh)){o=Object.assign({},o,{show:sh+posZh(it)});}}}return _f.call(this,t,res,o);};}

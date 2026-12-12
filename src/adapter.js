@@ -87,25 +87,8 @@ const baseChartHTML=chartHTML;
 chartHTML=c=>c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
 const baseRevealHTML=revealHTML;
 revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落')+`<p class="small muted">${esc(q.source||'')}</p>`;
-const originalCard=cardHTML;
-function baseCardHTML(s,it){
- const card=originalCard(s,it);
- if(s!=="R")return card;
- return card+(it.sourceExamples?.length?readingControls(it):'');
-}
-cardHTML=(s,it)=>{
- if(s==='R'&&it.sourceExamples?.length){
-  const examples=it.sourceExamples.map(row=>`<div class="grpbox"><b>${esc(row.word)}</b><div>${esc(row.example)} ${readAudio(row.example,"播放例句")}</div><div class="small muted">${esc(row.translation)}</div></div>`).join('');
-  return baseCardHTML(s,it)+(it.synNote?'<p class="small">'+esc(it.synNote)+'</p>':'')+`<details><summary>更多例句与译文</summary>${examples}</details>`;
- }
- if(s==='W'&&it.k==='topic'&&it.sourceNo){
-  const different=it.sourceWord!==it.w||it.sourceGloss!==it.zh;
-  const note=it.usageNote?'<p class="small">'+esc(it.usageNote)+'</p>':'';
-  const raw=different?'<div class="grpbox"><div class="difflab">原书词条</div><b>'+esc(it.sourceWord)+'</b> · '+esc(it.sourceGloss)+'</div>':'';
-  return baseCardHTML(s,it)+raw+note+'<p class="small muted">《雅思写作话题高频词汇》正文第 '+it.sourcePage+' 页 · 第 '+it.sourceNo+' 条</p>';
- }
- return baseCardHTML(s,it)+(it.source?`<p class="small muted" style="margin-top:12px">出处：${esc(it.source)}</p>`:'');
-};
+// Only the active sentence is shown to the learner. Source metadata stays in the corpus.
+for(const [sentence,zh] of Object.entries(CORPUS.sentenceTranslations||{}))sentenceTranslations.set(sentence,zh);
 
 const baseBuildMods=buildMods;
 buildMods=function(){
@@ -169,7 +152,7 @@ function restoreTopicPace(t){
  if(SES?.setRef?.s==='R'&&SES.setRef.mid.startsWith('rt_'))t.v='calm';
 }
 R2=function(t,it){restoreTopicPace(t);const q=importedQuestion(t,it).meaning_question;t._calm=t.v==='calm'||!it.tp;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
- return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?'<span class="chip">不限时</span>':timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div>${readAudio(it.w,"播放单词")}</div>${optHTML(t._opts.map(o=>o.txt))}`;};
+ return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?"":timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div>${readAudio(it.w,"播放单词")}</div>${optHTML(t._opts.map(o=>o.txt))}`;};
 R8=function(t,it){
  const q=importedQuestion(t,it).example_question;
  t.lvc=exTier(t,it);
@@ -183,10 +166,10 @@ R6=function(t,it){const b=CORPUS.sb.find(b=>b.items.some(x=>x.id===it.id));const
  return `<div class="s-title">同义快选 · 题干里会怎么改写？</div><div class="bigcard"><div class="word">${esc(it.a)}</div>${readAudio(it.a,"播放原文")}</div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
 const baseW2=W2;
 W2=function(t,it){if(!it.questions)return baseW2(t,it);const q=it.questions;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_option_id})));
- return `<div class="s-title">中文选词 · 选出对应的英文</div><div class="bigcard"><div class="zh">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div>${writingContext(it)}</div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
+ return `<div class="s-title">中文选词 · 选出对应的英文</div>${writingChoice(it,true)}${optHTML(t._opts.map(o=>o.txt),'en')}`;};
 W8=function(t,it){
  t._opts=shuffle([{txt:it.w,ok:true},...it.meaningOptions.map(txt=>({txt,ok:false}))]);
- return '<div class="s-title">语境选词 · 读句子，选择合适的表达</div><div class="bigcard">'+writingContext(it)+'</div>'+optHTML(t._opts.map(o=>o.txt),'en');
+ return '<div class="s-title">语境选词 · 读句子，选择合适的表达</div>'+writingChoice(it)+optHTML(t._opts.map(o=>o.txt),'en');
 };
 const topicCloze=W9;
 bindTask.W9=t=>chooseBind(t,{err:"用词或搭配错误",show:it=>hl(it.cs||it.ex),note:it=>esc(it.cw||"")});

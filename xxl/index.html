@@ -668,6 +668,20 @@ body[data-screen="map"] .isle>rect{fill:#fff7e5;stroke:#a8b9a0;stroke-width:1.4;
 @media(prefers-reduced-motion:reduce){#journey-fx{display:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.combo-fx{transform:none}}
 
 .source-wording,.source-context{display:block}.source-context{margin-top:12px;font-size:.84em;color:var(--muted);font-weight:400}.rtext{display:block}
+/* Inside the practice site, the parent supplies the available width.
+   The SVG's intrinsic 1200 × 870 ratio determines height, independent of iframe height. */
+html.embedded body.rd[data-screen="map"]{padding:0 0 8px}
+html.embedded body.rd[data-screen="map"] .app{width:100%;max-width:none;gap:12px}
+html.embedded body.rd[data-screen="map"] .world-scroll{width:100%;margin:0;overflow-x:auto}
+html.embedded body.rd[data-screen="map"] .world{width:100%;min-width:0;box-sizing:border-box}
+html.embedded body.rd[data-screen="map"] .world svg{width:100%;height:auto;min-width:0;aspect-ratio:1200/870}
+html.embedded body.rd[data-screen="map"] #back,
+html.embedded body.rd[data-screen="map"] .embed-back{display:none}
+@media(max-width:720px){
+ html.embedded body.rd[data-screen="map"] .world{min-width:680px}
+ html.embedded body.rd[data-screen="map"] .row{flex-wrap:wrap;gap:8px}
+ html.embedded body.rd[data-screen="map"] h2{font-size:18px}
+}
 </style>
 <div class="app" id="app"></div>
 <script>
@@ -1604,9 +1618,16 @@ if(subject==='L'||subject==='R'){
  setMode(subject);
  if(parent!==window){
   parent.postMessage({xxl:'progress',mode:MODE,completed:Object.keys(S.rec)},'*');
-  const back=document.createElement('button');back.className='btn sm';back.textContent='← 返回练习';back.style.cssText='position:fixed;top:8px;left:8px;z-index:120';
+  document.documentElement.classList.add('embedded');
+  const back=document.createElement('button');back.className='btn sm embed-back';back.textContent='← 返回练习';back.style.cssText='position:fixed;top:8px;left:8px;z-index:120';
   back.onclick=()=>parent.postMessage('xxl-close','*');document.body.appendChild(back);
-  new ResizeObserver(()=>parent.postMessage({xxlh:Math.ceil(app.getBoundingClientRect().height)+24},'*')).observe(app);
+  const notifySize=()=>{
+   const readingMap=MODE==="R"&&document.body.dataset.screen==="map";
+   const style=getComputedStyle(document.body);
+   const padding=readingMap?parseFloat(style.paddingTop)+parseFloat(style.paddingBottom):24;
+   parent.postMessage({xxlh:Math.ceil(app.getBoundingClientRect().height+padding),readingMap},'*');
+  };
+  new ResizeObserver(notifySize).observe(app);
   viewHome=()=>parent.postMessage('xxl-close','*');
  }
  if(book&&BOOKS.includes(+book)&&order(+book).includes(level))viewGame(+book,level);else viewMap();
