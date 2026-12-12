@@ -416,7 +416,7 @@ svg.dio g.ghost{opacity:.42;filter:grayscale(.55) brightness(1.18);}
 .ptog input:focus-visible+i{outline:2px solid var(--L);outline-offset:2px;}
 .ptime{display:inline-flex;align-items:center;gap:10px;}
 .ptime .bar{width:120px;}
-.s-body>.stage{margin-top:clamp(8px,7vh,72px);}
+.s-body>.stage{margin-top:0;}
 .s-body>.stage.wide{margin-top:8px;}
 .gsub{margin:-4px 0 10px;font:600 0.875rem var(--font-body);color:var(--muted);}
 .gpage{display:flex;flex-direction:column;gap:6px;padding:14px 18px;}
@@ -715,8 +715,6 @@ main{max-width:min(1640px,95vw);}
 .ocard{touch-action:none}
 .stage button{touch-action:manipulation}
 .gapline input,.fcell,.fchunk{max-width:100%;min-width:0}
-.stage [data-later]{margin:10px 0 10px auto;display:block}
-.qacts [data-later]{margin-block:0}
 .stage input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 @media(max-width:700px){.s-keys{display:none}.s-body>.stage{margin-top:8px}.gpage .grow-i{padding-inline:0;gap:8px}.gbody{overflow-wrap:anywhere}.s-body{padding-bottom:32px}.s-top{gap:8px}.streak{min-width:0}}
 
@@ -769,3 +767,73 @@ reading-trail,listening-trail{display:block;width:100%;min-width:0}
 .s-body>.stage:has(.gap-bank){margin-top:0}
 .stage:has(.gap-bank) .s-meta .chip:only-child{display:none}
 .gap-bank+.bigcard{margin-top:14px}
+
+/* The session owns the scroll area. Controls stay in reach at every text size. */
+#session .s-body{min-height:0;padding-top:8px;padding-bottom:18px;overscroll-behavior:contain}
+#session .s-body>.stage,#spSess .session.sp2 .s-body>.stage{margin-top:0}
+#session .stage>.s-meta{margin-bottom:6px}
+#session .stage>.s-meta:empty{display:none}
+#session .stage>.s-title,#session .stage>.row:first-child{margin-top:0}
+#session [data-blank],#session .under:has([data-blank]):not(:has(.nudge:not([hidden]))){display:none}
+#taskNav:not([hidden]),#spSess .session.sp2>nav.deck-nav{
+ position:relative;z-index:8;display:grid;grid-template-columns:auto minmax(0,auto) auto;
+ align-items:center;justify-content:space-between;width:min(1060px,100%);margin:0 auto;
+ gap:10px;padding:10px 16px;border-top:1px solid #344d591c;flex-shrink:0;
+}
+#taskNav .btn,#spSess .session.sp2>nav.deck-nav .btn{min-height:44px;font-size:1rem;white-space:normal;line-height:1.35}
+#taskNav .btn:disabled{opacity:.55;cursor:default}
+#spSess .session.sp2>nav.deck-nav .spacer{display:none}
+.past-title{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 auto 10px;max-width:1060px;color:var(--muted)}
+.past-title b{color:var(--ink)}
+.past-task{max-width:1120px;margin:auto}
+.past-task .stage{animation:none}
+.solution{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#session .fb-w.solution{font-size:1.15rem}
+#session .all-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:9px;margin-top:12px}
+#session .all-types button{min-height:44px;padding:8px;justify-content:center;line-height:1.3;font-size:1rem}
+#session .sgpred{padding:16px}
+#session .sgpred .formcard{margin-top:8px}
+#session .sgplay:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#session .maptask{grid-template-columns:minmax(0,1fr) minmax(290px,32%);gap:14px}
+#session .maptask>*{min-width:0;margin-top:0}
+#session .mapwrap{padding:14px}
+#session .mq.with-feedback{padding:10px}
+#session .mq #fb .fb{margin:0 0 10px;padding:14px}
+#session .mq .fb-row{flex-wrap:wrap}
+#session .mq .fb-w{font-size:1.15rem;overflow-wrap:anywhere}
+.map-evidence{font-size:1.08rem;line-height:1.55;overflow-wrap:anywhere}
+.map-evidence>b{display:block;font-size:.95rem;margin-bottom:4px}
+@media(max-width:860px){#session .maptask{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ #session .all-types{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #session .all-types button{padding:6px 3px;font-size:.95rem}
+ #session .sgpred{padding:10px}
+ #taskNav:not([hidden]),#spSess .session.sp2>nav.deck-nav{padding:8px 6px max(8px,env(safe-area-inset-bottom));gap:5px;grid-template-columns:1fr 1.46fr 1fr}
+ #taskNav .btn,#spSess .session.sp2>nav.deck-nav .btn{min-width:0;padding:6px 2px;font-size:clamp(.9rem,3.7vw,1rem)}
+}
+@media(max-height:540px){#taskNav:not([hidden]){padding-block:4px}#session #sKeys{display:none}}
+#session .dlg.fine .fgoldgrp{max-width:100%;min-width:0;flex-wrap:wrap;margin-top:12px}
+#session .dlg.fine .fbox{max-width:100%;min-width:0}
+#session .dlg.fine :is(.bub,.btx,.mtx){min-width:0;overflow-wrap:anywhere}
+#session .dlg.fine .btx,#session .dlg.fine .mtx{line-height:1.75}
+#session .dlg.fine .fchunk{max-width:calc(100% - 8px)}
+#session .lmap{max-height:max(280px,calc(100dvh - 325px))}
+#session .stage:has(.sgpred) .sgwhy{margin-top:10px}
+#session .stage:has(.sgpred) .sgplay .play{margin:0}
+@media(max-width:720px){
+ #session .stage .bigcard{padding:15px 12px}
+ #session .stage .bigcard .formcard{margin-top:12px}
+ #session .stage .bigcard .gapline{font-size:1.12rem;line-height:1.65}
+ #session .dlg.fine .btx,#session .dlg.fine .mtx{font-size:1.12rem;padding:10px;line-height:1.6}
+ #session .dlg.fine .bub{max-width:100%}
+ #session .dlg.fine.mono{padding:4px}
+ #session .stage:has(.dlg.fine) .bigcard{padding-inline:10px}
+ #session .stage .bigcard .play.big{min-height:48px;padding:8px 14px}
+ #session .stage .bigcard .play.big .ic{width:36px;height:36px}
+}
+#session .play.pv .pvc{position:static;transform:none;line-height:1.2;padding:4px 7px;white-space:nowrap}
+#session .play.pv .wave{display:none}
+#session .play.pv{max-width:100%;flex-wrap:wrap}
+#session .past-task input{pointer-events:none}
+#session .s-body>.stage>.row:has(.s-title){gap:6px}
+#session .sgplay [data-main]{flex-shrink:0}

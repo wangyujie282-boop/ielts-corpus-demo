@@ -191,14 +191,6 @@ drillHTML=function(t){
   if(heldReviewedDrill(t))return '<p>此题待核，暂不计分。</p>';
   let html=originalListeningDrill(t);
   const q=DATA.L.drills[t.dk]?.items?.[t.di];
-  if(q&&reviewedDrillStations.has(t.dk)){
-    if(!q.audio||!listening.tracks[q.audio])html+='<small class="muted" data-listen-source="system">本题音频：系统朗读</small>';
-    else if(q.audio.startsWith("oral-review-1210/"))html+='<small class="muted" data-listen-source="verified">本题：已核录音</small>';
-  }
-  if((t.dk==="pred" || t.dk==="turn") && q?.id && q.source){
-    return html+'<small class="muted strategy-source">原题来源：'+esc(q.source)+' · 教学改编朗读</small>';
-  }
-  if(t.dk==="ref" && q?.id && q.source)return html+'<small class="muted">'+esc(q.source)+'题源 · 教学改编'+(q.audio?'':' · 系统朗读')+'</small>';
   if(!q?.reviewedHint)return html;
   const old=listeningDrillType(t.dk,q), prior=esc(old.endsWith("名词")?"名词":old);
   const hint=esc(t.dk==="plural"?"名词":q.reviewedHint);
@@ -463,16 +455,13 @@ document.addEventListener("click",e=>{
 });
 const baseMapV=mapvHTML;
 mapvHTML=t=>baseMapV(t)+'<button type="button" class="linkbtn" data-vocab-example>听方位词例句</button>'+(!MAPVOC[t.di].audio?'<small class="muted">系统朗读</small>':'');
-const baseMapQ=mapqHTML;
-mapqHTML=t=>baseMapQ(t)+(t.qi===0&&MAPS[t.di].qs[0].audio==="oral-review-1210/L-MP20-Q1/mapq"&&MAPS[t.di].introAudio==="mapfix-20261210/L-MP20/intro"&&listening.tracks[MAPS[t.di].qs[0].audio]&&listening.tracks[MAPS[t.di].introAudio]?'<small class="muted" data-listen-source="verified-sequence">开场与本题：均为已核录音</small>':reviewedMapIntro(t)?'<small class="muted">开场：已核录音；本题：系统朗读（录音待核）</small>':
-  !MAPS[t.di].qs[t.qi].audio?'<small class="muted">导览 · 系统朗读</small>':'');
 const baseFine=fine2HTML;
 fine2HTML=t=>{
   const d=DATA.L.fine2[t.di];
   let html=baseFine(t);
   if(d.maskEcho)html=html.replace(scriptPeek(d.s),"").replaceAll("Greenway is one word.","… is one word.");
   if(d.record==="C14-T2-P1-Q04")html=html.replace(scriptPeek(d.s),"").replaceAll("C-A-W-L-E-Y","…");
-  if(d.sourceLabel)html+='<small class="muted">'+esc(d.sourceLabel)+'</small>';
+
   return html+(!d.audio?'<small class="muted">样例 · 系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
 };
 // Append at the end of src/listening.js, inside its existing adapter scope.
@@ -542,11 +531,28 @@ for(const row of listening.newFine){
   const cat=fineCats[row.scene],mid="f_"+cat+"_"+row.src;
   const d=parseFine(cat,row.src,[row.lines,row.question,row.part]);
   Object.assign(d,{record:row.id,group:row.group,audio:row.audio,sourceLabel:row.source});
+  if(row.audio?.startsWith("fine1212/")){
+    // Quote marks around the answer are typography, not extra words to type.
+    const words=[];let left="";
+    for(const tk of d.toks){
+      if(/^[^a-zA-Z0-9]+$/.test(tk.w)&&!tk.gold){
+        if(words.at(-1)?.gold||tk.w===",")words.at(-1).right=tk.w;
+        else left=tk.w;
+      }else{words.push({...tk,left});left="";}
+    }
+    d.toks=words;
+    const line=d.lines[d.k][1];
+    d.chunk=line.slice(d.pre.length,line.length-d.post.length);
+  }
   const i=DATA.L.fine2.push(d)-1;
   if(!addedFineGroups.has(mid))addedFineGroups.set(mid,new Map());
   const byGroup=addedFineGroups.get(mid);
   if(!byGroup.has(row.group))byGroup.set(row.group,[]);
   byGroup.get(row.group).push(i);
+}
+if(!S.fineDec12Split){
+ S.fineDec12Split=Object.keys({...S.sets,...S.part}).filter(k=>k.startsWith("L:f_"));
+ save();
 }
 const priorFineMods=buildMods;
 buildMods=function(){
@@ -558,7 +564,11 @@ buildMods=function(){
     for(const [group,idx] of groups){
       const existing=sets.find(set=>DATA.L.fine2[set.idx[0]].group.slice(0,2)===group);
       const setNumber=sets.indexOf(existing),key="L:"+m.id+":"+setNumber;
-      if(existing&&!S.fineDec8Split.includes(key)){
+      const current=idx.filter(i=>DATA.L.fine2[i].audio?.startsWith("fine1212/"));
+      if(existing&&current.length&&S.fineDec12Split.includes(key)&&!S.fineDec8Split.includes(key)){
+        existing.idx.push(...idx.filter(i=>!current.includes(i)));
+        sets.push({kind:"drill",drill:"fine2",idx:current,sub:"第 "+group+" 组 · 增补"});
+      }else if(existing&&!S.fineDec8Split.includes(key)){
         existing.idx=[...existing.idx,...idx];existing.sub="第 "+group+" 组";
       }else sets.push({kind:"drill",drill:"fine2",idx,sub:"第 "+group+" 组"+(existing?" · 增补":"")});
     }
@@ -756,12 +766,11 @@ if(CORPUS.strategy.ref?.length) {
     const priorHTML=drillHTML, priorBind=bindTask.drill;
     drillHTML=function(t){
       if(t.dk!=="ref")return priorHTML(t);
-      const r=rows[t.di], audio=r.audio && listening.tracks[r.audio];
+      const r=rows[t.di];
       return '<div class="s-title">听完录音，选出问题所指的那一项</div><div class="bigcard">'+
         mainPlay(r.s.length>1?"播放对话":"播放独白",true)+
         '<div class="formcard ctx2"><div class="fh">Question</div><div class="fbody"><div class="gapline">'+
-        esc(r.q)+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en")+
-        '<small class="muted" data-ref-source>'+esc(r.source)+'题源 · 教学改编 · '+(audio?"配套录音":"系统朗读")+'</small>';
+        esc(r.q)+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en");
     };
     bindTask.drill=function(t){
       if(t.dk!=="ref")return priorBind(t);
@@ -966,11 +975,11 @@ bindTask.drill=function(t){
     box.classList.add(ok?"ok":"bad");
     if(ok&&typeof rewardAt==="function")rewardAt(box,SES.combo);
     result.innerHTML=(ok?"拼对了":`正确拼写 · <b>${esc(word.w)}</b>`)+posZh(word);
-    button.textContent=SES.pos+1===SES.queue.length?"查看结果":"下一个词";
+    button.hidden=true;
     sfx(ok?"ok":"bad");draw();stats();
   }
   input.oninput=e=>{result.textContent="";draw(e.inputType?.startsWith("insert"));};
-  button.onclick=submit;KB.enter=submit;
+  button.onclick=submit;KB.enter=submit;SES.submitCurrent=()=>{if(input.value.trim())submit();};
   wireAudio(word.w,.9);
   setKeys(`${K("Enter")} 提交 / 继续 · ${K("Shift","空格")} 重播`);
   draw();stats();input.focus();
