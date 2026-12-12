@@ -14,7 +14,7 @@ Object.entries(CORPUS.wtmap).forEach(([name,key])=>{WTOPIC[key][0]=name;WTOPIC[k
 SUBJ.R.set='293 核心词 · 1,276 主题词 · 同义替换消消乐 · 313 段落';
 SUBJ.W.set='300 核心词 · 160 Task 1 表达 · 887 话题词 · 142 段落题';
 ZONE.R[0][2]='293 词 · 30 组 · 认识、词义与看中文选英文';
-ZONE.R[1][2]='8 大主题 · 1,276 条 · PDF 原序 91 组';
+ZONE.R[1][2]='8 大主题 · 1,276 条 · 91 组';
 ZONE.R[2][2]='同义替换 · 剑 10–21 阅读真题 · 按册闯关';
 ZONE.W[0][2]='300 核心词 + 160 Task 1 表达';
 ZONE.W[1][2]='6 大类 · 28 个子话题 · 887 条 · 73 组';
@@ -87,11 +87,16 @@ const baseChartHTML=chartHTML;
 chartHTML=c=>c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
 const baseRevealHTML=revealHTML;
 revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落')+`<p class="small muted">${esc(q.source||'')}</p>`;
-const baseCardHTML=cardHTML;
+const originalCard=cardHTML;
+function baseCardHTML(s,it){
+ const card=originalCard(s,it);
+ if(s!=="R")return card;
+ return card+(it.sourceExamples?.length?readingControls(it):'');
+}
 cardHTML=(s,it)=>{
  if(s==='R'&&it.sourceExamples?.length){
-  const examples=it.sourceExamples.map(row=>`<div class="grpbox"><b>${esc(row.word)}</b> · 第 ${row.page} 页<div>${esc(row.example)}</div><div class="small muted">${esc(row.translation)}</div>${row.editorialNote?'<div class="small muted">'+esc(row.editorialNote)+'</div>':''}</div>`).join('');
-  return baseCardHTML(s,it)+(it.synNote?'<p class="small">'+esc(it.synNote)+'</p>':'')+`<details><summary>查看 PDF 例句与译文</summary>${examples}</details>`;
+  const examples=it.sourceExamples.map(row=>`<div class="grpbox"><b>${esc(row.word)}</b><div>${esc(row.example)} ${readAudio(row.example,"播放例句")}</div><div class="small muted">${esc(row.translation)}</div></div>`).join('');
+  return baseCardHTML(s,it)+(it.synNote?'<p class="small">'+esc(it.synNote)+'</p>':'')+`<details><summary>更多例句与译文</summary>${examples}</details>`;
  }
  if(s==='W'&&it.k==='topic'&&it.sourceNo){
   const different=it.sourceWord!==it.w||it.sourceGloss!==it.zh;
@@ -108,7 +113,7 @@ buildMods=function(){
  const rSpec=(b,path)=>({kind:'path',path,ids:b.items.map(x=>x.id),rs:path==='Rcore'?10:5,batch:b,short:""});
  get('R','rcore').sets=()=>CORPUS.rb.map(b=>rSpec(b,'Rcore'));
  get('R','rcore').desc='293 个核心词 · 30 组 · 使用配套选项';
- Object.entries(CORPUS.rt).forEach(([name,key])=>get('R','rt_'+key).sets=()=>CORPUS.topic_practice_sets.filter(group=>group.topic===name).map(group=>({kind:'path',path:'Rtopic',ids:group.ids,rs:5,short:'PDF 原序'})));
+ Object.entries(CORPUS.rt).forEach(([name,key])=>get('R','rt_'+key).sets=()=>CORPUS.topic_practice_sets.filter(group=>group.topic===name).map(group=>({kind:'path',path:'Rtopic',ids:group.ids,rs:5,short:'主题练习'})));
  get('R','locate').sets=()=>DATA.R.paras.map((p,i)=>({kind:'readingPara',para:p.id,ids:p.qs.map(q=>q.item),short:"段落 "+(i+1),sub:p.source}));
  get('R','pairs').sets=()=>CORPUS.sb.flatMap(b=>b.rounds.map(r=>({kind:'readingPairs',ids:r.answer_pairs.map(p=>p[0]),short:"第 "+r.number+" 轮"})));
  get('W','wcore').sets=()=>CORPUS.wc.map(b=>({kind:'path',path:'Wcore',ids:b.items,rs:5,short:b.title}));
@@ -164,7 +169,7 @@ function restoreTopicPace(t){
  if(SES?.setRef?.s==='R'&&SES.setRef.mid.startsWith('rt_'))t.v='calm';
 }
 R2=function(t,it){restoreTopicPace(t);const q=importedQuestion(t,it).meaning_question;t._calm=t.v==='calm'||!it.tp;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_id})));
- return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?'<span class="chip">不限时</span>':timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt))}`;};
+ return `<div class="row"><div class="s-title">词义快选 · 选出词义</div><span class="spacer"></span>${t._calm?'<span class="chip">不限时</span>':timerHTML()}</div><div class="bigcard" style="text-align:center"><div class="word">${esc(it.w)}</div><div class="ipa">${esc(it.pos)}</div>${readAudio(it.w,"播放单词")}</div>${optHTML(t._opts.map(o=>o.txt))}`;};
 R8=function(t,it){
  const q=importedQuestion(t,it).example_question;
  t.lvc=exTier(t,it);
@@ -172,23 +177,23 @@ R8=function(t,it){
  return `<div class="s-title">看中文，选出英文</div><div class="bigcard" style="text-align:center;padding:26px"><div class="word zhw">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;
 };
 R3=function(t,it){restoreTopicPace(t);const qs=importedQuestion(t,it).context_questions;const q=qs[(t.kind==='check'?1:Math.floor(Math.random()*qs.length))%qs.length];t._c={s:q.prompt,o:[q.correct_text,...q.options.filter(v=>v!==q.correct_text)],why:q.explanation};t._o=shuffle([...t._c.o]);t._mode=/[\u3400-\u9fff]/.test(q.correct_text)?'zh':'en';
- return `<div class="row"><div class="s-title">${t._mode==="en"?"句内同义替换 · 选出能替换原词的表达":"句内选义 · 选择本句中的意思"}</div><span class="spacer"></span>${t.v==="calm"?"":timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div></div>${optHTML(t._o,t._mode)}`;};
+ return `<div class="row"><div class="s-title">${t._mode==="en"?"句内同义替换 · 选出能替换原词的表达":"句内选义 · 选择本句中的意思"}</div><span class="spacer"></span>${t.v==="calm"?"":timerHTML()}</div><div class="bigcard"><div class="sentence">${hl(q.prompt)}</div>${readAudio(q.prompt,"播放例句")}</div>${optHTML(t._o,t._mode)}`;};
 // Review choices come from a vetted matching round, never random synonyms.
 R6=function(t,it){const b=CORPUS.sb.find(b=>b.items.some(x=>x.id===it.id));const round=b.rounds.find(r=>r.answer_pairs.some(p=>p[0]===it.id));t._opts=shuffle(round.answer_pairs.map(p=>({txt:item('R',p[0]).b,ok:p[0]===it.id})));
- return `<div class="s-title">同义快选 · 题干里会怎么改写？</div><div class="bigcard"><div class="word">${esc(it.a)}</div></div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
+ return `<div class="s-title">同义快选 · 题干里会怎么改写？</div><div class="bigcard"><div class="word">${esc(it.a)}</div>${readAudio(it.a,"播放原文")}</div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
 const baseW2=W2;
 W2=function(t,it){if(!it.questions)return baseW2(t,it);const q=it.questions;t._opts=shuffle(q.options.map(o=>({txt:o.text,ok:o.id===q.correct_option_id})));
  return `<div class="s-title">中文选词 · 选出对应的英文</div><div class="bigcard"><div class="zh">${esc(it.zh)}</div><div class="ipa">${esc(it.pos)}</div>${writingContext(it)}</div>${optHTML(t._opts.map(o=>o.txt),'en')}`;};
 W8=function(t,it){
  t._opts=shuffle([{txt:it.w,ok:true},...it.meaningOptions.map(txt=>({txt,ok:false}))]);
- return '<div class="s-title">看中文，选出英文</div><div class="bigcard"><div class="zh">'+esc(it.zh)+'</div><div class="ipa">'+esc(it.pos)+'</div>'+writingContext(it)+'</div>'+optHTML(t._opts.map(o=>o.txt),'en');
+ return '<div class="s-title">语境选词 · 读句子，选择合适的表达</div><div class="bigcard">'+writingContext(it)+'</div>'+optHTML(t._opts.map(o=>o.txt),'en');
 };
 const topicCloze=W9;
 bindTask.W9=t=>chooseBind(t,{err:"用词或搭配错误",show:it=>hl(it.cs||it.ex),note:it=>esc(it.cw||"")});
-RENDER.W[9]=(t,it)=>topicCloze(t,it).replace('哪个词放进去是地道的搭配？','按词条含义选出符合语境和句法的表达').replace('<div class="sentence">','<div class="small muted">'+esc(it.zh)+'</div><div class="sentence">');
+RENDER.W[9]=topicCloze;
 RENDER.R[2]=R2;RENDER.R[3]=R3;RENDER.R[6]=R6;RENDER.R[8]=R8;RENDER.W[2]=W2;RENDER.W[8]=W8;
 const baseR5=R5;
-R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+`<p class="small muted">${p.source?esc(p.source)+' · ':''}自编定位题</p>`;};
+R5=function(t,it){const html=baseR5(t,it);const p=DATA.R.paras.find(p=>p.id===t.para)||DATA.R.paras.find(p=>p.qs.includes(t._q));return html+readAudio(p.text,"播放段落")+`<p class="small muted">${p.source?esc(p.source)+' · ':''}自编定位题</p>`;};
 RENDER.R[5]=R5;
 
 document.documentElement.dataset.corpusVersion="2026-12-10-corpus-practice";

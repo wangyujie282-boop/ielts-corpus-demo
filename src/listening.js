@@ -458,12 +458,11 @@ cardHTML=(s,it)=>origCard(s,it)+(s==="L"?challengeNote(it):"")+(s==="L"&&!it.wor
 const origContext=RENDER.L[4];
 RENDER.L[4]=(t,it)=>origContext(t,it)+(it.questionAudio?'<button class="linkbtn" type="button" data-question-audio>只听问句</button>':'')+(!it.contextAudio?'<small class="muted">语境音频 · 系统朗读</small>':'');
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-question-audio],[data-vocab-example],[data-fine-submit],[data-fine-pause]");
+  const b=e.target.closest("[data-question-audio],[data-vocab-example],[data-fine-pause]");
   if(!b||!SES)return;
   const t=SES.queue[SES.pos];
   if(b.hasAttribute("data-question-audio")){cancelListeningPreview();playRecording([item("L",t.id).questionAudio],{btn:b});}
   if(b.hasAttribute("data-vocab-example"))speak(MAPVOC[t.di].ex,{btn:b});
-  if(b.hasAttribute("data-fine-submit")&&!SES.fbBusy){const inputs=$$("#sBody .fbox");inputs.at(-1)?.focus();KB.enter?.();}
   if(b.hasAttribute("data-fine-pause")&&recording){const a=recording.player;if(a.paused)a.play().catch(()=>toast("请点播放重试。"));else a.pause();}
 });
 const baseMapV=mapvHTML;
@@ -478,7 +477,7 @@ fine2HTML=t=>{
   if(d.maskEcho)html=html.replace(scriptPeek(d.s),"").replaceAll("Greenway is one word.","… is one word.");
   if(d.record==="C14-T2-P1-Q04")html=html.replace(scriptPeek(d.s),"").replaceAll("C-A-W-L-E-Y","…");
   if(d.sourceLabel)html+='<small class="muted">'+esc(d.sourceLabel)+'</small>';
-  return html+(!d.audio?'<small class="muted">样例 · 系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button><button class="btn primary" data-fine-submit>提交答案</button></div>');
+  return html+(!d.audio?'<small class="muted">样例 · 系统朗读</small>':'<div class="actions"><button class="btn" data-fine-pause>暂停 / 继续</button></div>');
 };
 // Append at the end of src/listening.js, inside its existing adapter scope.
 (() => {
