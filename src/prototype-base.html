@@ -890,7 +890,7 @@ function speak(text,opt){opt=opt||{};const btn=opt.btn;
   setTimeout(fin,Math.max(2500,parts.map(x=>x[1]).join(" ").length*95));
  }catch(e){toast("当前环境无法播放语音。");setTimeout(done,700);}}
 function playBtn(label,cls){return `<button class="play ${cls||""}" type="button"><span class="ic">${ICON.play}</span>${label}<span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button>`;}
-function scriptPeek(t){return S.set.showScript?`<div class="script">调试原文：${esc(t)}</div>`:"";}
+function scriptPeek(t){return S.set.showScript?`<div class="script">听力原文：${esc(t)}</div>`:"";}
 
 /* ============ SCHEDULING (per subject, v2.2 §4.7 / §5.5 / §6.5) ============ */
 function reviewPlan(s,r){
@@ -1052,7 +1052,7 @@ VIEWS.report=function(){const s=repSubj;const log=reportLogs(s).filter(inRange);
   <div class="seg" id="repSeg">${["L","R","W"].map(k=>`<button class="${k===s?"on":""}" data-s="${k}">${SUBJ[k].name}</button>`).join("")}</div></div>
   <div class="grid g4">
    <div class="card"><div class="small muted">第 1 天保持率</div><div class="word" style="font-size:2.125rem">${ret(1)}</div><div class="small muted">${keyStage.name}</div></div>
-   <div class="card"><div class="small muted">第 7 天保持率</div><div class="word" style="font-size:2.125rem">${ret(7)}</div><div class="small muted">目标 ≥ 70%（试点后校准）</div></div>
+   <div class="card"><div class="small muted">第 7 天保持率</div><div class="word" style="font-size:2.125rem">${ret(7)}</div><div class="small muted">目标 ≥ 70%</div></div>
    <div class="card"><div class="small muted">“我认识”/诊断后验证正确率</div><div class="word" style="font-size:2.125rem">${know.length?Math.round(know.filter(l=>l.ok).length/know.length*100)+"%":"暂无"}</div></div>
    <div class="card"><div class="small muted">学习天数</div><div class="word" style="font-size:2.125rem">${sess}</div></div>
   </div>
