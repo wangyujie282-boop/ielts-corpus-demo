@@ -1238,3 +1238,42 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .coast-pane .coast-stop.sel circle{fill:#fff}
 .coast-pane .coast-stop.sel .ns{fill:var(--ink)}
 .coast-pane .coast-stop.sel .nm{fill:#fff}
+
+/* The coast is decoration. The islands, actions, mascots and header keep their slots. */
+.cover.cv2 .bay-outcrop{position:absolute;inset:auto auto 0 0;width:min(20%,246px);pointer-events:none}
+.bay-outcrop svg{display:block;width:100%}
+.cover .cvstage.four .bay-route{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible}
+.cover.cv2 .cvstage.four .cvpad{display:none}
+.cover.cv2 .four .cvart svg.town-cover{filter:drop-shadow(0 7px 4px #1f748441)}
+.cover .cvstage.four .cvart svg .island-rim path{pointer-events:none}
+.cover.cv2 .cvstage.four .cvlab{border:1px solid #fffbef;box-shadow:0 2px 0 #c7d7cf,0 5px 10px #32636e26;background:#fffdf6;color:#29485a}
+@media(max-width:760px){
+ .cover.cv2>svg.bay-scenery{left:-58%;width:216%}
+ .bay-scenery .bay-birds{opacity:.47}
+ .bay-scenery>path:nth-of-type(-n+3){opacity:.56}
+ .cover.cv2 .bay-outcrop{width:min(24%,128px)}
+ .cover .bay-route path:first-child{stroke-width:5;stroke-dasharray:8 19}
+ .cover .bay-route .bay-dinghy{display:none}
+ .cover .bay-route>path:last-child{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+ .bay-cloud{animation:bay-cloud var(--drift) ease-in-out infinite alternate}
+ .bay-ripple{animation:bay-glass 8s ease-in-out infinite}
+ .bay-birds{animation:bay-glide 14s ease-in-out alternate infinite}
+ .bay-dinghy{animation:bay-sail 12s ease-in-out infinite alternate}
+}
+@keyframes bay-cloud{from{transform:translateX(-35px)}to{transform:translateX(59px)}}
+@keyframes bay-glass{0%,100%{opacity:.15}50%{opacity:.68;transform:translateX(10px)}}
+@keyframes bay-glide{from{transform:translate(-29px,0)}to{transform:translate(57px,-19px)}}
+@keyframes bay-sail{0%{transform:translate(-8px,-2px)}48%{transform:translate(5px,4px)}100%{transform:translate(14px,0)}}
+@media(prefers-reduced-motion:reduce){.bay-ripple{opacity:.5}}
+
+#view .mstage .mdio{position:relative!important;isolation:isolate}
+.lesson-horizon{container-type:size;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.66;mask-image:linear-gradient(transparent,#000 15%,#000 66%,transparent 99%)}
+@media(max-width:600px){.lesson-horizon{inset:0 -9%;opacity:.58}}
+/* Correct the sky disc in narrow or very wide scene windows. */
+.lesson-sun{transform-box:fill-box;transform-origin:center}
+@container (aspect-ratio < 2/1){.lesson-sun{transform:scaleY(.76)}}
+@container (aspect-ratio < 17/10){.lesson-sun{transform:scaleY(.65)}}
+@container (aspect-ratio > 3/1){.lesson-sun{transform:scaleX(.8)}}
+@container (aspect-ratio > 18/5){.lesson-sun{transform:scaleX(.65)}}

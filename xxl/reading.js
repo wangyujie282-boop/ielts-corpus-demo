@@ -83,7 +83,49 @@ function dockyard(kind){
  const grass=["turn","sound"].includes(kind),sea=["letter","para"].includes(kind);
  let a=block(-39,-39,-4,78,78,4,sea?"#4eb7cc":grass?"#9eb568":"#c1bab0",sea?"#68c8dc":grass?"#b7d68b":"#ece6df");
  if(sea)a+=repeat(4,i=>trim(`M${-43+i*15} ${i%2*6+12}q4 2 8 0`,"#ebfffb",1.4));
- if(kind==="num"){
+ if(kind==="auditorium"){
+  // Sound gallery with a vaulted roof, turquoise glass and a brass waveform.
+  a+=tree(-32,-16,1.42)+tree(1,-33,1.36)+block(-28,-27,0,53,49,3,"#dfc8aa");
+  a+=block(-23,-25,3,43,39,29,"#ffe8c5")+block(-24,-26,31,45,41,3,"#fff7dd");
+  for(let j=0;j<5;j++){
+   const y=-25+j*8;
+   a+=face([[20,y,8],[20,y+6,8],[20,y+6,27],[20,y,27]],"#6ebad1")+line3(20,y,18,20,y+6,18,A,1.1);
+  }
+  a+=flip(-16,-28,.48,path("M-22 0A22 23 0 0 1 -15.9-15.9L24.1-55.9A22 23 0 0 1 62-40L22 0Z","#2589ac")+repeat(6,j=>trim(`M${-15.9+8*j} ${-15.9-8*j}a22 23 0 0 1 37.9 15.9`,"#77c0cc",1.3))+path("M-22 0a22 23 0 0 1 44 0Z",A)+path("M-18-1a18 18 0 0 1 36 0Z","#217396")+repeat(7,j=>trim(`M${-12+j*4} -6v${-[2,4,8,11,6,4,2][j]}`,"#ffdd83",2)));
+  a+=repeat(4,j=>glass(-21+10*j,14,j===0||j===3?8:3,9,19,"#41869f"));
+  a+=block(-20,14,22,37,7,3,T)+repeat(3,j=>block(-12,20+j*3,0,23,3,3-j,"#decaaf",A));
+  a+=post(30,5,29)+block(26,4,18,9,2,10,R)+flip(27,-1,.48,trim("M1-3v-5l3 1",A,1.3)+dot(-.3,-3,1.6,A));
+  a+=group(-48,0,.84,oval(0,0,9,3,"#92918c")+trim("M0 0V-15",D,3)+path("M-8-14L-10-26 9-26 7-14Z",B)+oval(0,-26,10,3,"#61aec2")+trim("M-4-20H4",C,2));
+  a+=block(10,26,0,13,4,4,wood)+repeat(3,i=>tree(12+4*i,28,.31));
+ }else if(kind==="radar"){
+  // Coastal lookout with its own raised deck, receiving dish and buoy.
+  a+=face([[12,-39],[39,-39],[39,39],[-2,39],[9,20],[4,6]],"#69c3d2")+tree(-29,-17,1.38);
+  a+=repeat(4,i=>trim(`M${1+i*9} ${29-i*4}q3 2 7 0`,"#e4ffff",1.3));
+  a+=block(-21,-25,0,28,29,41,"#ffedd0")+block(-22,-26,29,30,31,5,R)+glass(-13,4,0,11,18,B);
+  a+=repeat(3,i=>face([[7,-20+i*7,12],[7,-16+i*7,12],[7,-16+i*7,23],[7,-20+i*7,23]],"#5e9cb6"));
+  a+=block(-25,-29,39,36,37,3,D)+block(-19,-23,42,24,25,14,"#5296a9")+glass(-18,2,42,22,14,"#61b6cb");
+  a+=repeat(4,j=>line3(5,-23+8*j,42,5,-23+8*j,55,A,1.4))+block(-22,-26,55,30,31,3,"#e4ede8");
+  a+=group(4,-70,1,trim("M0 7V-4",D,3)+path("M-17-10Q-5 17 10 6Q18 1 15-13L-2-15Z","#658fa1")+oval(0,-13,17,7,A)+oval(0,-13,14,5,"#a9d5df")+trim("M0-11L-8-23",D,1.9)+dot(-8,-23,2.5,R)+`<g class="signal">${trim("M-17-24Q-17-31-8-31M-23-24Q-23-37-8-37",T,1.7)}</g>`);
+  a+=flip(18,-31,-.48,dot(0,0,4.1,B,A,.7)+dot(0,0,2,"none",A,.6)+trim("M0-3V3M-3 0H3",A,.55));
+  a+=block(-29,10,0,36,17,14,"#4c9db7")+block(-31,9,14,40,20,2,A)+block(-27,12,16,21,11,1,"#5d96ac")+repeat(4,i=>line3(-26+5*i,12,17,-26+5*i,23,17,"#c6e6e9",.84))+glass(-26,27,3,18,9,B)+glass(-4,27,0,8,12,R);
+  a+=block(6,13,0,27,11,4,wood)+repeat(6,i=>line3(8+i*4,13,4,8+i*4,24,4,"#ebb276",2.8));
+  a+=group(46,3,.9,oval(0,0,6,2,"#ccf8ff")+path("M-5-1L-1-17H1L5-1Z",R)+trim("M-2-7H2",A,3)+dot(0,-17,1.7,D));
+ }else if(kind==="archive"){
+  // Open-book emblem and reading room between a pair of book stacks.
+  a+=tree(-33,-14,1.4)+tree(7,-31,1.64)+block(-29,-24,0,52,42,3,"#c9af8d");
+  a+=block(-26,-21,3,46,34,37,"#fae9c5")+block(-28,-23,39,50,38,4,"#39866b")+block(-25,-19,43,44,31,1,"#abd1ae");
+  a+=block(-19,-15,44,32,13,2,"#397860")+repeat(5,j=>block(-18+6*j,-14,46,5,11,.5,"#74b7ac","#cef1d6"));
+  for(let i=0;i<4;i++)a+=face([[20,-19+i*8,8],[20,-13+i*8,8],[20,-13+i*8,35],[20,-19+i*8,35]],"#659c9c")+line3(20,-19+i*8,21,20,-13+i*8,21,A,1.7);
+  for(const x of [-24,7]){
+   a+=panel(x,13,6,12,29,"#82553d");
+   for(let j=0;j<4;j++)a+=repeat(5,k=>panel(x+1+k*2,13,7+j*7,1.65,4+k%3,[B,C,T,R,A][(j+k)%5]))+line3(x,13,6+j*7,x+12,13,6+j*7,"#d69956",1.45);
+  }
+  a+=block(-12,7,3,19,12,47,"#f7dcb5")+block(-13,6,49,21,14,3,"#266d64")+glass(-10,19,3,15,21,T);
+  a+=flip(-22,-21,.48,path("M0 0Q-4-3-8-2V-13Q-5-15 0-11Q4-15 8-13V-2Q5-3 0 0",A,"#d79533",1.4)+trim("M0 0V-11",C,1.2));
+  a+=repeat(3,i=>block(-14,19+i*3,0,23,3,3-i,"#dac7a5",A));
+  a+=block(20,7,0,12,11,6,wood)+block(20,7,6,12,11,2,B)+block(22,7,8,9,10,3,A)+block(21,6,11,10,11,2,R);
+  a+=block(14,24,0,16,7,4,wood)+repeat(3,i=>tree(16+5*i,27,.43));
+ }else if(kind==="num"){
   a+=tree(4,-33,1.72)+shop(-23,-23,38,33,29,"#ffe3b1",R);
   a+=flip(-23,-39,.48,`<rect width="19" height="12" rx="1.4" fill="#d85232" stroke="#fff6df" stroke-width="1.5"/>${trim("M1 1L9 8 18 1M1 11L6 6M13 6L18 11",A,1.2)}`);
   a+=group(-45,-1,1,oval(0,0,6,3,D)+path("M-5 0V-19H5V0Q0 4-5 0",R)+oval(0,-19,6.5,2.8,"#ff8d50")+trim("M-3-14H2",D,2.5)+trim("M-3-6H3",A,3));
@@ -94,7 +136,7 @@ function dockyard(kind){
   a+=block(-35,-25,0,70,49,3,"#d0c8bd")+block(-35,19,3,70,3,.4,C)+block(3,-18,3,18,18,56,"#ffeac3")+glass(7,0,6,10,17,B);
   a+=block(1,-20,57,22,22,3,B)+face([[1,2,60],[23,2,60],[12,-9,81]],B)+face([[23,2,60],[23,-20,60],[12,-9,81]],"#205173");
   for(const [x,off] of [[12,.44],[30,-.44]])a+=flip(x,-42,off,dot(0,0,7.7,"white","#ca9a54",1)+trim("M0-5V0L3 1",D,1.5));
-  a+=post(-25,12,30)+post(0,12,30)+block(-30,-7,29,34,21,3,B)+block(-24,2,9,19,5,2,wood)+block(-24,2,9,19,1,6,"#cf9562")+post(26,9,21,D)+block(22,9,18,10,1,6,R)+panel(23,10,19,8,4,A);
+  a+=post(-25,12,30)+post(0,12,30)+block(-30,-7,29,34,21,3,B)+repeat(5,j=>line3(-28+j*7,-7,32,-28+j*7,14,32,"#265f8c",.7))+line3(-22,6,4,-22,6,9,D,1.8)+line3(-8,6,4,-8,6,9,D,1.8)+block(-24,2,9,19,5,2,wood)+block(-24,2,9,19,1,6,"#cf9562")+post(26,9,21,D)+block(22,9,18,10,1,6,R)+panel(23,10,19,8,4,A);
  }else if(kind==="letter"){
   a+=block(-38,-27,0,42,62,5,wood)+repeat(8,i=>line3(-38,-23+i*7,5,4,-23+i*7,5,"#946940",.65))+shop(-34,-20,34,26,22,"#9acccf",T);
   a+=post(0,-24,47)+group(24,-58,1,`<g class="breeze">${path("M0 0L23 6V11L0 8Z",R)}${trim("M6 2L6 8M15 5V9",A,4)}</g>`);
@@ -181,6 +223,7 @@ function specialVillage(name){
    flip(-42,6,.45,trim("M0 0H19M0-6H19","#c98543",4)+trim("M2 5V0M17 5V0",wood,2))+warm(30,-26,5);
 }
 const catalogue={
+ auditorium:"听音馆",radar:"定位观测站",archive:"藏书楼",
  rent:"搬家小屋",library:"转角书铺",balloon:"热气球旅行社",garden:"花房",observatory:"天文台",garage:"汽修站",wheel:"游乐园",bank:"银行",lecture:"金顶礼堂",studio:"玻璃画室",stadium:"田径场",office:"金融中心",energy:"清洁能源站",farm:"农庄",lab:"化学实验室",
  record:"录音室",cafe:"咖啡馆",school:"小学校",ferris:"摩天轮",tech:"科技馆",bakery:"面包店",tower:"写字楼",wind:"风力发电站",news:"新闻中心",concert:"露天舞台",pitch:"足球场",cinema:"电影院",
  ink:"纸墨工坊",greenhouse:"玻璃展馆",college:"学院",market:"市集",construction:"建筑工地",mill:"造纸坊",robot:"机器人实验室",print:"印刷厂",globe:"地理馆",debate:"演讲厅",author:"写作亭",fort:"小城堡",
@@ -190,11 +233,11 @@ const catalogue={
 const emblems=[
  ["信件", "num ink author print news", "M-7-4H7V5H-7ZM-7-4L0 1 7-4"],
  ["时钟", "date station tower office", "M0-6A6 6 0 1 0 .01-6M0-4V0L3 2"],
- ["声波", "sound record concert letter cinema", "M-6-1V2M-3-4V4M0-6V6M3-3V4M6-1V1"],
- ["航向", "map balloon globe observatory construction", "M-6 5L-2-2 6-5 2 2ZM-2-2L2 2"],
+ ["声波", "sound record concert letter cinema auditorium", "M-6-1V2M-3-4V4M0-6V6M3-3V4M6-1V1"],
+ ["航向", "map balloon globe observatory construction radar", "M-6 5L-2-2 6-5 2 2ZM-2-2L2 2"],
  ["双向箭头", "ref turn para debate market", "M-6-3H6L2-6M6 3H-6L-2 6"],
  ["双箱", "plural bank garage tech robot lab", "M-7-4H-1V3H-7ZM1-2H7V5H1Z"],
- ["书本", "pred school library college lecture treehouse fort studio", "M0-4Q-4-6-7-4V4Q-4 2 0 5Q4 2 7 4V-4Q4-6 0-4V5"],
+ ["书本", "pred archive school library college lecture treehouse fort studio", "M0-4Q-4-6-7-4V4Q-4 2 0 5Q4 2 7 4V-4Q4-6 0-4V5"],
  ["幼苗", "garden greenhouse farm energy windmill mill wind", "M0 6V0Q-6 1-6-5Q0-5 0 0Q1-6 6-6Q6 0 0 0"],
  ["星星", "cafe ferris bakery rent wheel stadium pitch", "M0-6L2-2 7-1 3 2 4 6 0 4-4 6-3 2-7-1-2-2Z"]
 ];
@@ -209,6 +252,22 @@ function welcomeBoard(name,accent){
 
 const parts="地台 主建筑 专属徽牌 门前石阶 迎宾花坛 路灯 西侧乔木 花园小径 指路牌 东侧乔木 长椅 吊灯 露台盆栽 松树 小围栏 金盏花 邮箱 园艺灯 矮树丛 入口旗杆 风向旗 石墩 灯串 迎宾灯 夜间照明 完工金星".split(" ");
 const warm=(x,y,r,delay=0)=>`<g class="lampglow" style="animation-delay:-${delay}s">${dot(x,y,r,"#ffda6933")+dot(x,y,r*.56,"#ffdf7844")+dot(x,y,r*.2,"#fffbc3")}</g>`;
+// Small permanent details. The unlockable accessories still start at layer 3.
+function localDetails(name){
+ const buoy=(x,y)=>group(x,y,.76,oval(0,0,6,2,"#efffff")+path("M-4 0L0-14 4 0Z","#df683d")+trim("M-2-5H2","#fff8e7",2)+dot(0,-14,1.8,"#c14d2d"));
+ const wheels=(x,y,c)=>flip(x,y,.47,trim("M2-11V-17H7V-11","#395367",1.4)+path("M0 0V-12H9V0Z",c)+trim("M2-10V-2M6-10V-2","#ffe5ae",.8)+dot(1,0,1.5,"#314757")+dot(8,0,1.5,"#314757"));
+ switch(name){
+  case "date":return wheels(-19,7,"#df713f")+wheels(-9,11,"#228799")+path("M21-79V-93Q28-96 34-91L30-88 34-85Q28-89 21-85Z","#e97e39")+trim("M21-79V-94","#976635",1.3)+dot(21,-94,1.6,"#f8bd49");
+  case "letter":return buoy(50,-4)+trim("M2 25q4 2 8 0m9-7q4 2 8 0","#efffff",1.3);
+  case "map":return buoy(42,6)+trim("M-11 27q4 2 8 0m20-10q4 2 8 0m8-9q4 2 8 0","#eaffff",1.5);
+  case "turn":return flip(-24,15,.48,trim("M0 0V-18","#49667b",2)+path("M-7-18H8V-8H-7Z","#377aa4","#fff4d4",1)+trim("M-4-13H5L2-16M5-13L2-10","white",1.3))+flowers(25,12,"#ffe6b3");
+  case "plural":return group(-40,3,.73,repeat(3,i=>group(9*i,4*i,1,oval(0,0,4,1.4,"#c28658")+path("M-3 0L0-10 3 0Z","#e66336")+trim("M-1-4H1","#fff2da",2))));
+  case "sound":return flip(-4,22,.48,trim("M0 0V-10M16 0V-10","#4d5857",1.8)+path("M-1-14H17V-5H-1Z","#f8f3de")+trim("M2-9H4L6-12 9-7 11-10H14","#dc613b",1.3));
+  case "ref":return flip(30,13,-.48,trim("M0 0V-10M12 0V-10","#374e62",2)+trim("M-1-8H13","#ffc240",4)+trim("M2-9L4-7M7-9L9-7","#755233",1.6));
+  default:return "";
+ }
+}
+
 function layers(name){
  const base=frames[name]?imageTile(name):["station","treehouse","windmill"].includes(name)?specialVillage(name):dockyard(name);
  const west=oak(-54,-8,.78,"#74ae54"),east=fir(55,-7,.82,"#518961");
@@ -218,7 +277,7 @@ function layers(name){
  const accent=["#ed814e","#4695b4","#379078","#e4a239"][name.charCodeAt(0)%4];
  const sign=group(50,13,.85,trim("M0 0V-17",wood,2.6)+path("M-7-16H6L10-13 6-10H-7Z",accent)+path("M6-9H-5L-9-6-5-3H6Z",gold));
  return [
-  [0,oval(0,8,72,23,"#394738",.13)],[4,base],[6,welcomeBoard(name,accent)],
+  [0,path("M-77 4L0-30 78 5 0 44Z","#39695821")],[4,base+localDetails(name)],[6,welcomeBoard(name,accent)],
   [6,step(0,35)],[6,hedge(-35,18,"#fa9480")],[6,lamp(-47,12)],[2,west],
   [6,step(-7,29)+step(-14,26)],[6,sign],[2,east],
   [6,flip(26,22,-.42,trim("M-6-7V0M6-7V0",ink,1.4)+trim("M-8-7H8M-8-3H8","#c68750",3))],
