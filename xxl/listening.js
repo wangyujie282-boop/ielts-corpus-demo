@@ -243,14 +243,14 @@ const emblems=[
 ];
 function emblem(name){return emblems.find(([,names])=>names.split(" ").includes(name))||emblems[8]}
 function partNames(name){
- const labels=parts.slice();labels[2]=emblem(name)[0]+"徽牌";return labels;
+ const labels=parts.slice();labels[8]=emblem(name)[0]+"徽牌";return labels;
 }
 function welcomeBoard(name,accent){
  return group(2,30,.88,oval(1,0,14,3,"#4d3e2944")+trim("M-6 0V-8M6 0V-8",wood,2.5)+
   flip(0,-14,-.24,`<rect x="-11" y="-9" width="22" height="18" rx="3" stroke="#996644" stroke-width="2" fill="${accent}"/>`+trim(emblem(name)[2],"#fff9e9",1.6)));
 }
 
-const parts="地台 主建筑 专属徽牌 门前石阶 迎宾花坛 路灯 西侧乔木 花园小径 指路牌 东侧乔木 长椅 吊灯 露台盆栽 松树 小围栏 金盏花 邮箱 园艺灯 矮树丛 入口旗杆 风向旗 石墩 灯串 迎宾灯 夜间照明 完工金星".split(" ");
+const parts="地台 基座 入口广场 左侧结构 右侧结构 西侧上层 东侧上层 顶部造型 专属徽牌 门前小径 迎宾花坛 暖光路灯 西侧乔木 指路牌 东侧乔木 长椅 露台盆栽 松树 小围栏 金盏花 邮箱 园艺灯 矮树丛 风向旗 迎宾灯串 完工金星".split(" ");
 const warm=(x,y,r,delay=0)=>`<g class="lampglow" style="animation-delay:-${delay}s">${dot(x,y,r,"#ffda6933")+dot(x,y,r*.56,"#ffdf7844")+dot(x,y,r*.2,"#fffbc3")}</g>`;
 // Small permanent details. The unlockable accessories still start at layer 3.
 function localDetails(name){
@@ -290,8 +290,64 @@ function layers(name){
   [8,warm(60,-18,10,2)],[7,warm(-25,-7,8)+warm(15,-15,9,1.1)],[8,star(38,-64,1.5)+star(48,-52,.74)]
  ];
 }
+// The map and the cover always show the finished model. In a lesson, expose
+// the actual artwork in construction order, starting at the front of the plot.
+const floorPlan={
+ "auditorium": "M13 -75L19.5 -74.5L29 -70L37 -62.5L42 -54L46.5 -51L51.5 -40L51.5 -35.5L45 -28.5L45 -16L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-54.5 -11L-56 -23L-51 -24.5L-41 -23.5L-37 -26.5L-37 -34.5L-39 -35L-37.5 -44.5L-29 -56.5L-26 -64L-17.5 -65.5L-8.5 -63.5L-8.5 -65L-1.5 -67L8 -73.5L13 -74.5Z",
+ "radar": "M-5.5 -95.5L-1.5 -94.5L-1 -90L9.5 -90L20 -86L20 -73.5L34 -67L34 -63.5L29 -61.5L29 -56L40 -51L40 -47.5L32 -44L34 -43L34 -37.5L32 -37L32 -22L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-56 -10.5L-56 -13L-60 -14.5L-59.5 -17.5L-40.5 -26.5L-31.5 -22.5L-25 -25.5L-25 -36L-27 -37L-28.5 -45L-33 -47L-33 -50.5L-24.5 -54.5L-22.5 -61L-27 -63L-27 -66.5L-10.5 -74L-13 -79.5L-13 -84.5L-10.5 -87L-3 -89.5L-6.5 -91.5L-5.5 -95Z",
+ "archive": "M-5.5 -67.5L23 -54L26.5 -58.5L32 -61L50.5 -57L54.5 -51.5L59.5 -37.5L53.5 -28.5L47 -25.5L41 -25L41 -18L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-39 -18.5L-39 -43.5L-43 -45L-43 -49.5L-34.5 -53L-31.5 -56L-30 -61.5L-26 -64.5L-14 -63L-5.5 -67Z",
+ "num": "M0 -67.5L7 -64L7 -62L5 -61L5 -54.5L22 -58.5L23.5 -62L29 -65.5L45.5 -63.5L51 -61L53.5 -58L56 -48.5L59 -45L59 -39L51.5 -30.5L39.5 -28L40 -18.5L44.5 -16L47.5 -17L47.5 -14.5L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-50.5 -13L-50.5 -22L-43 -23L-39.5 -22L-38.5 -19L-33 -21.5L-33 -35L-37.5 -34L-38 -36L-29.5 -38.5L-6 -50L-6 -60.5L-8 -61L-8 -63.5L0 -67Z",
+ "date": "M20 -95.5L29.5 -94L34 -91.5L30.5 -88.5L32.5 -86L25.5 -87L22 -85.5L22 -78.5L43 -59L43 -55.5L39 -53.5L39 -19L78 -0.5L78 4L0.5 41.5L-78 4.5L-77.5 -0.5L-38 -19L-38 -34L-43.5 -36L-44 -40L-22.5 -50L3 -37.5L3 -53.5L-1 -55.5L-1 -59L20 -78.5L20 -95Z",
+ "letter": "M23 -59.5L25 -59.5L25.5 -57.5L31 -58L33 -55.5L40 -55L47 -52L47 -47L25 -49.5L25 -25.5L32 -22.5L32.5 -32L38.5 -30L41.5 -17.5L47.5 -14.5L51 -16L50.5 -13L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-78 0L-73 -2.5L-72.5 -7L-40 -22L-40 -35.5L-45 -34.5L-45 -36.5L-33 -40.5L-13 -50.5L5.5 -56.5L23 -33.5L23 -59Z",
+ "map": "M-15.5 -56L-2 -54L4 -43.5L4.5 -40L2.5 -36.5L14.5 -30.5L16 -52.5L48 -38L48 -14.5L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-43 -16.5L-43 -18.5L-54 -23.5L-54 -29L-52 -30L-43 -25.5L-49 -29L-49 -34.5L-46.5 -35.5L-43 -33.5L-41.5 -36L-40.5 -32L-29 -27L-29 -23.5L-15 -30L-14.5 -31.5L-21.5 -36.5L-23.5 -41L-19 -53.5L-15.5 -55.5Z",
+ "turn": "M-43 -59L-39 -59L-35 -55L-35 -41L-39.5 -37L-39.5 -20L-36 -20L-32.5 -23.5L-29.5 -23L-26.5 -24.5L-26.5 -26.5L-23.5 -26L-19 -30L-17 -29L-14 -30.5L-14 -32.5L-8 -33.5L-8 -35.5L-2.5 -36L-1.5 -38.5L6.5 -37.5L10 -32.5L23.5 -26L28 -35.5L36.5 -35.5L39.5 -34L42.5 -27.5L42 -23.5L37 -19.5L40.5 -18L47 -19L51 -16L52 -12.5L78 -0.5L77.5 4.5L-0.5 41.5L-78 4.5L-77.5 -0.5L-65 -6L-63.5 -8.5L-62 -7.5L-58 -9.5L-57.5 -11.5L-55.5 -10.5L-52 -14L-48.5 -14L-45.5 -15.5L-46 -17L-43 -16.5L-40 -18.5Z",
+ "ref": "M8.5 -64L15.5 -63L22 -58L35.5 -64L41 -63.5L47 -60.5L51.5 -54.5L54 -45L54 -11.5L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-42 -17L-42 -37.5L-37.5 -45L-25.5 -48L8.5 -63.5Z",
+ "sound": "M36.5 -68L41 -66.5L39.5 -61.5L42 -55.5L45 -37L47 -34.5L47 -28L50.5 -23L50.5 -13L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-40 -18L-41.5 -25.5L-23 -34L-29.5 -39L-32 -47L-26.5 -59L-22.5 -62L-9 -60.5L-3.5 -56.5L1 -45.5L-3 -36L2 -37L28.5 -24L30 -31L29 -34.5L31.5 -38L34 -55.5L36.5 -62L35 -66.5L36.5 -67.5Z",
+ "pred": "M-10 -58L3 -56.5L7.5 -53L8.5 -50L37 -36.5L45 -27L31 -22.5L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-39.5 -18.5L-49 -23L-48.5 -27L-38 -31.5L-44 -34.5L-44 -39L-15 -52.5L-10 -57.5Z",
+ "para": "M-23.5 -59.5L-13 -55L-12.5 -52L1 -46L2 -41L6.5 -41L29 -26.5L39.5 -31.5L55 -24L54.5 -38.5L57.5 -38.5L58 -36.5L64.5 -37L68.5 -35.5L70 -34L67 -31.5L57 -30.5L57 -22.5L60 -21.5L60 -18L56 -16.5L56 -13.5L74 -5.5L74 -2L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-59 -9L-60 -23.5L-54 -26.5L-54 -37.5L-34.5 -46.5L-34 -54.5L-23.5 -59Z",
+ "plural": "M-36.5 -65.5L-13.5 -54.5L-7 -56L1 -52L1 -47.5L22 -37.5L51.5 -52L58 -49.5L58 -44L53 -42L53 -12L78 -0.5L77.5 4.5L0.5 41.5L-78 4.5L-77.5 -0.5L-36 -20L-36 -53.5L-42 -56.5L-42 -62.5L-36.5 -65Z",
+ "treehouse": "M-22 -101L-8.5 -99.5L0 -92.5L11 -97L21.5 -96.5L33 -89L40.5 -78.5L42 -69.5L53.5 -56L55 -43L52.5 -36L47 -29.5L39 -25.5L32.5 -25L30.5 -22.5L76 -1.5L75.5 4.5L0.5 41L-76 4.5L-75.5 -1.5L-41 -17.5L-45.5 -22.5L-49.5 -34.5L-55.5 -45.5L-57 -51L-56.5 -61.5L-51 -71.5L-42 -77.5L-40.5 -86.5L-36 -93.5L-30.5 -98L-22 -100.5Z",
+ "station": "M-32 -97L-29 -96L-29.5 -92.5L-11 -68.5L-14 -66.5L-14 -51.5L22 -68L33 -67.5L38.5 -61.5L42.5 -49L46 -49L44.5 -45L39 -43L39 -23L36.5 -19.5L45 -22L49.5 -19L50.5 -13L56 -11L61 -13.5L61 -11L58 -9.5L76 -1.5L75.5 4.5L0.5 41L-76 4.5L-75.5 -1.5L-49 -13.5L-49 -47L-53 -50L-52.5 -52L-49 -51.5L-49 -67.5L-52 -69.5L-32.5 -93L-32 -96.5Z",
+ "windmill": "M5 -87L13.5 -81.5L2 -61L5 -56L-1 -53.5L1 -42L23.5 -30.5L22 -26.5L40 -18L42.5 -19L45 -15.5L76 -1.5L76 4L0.5 41L-76 4.5L-75.5 -1.5L-40.5 -17.5L-28.5 -40L-26 -54L-31.5 -55.5L-32 -57.5L-51.5 -67.5L-48 -76L-25 -65L-16 -77L-16.5 -81.5L-12.5 -82.5L-11.5 -76.5L-4.5 -69L5 -86.5Z"
+};
+function blueprint(name){
+ const f=frames[name];
+ if(f){
+  const [,x,y,w,h,d]=f,scale=Math.min(149/w,144/h);
+  return `<path transform="translate(${-(x+w/2)*scale} ${35-(y+h)*scale}) scale(${scale})" d="${d}" stroke-width="${1.35/scale}" stroke-dasharray="${3.4/scale} ${2.5/scale}"/>`;
+ }
+ const line=floorPlan[name];
+ return `<path d="${line}" stroke-width="1.3" stroke-dasharray="3 2.4"/>`;
+}
 function model(name,count=parts.length,fresh=0){
- const a=layers(name);return a.slice(0,count).map(([z,body],i)=>[z,i>=count-fresh?`<g class="new-part" style="animation-delay:${Math.min(.9,(i-count+fresh)*.1)}s">${body}</g>`:body]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join("");
+ const p=layers(name),id="plot-"+(++clipSerial),max=parts.length;
+ const revealed=Math.min(count,max),missing=revealed<max;
+ const f=frames[name],top=f?35-Math.min(149/f[3],144/f[4])*f[4]:Number(floorPlan[name].split("L")[0].split(" ")[1]);
+ // Front paving, ground floor, left and right wings, then the crown.
+ const mid=top*.46,low=top*.16;
+ const cuts=[
+  "M-86-1L0 31 86-1V49H-86Z",
+  `M-86-1L0 31 86-1V${low}H-86Z`,
+  `M-86 ${low}H0V${mid}H-86Z`,
+  `M0 ${low}H86V${mid}H0Z`,
+  `M-86 ${mid}H0V${top*.77}H-86Z`,
+  `M0 ${mid}H86V${top*.77}H0Z`,
+  `M-86 ${top*.77}H86V-121H-86Z`
+ ];
+ const pieces=[p[0],...cuts.map((d,i)=>[4,`<clipPath id="${id}-c${i}"><path d="${d}"/></clipPath><g clip-path="url(#${id}-c${i})"><use href="#${id}"/></g>`])];
+ const kit=[[2],[3,7],[4],[5,11],[6],[8],[9],[10],[12],[13],[14],[15],[16],[17,21,23],[18],[19,20],[22,24],[25]];
+ const items=kit.flatMap((group,j)=>group.map(i=>[p[i][0],p[i][1],j+8]));
+ const stage=(i,body)=>`<g data-piece="${i}"${i>=revealed-fresh?` class="new-part" style="animation-delay:${Math.min(.96,(i-revealed+fresh)*.09)}s"`:""}>${body}</g>`;
+ const complete=revealed-fresh>=8;
+ const base=complete?[[0,p[0][1],0],[4,p[1][1],1]]:pieces.map(([z,body],i)=>[z,body,i]);
+ const plan=complete?"":`<defs><g id="${id}">${p[1][1]}</g></defs>`+
+  (revealed>=8?"":`<g class="construction-plan" fill="#fffaf0" fill-opacity=".52" stroke="#588291" stroke-linejoin="round">
+    ${blueprint(name)}
+    <use href="#${id}" fill-opacity="1" stroke="none" opacity=".31"/>
+    <path d="M-62 1L0 28 62 0" stroke="white" fill="none" stroke-dasharray="3 2"/>
+   </g>`);
+ const draw=[...base,...items].filter(([, ,i])=>i<revealed).sort((a,b)=>a[0]-b[0]);
+ return `<g data-model="${name}" data-built="${revealed}">${plan}${draw.map(([,body,i])=>stage(i,body)).join("")}</g>`;
 }
 function site(i,rd){return layers(booksBySubject[rd?"R":"L"][i])}
 return {site,oak,fir,sailboat,repeat,group,model,parts,partNames,catalogue,imageTile,dockyard,flag,warm,star,flowers,booksBySubject,frames};
@@ -726,7 +782,7 @@ function atlasStop(b,i,pt,level,rd,current,mobile){
    <path d="M-94-104H94V91H-94Z" fill="transparent" pointer-events="all"/>
    <g class="town">
    ${current?`<ellipse cx="0" cy="7" rx="88" ry="40" stroke="#fff6c5" fill="#ffdf8b" fill-opacity=".42" stroke-width="5"/><ellipse cy="7" rx="90" ry="42" fill="none" stroke="#d69a38" stroke-width="2"/>`:""}
-   <g transform="scale(${scale})">${isleG(i,builtCount(i,d,n))}</g></g>
+   <g transform="scale(${scale})">${isleG(i)}</g></g>
    <g transform="translate(0 49)">
     <rect class="plate" x="-73" width="146" height="36" rx="18" fill="${done?"#ffeac0":current?accent:"#fffcf1"}" stroke="${current?"#ffe398":done?"#d59234":"#fffcf1"}" stroke-width="2"/>
     <path d="M-6 9V26" stroke="${ink}" opacity=".3"/>
@@ -784,7 +840,7 @@ function viewCity(b,how,fresh){
   <div class="two city-layout"><div class="sky stage" id="stage"><svg viewBox="0 0 456 470" preserveAspectRatio="none" aria-hidden="true">${atlasLandscape(RD,456,470,true)}</svg>
       <div class="top"><div class="grow"><p class="eyebrow">第 ${i+1} 站</p><h2 style="font-size:34px">剑${b}</h2></div><button class="btn rd" id="prev" aria-label="上一站" ${i?'':'disabled'}>‹</button><button class="btn rd" id="next" aria-label="下一站" ${i<11?'':'disabled'}>›</button></div>
       <div class="tilt ${how||''}" id="tilt">${isleSvg(i,builtCount(i,d,o.length),fresh||0)}</div>
-      <div class="foot"><div class="bar grow"><i style="width:${100*d/o.length}%"></i></div><b>已建成 ${d}/${o.length}</b></div></div>
+      <div class="foot"><div class="bar grow"><i style="width:${100*builtCount(i,d,o.length)/AtlasArt.parts.length}%"></i></div><b>已建成 ${builtCount(i,d,o.length)}/${AtlasArt.parts.length} 件</b></div></div>
     <div class="cside"><div class="tgrid">${cards}</div>
       <button class="bosscard" id="boss" ${d?'':'disabled'}><span class="bmini">${monsterSvg(i)}</span><span class="grow"><b>复习关 · 雪球挑战</b><span class="sub">${d?(dn?`今天有 ${dn} 组这一站的错词该复习了`:wr?`这一站 ${wr} 组错词都还没到复习时间，也可以提前练`:'随时复习已学词组，用雪球击退妖怪'):'先通过任意一关才能挑战'}</span></span>${bw?`<span class="chip">已击败 ×${bw}</span>`:''}</button></div></div>`;
   app.querySelectorAll('.tgrid [data-t]').forEach(e=>e.onclick=()=>{whoosh();viewGame(b,e.dataset.t)});
@@ -966,6 +1022,7 @@ function viewResult(b,t,G,recordOnly=false){
   const o=order(b),nx=o[o.indexOf(t)+1],ci=BOOKS.indexOf(b),nb=BOOKS[ci+1];
   const cityDone=!wasDone&&doneIn(b)===o.length,c1=builtCount(ci,doneIn(b),o.length),fresh=c1-builtCount(ci,d0,o.length);
   app.innerHTML=`<div class="narrow">${completionScene(ci,c1,fresh,s,missed.length===0)}
+  ${fresh?`<p class="sub" style="text-align:center">新建成 · ${AtlasArt.partNames(BUILD[ci]).slice(c1-fresh,c1).join("、")}</p>`:""}
   <h2 style="text-align:center;font-size:30px">${cityDone?`这座${CFG.place}全部建成了！`:`剑${b} · ${levelName(t)} 完成`}</h2>
   <p class="sub" style="text-align:center">得分 ${finalScore} · 最高连击 ×${G.best} · 一次答对 ${all.length-missed.length}/${all.length}</p>
   <div class="score-breakdown"><span>答对<b>${G.base||0}</b></span><span>连击奖励<b>+${G.bonus||0}</b></span><span>全对奖励<b>+${perfectBonus}</b></span></div>
