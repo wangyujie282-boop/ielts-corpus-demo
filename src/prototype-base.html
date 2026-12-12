@@ -6,7 +6,7 @@
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=1212d">
 <link rel="stylesheet" href="styles/home-map.css?v=1212">
-<link rel="stylesheet" href="styles/practice.css?v=1212d">
+<link rel="stylesheet" href="styles/practice.css?v=1212e">
 <link rel="stylesheet" href="styles/speaking.css?v=1212b">
 <link rel="stylesheet" href="styles/motion.css?v=1212">
 
@@ -5499,21 +5499,18 @@ const XPSETS=[];
 (function(){const fix=M=>{const m=M.L.find(x=>x.id==="para");if(m){m.desc="消消乐 · 剑 10–21 听力真题同义替换";m.sets=()=>XPSETS;}return M;};const _bm=buildMods;buildMods=function(){return fix(_bm());};if(MODS)fix(MODS);})();
 {const h=HARB.find(x=>x[0]==="para");if(h)h[2]="消消乐 · 剑 10–21 听力真题同义替换";}
 const _setSteps_xp=setSteps;setSteps=function(s,m,spec){if(spec&&spec.drill==="xxlL")return["听发音块，选同义表达（含教学改写）","每轮配完进入下一轮，最后错过的再来一轮","完成后看得分和一次答对数"];return _setSteps_xp.apply(this,arguments);};
-let XXL_REF=null;
-const _startSet_xp=startSet;startSet=function(s,mid,i){const m=modOf(s,mid);const spec=m&&m.sets()[i];
- if(spec?.drill==="xxlR"){
-  readingStart=spec;
-  if(location.hash==="#m-R-rxxl")route();else location.hash="m-R-rxxl";
-  return;
- }
- if(spec?.drill==="xxlL"){XXL_REF={s,mid,i,b:spec.b,t:spec.t};xxlOpen(`xxl/index.html?v=1212d#${s}/${spec.b}/${spec.t}`);return;}return _startSet_xp.apply(this,arguments);};
-window.addEventListener("message",event=>{
- const d=event.data;
- if(!d||!["L","R"].includes(d.mode)||![$("#xxlif")?.contentWindow,$("#xxlwrap iframe")?.contentWindow].includes(event.source))return;
- saveGameResult(d);
-});
-document.addEventListener("reading-progress",e=>{
- if(e.target.matches("reading-trail")&&e.detail?.mode==="R")saveGameResult(e.detail);
+let trailStart=null;
+const _startSet_xp=startSet;
+startSet=function(s,mid,i){
+ const spec=modOf(s,mid)?.sets()[i];
+ if(!["xxlL","xxlR"].includes(spec?.drill))return _startSet_xp.apply(this,arguments);
+ const hash=spec.drill==="xxlL"?"#m-L-para":"#m-R-rxxl";
+ trailStart=spec;
+ if(location.hash===hash)route();else location.hash=hash;
+};
+document.addEventListener("trail-progress",e=>{
+ const mode=e.target.matches("listening-trail")?"L":e.target.matches("reading-trail")?"R":null;
+ if(mode&&e.detail?.mode===mode)saveGameResult(e.detail);
 });
 function saveGameResult(d){
  if(d.xxl==="progress"&&location.protocol==="file:"&&Array.isArray(d.completed)){
@@ -5605,18 +5602,17 @@ const _renderSummary_cam=renderSummary;renderSummary=function(){_renderSummary_c
 const _moduleView_cam=moduleView;moduleView=function(s,mid,T){const h=_moduleView_cam(s,mid,T);if(s==="L"&&camFine(mid))return h+camCardFine(mid,3);if(s==="R"&&camPickR(mid,1))return h+camCardR(mid,3);if(!(CAM_ST[s]||[]).includes(mid))return h;return h+camCard(s,mid,3);};
 
 /* ============ 阅读三区 · 同义替换消消乐（独立页面 同义替换消消乐.html#R，全屏嵌入） ============ */
-let readingStart=null;
-function loadReadingTrail(){
- if(customElements.get("reading-trail")||$("#readingModule"))return;
+function loadTrail(subject){
+ const tag=subject+"-trail",id=subject+"Module";
+ if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id="readingModule";bundle.src="xxl/reading.js?v=1212d";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=1212e";
  bundle.onerror=()=>{
   bundle.remove();
-  const host=$("reading-trail");
-  if(host){
-   host.innerHTML='<p>路径图加载失败，请检查网络后重试。</p><button class="btn" type="button">重新加载</button>';
-   host.querySelector("button").onclick=loadReadingTrail;
-  }
+  const host=document.querySelector(tag);
+  if(!host)return;
+  host.innerHTML='<p>路径图加载失败，请检查网络后重试。</p><button class="btn" type="button">重新加载</button>';
+  host.querySelector("button").onclick=()=>loadTrail(subject);
  };
  document.head.appendChild(bundle);
 }
@@ -5628,21 +5624,19 @@ const XXL_MOD={id:"rxxl",group:"syn",name:"同义替换",en:"Paraphrase match",d
 /* 阅读三区原「同义替换」模块由消消乐替代 */
 (function(){const fix=M=>{const i=M.R.findIndex(m=>m.id==="rsyn");if(i>=0)M.R.splice(i,1,XXL_MOD);else if(!M.R.some(m=>m.id==="rxxl"))M.R.push(XXL_MOD);return M;};
  const _bm=buildMods;buildMods=function(){return fix(_bm());};if(MODS)fix(MODS);})();
-function xxlOpen(src){if($("#xxlwrap"))return;if(!src){location.hash="m-R-rxxl";return;}sfx&&sfx("tap");document.body.insertAdjacentHTML("beforeend",`<div id="xxlwrap" class="xxlwrap"><iframe src="${src}" title="同义替换消消乐" allow="autoplay"></iframe></div>`);
- document.body.classList.add("xxlon");}
-function xxlClose(){const w=$("#xxlwrap");if(w)w.remove();document.body.classList.remove("xxlon");if(typeof XXL_REF!=="undefined"&&XXL_REF){XXL_REF=null;route();}}
-window.addEventListener("message",e=>{if(e.data==="xxl-close"&&e.source===$("#xxlwrap iframe")?.contentWindow)xxlClose();});
-const _moduleView_xxl=moduleView;moduleView=function(s,mid,T){if(s!=="R"||!["rxxl","rsyn"].includes(mid))return _moduleView_xxl(s,mid,T);
- loadReadingTrail();
- const start=readingStart;readingStart=null;
- const level=start?` data-book="${start.b}" data-level="${start.t}"`:"";
- return `<reading-trail aria-label="阅读同义替换"${level}><p role="status">正在加载书山小径…</p></reading-trail>${camCardR("rsyn",3)}`;};
-/* 听力二区「同义替换」站：同样直接嵌入消消乐听力篇（浮岛航线） */
-const _moduleView_xxlL=moduleView;moduleView=function(s,mid,T){if(s!=="L"||mid!=="para")return _moduleView_xxlL(s,mid,T);
- return `<a class="mback" href="#map-L-type">← 专项能力 · 港口地图</a><div class="xxlinline"><iframe id="xxlif" data-back="#map-L-type" src="xxl/index.html?v=1212d#L" title="同义替换消消乐 · 听力" allow="autoplay" scrolling="no" allowtransparency="true"></iframe></div>${camCard("L","para",3)}`;};
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.xxlh){const f=$("#xxlif");if(f&&f.contentWindow===e.source)f.style.height=Math.max(d.readingMap?0:600,Math.ceil(d.xxlh))+"px";}
- if(d==="xxl-close"&&e.source===$("#xxlif")?.contentWindow&&!$("#xxlwrap"))location.hash=$("#xxlif").dataset.back||"#reading";});
-document.addEventListener("click",e=>{if(e.target.closest("[data-xxlgo]"))xxlOpen();});
+const _moduleView_xxl=moduleView;
+moduleView=function(s,mid,T){
+ const listening=s==="L"&&mid==="para";
+ if(!listening&&!(s==="R"&&["rxxl","rsyn"].includes(mid)))return _moduleView_xxl.apply(this,arguments);
+ const subject=listening?"listening":"reading";
+ loadTrail(subject);
+ const start=trailStart;trailStart=null;
+ const level=start?.drill==="xxl"+s?` data-book="${start.b}" data-level="${start.t}"`:"";
+ const tag=subject+"-trail";
+ const label=listening?"听力同义替换":"阅读同义替换",map=listening?"浮岛航线":"书山小径";
+ const recommendations=listening?camCard("L","para",3):camCardR("rsyn",3);
+ return `<${tag} aria-label="${label}"${level}><p role="status">正在加载${map}…</p></${tag}>${recommendations}`;
+};
 const _fCards_xxl=fCards;fCards=function(s,g){const h=_fCards_xxl.apply(this,arguments);if(s!=="R")return h;
  return h.replace(/(href="#m-R-rxxl"[\s\S]*?)<span class="mp">[\s\S]*?<\/em><\/span>/,'$1<span class="mp xxlmp">剑 10–21 阅读真题 · 已通关 '+modProg("R",XXL_MOD).d+' / '+XXL_R_TOTAL+' 关</span>');};
 
