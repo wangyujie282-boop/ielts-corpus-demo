@@ -357,7 +357,7 @@ button.pitem.go:hover,button.pitem.rv:hover{transform:translateY(-2px);}
 .wwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start;}
 @media (max-width:900px){.wwrap{grid-template-columns:1fr}}
 .wscroll{border-radius:28px;border:1px solid var(--edge);box-shadow:0 16px 34px #4a5a6a1f;background:linear-gradient(180deg,#d6ecf2,#eef4e6);}
-.wwrap .wscroll{overflow:auto;display:flex;justify-content:center;}
+.wwrap .wscroll{overflow:auto;min-width:0;display:block;max-width:100%;}
 .wmap{display:block;width:100%;max-height:calc(100vh - 160px);min-width:760px;height:auto;transition:transform .55s cubic-bezier(.6,0,.4,1),opacity .5s .05s;}
 .wwrap.dive .wmap{transform:scale(3.4);opacity:0;}
 .wstop{cursor:pointer;outline:none;}
@@ -488,14 +488,14 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .cstop.sel .cbase{fill:#fff6cfcc;stroke:#ffbf2e;stroke-width:3;}
 .cstop.done .cbase{fill:#fff3c488;}
 .cstop:hover .wfl{animation-play-state:paused;transform:translateY(-8px);}
-.cpulse{fill:none;stroke:#ffbf2e;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:cpulse 1.8s ease-out infinite;}
-.cpin{animation:cpin .8s ease-in-out infinite alternate;}
+.cpulse{fill:none;stroke:#ffbf2e;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:cpulse 3.2s ease-out infinite;}
+.cpin{animation:cpin 1.6s ease-in-out infinite alternate;}
 .clabel{cursor:pointer;}
 .clabel>rect:first-child{fill:#fffdf8;stroke:#e6dcc4;stroke-width:1.5;filter:drop-shadow(0 3px 5px #5a4a2a1c);}
 .clabel.sel>rect:first-child{stroke:#ffbf2e;stroke-width:2.8;}
 .clabel.done>rect:first-child{stroke:#f3c65c;}
-.cl1{font:900 0.90625rem/1 var(--font-body);fill:#2f4552;}
-.cl2{font:800 0.875rem/1 var(--num);fill:#7a8a92;}
+.cl1{font:800 16px/1 var(--font-body);fill:#2f4552;}
+.cl2{font:800 14px/1 var(--num);fill:#506b74;}
 .cdtag text{font:900 0.9375rem/1 var(--font-body);fill:#fff;letter-spacing:.04em;}
 .crays{animation:dspin 40s linear infinite;}
 .csway{transform-box:fill-box;transform-origin:50% 100%;animation:csway 4s ease-in-out infinite alternate;}
