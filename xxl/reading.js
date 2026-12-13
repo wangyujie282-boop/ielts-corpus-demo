@@ -665,29 +665,23 @@ function reviewEmpty(b){
  on('leave-review',()=>native?viewMap():b==null?viewHome():viewCity(b));enter();
 }
 
+const listenerOptions=native?{signal:native.signal}:undefined;
 
 const TTS=false;
 let activeSpeech=null;
 function stopSpeech(){}
 function say(){}
-/* Short mallet transients, pitched rewards, and automatic speech ducking. */
-let AC=null,OUT=null;
-const soundNodes=new Set();
-function mixFx(){if(AC&&OUT){const now=AC.currentTime;OUT.gain.cancelScheduledValues(now);if(save.snd===false)OUT.gain.setValueAtTime(0,now);else OUT.gain.setTargetAtTime(activeSpeech ? .12 : .58,now,.025)}}
-function actx(){if(save.snd===false)return null;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4400;const limiter=AC.createDynamicsCompressor();limiter.threshold.value=-15;limiter.knee.value=14;limiter.ratio.value=5;limiter.attack.value=.003;limiter.release.value=.12;OUT=AC.createGain();OUT.gain.value=activeSpeech ? .12 : .58;OUT.connect(lp);lp.connect(limiter);limiter.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
-function note(f,at=0,dur=.32,vol=.13,type='sine'){
- const c=actx();if(!c)return;const t=c.currentTime+at;
- [[1,1],[2.76,.16],[5.4,.025]].forEach(([m,g])=>{const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f*m;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol*g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+dur/Math.sqrt(m));o.connect(v);v.connect(OUT);soundNodes.add(o);o.onended=()=>{soundNodes.delete(o);o.disconnect();v.disconnect()};o.start(t);o.stop(t+dur+.02)});
-}
-function pop(f0=450,f1=210,dur=.07,vol=.1,at=0){const c=actx();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.003);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(OUT);soundNodes.add(o);o.onended=()=>{soundNodes.delete(o);o.disconnect();v.disconnect()};o.start(t);o.stop(t+dur+.02)}
-const tone=(f,at,dur,type,vol)=>note(f,at,dur,(vol||.2)*.7);
-const PENTA=[392,440,523.25,587.33,659.25,783.99,783.99,783.99];
-const tap=()=>pop(620,330,.045,.075);
-function whoosh(){pop(280,480,.1,.055);[392,523.25,659.25].forEach((f,i)=>note(f,i*.055,.24,.09))}
-function buzz(){pop(240,170,.1,.09);note(196,.08,.18,.07)}
-function fanfare(){[392,523.25,659.25,783.99].forEach((f,k)=>note(f,k*.09,.4,.14));[523.25,659.25,783.99].forEach(f=>note(f,.39,.65,.075))}
+/* Short mallet cues shared with the main exercises. */
+const gameSounds=window.createStudySounds?.(()=>save.snd!==false,()=>!!activeSpeech);
+function mixFx(){gameSounds?.mix()}
+document.addEventListener('visibilitychange',mixFx,listenerOptions);
+window.addEventListener('pagehide',()=>gameSounds?.stop(),listenerOptions);
+const tap=()=>gameSounds?.play('tap');
+const whoosh=()=>gameSounds?.play('whoosh');
+const buzz=()=>gameSounds?.play('bad');
+const ding=n=>gameSounds?.play('ok',n);
 const sndBtn=()=>`<button class="btn sm" id="snd" aria-label="音效开关" aria-pressed="${save.snd!==false}">${save.snd===false?'🔇':'🔊'}</button>`;
-function bindSnd(){const e=gameRoot.getElementById('snd');e.onclick=()=>{save.snd=save.snd===false;persist();e.textContent=save.snd===false?'🔇':'🔊';e.setAttribute('aria-pressed',save.snd);if(!save.snd){soundNodes.forEach(o=>{try{o.stop()}catch(_){}})}mixFx()}}
+function bindSnd(){const e=gameRoot.getElementById('snd');e.onclick=()=>{save.snd=save.snd===false;persist();e.textContent=save.snd===false?'🔇':'🔊';e.setAttribute('aria-pressed',save.snd);mixFx();if(save.snd)tap()}}
 /* ---- confetti ---- */
 const fx=document.createElement('canvas');fx.id='fx';gameBody.appendChild(fx);
 const cx=fx.getContext('2d');let parts=[],raf=0,particleTick=0;
@@ -716,6 +710,7 @@ gameBody.appendChild(landscape);
 let celebrationTimer=0,viewEpoch=0,viewCleanup=null;
 function scheduleView(fn,ms){const epoch=viewEpoch;return setTimeout(()=>{if(epoch===viewEpoch)fn()},ms)}
 function setScene(name){
+ if(gameBody.dataset.screen==="result")gameSounds?.stop("finish");
  if(native&&MODE==="R")gameRoot.host.toggleAttribute("data-reading-practice",name==="practice");
  if(native&&activeSpeech)stopSpeech();viewEpoch++;if(viewCleanup){viewCleanup();viewCleanup=null}gameBody.dataset.screen=name;clearTimeout(celebrationTimer);clearRewardFx();parts=[];if(raf){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,fx.width,fx.height)}}
 function streakHtml(best=0){return `<div class="streak-rail" id="streak"><div class="streak-count">连击 <strong id="streak-n">×0</strong></div><div class="streak-steps" aria-hidden="true">${'<i></i>'.repeat(5)}</div><span class="streak-best" id="streak-best">本关最高 ×${best}</span><span class="sr-combo" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></div>`}
@@ -726,20 +721,6 @@ function streakUpdate(n,best){
  gameRoot.getElementById('streak-best').textContent='本关最高 ×'+best;
  rail.querySelectorAll('.streak-steps i').forEach((e,i)=>e.classList.toggle('on',i<Math.min(n,5)));
  if(!n){rail.querySelector('.combo-fx')?.remove();rail.classList.remove('celebrating');clearTimeout(celebrationTimer)}
-}
-/* Layer a crisp pop, rising mallet notes and a short milestone flourish. */
-function rewardSweep(at=0,vol=.035){const c=actx();if(!c)return;const t=c.currentTime+at,buf=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buf;filter.type='bandpass';filter.frequency.setValueAtTime(950,t);filter.frequency.exponentialRampToValueAtTime(2600,t+.1);filter.Q.value=.8;gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.12);source.connect(filter);filter.connect(gain);gain.connect(OUT);soundNodes.add(source);source.onended=()=>{soundNodes.delete(source);source.disconnect();filter.disconnect();gain.disconnect()};source.start(t)}
-function ding(n){const f=[523.25,587.33,659.25,783.99,880,987.77,1046.5,1174.66][Math.min(7,Math.max(0,n-1))];
- pop(580+Math.min(n,12)*12,235,.065,.13);note(f,0,.3,.2);note(f*.5,.012,.2,.11,'triangle');
- if(n>=2)note(f*1.5,.055,.23,.07);
- if(n>=3)note(f*1.25,.09,.28,.085);
- if(n===3||n===5||n===8||n>8&&n%4===0){rewardSweep(.045,.05);const tones=n>=8?[523.25,659.25,783.99,1046.5,1318.51]:n>=5?[440,659.25,880,1108.73]:[523.25,659.25,783.99];tones.forEach((hz,i)=>note(hz,.12+i*.065,.36,.12));note(261.63,.12,.34,.09,'triangle')}
-}
-function victorySound(stars=3,perfect=false){
- rewardSweep(0,.07);pop(190,85,.16,.16);
- [523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,.08+i*.075,.34,.13));
- for(let i=0;i<stars;i++)scheduleView(()=>{[523.25,659.25,783.99][i]&&note([523.25,659.25,783.99][i],0,.5,.18);note(261.63,0,.32,.06,'triangle')},500+i*260);
- scheduleView(()=>{[523.25,659.25,783.99,1046.5].forEach(f=>note(f,0,.85,.09));if(perfect){note(1318.51,.13,.45,.09);note(1567.98,.22,.55,.07)}},500+stars*260);
 }
 function clearRewardFx(){gameRoot.querySelectorAll('.reward-fx,.match-ring').forEach(e=>{e.getAnimations({subtree:true}).forEach(a=>a.cancel());e.remove()})}
 function matchFeedback(n,el,best=n,scored=true){
@@ -1133,7 +1114,7 @@ function viewResult(b,t,G,recordOnly=false){
   <h3>${missed.length?'一次答对的':'本关练了这些替换词'}（${all.length-missed.length}）</h3>
   <ul class="rev">${all.filter(p=>!missed.includes(p)).map(p=>pairLi(p,true)).join('')}</ul></div>`;
   on('boss',()=>viewBoss(b,missed),1);on('next',()=>nx?viewGame(b,nx):viewCity(nb,'fr'),nx?1:0);on('again',()=>viewGame(b,t),1);on('city',()=>native?viewMap():viewCity(b));bindPlay();
-  enter();victorySound(s,missed.length===0);
+  enter();gameSounds?.play('finish',s,missed.length===0,fresh>0);
 }
 
 function launchSnowball(){
@@ -1199,7 +1180,7 @@ function viewBoss(b,seed){
   function pick(e){if(busy)return;busy=true;clearInterval(timer);
     const ok=e&&e.dataset.k==='1',w=cur.b+'|'+cur.idx,good=opts.querySelector('[data-k="1"]');
     if(ok){hp--;cleared.push(cur);fx(hero,'atk',680);scheduleView(()=>{launchSnowball()},210);
-      scheduleView(()=>{fx(mon,'hurt',450);const d=gameRoot.getElementById('dmg');d.textContent='-1';fx(d,'pop',800);pop(700,180,.14,.16);
+      scheduleView(()=>{fx(mon,'hurt',450);const d=gameRoot.getElementById('dmg');d.textContent='-1';fx(d,'pop',800);gameSounds?.play('place');
         gameRoot.getElementById('hp').style.width=(100*hp/HP)+'%';gameRoot.getElementById('hpn').textContent=hp+'/'+HP;fx(hero,'cheer',900)},650);
       ding(HP-hp);e.classList.add('right');msg.innerHTML=`<b style="color:var(--gold)">命中！</b> ${esc(cur.t)} → ${esc(cur.q)} <span class="sub">${esc(cur.zh)}</span>`;
       if(!slipped.has(w))srsHit(w);else S.srs[w]={lv:0,due:Date.now()+DAY};
@@ -1210,13 +1191,13 @@ function viewBoss(b,seed){
       msg.innerHTML=`${e?'答错了':'超时了'}，妖怪反击！正确答案：<b style="color:var(--gold)">${esc(shown(cur))}</b> <span class="sub">${esc(cur.zh)}</span>。这一题稍后还会再出现。`}
     persist();scheduleView(next,ok?1500:2300);
   }
-  function win(){clearInterval(timer);if(b!=null)S.boss[b]=(S.boss[b]||0)+1;persist();fx(mon,'dead');fanfare();rain();
+  function win(){clearInterval(timer);if(b!=null)S.boss[b]=(S.boss[b]||0)+1;persist();fx(mon,'dead');gameSounds?.play('finish',3);rain();
     scheduleView(()=>transitionTo(()=>{setScene("result");app.innerHTML=`<div class="narrow"><div class="grown deadm">${monsterSvg(ci)}</div><h2 style="text-align:center;font-size:30px">妖怪被打败了！</h2>
       <p class="sub" style="text-align:center">复习了 ${HP} 组，${HP-slipped.size} 组一次答对。还想巩固一下？可以继续挑战。</p>
       <div class="row" style="justify-content:center">${b!=null?`<button class="btn go" id="city">回到${native?"路径图":CFG.place}</button>`:''}<button class="btn" id="again-review">再挑战一次</button><button class="btn" id="rec">查看学习记录</button></div>
       <ul class="rev">${pool.map(p=>pairLi(p,!slipped.has(p.b+'|'+p.idx),!!directions.get(p.b+'|'+p.idx))).join('')}</ul></div>`;
       on('again-review',()=>viewBoss(b,pool),1);on('city',()=>native?viewMap():viewCity(b));on('rec',()=>viewRecord(native?viewMap:viewHome));bindPlay();enter()}),1100)}
-  function lose(){transitionTo(()=>{setScene('result');clearInterval(timer);note(392,0,.6,.13);note(293.66,.22,.9,.13);
+  function lose(){transitionTo(()=>{setScene('result');clearInterval(timer);gameSounds?.play('retry');
     app.innerHTML=`<div class="narrow"><div class="grown">${monsterSvg(ci)}</div><h2 style="text-align:center;font-size:30px">妖怪还剩 ${hp} 格血</h2>
       <p class="sub" style="text-align:center">三颗心用完了。${MODE==='R'?'再读一遍句子':'再听一听'}，再战一次，继续本次还没完成的词组。</p>
       <div class="row" style="justify-content:center"><button class="btn go" id="retry">再战一次</button>${b!=null?`<button class="btn" id="city">回到${native?"路径图":CFG.place}</button>`:''}</div>
@@ -1300,7 +1281,7 @@ viewHome=screenTransition(viewHome);viewMap=screenTransition(viewMap);viewCity=s
    stopSpeech();
    setScene('closed');
    transitionAnimations.forEach(a=>a.cancel());
-   if(AC&&AC.state!=='closed')AC.close().catch(()=>{});
+   gameSounds?.close();
  };
 }
 customElements.define(subject+'-trail',class extends HTMLElement{

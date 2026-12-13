@@ -347,7 +347,8 @@ let recording=null;
 function stopRecording() {
   if (!recording) return;
   const p=recording;recording=null;p.controller.abort();p.player.pause();
-  p.btn?.classList.remove("on");activeSpeech=false;mixFx();
+  p.btn?.classList.remove("on");
+  if(activeSpeech===p){activeSpeech=null;mixFx();}
 }
 async function playRecording(keys, opt={}) {
   stopRecording();synth?.cancel();
@@ -360,8 +361,9 @@ async function playRecording(keys, opt={}) {
       p.player.src=src;p.player.playbackRate=opt.rate||1;
       p.player.onerror=()=>failed();
       p.player.onended=()=>{if (recording!==p) return;if(i+1<keys.length)playAt(i+1).catch(failed);else {stopRecording();opt.onend?.();}};
+      activeSpeech=p;mixFx();
       await p.player.play();
-      if (recording===p) {p.btn?.classList.add("on");activeSpeech=true;mixFx();}
+      if (recording===p) p.btn?.classList.add("on");
     };
     function failed(){if(recording===p){stopRecording();toast("录音未能播放，请点播放重试。");opt.onerror?.();}}
     await playAt(0);

@@ -40,6 +40,7 @@
 <div id="overlay"></div>
 <dialog id="practiceGuide" aria-labelledby="guideTitle"></dialog>
 
+<script src="xxl/sounds.js?v=chime1213"></script>
 <script>
 (function(){
 "use strict";
@@ -970,8 +971,9 @@ const synth=window.speechSynthesis;
 function voiceFor(k){try{const l=S.set.accent;const vs=synth.getVoices().filter(v=>v.lang.replace("_","-")===l);if(vs.length>1)return vs[k%vs.length];}catch(e){}return voice();}
 function voice(){try{const vs=synth.getVoices();const l=S.set.accent;return vs.find(v=>v.lang.replace("_","-")===l)||vs.find(v=>v.lang.replace("_","-").startsWith(l.slice(0,2)));}catch(e){return null;}}
 function speak(text,opt){opt=opt||{};const btn=opt.btn;
- const done=()=>{if(btn)btn.classList.remove("on");activeSpeech=false;try{mixFx();}catch(e){}opt.onend&&opt.onend();};
- if(btn)btn.classList.add("on");activeSpeech=true;try{mixFx();}catch(e){}
+ const owner={};
+ const done=()=>{if(btn)btn.classList.remove("on");if(activeSpeech===owner){activeSpeech=null;mixFx();}opt.onend&&opt.onend();};
+ if(btn)btn.classList.add("on");activeSpeech=owner;mixFx();
  try{if(!synth)throw 0;synth.cancel();const parts=Array.isArray(text)?text:[[null,text]];const who=uniq(parts.map(x=>x[0]));
   let fired=false;const fin=()=>{if(!fired){fired=true;done();}};
   parts.forEach(([sp,line],i)=>{const u=new SpeechSynthesisUtterance(line);u.lang=S.set.accent;const k=who.indexOf(sp);const v=voiceFor(k);if(v)u.voice=v;u.rate=opt.rate||0.92;if(who.length>1)u.pitch=k%2?1.2:0.9;
@@ -1137,32 +1139,18 @@ VIEWS.lab=function(){return `<div class="pagehead"><div><h1>阶段体验</h1></d
    :s==="R"?`<button class="btn sm" data-act="lab:R:3:poly">多义词</button><button class="btn sm" data-act="diag:R">阅读诊断预览</button>`
    :""}</div></div>`).join("")}`;};
 
-/* ============ SOUND EFFECTS (mallet transients and pitched rewards, ported from the reference) ============ */
-let AC=null,OUT=null,activeSpeech=false;
-function mixFx(){if(AC&&OUT){const now=AC.currentTime;OUT.gain.cancelScheduledValues(now);if(!S.set.sfx)OUT.gain.setValueAtTime(0,now);else OUT.gain.setTargetAtTime(activeSpeech?.12:.58,now,.025);}}
-function ac(){if(!S.set.sfx)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4400;const lim=AC.createDynamicsCompressor();lim.threshold.value=-15;lim.knee.value=14;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.12;OUT=AC.createGain();OUT.gain.value=activeSpeech?.12:.58;OUT.connect(lp);lp.connect(lim);lim.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null;}}
-function note(f,at=0,dur=.32,vol=.13,type="sine"){const c=ac();if(!c)return;const t=c.currentTime+at;
- [[1,1],[2.76,.16],[5.4,.025]].forEach(([m,g])=>{const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f*m;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol*g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+dur/Math.sqrt(m));o.connect(v);v.connect(OUT);o.onended=()=>{o.disconnect();v.disconnect();};o.start(t);o.stop(t+dur+.02);});}
-function pop(f0=450,f1=210,dur=.07,vol=.1,at=0){const c=ac();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.003);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(OUT);o.onended=()=>{o.disconnect();v.disconnect();};o.start(t);o.stop(t+dur+.02);}
-function rewardSweep(at=0,vol=.035){const c=ac();if(!c)return;const t=c.currentTime+at,buf=c.createBuffer(1,c.sampleRate*.12,c.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;fl.type="bandpass";fl.frequency.setValueAtTime(950,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.1);fl.Q.value=.8;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);src.connect(fl);fl.connect(g);g.connect(OUT);src.onended=()=>{src.disconnect();fl.disconnect();g.disconnect();};src.start(t);}
-const tap=()=>pop(620,330,.045,.075);
-function whoosh(){pop(280,480,.1,.055);[392,523.25,659.25].forEach((f,i)=>note(f,i*.055,.24,.09));}
-function buzz(){pop(240,170,.1,.09);note(196,.08,.18,.07);}
-function ding(n){n=Math.max(1,n);const f=[523.25,587.33,659.25,783.99,880,987.77,1046.5,1174.66][Math.min(7,n-1)];
- pop(580+Math.min(n,12)*12,235,.065,.13);note(f,0,.3,.2);note(f*.5,.012,.2,.11,"triangle");
- if(n>=2)note(f*1.5,.055,.23,.07);if(n>=3)note(f*1.25,.09,.28,.085);
- if(n===3||n===5||n===8||n>8&&n%4===0){rewardSweep(.045,.05);const tones=n>=8?[523.25,659.25,783.99,1046.5,1318.51]:n>=5?[440,659.25,880,1108.73]:[523.25,659.25,783.99];tones.forEach((hz,i)=>note(hz,.12+i*.065,.36,.12));note(261.63,.12,.34,.09,"triangle");}}
-function victorySound(stars=3,perfect=false){rewardSweep(0,.07);pop(190,85,.16,.16);
- [523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,.08+i*.075,.34,.13));
- for(let i=0;i<stars;i++)setTimeout(()=>{note([523.25,659.25,783.99][i],0,.5,.18);note(261.63,0,.32,.06,"triangle");},500+i*260);
- setTimeout(()=>{[523.25,659.25,783.99,1046.5].forEach(f=>note(f,0,.85,.09));if(perfect){note(1318.51,.13,.45,.09);note(1567.98,.22,.55,.07);}},500+stars*260);}
-/* Gentle card-turn tone: low volume, smooth attack/release, no noise or reverb. */
-function cardTurnSound(){const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
- o.type="sine";o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(440,t+.12);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.13);g.gain.linearRampToValueAtTime(0,t+.145);
- o.connect(g);g.connect(OUT);o.start(t);o.stop(t+.15);o.onended=()=>{o.disconnect();g.disconnect();};}
-function sfx(k){if(!S.set.sfx)return;if(k==="ok")ding(SES?SES.combo:1);else if(k==="bad")buzz();else if(k==="card")cardTurnSound();else if(k==="flip")tap();else if(k==="whoosh")whoosh();}
-document.addEventListener("pointerdown",()=>{if(S.set.sfx)ac();},{once:true});
+/* Sound effects stay separate from recordings and speech synthesis. */
+let activeSpeech=null;
+const studySounds=window.createStudySounds?.(
+ ()=>S.set.sfx && !SP?.recState && !SP?.requesting,
+ ()=>!!activeSpeech || !!(SPAUDIO && !SPAUDIO.paused)
+);
+function mixFx(){studySounds?.mix();}
+function sfx(action){studySounds?.play(action,SES?.combo||1);}
+function victorySound(stars,perfect,built){studySounds?.play("finish",stars,perfect,built);}
+document.addEventListener("pointerdown",()=>studySounds?.unlock(),{once:true});
+document.addEventListener("visibilitychange",mixFx);
+window.addEventListener("pagehide",()=>studySounds?.stop());
 
 /* ---------- visual rewards ---------- */
 const motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
@@ -1174,6 +1162,7 @@ function spawn(n,x,y,spread){if(RM)return;for(let k=0;k<n;k++){const a=-Math.PI/
 
 let celebrationEpoch=0;
 function clearCelebration(){
+ studySounds?.stop();
  celebrationEpoch++;
  if(FXRAF)cancelAnimationFrame(FXRAF);
  FXRAF=0;PARTS.length=0;
@@ -1386,7 +1375,7 @@ function discardSaved(){const sv=S.saved;if(!sv)return;
 function openSession(){$("#session [data-practice-help]").hidden=false;const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
 function closeSession(){clearCelebration();if(practiceDialog.open)practiceDialog.close();cancelListeningPreview();$("#session").hidden=true;document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
 
-$("#sSfx").onclick=()=>{S.set.sfx=!S.set.sfx;save();paintSfx();mixFx();if(S.set.sfx)ding(1);};
+$("#sSfx").onclick=()=>{S.set.sfx=!S.set.sfx;save();paintSfx();mixFx();if(S.set.sfx)sfx("tap");};
 function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"true":"false");b.innerHTML=S.set.sfx?ICON.sndOn+'<span class="sr">关闭音效</span>':ICON.sndOff+'<span class="sr">打开音效</span>';b.title=S.set.sfx?"音效：开":"音效：关";}
 function updateCombo(){streakUpdate();}
 // Contextual instructions shown in practice help.
@@ -1648,7 +1637,7 @@ document.addEventListener("keydown",e=>{
  if(e.defaultPrevented||e.isComposing||e.keyCode===229)return;
  if(e.repeat&&["Enter"," ","ArrowLeft","ArrowRight"].includes(e.key)&&!(e.target.matches("input,textarea")&&e.key!=="Enter")){e.preventDefault();return;}
  if(e.target.matches("button,a,summary")&&(e.key==="Enter"||e.key===" "))return;
- if(S.set.sfx)ac();
+ studySounds?.unlock();
  const typing=["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName);
  if(e.key==="Enter"){if(e.isComposing||e.keyCode===229)return;if(KB.enter){e.preventDefault();KB.enter(e);}return;}
  if(e.code==="Space"&&KB.replay&&(e.shiftKey||!typing)){e.preventDefault();KB.replay();return;}
@@ -2495,7 +2484,8 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
   ${rec.length?`<div class="card" style="margin-top:14px;border-color:#efc46b;background:linear-gradient(95deg,#fff0c5,#fffcf2)"><h3>推荐专项练习</h3><div class="grid" style="gap:8px">${rec.map(x=>`<div class="row"><b>${x[1]}</b><span class="small muted">${x[2]}</span><span class="spacer"></span><button class="btn sm" data-rec="${x[0]}">去练习</button></div>`).join("")}</div></div>`:""}
   <div class="actions" style="justify-content:center">${hasNext?`<button class="btn big ghost" data-done>${backLabel} ${K("Esc")}</button><button class="btn go big" data-nextset>下一组 · Set ${SR.i+2} ${K("Enter")}</button>`:`<button class="btn go big" data-done>${backLabel} ${K("Enter")}</button>`}</div></div>`;
  $("#sBar").style.width="100%";delete $("#sCount").dataset.short;$("#sCount").textContent=`${SES.title} · 完成`;
- if(stars){victorySound(stars,perfect);if(stars===3)setTimeout(rain,400);}
+ if(stars){victorySound(stars,perfect,!!SES.dioGain?.fresh);if(stars===3)setTimeout(rain,400);}
+ else if(SES.dioGain?.fresh)sfx("unlock");
  const done=()=>{const pm=SR&&modOf(SR.s,SR.mid).parent&&modOf(SR.s,modOf(SR.s,SR.mid).parent);const back=SR?`m-${SR.s}-${pm&&pm.tabbed?pm.id:SR.mid}`:SES.mode==="session"||SES.mode==="diag"?SUBJ[s].hash:null;closeSession();if(back&&location.hash.slice(1)!==back)location.hash=back;};
  const nextSet=()=>{const r=SR;closeSession();startSet(r.s,r.mid,r.i+1);};
  $("#sBody [data-done]").onclick=done;const nb=$("#sBody [data-nextset]");if(nb)nb.onclick=nextSet;
@@ -3006,7 +2996,7 @@ function revealHTML(q,ok,note){return `<div class="reveal">${note?`<div class="r
 function bindReveal(q){$$("#sBody .lr").forEach(b=>b.onclick=()=>{const w=b.dataset.col,c=q.cols[w];const it=DATA.W.items.find(x=>x.k==="pcol"&&x.src===q.id&&x.w===w);const p=it&&P("W",it.id);const added=p&&p.level>0;
   $$("#sBody .lr").forEach(x=>x.classList.toggle("on",x===b));const pop=$("#rvPop");pop.hidden=false;
   pop.innerHTML=`<b class="word" style="font-size:1.25rem">${esc(w)}</b><span class="zh" style="font-size:1rem;margin:0 10px">${esc(c[0])}</span><div class="small" style="margin-top:6px;width:100%">可替换：${c[1].map(x=>`<b>${esc(x)}</b>`).join(" · ")}</div><button class="btn sm" data-addrv ${added?"disabled":""} type="button">${added?"✓ 已在复习队列":"+ 加入复习"}</button>`;
-  const ab=$("#rvPop [data-addrv]");if(ab)ab.onclick=()=>{const pp=P("W",it.id);if(pp.level===0){pp.level=1;pp.firstDay=S.day;pp.r=-1;pp.due=S.day+1;}save();ab.disabled=true;ab.textContent="✓ 已加入复习 · 明天出现";sfx("ok");};});}
+  const ab=$("#rvPop [data-addrv]");if(ab)ab.onclick=()=>{const pp=P("W",it.id);if(pp.level===0){pp.level=1;pp.firstDay=S.day;pp.r=-1;pp.due=S.day+1;}save();ab.disabled=true;ab.textContent="✓ 已加入复习 · 明天出现";sfx("tap");};});}
 RENDER.W[10]=W10;RENDER.W[11]=W11;
 
 function R4(t,it){const W=DATA.R.wpairs,Ph=DATA.R.pairs;const syn=p=>p.items.flatMap(id=>(item("R",id)||{}).syn||[]).map(normW);
@@ -4309,43 +4299,6 @@ DATA.L.para=[
  {stem:"Main reason for choosing the venue",s:"We picked the hall mainly because it's close to the station, although the rent was also quite low.",o:["close to the station","the rent was also quite low","We picked the hall"],a:0},
  {stem:"Not allowed inside the gallery",s:"You can leave your bags in the lockers, but food and drink can't be taken inside the gallery.",o:["your bags","food and drink","the lockers"],a:1}];
 
-/* ============ 音效 v2：答对 / 点击翻卡 / 完成一组 ============ */
-let RVB=null;
-function rvb(){const c=ac();if(!c)return null;if(RVB)return RVB;try{const len=Math.floor(c.sampleRate*1.8),buf=c.createBuffer(2,len,c.sampleRate);
- for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2);}
- const cv=c.createConvolver();cv.buffer=buf;const g=c.createGain();g.gain.value=.32;cv.connect(g);g.connect(OUT);RVB=cv;}catch(e){RVB=null;}return RVB;}
-/* bell: FM sine with a bright attack, optional reverb send */
-function bell(f,at=0,dur=.9,vol=.12,send=.35,ratio=3.5,idx=2.2){const c=ac();if(!c)return;const t=c.currentTime+at;
- const car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain(),v=c.createGain();car.frequency.value=f;mod.frequency.value=f*ratio;
- mg.gain.setValueAtTime(f*idx,t);mg.gain.exponentialRampToValueAtTime(f*.05,t+dur*.6);mod.connect(mg);mg.connect(car.frequency);
- v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+dur);car.connect(v);v.connect(OUT);
- const r=send?rvb():null;let s=null;if(r){s=c.createGain();s.gain.value=send;v.connect(s);s.connect(r);}
- car.start(t);mod.start(t);car.stop(t+dur+.05);mod.stop(t+dur+.05);car.onended=()=>{car.disconnect();mod.disconnect();mg.disconnect();v.disconnect();if(s)s.disconnect();};}
-function noiseHit(at=0,dur=.04,vol=.05,fq=3200,q=1.4,type="bandpass"){const c=ac();if(!c)return;const t=c.currentTime+at,n=Math.max(1,Math.floor(c.sampleRate*dur)),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;fl.type=type;fl.frequency.value=fq;fl.Q.value=q;g.gain.value=vol;
- src.connect(fl);fl.connect(g);g.connect(OUT);src.onended=()=>{src.disconnect();fl.disconnect();g.disconnect();};src.start(t);}
-function pad(freqs,at=0,dur=1.6,vol=.05){const c=ac();if(!c)return;const t=c.currentTime+at,fl=c.createBiquadFilter(),g=c.createGain();fl.type="lowpass";fl.frequency.setValueAtTime(500,t);fl.frequency.exponentialRampToValueAtTime(3200,t+dur*.45);fl.frequency.exponentialRampToValueAtTime(900,t+dur);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);fl.connect(g);g.connect(OUT);const r=rvb();let s=null;if(r){s=c.createGain();s.gain.value=.5;g.connect(s);s.connect(r);}
- const os=[];freqs.forEach(f=>[-6,6].forEach(dt=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+dur+.05);os.push(o);}));
- os[0].onended=()=>{os.forEach(o=>o.disconnect());fl.disconnect();g.disconnect();if(s)s.disconnect();};}
-const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51,1567.98,1760];
-/* 答对：亮晶晶的双音铃 + 一点闪光，连击越高音越高；3 / 5 / 8 连击加一段琶音 */
-function dingV2(n){n=Math.max(1,n);const i=Math.min(PENTA.length-2,n-1),f=PENTA[i],f2=PENTA[i+1]*(i+1<PENTA.length?1:1);
- pop(420,180,.05,.07);noiseHit(0,.03,.035,5200,2);
- bell(f,0,.7,.13,.3);bell(f2*1.0,.075,.95,.12,.4);bell(f2*2,.075,.5,.025,.5,1.5,1);
- [0,1,2].forEach(k=>bell(f*4*(1+k*.12),.12+k*.035,.25,.012,.6,1,.5));
- if(n===3||n===5||n===8||n>8&&n%4===0){rewardSweep(.06,.05);const top=n>=8?6:n>=5?5:4;for(let k=0;k<=top;k+=1)bell(PENTA[k],.2+k*.055,.6,.06,.45);bell(PENTA[top]*2,.2+(top+1)*.055,1.1,.05,.6);}}
-/* 点击 / 翻卡：木质的「哒」，每次音高略有变化，不会听腻 */
-function tapV2(){const j=1+(Math.random()-.5)*.12;pop(900*j,300*j,.035,.08);noiseHit(0,.018,.05,2600*j,3);bell(1320*j,0,.09,.018,0,2,.6);}
-/* 完成一组：上行琶音 + 和弦铺底 + 星星依次点亮 + 收尾大和弦 */
-function victoryV2(stars=3,perfect=false){rewardSweep(0,.06);pop(160,70,.18,.14);noiseHit(0,.25,.03,1800,.7,"lowpass");
- [523.25,659.25,783.99,1046.5,1318.51].forEach((f,i)=>bell(f,.06+i*.07,.8,.09,.35));pad([261.63,329.63,392],.05,1.4,.035);
- for(let i=0;i<stars;i++)setTimeout(()=>{const f=[783.99,987.77,1174.66][i];bell(f,0,1.1,.14,.45);bell(f*2,.02,.5,.03,.6,1.5,1);noiseHit(0,.05,.03,6000,2);},520+i*260);
- setTimeout(()=>{pad([261.63,329.63,392,523.25],0,2.2,.05);bell(130.81,0,1.6,.08,.2,1,1.2);[1046.5,1318.51,1567.98].forEach((f,i)=>bell(f,i*.03,1.6,.07,.6));
-  if(perfect){[2093,2637.02,3135.96].forEach((f,i)=>bell(f,.25+i*.09,.9,.04,.7));rewardSweep(.2,.05);}},520+stars*260);}
-victorySound=victoryV2;
-sfx=function(k){if(!S.set.sfx)return;if(k==="ok")dingV2(SES?SES.combo:1);else if(k==="bad")buzz();else if(k==="card")cardTurnSound();else if(k==="flip")tapV2();else if(k==="whoosh")whoosh();};
-
 /* ============ Task 1 认识卡 v2：点词带入句子 ============
    一张大图 + 一句完整描述；下面是所有可替换说法（动词写法 + 名词写法），点哪个句子就换成哪个。
    每个说法都点过一遍，「下一个」才亮。 */
@@ -5242,6 +5195,7 @@ function spDraw(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();
 function spOrig(){const q=spCur();if(!q)return;if(SPK_REF.includes(q.st)&&!SP.shown)return;const it=DATA.S.items.find(x=>x.id===q.id);const b=$("#spSess [data-sporig]");spReference(it,spText(it,q.st),{btn:b});}
 async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recState==="on"){try{if(SP.mr.state==="recording")SP.mr.stop();}catch(e){}return;}
  spStopAudio();
+ studySounds?.stop();
  const session=SP, question=spCur();
  if(session.requesting || !question || session.busy)return;
  try{
@@ -5264,7 +5218,7 @@ async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recS
   }
   const direction=session.moveAfterSave;session.moveAfterSave=0;
   if(direction)spMove(direction);else spDraw();};
- q.assessment=null;q.lastBlob=null;mr.start();SP.recState="on";spDraw();sfx("flip");SP.recT=setTimeout(()=>{if(SP&&SP.mr&&SP.mr.state==="recording")SP.mr.stop();},20000);}
+ q.assessment=null;q.lastBlob=null;mr.start();SP.recState="on";spDraw();SP.recT=setTimeout(()=>{if(SP&&SP.mr&&SP.mr.state==="recording")SP.mr.stop();},20000);}
 function spGo(){spMove(1);}
 function spMove(direction){
  const session=SP;
@@ -6116,7 +6070,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=town1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=chime1213";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -6261,7 +6215,7 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
    <div class="spfb">${low.length?`<button class="btn big" data-splow type="button">再练没读好的词 · ${low.length}</button>`:""}<button class="btn big" data-spagain type="button">再练一遍</button><button class="btn go big" data-spx type="button">${missed===qs.length?"返回":"完成 →"}</button></div>
   </section></div></div>`;
  if(refresh)return;
- if(missed<qs.length)victorySound(Math.max(1,Math.round(avgS/5*3))||2,avgS>=4.5);
+ if(missed<qs.length)studySounds?.play("speaking",avgS,avgS>=4.5,!!SP.placement);
  if(!refresh&&!RM&&typeof fxRoll==="function")$$("#spSess .spf-roll").forEach(b=>fxRoll(b,680));
  if(!refresh&&avgS>=4&&!RM&&typeof fxCannon==="function"){const owner=SP;setTimeout(()=>{if(SP===owner)fxCannon();},900);}};
 function spStartList(ids,name){ids=ids.filter(id=>spIt(id));if(!ids.length)return;const its=ids.map(spIt),q=[];
@@ -6581,7 +6535,7 @@ function fxMapCheck(){const key=curMap();if(!key)return;const cur=curStop(key);S
  if(prev!==cur){S.fxCur[key]=cur;save();}
  if(prev==null||prev===cur||FXRM())return;const g=$(`#wwrap .wstop[data-wi="${cur}"]`);const M=WMAPS[key];if(!g||!M)return;const[x,y]=M.pos[cur];
  g.classList.add("fxnew");const w=180;g.insertAdjacentHTML("beforeend",`<g class="fxflag" transform="translate(${x-w*.34},${y-w*.24})"><path d="M0 0V-44" stroke="#6b5040" stroke-width="3" stroke-linecap="round"/><g class="fxflagcloth"><path d="M1.5 -44h24l-6 8 6 8h-24z" fill="#ef6f6c" stroke="#fff" stroke-width="1.5"/></g></g>`);
- setTimeout(()=>{sfx&&sfx("ok");},450);setTimeout(()=>g.classList.remove("fxnew"),2600);}
+ setTimeout(()=>{if(g.isConnected&&!SES&&!SP)sfx("unlock");},450);setTimeout(()=>g.classList.remove("fxnew"),2600);}
 window.addEventListener("hashchange",()=>setTimeout(fxMapCheck,60));setTimeout(fxMapCheck,300);
 
 /* Observe illustration containers only. Filters and progress refreshes replace
@@ -7540,7 +7494,8 @@ spPlayMine=async function(key,btn){
  if(!blob){toast("这条录音保存在录制时的设备上，没有随备份导入");return false;}
  const play=()=>{if(!current())return;const url=URL.createObjectURL(blob),a=new Audio(url);
   SPAUDIO?.pause();SPAUDIO=a;btn?.classList.add("playing");
-  const end=()=>{URL.revokeObjectURL(url);btn?.classList.remove("playing");};
+  a.onplay=mixFx;
+  const end=()=>{URL.revokeObjectURL(url);btn?.classList.remove("playing");mixFx();};
   a.onended=a.onpause=end;a.play().catch(()=>{end();if(current())toast("请再点一次播放录音");});
  };
  if(!alt){play();return true;}
