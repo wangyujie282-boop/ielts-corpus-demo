@@ -170,8 +170,6 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 .spmod .spstage .route{position:static!important;}
 .spcardw{flex:1;display:flex;position:relative;perspective:1600px;}
 .spcardw .spcard{flex:1;transform-origin:50% 230%;will-change:transform;}
-.spcard.wmout{animation:wmout .26s cubic-bezier(.5,0,.9,.4) forwards;}
-.spcard.wmin{animation:wmin .5s cubic-bezier(.2,1.15,.35,1);}
 #spSess .spwrap{overflow:hidden;}
 .spcard.annot{text-align:left;align-items:stretch;}
 .sa-legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;border-radius:14px;background:#f6f1e4;font-size:0.875rem;font-weight:700;color:#8a7a5c;margin-bottom:14px;}

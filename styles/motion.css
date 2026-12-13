@@ -15,8 +15,6 @@
 @keyframes fbIn{from{opacity:.2;transform:translateY(8px) scale(.98)}}
 @keyframes drawIn{from{stroke-dasharray:30;stroke-dashoffset:30}to{stroke-dasharray:30;stroke-dashoffset:0}}
 @keyframes reward-ring{from{opacity:.9;scale:.88}to{opacity:0;scale:1.18}}
-@keyframes swapR{from{opacity:.3;transform:translateX(40px) rotate(2deg)}}
-@keyframes swapL{from{opacity:.3;transform:translateX(-40px) rotate(-2deg)}}
 @keyframes victory-island{0%{opacity:0;transform:translateY(22px) scale(.78)}65%{opacity:1;transform:translateY(-5px) scale(1.025)}100%{opacity:1;transform:none}}
 @keyframes victory-star{0%{opacity:0;transform:translateY(18px) scale(.2) rotate(-22deg)}60%{opacity:1;transform:translateY(-5px) scale(1.22) rotate(8deg)}100%{opacity:1;transform:none}}
 @keyframes victory-halo{0%{opacity:0;transform:scale(.35)}30%{opacity:1}100%{opacity:.5;transform:scale(1.2)}}
@@ -76,19 +74,99 @@
 @media(prefers-reduced-motion:reduce){.sp-reward-stars .earned{animation:none}}
 @keyframes sppulse{0%,100%{box-shadow:0 0 0 0 rgba(226,87,76,.45),0 14px 28px -12px #e2574c}50%{box-shadow:0 0 0 18px rgba(226,87,76,0),0 14px 28px -12px #e2574c}}
 @keyframes dmarq{50%{opacity:.25}}
-@keyframes wmout{to{transform:rotate(-28deg) scale(.92);opacity:0}}
-@keyframes wmin{0%{transform:rotate(28deg) scale(.92);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.spcard.wmout,.spcard.wmin{animation:none!important}}
-@media(prefers-reduced-motion:reduce){.wmghost{display:none}#sBody.wmenter{animation:none}}
-@keyframes wminb{0%{transform:rotate(-28deg) scale(.92);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.bigcard.swap-next,.bigcard.swap-prev,.bigcard.swap-l{animation:none!important}}
+/* Keep toolbars and answer slots in place. One element enters for each turn. */
+@keyframes answer-arrive{
+ from{opacity:.45;translate:0 7px}
+ to{opacity:1;translate:0 0}
+}
+@keyframes word-arrive{
+ from{opacity:.36;translate:var(--turn,18px) 0;rotate:var(--bank,.45deg)}
+ 74%{opacity:1}
+ to{translate:0 0;rotate:0deg}
+}
+@keyframes voice-exit{to{translate:calc(-1 * var(--turn,18px)) -2px;opacity:.14}}
+@keyframes listen-wave{0%,100%{transform:scaleY(.27)}28%{transform:scaleY(.91)}48%{transform:scaleY(.45)}68%{transform:scaleY(.77)}}
+@keyframes mark-letter{from{translate:0 -2px;background:#ffe6af}to{translate:0 0;background:transparent}}
+#sBody .stage:has(.deck-top),#spSess .stage:has(.spcard),#sBody .past-task .stage{animation:none}
+#sBody .stage:not(:has(.deck-top)):not(.past-task *){animation:answer-arrive .21s var(--ease-rest)}
+#sBody .bigcard:is(.swap-prev,.swap-l),#spSess .spcard.backwards{--turn:-18px;--bank:-.45deg}
+@media(prefers-reduced-motion:no-preference){
+ #sBody .bigcard:is(.swap-l,.swap-r,.swap-prev,.swap-next),#spSess .spcard.wmin{
+  transform-origin:50% 75%;animation:word-arrive .26s var(--ease-rest) both
+ }
+ #spSess .spcard.wmout{animation:voice-exit .115s ease-in forwards}
+ .play.on .wave i{height:100%;animation:listen-wave .84s ease-in-out infinite}
+ .play.on .wave i:nth-child(2){animation-delay:-.63s}
+ .play.on .wave i:nth-child(3){animation-delay:-.49s}
+ .play.on .wave i:nth-child(4){animation-delay:-.34s}
+ .play.on .wave i:nth-child(5){animation-delay:-.18s}
+ #fb .fixlab b .fl.fixed{animation:mark-letter .34s ease-out backwards}
+ #practiceGuide[open] .guide-steps li{animation:answer-arrive .23s var(--ease-rest) backwards}
+ #practiceGuide[open] .guide-steps li:nth-child(2){animation-delay:.05s}
+ #practiceGuide[open] .guide-steps li:nth-child(n+3){animation-delay:.10s}
+}
+#session.fxup{animation:answer-arrive .23s var(--ease-rest)}
+#session .bigcard,#spSess .sp2 .spcard{
+ border-color:#e7dfca;box-shadow:inset 0 2px #fffefa,0 3px #e4dcc4,0 5px 7px -4px #64553221,0 20px 30px -19px #35485e42
+}
+#sBody .opt{
+ box-shadow:inset 0 1px #ffffffb3,0 3px var(--d),0 8px 14px -9px #263d4d31;
+ transition:transform .19s var(--ease-rest),background-color .2s,box-shadow .18s,border-color .18s
+}
+#sBody .opt:disabled{transform:none}
+#sBody :is(.opt,.pitem).wrong{animation:none}
+#sBody .opt:is(.right,.wrong){box-shadow:inset 0 1px #ffffffab,0 3px var(--d),0 0 0 3px color-mix(in srgb,var(--d) 22%,transparent)}
+#sBody .opt .tick{transition:background-color .18s,color .18s,scale .18s var(--ease-rest)}
+#sBody .opt:enabled:active .tick{scale:.92}
+#sBody .fb{animation:answer-arrive .2s var(--ease-rest);box-shadow:inset 0 1px #ffffffb3,0 8px 14px -10px #263d4d30}
+#sBody .fb.ok .fb-ic path{animation-duration:.26s}
+#sBody .ans,.fb-fix input,#sBody .gapline input{transition:border-color .16s,box-shadow .16s,background-color .16s}
+#sBody .scans b span{animation-delay:calc(.08s + min(220ms,var(--i)*25ms))}
+#sBody .scbox.ok .scl.ok,#sBody .scbox.bad .scl.bad{animation-delay:min(220ms,var(--i)*26ms)}
+#sBody .scbox.ok .scl.ok{animation-duration:.32s}
+#sBody .scbox.bad .scl.bad{animation-duration:.27s}
+#session .streak{font-variant-numeric:tabular-nums}
+#session #sBar{transition:width .36s var(--ease-rest)}
+#session :is(.practice-help,.play),#spSess :is(.spbtn,.practice-help,.sprec){
+ transition:transform .21s var(--ease-rest),background-color .18s,box-shadow .21s,border-color .18s
+}
+@media(hover:hover) and (pointer:fine){
+ #sBody .opt:enabled:hover{box-shadow:inset 0 1px #fffd,0 4px var(--d),0 12px 19px -10px #35485e45}
+ #session :is(.play,.practice-help):enabled:hover,#spSess :is(.spbtn,.practice-help,.sprec):enabled:hover{transform:translateY(-2px)}
+}
+#sBody .opt:enabled:active,#session .play:enabled:active,#spSess :is(.spbtn,.sprec):enabled:active{
+ transition-duration:70ms;transform:translateY(1.5px);box-shadow:inset 0 1px 3px #74571d1a,0 1px var(--d,#dbc596)
+}
+@media(prefers-reduced-motion:reduce){
+ #sBody .bigcard:is(.swap-next,.swap-prev,.swap-l,.swap-r){animation:none!important}
+}
+
+/* Let the earned piece arrive first. Score counters and stars settle in sequence. */
+@keyframes reward-stage{0%{opacity:.28;translate:0 11px;scale:.94}70%{opacity:1;translate:0 -1px;scale:1.008}100%{translate:0 0;scale:1}}
+@keyframes earned-star{
+ from{opacity:0;translate:0 -24px;scale:.7;rotate:-16deg}
+ 57%{opacity:1;translate:0 2px;scale:1.1;rotate:4deg}
+ 78%{scale:.96;rotate:-1deg}
+ to{opacity:1;translate:0 0;scale:1;rotate:0deg}
+}
+@media(prefers-reduced-motion:no-preference){
+ #session .completion-scene .grown{animation:reward-stage .49s var(--ease-rest) backwards}
+ #session .completion-scene .stars span.on{animation:earned-star .47s ease-out calc(.34s + var(--i)*.145s) backwards}
+ #spSess .spfin2{animation:reward-stage .36s var(--ease-rest) backwards}
+ #spSess .spf-tile{animation:answer-arrive .25s var(--ease-rest) .09s backwards}
+ #spSess .spf-tile:nth-child(2){animation-delay:.135s}
+ #spSess .spf-tile:nth-child(3){animation-delay:.18s}
+}
+#session .score-breakdown b,#spSess .spf-tile b{font-variant-numeric:tabular-nums}
+
+
 @keyframes pvin{from{opacity:0;transform:translate(-50%,4px)}}
 @keyframes xxlbob{50%{transform:translateY(-8px)}}
 @keyframes xpshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes scsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes scbl{50%{border-bottom-color:#ffe3a3}}
-#fb .fixlab b.fxflip{display:inline-flex;perspective:300px;}
-#fb .fixlab b.fxflip .fl{display:inline-block;min-width:.5em;text-align:center;}
+#fb .fixlab b.fxflip{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;}
+#fb .fixlab b.fxflip .fl{display:inline-block;text-align:center;}
 #fb .fixlab b.fxflip .fl.diff{color:#c9506a;}
 #fb .fixlab b.fxflip .fl.fixed{color:#2f9e7a;}
 .streak{transition:background .25s,border-color .25s,box-shadow .25s;}
@@ -119,7 +197,6 @@
 @keyframes fxlamp{from{opacity:.7}to{opacity:1}}
 .fxflash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffffffee,#ffffff00 70%);opacity:0;animation:fxflash .55s ease-in forwards;z-index:4;}
 @keyframes fxflash{0%{opacity:0}70%{opacity:.85}100%{opacity:1}}
-.wwrap.dive .wmap{filter:blur(2px);}
 .wstop.fxnew .wfl{animation:fxglow 1.2s ease-in-out 2;}
 @keyframes fxglow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px #ffe27a) brightness(1.15)}}
 .fxflag{animation:fxflagup .7s cubic-bezier(.3,1.4,.5,1) .3s both;transform-box:fill-box;}
@@ -127,9 +204,8 @@
 @keyframes fxflagup{from{opacity:0;translate:0 30px}to{opacity:1;translate:0 0}}
 @keyframes fxwave2{from{transform:skewY(0)}to{transform:skewY(-8deg) scaleX(.92)}}
 .bar i{position:relative;overflow:hidden;}
-.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(-100%);animation:fxshine 2.8s ease-in-out infinite;}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(-100%);animation:fxshine 1.15s .18s ease-out both;}
 @keyframes fxshine{0%,40%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-@keyframes fxup{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
 .scl.pop{animation:fxpop .22s cubic-bezier(.3,1.6,.5,1);}
 @keyframes fxpop{0%{transform:scale(.6) translateY(4px)}100%{transform:none}}
 .scbox.ok .scl.ok{animation:fxwav .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*45ms);}
@@ -203,15 +279,218 @@
 .fxballoons{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden;}
 .fxb{position:absolute;bottom:-90px;width:var(--s);animation:fxbup var(--t) cubic-bezier(.3,.6,.5,1) var(--d) forwards;}
 .fxb svg{width:100%;display:block;filter:drop-shadow(0 6px 8px #0000001f);}
-.wmghost{transform-origin:50% 200%;transition:transform .26s cubic-bezier(.5,0,.9,.4),opacity .26s ease-in;overflow:hidden;}
-.wmghost.go{transform:rotate(-24deg) scale(.93);opacity:0;}
+/* Common light direction, with a short contact shadow below the cream rim. */
+:root{
+ --ease-rest:cubic-bezier(.21,.76,.25,1);
+ --ease-lift:cubic-bezier(.18,.76,.32,1.13);
+ --lift:inset 0 1.5px 0 #fffefa,0 2px 2px -1px #70593817,0 10px 22px -13px #354b603a;
+ --card-high:inset 0 1.5px #fff,0 4px 5px -3px #70593820,0 16px 26px -14px #314a6054;
+ --card-low:inset 0 1px 2px #836a3212,0 1px 2px #604b2914
+}
+#view .hx.study-hub :is(.hxstage.lxcard,.study-panel),#view :is(.zone,.falbum,.libtool,.empty.rich,.repempty,.bkcard,.camcard,.card,.mmap,.setpanel,.winfo){
+ box-shadow:var(--lift)
+}
+#view .cover.cv2:has(.living-bay){box-shadow:0 2px 4px #69562e10,0 17px 35px -20px #264a5e52}
+#view .study-panel .study-tools{border-color:#ded6c780}
+#view :is(.wl,.pcard,.dcard:not(.sel),.fcard,.wcard,.dentry,.coast-entry,.tcard,.spword){
+ box-shadow:inset 0 1px #ffffffd6,0 2px 1px -1px #9d835129,0 6px 13px -9px #36485632
+}
+#view .wl{background:linear-gradient(125deg,#fffefb,#fffdf7)}
+#view .wl small{color:#657970}
+#view .wl.lfirst::before{box-shadow:inset 0 1px #ffffff42,0 2px 3px #25405018}
+#view .libtool:focus-within{box-shadow:inset 0 1px #fff,0 0 0 2px #4e99b024,0 12px 24px -14px #344e6044}
+#view .libsel,#view .libtool,#view .libaz button,#view :is(.seg,.dtags,.srctabs) button{
+ transition:color .16s,background-color .16s,box-shadow .19s,transform .18s var(--ease-rest)
+}
+#view :is(.seg,.dtags,.srctabs) button.on{box-shadow:inset 0 1px #ffffff41,0 3px 6px -3px #20425357}
+#view :is(.wl,a.pcard,a.fcard,a.dcard,a.wcard,a.dentry,a.coast-entry,.dpin,.tcard,.route .stop),#view .study-row{
+ transition:transform .24s var(--ease-rest),border-color .21s,box-shadow .23s,background-color .18s
+}
+#view .route .stop.sel{box-shadow:inset 0 1px #fffef9,0 2px #dfa83733,0 8px 13px -7px #c28c3f6b}
+#view .falbum .ftile:is(.peek,.on){box-shadow:inset 0 1px #fff9,0 5px 10px -6px #72532540}
+#view .falbum .ftile .fstamp{transform-origin:45% 75%;transition:transform .27s var(--ease-lift),opacity .18s,filter .2s}
+:is(#view,#session,#spSess,#taskNav,#overlay,#practiceGuide) .btn,#view .study-start{
+ transition:transform .22s var(--ease-rest),box-shadow .22s,border-color .18s,background-color .18s
+}
+#view .study-start{box-shadow:inset 0 2px #fff2b9,0 3px #da941f,0 12px 19px -9px #cc8d2447}
+#view .study-row b,#view .study-start span{transition:transform .24s var(--ease-rest)}
+#view .fcard .dthumb,#view .dcard .dthumb{transition:transform .36s var(--ease-rest)}
+#view .mcard .mthumb{transition:translate .32s var(--ease-rest)}
+#view .dentry .dfc{
+ transition:transform .33s var(--ease-lift) calc((4 - var(--i))*18ms),box-shadow .25s;
+ box-shadow:inset 0 1px #fff9,0 3px 4px -3px #76513230,0 10px 19px -9px #29415b3a
+}
+#view .dentry:is(:hover,:focus-visible) .dfc{
+ transform:translateY(calc(var(--y) - 6px)) rotate(calc(var(--r)*1.18));
+ transition-delay:calc(var(--i)*31ms),0ms;box-shadow:inset 0 1px #fff9,0 3px 6px -3px #7651322e,0 15px 21px -10px #29415b52
+}
+#view .dcard:is(:hover,:focus-visible,.sel) .dthumb{transform:translateY(-4px) scale(1.028)}
+#view .mcard:is(:hover,:focus-visible) .mthumb{translate:0 -2px}
+#view .route .stop:focus-visible,#view .ftile:focus-visible,#view .wl:focus-visible{
+ outline:3px solid #3b7897;outline-offset:2px
+}
+#view .coast-go span{transition:transform .26s var(--ease-rest)}
+@media(hover:hover) and (pointer:fine){
+ #view :is(a.pcard,a.fcard,a.dcard,a.wcard,a.dentry,a.coast-entry,.wl,button.tcard:enabled):hover,
+ #view :is(a.pcard,a.fcard,a.dcard,a.wcard,a.dentry,a.coast-entry,.wl,button.tcard:enabled):focus-visible{
+  box-shadow:var(--card-high);border-color:color-mix(in srgb,var(--tc,var(--c,#4d907c)) 35%,#efe6d5);
+  transform:translateY(-3px)
+ }
+ #view .wl:hover{transform:translateY(-2px);box-shadow:inset 0 1px white,0 8px 18px -10px #36485652}
+ #view .dcard.sel:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--tc),var(--card-high)}
+ #view :is(.seg,.dtags,.srctabs) button:not(.on):hover{background-color:#f1ecde;color:#304c58}
+ #view .study-row:is(a,:enabled):hover{filter:none;box-shadow:inset 0 0 0 1px #60481f0e,0 5px 9px -6px #6a582f31}
+ #view .study-row:is(a,:enabled):hover b{transform:translateX(3px)}
+ :is(#view,#session,#spSess,#overlay,#practiceGuide) .btn:is(.go,.primary):not(:disabled):hover,
+ #view .study-start:hover{transform:translateY(-2px);box-shadow:inset 0 2px #fff4c3,0 3px #dd9416,0 14px 20px -10px #cd831569;filter:none}
+ #view .coast-entry:hover .coast-go span{transform:translateX(3px)}
+}
+#view :is(a.pcard,a.fcard,a.dcard,a.wcard,a.dentry,a.coast-entry,.wl,button.tcard:enabled,.route .stop):active,
+#view .study-row:is(a,:enabled):active{
+ transform:translateY(1px);box-shadow:var(--card-low);transition-duration:70ms
+}
+:is(#view,#session,#spSess,#overlay,#practiceGuide) .btn:is(.go,.primary):not(:disabled):active,
+#view .study-start:active{transform:translateY(1.5px);box-shadow:inset 0 1px 3px #c6731321,0 1px #d99425;transition-duration:70ms}
+#view .coast-stop .plate{transition:fill .17s,stroke .17s}
+#view .coast-stop .wfl{transition:transform .28s var(--ease-lift)}
+#view .coast-stop:active .wfl{transform:translateY(1px);transition-duration:80ms}
+#view .coast-stop .coast-ring{transform-box:fill-box;transform-origin:center;scale:.86;transition:scale .3s var(--ease-lift),opacity .19s}
+#view .coast-stop:is(.sel,:focus-visible) .coast-ring{scale:1}
+#view .coast-pane{transition:transform .26s cubic-bezier(.35,.02,.66,.5),opacity .21s ease-in .05s}
+#view .coast-pane.depart{transform:scale(1.21);opacity:.18}
+#view .mmap.dive svg{transform:none;opacity:1}
+#view .mmap .mdio{transition:transform .25s ease-in,opacity .25s ease-in}
+#view .mmap.dive .mdio{transform:scale(1.09);opacity:.47}
 
-/* Move each new view once. No full-page blur or staggered re-entry on long lists. */
-#view.fxin>.view{animation:isleEnter .26s cubic-bezier(.2,.72,.28,1)}
-@keyframes isleEnter{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:none}}
-#session.fxup{animation:fxup .28s cubic-bezier(.2,.78,.3,1)}
-#sBody .stage{animation-duration:.24s}
-.faprev>.lxsvg{animation:isleEnter .28s ease-out}
+/* Leave the page, text and header at their final sizes while details settle. */
+@keyframes isleEnter{from{opacity:.4;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes sheet-enter{from{opacity:.2;translate:0 10px;scale:.988}to{opacity:1;translate:0 0;scale:1}}
+@keyframes shelf-enter{from{opacity:.38;translate:0 7px}}
+@keyframes drawer-enter{from{opacity:.5;translate:36px 0}}
+@keyframes track-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #view.fxin>.view:not(:has(.libgrouped,reading-trail,listening-trail)){animation:isleEnter .24s var(--ease-rest)}
+ #view.fxin>.view:has(.libgrouped)>:is(.libtool,.pagehead,.libaz){animation:fadeIn .21s ease-out}
+ #view.fxin .study-hub .study-panel,#view.fxin .mlayout .setpanel,#view.fxin .wpage .winfo{
+  animation:shelf-enter .29s var(--ease-rest) .045s backwards
+ }
+ #view.fxin .study-hub+.zone,#view.fxin .dpage .dgrid,#view.fxin .falbum{
+  animation:shelf-enter .32s var(--ease-rest) .075s backwards
+ }
+ #view.fxin :is(.hxbar,.mprog .bar,.mcap .bar)>i{transform-origin:left;animation:track-fill .54s var(--ease-rest) .14s backwards}
+ #view .faprev>.lxsvg{animation:isleEnter .26s var(--ease-rest)}
+ #overlay .drawer{animation:drawer-enter .25s var(--ease-rest)}
+ #practiceGuide[open],#overlay .modal:not(.fpop){animation:sheet-enter .23s var(--ease-rest)}
+ #practiceGuide[open]::backdrop,#overlay .scrim{animation:fadeIn .18s ease-out}
+ .toast{animation:sheet-enter .2s var(--ease-rest)}
+}
+#overlay .modal,#practiceGuide{box-shadow:inset 0 2px #fffefa,0 3px 6px #3f433414,0 24px 65px -17px #223c5054}
+#overlay .drawer{box-shadow:inset 1px 0 #fffefa,-4px 0 12px -8px #5848281c,-24px 0 58px -16px #263c4c40}
+/* Prevent ambient movement under a session or outside the viewport. */
+#view [data-still],#view [data-still] *,#view [data-still] *::after,#view [data-still] *::before,
+body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) :is(#view,#landscape) *,
+body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) #view *::after{
+ animation-play-state:paused!important
+}
+@media(prefers-reduced-motion:reduce){
+ #view .dentry:is(:hover,:focus-visible) .dfc{transform:translateY(var(--y)) rotate(var(--r))}
+ #view .mcard:is(:hover,:focus-visible) .mthumb{translate:none}
+ #view .mcard:hover .town-mini,#view .dcard:is(:hover,.sel,:focus-visible) .dthumb{transform:none}
+ #view .coast-pane.depart,#view .mmap.dive .mdio{transform:none;opacity:1}
+ #view :is(.study-start,.study-row,.pcard,.fcard,.wl,.dcard,.fcard .dthumb,.route .stop,.coast-entry,.coast-preview>svg,.coast-stop .wfl,.falbum .ftile .fstamp):hover,
+ #sBody .opt:hover,#session .play:hover,#spSess :is(.spbtn,.sprec):hover{transform:none!important}
+}
+
+/* The foot plants before the knee bends. Both hinges share the hip's clock. */
+@keyframes walker-hip{
+ 0%,100%{transform:rotate(-13deg)}45%{transform:rotate(11deg)}
+ 55%{transform:rotate(9deg)}82%{transform:rotate(-15deg)}
+}
+@keyframes walker-knee{
+ 0%,100%{transform:rotate(4deg)}20%{transform:rotate(9deg)}45%{transform:rotate(2deg)}
+ 65%{transform:rotate(38deg)}82%{transform:rotate(28deg)}
+}
+@keyframes walker-sole{
+ 0%,100%{transform:rotate(10deg)}23%{transform:rotate(-4deg)}46%{transform:rotate(-11deg)}72%{transform:rotate(6deg)}
+}
+@keyframes walker-arm{0%,100%{transform:rotate(23deg)}48%{transform:rotate(-16deg)}}
+@keyframes walker-blink{0%,51%,55%,100%{transform:scaleY(1)}53%{transform:scaleY(.12)}}
+@keyframes ear-lag{0%,100%{transform:rotate(-4deg)}63%{transform:rotate(15deg)}}
+@keyframes tail-flick{
+ 0%,100%{transform:rotate(-12deg)}19%,57%{transform:rotate(18deg)}36%{transform:rotate(-8deg)}84%{transform:rotate(-16deg)}
+}
+@keyframes greet{
+ 0%,34%,77%,100%{opacity:0;transform:translate(-6px,8px)}
+ 42%,68%{opacity:1;transform:translate(1px,0)}
+}
+@keyframes greet-hand{
+ 0%,39%,68%,100%{transform:rotate(19deg)}46%,55%{transform:rotate(-14deg)}50%,59%{transform:rotate(5deg)}
+}
+@keyframes shutter{
+ 0%,30%,81%,100%{transform:scaleX(1)}41%,70%{transform:skewY(-5deg) scaleX(.13)}
+}
+@keyframes gull-flap{
+ 0%,30%,67%,100%{transform:scaleY(.83)}8%,23%{transform:scaleY(-.61)}
+ 16%,37%{transform:scaleY(1)}46%{transform:scaleY(-.32)}57%,88%{transform:scaleY(.57)}
+}
+@keyframes boat-rock{
+ 0%,100%{transform:translate(-1px,1px) rotate(.55deg)}29%{transform:translate(1px,-2px) rotate(-.48deg)}
+ 54%{transform:translate(2px,1px) rotate(.22deg)}78%{transform:translate(0,-1.5px) rotate(-.4deg)}
+}
+@keyframes oar-pull{
+ 0%,100%{transform:rotate(32deg)}18%{transform:rotate(30deg) translateY(3px)}
+ 57%{transform:rotate(-12deg)}76%{transform:translateY(-7px) rotate(2deg)}
+}
+@keyframes oar-foam{0%,21%,65%,100%{opacity:0}22%{transform:translateX(-13px) scale(.6)}42%{opacity:.95}63%{transform:translateX(13px) scale(1.3)}}
+@keyframes shore-light{0%,100%{opacity:0;transform:scale(.1)}38%{opacity:1;transform:scale(1.06)}68%{opacity:.83;transform:scale(.78)}}
+@keyframes widening{0%{opacity:0;transform:scale(.65)}24%{opacity:.74}100%{opacity:0;transform:scale(1.65)}}
+@keyframes mill-current{to{stroke-dashoffset:-100}}
+@keyframes build-settle{from{opacity:0;translate:0 -8px}66%{opacity:1;translate:0 1.2px}to{translate:0 0}}
+@keyframes plan-trace{from{stroke-dashoffset:25;opacity:.35}to{stroke-dashoffset:0;opacity:1}}
+@keyframes model-rest{to{translate:0 -3.5px}}
+@keyframes model-shade{to{scale:.95;opacity:.7;translate:0 3.5px}}
+.shore-spark,.shore-ring,.lotus-ring,.oar-splash{opacity:0}
+#view .mstage .mdio .bob{position:relative;isolation:isolate}
+#view .mstage .mdio .bob::before{
+ content:"";position:absolute;inset:78% 14% 2%;border-radius:50%;z-index:-1;
+ background:radial-gradient(ellipse,#664d3733 0%,#664d3712 45%,transparent 71%);pointer-events:none
+}
+@media(max-width:760px){.living-bay .shore-ring{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .walk{--pace:.92s}
+ .walk :is(.lane-leg,.lane-arm,.lane-knee,.lane-boot){animation:walker-hip var(--pace) linear var(--phase,0s) infinite;transform-origin:0 0}
+ .walk :is(.lane-leg,.lane-arm).far{--phase:calc(var(--pace)*-.5)}
+ .walk .lane-knee{animation-name:walker-knee}
+ .walk .lane-boot{animation-name:walker-sole}
+ .walk .lane-arm{animation-name:walker-arm;animation-timing-function:ease-in-out}
+ .walk .lane-torso{animation-duration:calc(var(--pace)*.5)}
+ .lane-eye{animation:walker-blink 4.9s ease-in-out infinite}
+ .lane-trip .pet-tail{animation:tail-flick 1.7s ease-in-out infinite}
+ .pet-ear{animation:ear-lag .44s ease-in-out infinite}
+ .lane-greeting{animation:greet var(--swing) ease-out var(--offset) infinite}
+ .lane-greeting .lane-wave{animation:greet-hand var(--swing) ease-in-out var(--offset) infinite}
+ .lane-greeting :is(.lane-arm,.lane-torso){animation:none}
+ .lane-panel{animation-name:shutter}
+ .lane-trip.fly .lane-wing,.bay-flight{animation:gull-flap 3.9s ease-in-out infinite}
+ .lane-follower .lane-wing{animation-delay:-.74s}
+ .living-bay .shore-ferry{transform-origin:741px 806px;animation:boat-rock 8.4s ease-in-out infinite}
+ .living-bay .shore-oar{animation:oar-pull 1.42s ease-in-out var(--beat) infinite}
+ .oar-splash{animation:oar-foam 1.42s ease-out var(--beat) infinite;transform-box:fill-box;transform-origin:center}
+ .shore-ring,.lotus-ring{animation:widening 5.19s ease-out infinite;transform-box:fill-box;transform-origin:center}
+ .mill-current{stroke-dasharray:29 12 10 7 35 7;animation:mill-current 4s linear infinite}
+ .cover:has(.shore-hit[href="#reading"]:is(:hover,:focus-visible)) .shore-R .shore-spark,
+ .cover:has(.shore-hit[href="#writing"]:is(:hover,:focus-visible)) .shore-W .shore-spark,
+ .cover:has(.shore-hit[href="#listening"]:is(:hover,:focus-visible)) .shore-L .shore-spark,
+ .cover:has(.shore-hit[href="#speaking"]:is(:hover,:focus-visible)) .shore-S .shore-spark{
+  animation:shore-light .82s ease-out var(--wait) both
+ }
+ :is(#view,#session,#spSess) .new-part{animation:build-settle .47s var(--ease-rest) backwards}
+ #view .mstage .construction-plan>path:last-child{animation:plan-trace 1.3s ease-out .12s backwards}
+ #view .mstage .mdio .bob{animation:model-rest 3.8s ease-in-out infinite alternate}
+ #view .mstage .mdio .bob::before{animation:model-shade 3.8s ease-in-out infinite alternate}
+}
+
+
 @media (prefers-reduced-motion:reduce){
  html:focus-within{scroll-behavior:auto}
  #view.fxin>.view,#session.fxup,.faprev>.lxsvg{animation:none}
