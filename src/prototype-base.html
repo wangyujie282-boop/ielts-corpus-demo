@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/home-map.css?v=ribbon1213">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
-<link rel="stylesheet" href="styles/motion.css?v=plots1213">
+<link rel="stylesheet" href="styles/motion.css?v=vector1213">
 
 </head>
 <body>
@@ -4766,7 +4766,7 @@ const campusProjects=(()=>{
  hall("阅览室藤蔓",t("M127 476Q201 523 380 491","#538143",5)+loop(18,i=>g(137+14*i,483+21*Math.sin(i*.174),turn(i%2?28:-20,o(0,0,6,13,i%3?"#71a64d":"#437650")))));
  hall("玻璃房白蔷薇",loop(9,i=>g(141+28*i,486+18*Math.sin(.35*i),c(0,0,9,cream)+c(0,0,4,gold))));
  hall("古籍阅览灯",glow(223,581,36)+glow(313,586,30));
- hall("三层典藏书橱",g(968,654,rect(-38,2,75,71,wood)+loop(3,j=>loop(8,i=>rect(-32+8*i,7+j*21+i%4,7,16-i%4,["#41918d",cream,red,gold][(i+j)%4])))));
+ hall("三层典藏书橱",g(1017,808,rect(-38,2,75,71,wood)+loop(3,j=>loop(8,i=>rect(-32+8*i,7+j*21+i%4,7,16-i%4,["#41918d",cream,red,gold][(i+j)%4])))));
  hall("屋顶日晷",g(383,254,o(0,0,44,14,"#cf904a")+o(0,-6,41,13,cream)+p("M-3-6L15-43 14-4Z",gold)));
  hall("阶前诗句牌",g(378,800,rect(-9,-59,15,59,wood)+rect(-37,-81,74,55,teal)+pages(0,-54,cream)));
  hall("学院金穗",g(599,391,pair(1,k=>loop(5,i=>g(k*(40+i*6),12-i*8,turn(k*40,o(0,0,4,9,gold)))))));
@@ -4836,7 +4836,7 @@ const campusProjects=(()=>{
  hallS("演奏厅金音符",g(1088,260,move("hover",t("M-14 3V-32L15-40V-5",gold,5)+o(-20,5,10,8,gold)+o(10,-4,10,8,gold))));
  hallS("圆顶话筒灯",glow(720,277,59));
  hallS("西廊唱片",g(246,528,turn(-8,c(0,0,25,dark)+c(0,0,9,red)+c(0,0,3,cream))));
- hallS("红毯金边",t("M677 736L739 834M788 733L865 826",gold,4));
+ hallS("红毯金边",t("M675 742L766 844M806 732L910 819",gold,4));
  const jazz=at(120,980);
  jazz("露天爵士台",o(0,8,181,62,"#ce9568")+o(0,-5,182,61,"#fff1d9")+o(0,-15,161,53,"#eab97a")+o(0,-21,150,48,"#ffdb9b"));
  jazz("爵士鼓",c(0,-58,45,"#aa452d")+c(0,-58,39,cream)+c(0,-58,28,dark)+c(0,-58,6,gold));
@@ -4880,7 +4880,7 @@ function theatreSky(s,atm,id){
 function campusLife(s){
  const {group}=MapArt;
  if(s==="L")return group(1145,205,.94,`<g class="coastal-bird"><g class="wing"><path d="M-42-15Q-16-21-4 3Q2-22 33-24Q9-17 3 8L-7 9Q-18-11-42-15" fill="#fffcf6"/><path d="M-42-15Q-36-21-20-13L-31-12ZM16-22Q29-29 34-24L21-19" fill="#667e89"/></g><path d="M-17 7L-6 1 9 1Q15 1 17 6L6 7Q-1 14-17 7" fill="white"/><path fill="#f8b441" d="M16 3l8 4-8-1Z"/></g>`)+
-  [376,462,545,896,982,1067].map((x,i)=>group(x,i<3?482+6*i:541+6*(i-3),1,`<path class="window-dawn" style="animation-delay:-${i*1.7}s" d="M-19 25V-5A19 23 0 0 1 19-5V29Z" fill="#ffd566" opacity="0"/>`)).join("");
+  [374,461,544,894,979,1064].map((x,i)=>group(x,i<3?476+8*i:527+8*(i-3),1,`<path class="window-dawn" style="animation-delay:-${i*1.7}s" d="M-19 25V-5A19 23 0 0 1 19-5V29Z" fill="#ffd566" opacity="0"/>`)).join("");
  if(s==="R")return group(136,706,1,`<g class="garden-flight"><path class="wing" d="M0 0Q-18-31-27-20Q-30-7-15-3Q-20 22 0 3Q24 17 15-5Q30-7 27-25Q18-36 0 0" fill="#ffaf3b" stroke="#fff2a5" stroke-width="3"/><ellipse rx="3" ry="10" fill="#8d6135"/></g>`);
  if(s==="W")return group(-78,389,1,`<g class="paper-flight"><path d="M0-8L86-32 31 14 25 0Z" fill="#fffcf5" stroke="#caa578" stroke-width="2"/><path d="M25 0L86-32 30 4 24 22Z" fill="#6692ad"/><path d="M24 22L30 4 46 8Z" fill="#3e6e8d"/></g>`);
  return [[264,595],[316,588],[358,581],[979,336],[1094,301],[1212,275]].map(([x,y],j)=>group(x,y,1,`<ellipse class="stage-glow" rx="32" ry="21" fill="#ffed86" opacity="0" style="animation-delay:-${j*.63}s"/>`)).join("");
@@ -4927,7 +4927,7 @@ function scenicMotion(s,id){
  return out;
 }
 // Coordinates in the original artwork. Moving figures use their own joints.
-// The surface of a moving door is sampled from that exact doorway.
+// Door and casement leaves swing on opposite hinges in the facade.
 const village=(()=>{
  const g=(x,y,k,body)=>MapArt.group(x,y,k,body);
  const c=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
@@ -4976,10 +4976,7 @@ const village=(()=>{
   const cut="opening-"+id+(isDoor?"d":"w");
   const personAtDoor=g(mid-3,h,Math.min(h/90,w/55)*1.15,person("#e76542",true));
   const resident=isDoor?personAtDoor:g(mid,h*1.27,w/50,person("#439898",true));
-  const panels=[0,1].map(j=>{
-   const ox=j?w:0;
-   return `<g transform="translate(${ox} 0)"><g class="lane-panel"><svg x="${j?-mid:0}" width="${mid}" height="${h}" viewBox="${x+j*mid} ${y} ${mid} ${h}" overflow="hidden"><image href="art/${campus[s][0]}.webp" width="1448" height="1086"/></svg></g></g>`;
-  }).join("");
+  const panels=[0,1].map(j=>g(j?w:0,0,1,`<g class="lane-panel">${g(j?-mid:0,0,1,MapArt.architecture.hinged(s,j,mid,h,isDoor))}</g>`)).join("");
   return `<g transform="translate(${x} ${y}) skewY(${Math.atan(skew)*180/Math.PI})" class="${isDoor?"lane-door":"lane-window"}"><clipPath id="${cut}"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#${cut})">
    <rect width="${w}" height="${h}" fill="#875339"/><rect x="5" y="6" width="${w-10}" height="${h}" fill="#ffd388"/>
    <g class="lane-greeting">${resident}</g>${panels}</g></g>`;
@@ -5005,7 +5002,7 @@ function campusScene(s,k,hub,cover=false){
  const decor=k?feastArt.decorate(s,k,cover):"";
  const weather=A&&["snow","snowlite","rain"].includes(A.fx);
  const air=k==="xmas"?feastArt.snowfall(cover):A?.fx&&!cover&&!["rays","kite"].includes(A.fx)?`<g class="season-air" transform="scale(4.08 4.15)">${festFx(A.fx,s)}</g>`:"";
- const art=(k?feastArt.skyDecor(k,cover):"")+campusGrowth(s,count,true,fresh)+`<g class="town-house"${A?.hero?' style="filter:'+A.hero+'"':""}>${MapArt.imageTile(campus[s][0],true)}</g>${scenicMotion(s,id)}${cover?"":campusLife(s)+village.animate(s,id)}${campusGrowth(s,count,false,fresh)}${decor}`;
+ const art=(k?feastArt.skyDecor(k,cover):"")+campusGrowth(s,count,true,fresh)+`<g class="town-house"${A?.hero?' style="filter:'+A.hero+'"':""}>${MapArt.architecture.campus(s)}</g>${scenicMotion(s,id)}${cover?"":campusLife(s)+village.animate(s,id)}${campusGrowth(s,count,false,fresh)}${decor}`;
  if(cover)return `<svg class="grand town-cover" viewBox="-26 -16 1500 1140" aria-hidden="true">${art}${weather?air:""}</svg>`;
  return `<svg class="lxsvg town-hero" viewBox="0 0 1710 1128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${theatreSky(s,A,id)}${weather?"":air}<g transform="translate(103 24)">${art}</g>${weather?air:""}</svg>`;
 }
@@ -5451,21 +5448,41 @@ const waterfront=(()=>{
   xmas:["#80b6fb","#ffe1da","#a8c4f1","#7ba7d5","#b6dfeb","#61bcd2","#f6f7ff","#c6d4fa","#ffecd0"],
   halloween:["#9385dc","#ffc3c9","#b095c7","#8b7bb1","#c2c6e8","#7a9ed9","#dfb372","#bc884d","#ffe0d1"]
  };
- const edges={
-  R:"M650 379L646 305 678 285 678 270 709 251 735 250 765 255Q772 219 805 210L809 197 818 197 822 210Q854 219 864 257L902 262 910 252 930 249 941 268 943 277 979 303 975 343 953 388 907 423 879 435 762 435 734 454 688 436 636 406Z",
-  W:"M1121 343L1150 325 1150 252 1174 256 1176 204 1196 176 1196 161 1216 164 1216 171 1201 169 1201 180 1212 192 1217 187 1217 173 1263 178 1261 149 1302 144 1294 158 1277 170 1286 175 1271 175 1271 181 1320 183 1323 196 1333 186 1333 172 1352 174 1351 181 1337 179 1337 189 1354 211 1405 216 1414 195 1414 178 1430 179 1430 186 1418 184 1418 196 1433 216 1428 234 1440 253 1442 265 1486 276 1480 292Q1502 310 1473 356L1430 382 1351 400 1338 382 1226 383 1206 396 1150 383 1124 372Z",
-  L:"M633 701L636 641 665 640 674 615 746 558 836 565 836 531 863 507 863 497 884 491 900 503 908 529 906 540 968 557 963 578 1016 610 1016 650 1068 710 1046 744 971 758 842 750 640 727Z",
-  S:"M1178 637L1194 592 1194 551 1217 545 1217 524 1252 512 1306 491 1432 455Q1486 448 1516 504L1519 568 1550 587Q1636 635 1435 694L1410 683 1318 683 1306 698Q1208 685 1178 637Z",
-  ferry:"M654 789L664 776 689 773 714 753 736 750 736 738 768 742 775 755 794 761 813 786 823 798 814 831 794 839 739 833 679 821 654 805Z",
-  dragon:"M1116 791Q1132 786 1142 792L1150 778 1173 775 1186 764 1220 773 1208 798 1245 816 1499 815 1508 833 1583 800 1560 847 1605 844 1580 874 1499 902 1164 901 1090 891 1118 880 1147 876 1155 844 1116 829Z",
-  lion:"M1288 645L1299 621 1337 610 1350 644 1376 629 1387 670 1375 682 1353 684 1324 695 1292 691Z",
-  moon:"M467 170A76 76 0 1 1 619 170A76 76 0 1 1 467 170",
-  fir:"M1132 655L1164 610 1158 610 1187 524 1189 507 1205 527 1199 536 1224 583 1215 598 1233 630 1253 651 1231 680 1170 689Z",
-  pumpkin:"M1192 668L1206 638 1220 630 1247 629 1272 648 1304 665 1295 691 1249 695 1200 674Z",
-  hat:"M766 201L790 194Q805 162 833 166L851 179 846 183 832 175 839 208Q872 239 846 228Z"
- };
  const {p,c,g,stroke}=village;
- const use=(part,extra="")=>`<g clip-path="url(#shore-${part})" class="${extra}"><use href="#shore-paint"/></g>`;
+ // The island, hub and course card all render the very same elevations.
+ function site(s,k){
+  const [x,y,z]={L:[619,491,.32],R:[638,204,.25],W:[1115,141,.265],S:[1173,449,.26]}[s];
+  const id=++sceneSerial;
+  const walkers=village.travel(village.streets[s].path,"walk",village.person(campus[s][4],false),3+"LRWS".indexOf(s)*2,1.2);
+  return g(x,y,z,MapArt.architecture.campus(s)+scenicMotion(s,id)+walkers+(k==="spring"?"":feastArt.decorate(s,k,true)));
+ }
+ function use(part,extra=""){
+  const iv="#fff9d6",gold="#ffbf3a",teal="#24857b",red="#d83a30",ink="#302a4b";
+  let art="";
+  if(part==="fir")art=feastArt.firTree(1190,678,.5);
+  if(part==="pumpkin")art=feastArt.prop("pumpkins",1232,687,128);
+  if(part==="hat")art=g(811,209,1,p("M-27-3Q-8-49 13-42Q20-40 23-33Q28-27 34-34Q33-24 18-28L23 5Z","#57296b",2)+
+    p("M-19-16L20-5 22 3-24-6Z",ink)+p("M-8-17L8-13 5-1-12-5Z",gold)+p("M-6-13L3-11 1-6-8-8Z",ink)+
+    p("M-48-9Q-38-20 20 1Q62 16 35 20Q-13 17-48-9Z","#3e234e"));
+  if(part==="moon")art=g(543,170,1,c(0,0,77,"#fff7ca")+c(0,0,73,"#ffe596")+
+    c(-16,6,31,"#ffdf86")+c(37,-31,25,"#ffeaa6")+
+    stroke("M65-19Q31-9 23-53M55-19L47-48","#b98939",3)+every(14,j=>g(17+13*(j%4),-48+9*Math.floor(j/4),1,
+    c(0,0,4,j%3?gold:"#bd892f")+c(1,-1,1.4,iv)))+
+    g(-18,27,1,p("M-7-3Q-43-40-28-42Q-18-41-4-21Q-11-50-1-44Q6-41 8-24Q23-23 24-9Q25 1 11 5Q3 11 12 22Q24 26 13 31H-19Q-42 16-7-3",iv)+c(13,-12,2,ink)+c(-28,20,6,iv)));
+  if(part==="lion")art=g(1333,654,1,twoPaws()+every(6,j=>g(7*j,-7+j%2*2,1,c(0,5,19,gold)+c(0,2,18,red)))+
+    g(-16,-9,1,c(0,0,29,iv)+c(0,-2,25,red)+c(0,-24,6,gold)+
+    every(2,j=>g(j*29-16,-6,1,c(0,0,12,iv)+c(0,0,8,teal)+c(-2,0,6,ink)+c(-4,-3,3,iv)))+
+    p("M-22 10Q0 36 23 10Q2 18-22 10",iv)+c(0,3,6,gold)));
+  function twoPaws(){return every(4,j=>stroke(`M${j*16-19} 6l${j%2?-6:7} 23`,red,9))}
+  if(part==="dragon")art=stroke("M1130 890Q1165 879 1219 890T1382 890T1560 881","#d3ffff",5)+
+    every(7,j=>g(1248+39*j,844,.98,`<g class="shore-rower">${p("M-11 25L-9-12 4-15 15 23Z",j%2?iv:"#8dd3cb")+c(-6,-18,8,"#ecaa71")+stroke("M-13-24Q-8-31 2-21",ink,4)+stroke("M-14-22L11-20",red,3)+stroke("M-4-8L-14 4-25-1","#bd774a",4)}</g>`))+
+    p("M1144 810Q1182 863 1241 855H1485Q1538 849 1571 809Q1541 879 1491 885H1212Q1142 877 1144 810Z",teal)+
+    every(21,j=>g(1198+j*15,865+3*Math.sin(j*.16),1,stroke("M-6 0q7 15 15 0",gold,2)))+
+    stroke("M1144 810Q1182 863 1241 855H1485Q1538 849 1571 809",gold,5)+
+    g(1151,806,1,p("M-34-5L-12-16 6-9 37-28 24-12 62-19 32 0 48 14 17 10 27 31 5 21 2 7-26 14Z",gold)+
+     p("M-35-2L-2-7 30-14 17 5 36 12 9 9 1 1-29 7Z",red)+c(2,-9,8,iv)+c(1,-8,5,ink)+c(-26,-10,5,teal));
+  return `<g class="${extra}">${art}</g>`;
+ }
  const tree=(x,y,z,k,j)=>{
   const green=k==="midautumn"?"#4a7766":k==="halloween"?(j%2?"#c74d36":"#d88839"):k==="xmas"?"#7e9db9":"#679565";
   const leaves=[[0,-69,32],[-24,-52,25],[23,-54,26],[1,-48,24]];
@@ -5528,28 +5545,6 @@ const waterfront=(()=>{
   if(k==="halloween")return use("hat","shore-hat")+every(6,i=>g(288+i*166,119+34*(i%3),.85,`<g class="bay-birds" style="animation-delay:-${i*2.1}s"><g class="lane-wing" style="animation-delay:-${i*.23}s">${p("M-27-11Q-9-16-2-3L-1-8 4-4Q16-19 27-13Q16-9 14 0Q4-4 0 8Q-5-2-16 0Q-18-10-27-11","#472750")}</g></g>`));
   return "";
  }
- function pier(k){
-  const snow=k==="xmas",red=k==="cny";
-  const hue=red?"#ca3d24":"#b77d47";
-  return g(622,717,1,`<g transform="skewY(10)">`+
-   every(9,i=>g(i*50,0,1,stroke("M0 16V51","#704735",10)+stroke("M-2 22V48","#976543",5)))+
-   p("M-6 10L30-8H424L405 13V26H-6Z","#9c6139")+p("M-6 10L30-8H424L405 14Z",snow?"#f3f3ff":"#ecb875")+
-   every(32,i=>g(i*12.7,0,1,stroke("M0 10L25-7","#aa744858",1.5)))+
-   every(9,i=>g(i*50,0,1,stroke("M0-7V19",hue,10)+c(0,-6,5,snow?"#f8fbff":"#f4c885")))+
-   (red?every(4,i=>g(100*i,0,1,stroke("M0 1Q50 33 100 1","#cd2719",8)+c(0,2,9,"#ffbf3c"))):"")+"</g>");
- }
- function action(s,k){
-  const lit=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" class="festival-glow" fill="#ffdc6e" opacity=".13"/>`;
-  const {travel,person,pet}=village;
-  if(s==="L")return pier(k)+use("ferry","shore-ferry")+g(868,575,1,`<g class="second-hand">${stroke("M0 1V-8","#d05b3b",1.35)}</g>`)+
-   lit(871,540,17,9)+travel([714,693,82,27],"walk",person("#458ac2"),4,.35)+
-   every(3,i=>g(692+i*42,828+i*5,1,`<path class="lapping" style="animation-delay:-${i*.71}s" d="M0 0q12 5 26 1" stroke="white" stroke-width="2.6" fill="none"/>`));
-  if(s==="R")return g(791,430,.23,`<g>${every(3,i=>`<ellipse class="pool-rings" rx="77" ry="22" fill="none" stroke="#dcffff" stroke-width="6" style="animation-delay:-${i*1.2}s"/>`)}${every(4,i=>`<path class="fountain-jet" d="M0 0Q${i%2?-20:20} -${148-i*16} ${i%2?-58:58} -42" fill="none" stroke="#f1ffff" stroke-width="7" style="animation-delay:-${.5*i}s"/>`)}</g>`)+lit(783,345,20,19)+travel([690,440,85,-36],"walk",person("#468b77"),8,.34);
-  if(s==="W")return stroke("M1335 201V175","#8f5e39",2)+p("M1335 174L1354 176 1346 179 1354 182H1335Z","#325b91")+g(1441,325,1,`<g transform="matrix(.78 -.24 0 1 0 0)"><g class="waterwheel">${c(0,0,30,"#864927")}${every(10,i=>`<path transform="rotate(${i*36})" d="M-2-30H2V0H-2Z" fill="#d19753"/>`)}<circle r="31" stroke="#c18240" fill="none" stroke-width="4"/>${c(0,0,6,"#e6ab5f")}</g></g>`)+g(1199,167,1,p("M0 0Q9-3 16 1L11 4 15 7H0Z","#3073a6").replace("<path",'<path class="breeze"'))+travel([1140,372,61,20],"dash",pet(true),1,.48);
-  const lamps=every(11,i=>g(1322+i*8,585+2*Math.cos(i*.67),1,`<circle class="marquee-lamp" r="1.9" fill="#ffe568" style="animation-delay:-${i*.19}s"/>`));
-  return lamps+lit(1356,551,29,21)+g(1268,563,1,`<path class="followspot" d="M0 0L-41 85 10 88Z" fill="#fff6a8" opacity=".38"/>`)+
-   every(3,i=>g(1411+i*15,565-i*8,1,`<g class="note-rise" style="animation-delay:-${i*1.03}s">${p("M0 0V-12L10-15V-3H8V-11L2-9V0Z","#7a5234")}${c(0,0,2.8,"#7a5234")}${c(8,-3,2.8,"#7a5234")}</g>`));
- }
  function paint(){
   const key=festNow(),k=Object.hasOwn(colors,key)?key:"spring";
   // Local accents stay in the same drawing coordinates as each landmark.
@@ -5560,14 +5555,13 @@ const waterfront=(()=>{
   const tide=every(3,i=>`<ellipse class="shore-ring" rx="61" ry="13" cx="312" cy="850" fill="none" stroke="#e5ffff" stroke-width="1.9" style="animation-delay:-${i*1.73}s"/>`);
   const gulls=[[353,142],[1059,159]].map(([x,y],i)=>g(x,y,1,
    `<g class="bay-birds" style="animation-delay:-${i*7}s">${g(18,2,1,`<g class="bay-flight" style="animation-delay:-${i*2.3}s">${stroke("M-18-2Q-8-9 0 0Q6-7 14-4","#325975",3)}</g>`)}</g>`)).join("");
-  const landmarks=["R","W","L","S"].map(s=>`<g class="shore-site shore-${s}">${use(s)}${action(s,k)}${glints(s)}</g>`).join("");
+  const landmarks=["R","W","L","S"].map(s=>`<g class="shore-site shore-${s}">${site(s,k)}${glints(s)}</g>`).join("");
   const stream=stroke("M1465 344Q1530 368 1464 382T1458 407Q1460 445 1353 418","#84cfd6",14)+`<path class="mill-current" d="M1474 349Q1519 368 1469 382M1448 395Q1475 443 1371 422" fill="none" stroke="#dcffff" stroke-width="2.6" stroke-linecap="round"/>`;
   const skyline=(k==="xmas"?use("fir"):k==="halloween"?use("pumpkin"):"");
   const air=key&&k==="spring"?g(80,40,.91,feastArt.skyDecor(key,false)):"";
   const wander=village.travel([963,471,119,-40],"walk",village.walkDog("#ab4637"),5,.51);
   const other=key&&k==="spring"?[["R",653,423],["W",1374,387],["S",1501,652],["L",1001,733]].map(([s,x,y])=>g(x,y,.38,feastArt.stand(s,festivalKits[key]))).join(""):"";
   return `<svg class="cvbg living-bay" aria-hidden="true" viewBox="20 73 1630 846" preserveAspectRatio="none">
-  <defs><image id="shore-paint" href="art/bay-${k}.webp" width="1672" height="941"/>${Object.entries(edges).map(([id,d])=>`<clipPath id="shore-${id}"><path d="${d}"/></clipPath>`).join("")}</defs>
   ${weather(k,colors[k])}${air}${island(k,colors[k])}${stream}${landmarks}${skyline}${other}${wander}
   ${tide}${k==="halloween"?"":gulls}
   ${seasonal(k)}
@@ -6171,7 +6165,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=plots1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=vector1213";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -7360,7 +7354,7 @@ const feastArt=(()=>{
   const lights=cover?"":loc.posts.map(([u,v])=>MapArt.warm(u,v+38,49,.6)).join("");
   return `<g class="festlayer" pointer-events="none">${frost}${roof}${braid}${eaves}${lights}${pendants}${accent}${medallion}${dressing(s,k,loc,kit)}${stall}${props}</g>`;
  }
- return {decorate,stand,emblem,prop,garland,snowfall,skyDecor,firework,sleigh};
+ return {decorate,stand,emblem,prop,garland,snowfall,skyDecor,firework,sleigh,firTree};
 })();
 
 let FEST_ON;

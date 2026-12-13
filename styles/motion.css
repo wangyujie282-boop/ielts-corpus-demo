@@ -522,3 +522,15 @@ body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) #view 
 @keyframes craft-flash{from{opacity:.46}to{opacity:1}}
 @keyframes craft-rock{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes craft-rise{0%{opacity:0;transform:translateY(2px)}32%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+/* Motion happens on local joints, leaving the outer SVG at native scale. */
+:is(.town-mini,.town-hero,.living-bay) [data-layer]{shape-rendering:geometricPrecision}
+@media(prefers-reduced-motion:no-preference){
+ .craft-canopy{animation:trip-sway 6.5s ease-in-out infinite alternate;transform-origin:0 0}
+}
+@keyframes trip-sway{from{transform:rotate(-1.15deg)}to{transform:rotate(1.45deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .craft-ferry{animation:harbour-swell 4.6s ease-in-out infinite alternate;transform-origin:0 0}
+ .shore-rower{animation:shore-stroke 1.2s ease-in-out infinite alternate;transform-origin:0 20px}
+}
+@keyframes harbour-swell{from{transform:translate(0,3px) rotate(-.35deg)}to{transform:translate(3px,-4px) rotate(.65deg)}}
+@keyframes shore-stroke{to{transform:rotate(-13deg)}}
