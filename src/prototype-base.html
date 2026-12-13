@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/home-map.css?v=ribbon1213">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
-<link rel="stylesheet" href="styles/motion.css?v=whole1213">
+<link rel="stylesheet" href="styles/motion.css?v=prizes1213">
 
 </head>
 <body>
@@ -2456,11 +2456,55 @@ bindTask.drill=t=>{const k=t.dk;
  setKeys(`${K("Enter")} 提交 · ${K("Shift","空格")} 重播`);};
 
 /* ============ SUMMARY (completion scene) ============ */
+// A snapshot of the actual milestone, independent of the pending animation
+// on the subject hub. Replaying a prize never touches saved progress.
+function campusGain(s,before,count){
+ if(count<=before)return null;
+ if(!pendingCampus.has(s))pendingCampus.set(s,before);
+ return {s,count,before};
+}
+function campusPrize(gain){
+ if(!gain)return "";
+ const {s,count,before}=gain,labels=campusPrizes[s].slice(before,count);
+ const svg=campusScene(s,festNow(),false,true,gain);
+ return MapArt.prize(svg,GRAND.NAME[s],labels,count,campusPrizes[s].length);
+}
+function groupPrize(s,counts){
+ const g=SES.dioGain;
+ const scene=g?DIO.svg(g.k,g.v,g.c,g.fresh):"";
+ const earned=g?.fresh?MapArt.prize(scene,DIO.NAME[g.k],g.labels,g.c,g.N):"";
+ const rewards=earned+campusPrize(SES.heroGain);
+ if(rewards)return `<div class="build-prizes">${rewards}</div>`;
+ if(g||counts)return `<div class="grown">${g?scene:homeIsland(s)}</div>`;
+ return "";
+}
+function speakingPrize(sp){
+ const p=sp.placement;
+ const earned=p?MapArt.prize(miniSvg(p.model,p.count,p.fresh),MapArt.catalogue[p.model],p.labels,p.count,MapArt.pieceCount):"";
+ const rewards=earned+campusPrize(sp.heroGain);
+ return rewards?`<div class="build-prizes">${rewards}</div>`:"";
+}
+// Embedded trails persist their own completed level before sending this event.
+function trailPrize(host,s){
+ const summary=host.shadowRoot?.querySelector(".completion-scene");
+ if(!summary)return;
+ const h=heroBuild(s),before=campusCount(s,Math.max(0,h.p.d-1),h.p.n);
+ const reward=campusPrize(campusGain(s,before,h.c));
+ if(!reward)return;
+ const row=summary.querySelector(".build-prizes");
+ if(row)row.insertAdjacentHTML("beforeend",reward);
+ else{
+  const placeholder=summary.querySelector(".grown");
+  placeholder.className="build-prizes";
+  placeholder.innerHTML=reward;
+ }
+}
+
 function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="deck");const graded=r.filter(x=>x.first&&x.kind!=="retry");const acc=graded.length?Math.round(graded.filter(x=>x.ok).length/graded.length*100):100;
  const mins=Math.max(1,Math.round((Date.now()-SES.start)/60000));
  const errs={};r.filter(x=>!x.ok&&x.err).forEach(x=>errs[x.err]=(errs[x.err]||0)+1);
  const stars=graded.length?starsOf(acc):0;const perfect=graded.length>=3&&acc===100;
- const counts2=SES.mode!=="drill";const built1=counts2?builtCount(s):0;const fresh=(SES.mode==="session"||SES.mode==="diag"||SES.mode==="set")?Math.max(0,built1-(SES.built0==null?built1:SES.built0)):0;
+ const counts2=SES.mode!=="drill";
  let extra="";
  if(SES.mode==="session"){const sts=Object.entries(SES.st);
   const learned=sts.filter(([,st])=>st.isNew&&st.done&&!st.pending);const pend=sts.filter(([,st])=>st.pending);const unf=sts.filter(([,st])=>st.unfinished);const rv=sts.filter(([,st])=>st.outcome);
@@ -2483,9 +2527,9 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  $("#sBody").innerHTML=`<div class="stage" style="--c:var(--${s})">
   <section class="completion-scene ${perfect?"perfect":""}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join("")}</div>
    <span class="victory-kicker">${SR?`SET ${SR.i+1} COMPLETE`:browse?"PREVIEW":perfect?"PERFECT CLEAR":"ROUND COMPLETE"}</span>
-   ${(()=>{const G=SES.dioGain;if(G)return `<div class="grown">${DIO.svg(G.k,G.v,G.c,G.fresh)}</div>`;if(!counts2)return "";const h=heroBuild(s);return `<div class="grown">${homeIsland(s)}</div>`;})()}
+   ${groupPrize(s,counts2)}
    ${graded.length?`<div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?"on":"off"}" style="--i:${i}">★</span>`).join("")}</div>`:""}
-   <h2>${title}</h2>${SES.heroGain?`<p class="build-reward hero">${esc(SES.heroGain)}</p>`:""}${SES.dioGain&&SES.dioGain.fresh?`<p class="build-reward">${DIO.NAME[SES.dioGain.k]}新增：${gnList(SES.dioGain.labels)}${SES.dioGain.c>=SES.dioGain.N?" · 全部建成！":""}</p>`:""}
+   <h2>${title}</h2>${SES.dioGain?.fresh>2?`<p class="build-reward">新建成 · ${gnList(SES.dioGain.labels)}</p>`:""}
    ${graded.length?`<div class="score-breakdown"><span>${predictionOnly?"听填首次正确率":"首次正确率"}<b>${acc}%</b></span><span>计分题<b>${graded.length}</b></span>${predictionOnly&&predicted.length?`<span>预判正确<b>${predicted.filter(x=>x.prediction.detail).length} / ${predicted.length}</b></span>`:""}<span>用时<b>${mins}</b> 分钟</span>${SES.best>=2?`<span>最长连击<b>×${SES.best}</b></span>`:""}</div>`:`<p class="small muted" style="z-index:2">浏览了 ${(SES.queue[0].ids||[]).length} 个词，体验模式不记录进度。</p>`}
   </section>
   ${extra}
@@ -2493,8 +2537,13 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
   ${rec.length?`<div class="card" style="margin-top:14px;border-color:#efc46b;background:linear-gradient(95deg,#fff0c5,#fffcf2)"><h3>推荐专项练习</h3><div class="grid" style="gap:8px">${rec.map(x=>`<div class="row"><b>${x[1]}</b><span class="small muted">${x[2]}</span><span class="spacer"></span><button class="btn sm" data-rec="${x[0]}">去练习</button></div>`).join("")}</div></div>`:""}
   <div class="actions" style="justify-content:center">${hasNext?`<button class="btn big ghost" data-done>${backLabel} ${K("Esc")}</button><button class="btn go big" data-nextset>下一组 · Set ${SR.i+2} ${K("Enter")}</button>`:`<button class="btn go big" data-done>${backLabel} ${K("Enter")}</button>`}</div></div>`;
  $("#sBar").style.width="100%";delete $("#sCount").dataset.short;$("#sCount").textContent=`${SES.title} · 完成`;
- if(stars){victorySound(stars,perfect,!!SES.dioGain?.fresh);if(stars===3)setTimeout(rain,400);}
- else if(SES.dioGain?.fresh)sfx("unlock");
+ const summary=$("#sBody .completion-scene"),earned=!!summary.querySelector(".build-prize");
+ $("#sBody").scrollTop=0;
+ MapArt.present(summary,()=>sfx("place"));
+ if(stars){
+  victorySound(stars,perfect,earned);
+  if(stars===3)setTimeout(()=>{if(summary.isConnected&&!$("#session").hidden)rain();},earned?1380:400);
+ }else if(earned)sfx("unlock");
  const done=()=>{const pm=SR&&modOf(SR.s,SR.mid).parent&&modOf(SR.s,modOf(SR.s,SR.mid).parent);const back=SR?`m-${SR.s}-${pm&&pm.tabbed?pm.id:SR.mid}`:SES.mode==="session"||SES.mode==="diag"?SUBJ[s].hash:null;closeSession();if(back&&location.hash.slice(1)!==back)location.hash=back;};
  const nextSet=()=>{const r=SR;closeSession();startSet(r.s,r.mid,r.i+1);};
  $("#sBody [data-done]").onclick=done;const nb=$("#sBody [data-nextset]");if(nb)nb.onclick=nextSet;
@@ -2659,8 +2708,7 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
   if(p.due==null)p.due=S.day+1;if(!miss&&(SES.knownOK||[]).includes(id)){p.r=Math.max(p.r||0,1);p.due=S.day+3;}if((SES.unsure||[]).includes(id)){if(p.level>1&&p.r===0)p.level=1;p.r=-1;p.due=S.day+1;}else if(miss&&p.level>=2)p.due=Math.min(p.due,S.day+1);});
  const b1=m?modBuild(s,BT):null;const fr=b1?b1.c-b0.c:0;JUST_DONE={key:s+":"+mid,i,fresh:fr};delete MSEL[s+":"+mid];if(b1)SES.dioGain={k:b1.k,v:b1.v,c:b1.c,N:b1.N,fresh:fr,labels:DIO.labels(b1.k,b0.c,b1.c)};
  const h1=heroBuild(s);
- if(h1.c>h0.c&&!pendingCampus.has(s))pendingCampus.set(s,h0.c);
- SES.heroGain=h1.E>h0.E?`${GRAND.NAME[s]}新增了${campusPrizes[s].slice(h0.c,h1.c).join("、")}`:null;
+ SES.heroGain=campusGain(s,h0.c,h1.c);
  if(!S.days.includes(S.day))S.days.push(S.day);save();return acc;}
 
 /* Main scenes keep the three-set milestones and reward all lesson categories. */
@@ -4886,7 +4934,7 @@ const pendingCampus=new Map();
 function campusGrowth(s,count,behind,fresh){
  return campusProjects[s].slice(0,count).map(([label,svg,back],i)=>{
   if(!svg||!!back!==behind)return "";
-  const enter=i>=count-fresh?` class="new-part" style="animation-delay:${.12+(i-count+fresh)*.16}s"`:"";
+  const enter=i>=count-fresh?' class="new-part"':"";
   return `<g data-reward="${i+1}" data-item="${label}"${enter}>${svg}</g>`;
  }).join("");
 }
@@ -5025,9 +5073,9 @@ const village=(()=>{
 // Progress is derived from existing completed sets. The same milestone is
 // never awarded twice, even when a set is repeated or finished out of order.
 let sceneSerial=0;
-function campusScene(s,k,hub,cover=false){
+function campusScene(s,k,hub,cover=false,gain=null){
  const id=++sceneSerial,A=FESTATM[k],b=GRAND.built(s);
- const count=hub?b.c:b.N,old=hub?pendingCampus.get(s):null;
+ const count=gain?gain.count:hub?b.c:b.N,old=gain?gain.before:hub?pendingCampus.get(s):null;
  const fresh=old==null?0:Math.max(0,count-old);
  if(hub)pendingCampus.delete(s);
  const decor=k?feastArt.decorate(s,k,cover):"";
@@ -6105,7 +6153,9 @@ startSet=function(s,mid,i){
 };
 document.addEventListener("trail-progress",e=>{
  const mode=e.target.matches("listening-trail")?"L":e.target.matches("reading-trail")?"R":null;
- if(mode&&e.detail?.mode===mode)saveGameResult(e.detail);
+ if(!mode||e.detail?.mode!==mode)return;
+ if(e.detail.xxl==="placement")trailPrize(e.target,mode);
+ else saveGameResult(e.detail);
 });
 function saveGameResult(d){
  if(d.xxl==="progress"&&location.protocol==="file:"&&Array.isArray(d.completed)){
@@ -6201,7 +6251,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=whole1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=prizes1213";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -6319,9 +6369,8 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
  const h1=heroBuild("S"),after=spTopicProg(SP.k);
  const gain=MapArt.partNames(voicePlaces[SP.k]).slice(builtOf(n,before.d,before.n),builtOf(n,after.d,after.n));
  JUST_DONE=gain.length?{key:"S:"+SP.k,fresh:gain.length}:null;
- SP.placement=gain.length?{model:voicePlaces[SP.k],count:builtOf(n,after.d,after.n),fresh:gain.length}:null;
- if(h1.c>h0.c&&!pendingCampus.has("S"))pendingCampus.set("S",h0.c);
- SP.newBuild=[...gain,...campusPrizes.S.slice(h0.c,h1.c)];
+ SP.placement=gain.length?{model:voicePlaces[SP.k],count:builtOf(n,after.d,after.n),fresh:gain.length,labels:gain}:null;
+ SP.heroGain=campusGain("S",h0.c,h1.c);
 }save();
  const qs=SP.queue,scored=qs.filter(q=>q.assessment&&q.assessment.score!=null&&!SP_OPEN.includes(q.st)),stars=scored.reduce((a,q)=>a+spStars(q.assessment.score),0);
  const missed=qs.filter(q=>!q.lastBlob).length,possible=scored.length+qs.filter(q=>!q.lastBlob&&!SP_OPEN.includes(q.st)).length;
@@ -6332,12 +6381,13 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
  const title=missed===qs.length?"本组尚未录音":!scored.length?"本组完成！":avgS>=4.5?"发音大师！":avgS>=3.5?"读得真棒！":avgS>=2.5?"稳步进步！":"再接再厉！";
  const fill=i=>Math.max(0,Math.min(1,avgS-i));
  SP.lowIds=low;
- el.innerHTML=`<div class="session S sp2 spend" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div>
+ const updating=refresh&&el.querySelector(".spfin2"),target=updating?document.createElement("div"):el;
+ target.innerHTML=`<div class="session S sp2 spend" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div>
   <div class="s-body"><section class="spfin2">
-   <div class="spf-hero"><div class="spf-ip"><span class="spf-spot"></span>${SP.placement?miniSvg(SP.placement.model,SP.placement.count,refresh?0:SP.placement.fresh):""}${typeof ipImg==="function"?ipImg("kid_mic","spf-kid"):""}</div>
+   <div class="spf-hero"><div class="spf-ip"><span class="spf-spot"></span>${typeof ipImg==="function"?ipImg("kid_mic","spf-kid"):""}</div>
     <div class="spf-head"><span class="spf-eb">${esc(SP.name)}${SP.list?"":` · Set ${SP.i+1}`}</span><h2>${title}</h2>
-     ${SP.newBuild?.length?`<p class="build-reward">新建成 · ${gnList(SP.newBuild)}</p>`:""}
-     <div class="spf-avg">${[0,1,2,3,4].map(i=>`<span class="spf-st" style="--f:${fill(i)};--d:${500+i*180}ms">${spStar(false)}${spStar(true,"fg")}</span>`).join("")}</div></div></div>
+     ${SP.placement?.fresh>2?`<p class="build-reward">新建成 · ${gnList(SP.placement.labels)}</p>`:""}
+     <div class="spf-avg">${[0,1,2,3,4].map(i=>`<span class="spf-st" style="--f:${fill(i)};--d:${500+i*180}ms">${spStar(false)}${spStar(true,"fg")}</span>`).join("")}</div></div>${updating?"":speakingPrize(SP)}</div>
    <div class="spf-stats">
     <div class="spf-tile gold"><span>收集星星</span><b>${spStar(true)} <span class="spf-roll">${stars}</span></b><em>满星 ${possible*5}</em></div>
     <div class="spf-tile"><span>五星</span><b class="spf-roll">${five}</b><em>次</em></div>
@@ -6346,8 +6396,17 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
    <div class="spf-words">${per.map((x,i)=>`<div class="spf-w ${x.sc==null?"na":spStars(x.sc)<=3?"low":""}" style="--i:${i}"><b>${esc(x.it.w)}</b><small>${esc(x.it.zh)}</small>${x.sc==null?`<span class="spf-na">未评分</span>`:`${spStarRow(spStars(x.sc),"mini")}`}</div>`).join("")}</div>
    <div class="spfb">${low.length?`<button class="btn big" data-splow type="button">再练没读好的词 · ${low.length}</button>`:""}<button class="btn big" data-spagain type="button">再练一遍</button><button class="btn go big" data-spx type="button">${missed===qs.length?"返回":"完成 →"}</button></div>
   </section></div></div>`;
+ if(updating){
+  // Keep both the replay button and its running SVG in place when late
+  // voice scores arrive. Only the score-dependent sections have changed.
+  for(const selector of [".spf-head",".spf-stats",".spf-words",".spfb"]){
+   el.querySelector(selector).replaceWith(target.querySelector(selector));
+  }
+  return;
+ }
+ MapArt.present(el,()=>sfx("place"));
  if(refresh)return;
- if(missed<qs.length)studySounds?.play("speaking",avgS,avgS>=4.5,!!SP.placement);
+ if(missed<qs.length)studySounds?.play("speaking",avgS,avgS>=4.5,!!(SP.placement||SP.heroGain));
  if(!refresh&&!RM&&typeof fxRoll==="function")$$("#spSess .spf-roll").forEach(b=>fxRoll(b,680));
  if(!refresh&&avgS>=4&&!RM&&typeof fxCannon==="function"){const owner=SP;setTimeout(()=>{if(SP===owner)fxCannon();},900);}};
 function spStartList(ids,name){ids=ids.filter(id=>spIt(id));if(!ids.length)return;const its=ids.map(spIt),q=[];
@@ -6696,6 +6755,7 @@ function panelArrival(panel,dir=1){
   const root=$("#view");
   root.classList.toggle("fxin",changed&&!FXRM());
   observeScenery(root);
+  MapArt.present(root,()=>{if(!SES&&!SP)sfx("place");});
  };
  window.removeEventListener("hashchange",_rt);window.addEventListener("hashchange",route);}
 {const _os=openSession;openSession=function(){const fresh=$("#session").hidden;_os.apply(this,arguments);if(fresh&&!FXRM()){const el=$("#session");el.classList.remove("fxup");void el.offsetWidth;el.classList.add("fxup");}};}

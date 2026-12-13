@@ -1139,10 +1139,8 @@ body.rd:not(.native)[data-screen="practice"]{padding-block:12px}
 }
 
 @media(prefers-reduced-motion:no-preference){
- .new-part .placement-spark{animation:placed-glint .7s ease-out both;animation-delay:inherit;transform-box:fill-box;transform-origin:center}
  .placement-guide{animation:next-placement 2.8s ease-in-out infinite alternate}
 }
-@keyframes placed-glint{0%,27%{opacity:0;transform:scale(.45)}52%{opacity:1}100%{opacity:0;transform:translateY(-3px) scale(1.3)}}
 @keyframes next-placement{from{opacity:.6}to{opacity:.95}}
 /* The next reward outlines the same SVG geometry that will be placed. */
 .placement-guide :is(path,circle,ellipse,rect){stroke:#23655e;stroke-width:.87;stroke-linejoin:round;stroke-dasharray:2.4 1.8;fill:#fffce5;fill-opacity:.58}
@@ -1177,6 +1175,95 @@ body.rd:not(.native)[data-screen="practice"]{padding-block:12px}
 /* Leave the subject badge clear of the tug and its deck equipment. */
 .living-bay .harbour-tug{transform:translate(367px,145px)}
 .placement-guide{pointer-events:none}
+/* A new building part uses local SVG coordinates. The old scene stays still. */
+svg[data-landing] .prize-light{opacity:0}
+svg[data-landing=ready] .new-part{animation:none!important}
+svg[data-landing] .prize-light *{transform-box:fill-box;transform-origin:center;opacity:0}
+svg[data-landing] .prize-light g{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+ svg[data-landing=play] .prize-light{opacity:1}
+ svg[data-landing=play] .new-part{
+  transform-box:fill-box;transform-origin:50% 100%;
+  animation:prize-drop .92s var(--at) both!important
+ }
+ svg[data-landing=play] .prize-target{animation:prize-mark .59s ease-out var(--at) both}
+ svg[data-landing=play] .prize-wave{animation:prize-ripple .53s ease-out calc(var(--at) + 470ms) both}
+ svg[data-landing=play] .prize-wave.echo{animation-delay:calc(var(--at) + 565ms)}
+ svg[data-landing=play] .prize-dust{animation:prize-fly .54s ease-out calc(var(--at) + 480ms) both}
+ svg[data-landing=play] .prize-glint{animation:prize-shine .76s ease-in-out calc(var(--at) + 495ms + var(--spark)) both}
+ svg[data-landing=play] .placement-guide{animation:prize-next .35s ease-out var(--guide-delay) backwards,next-placement 2.8s ease-in-out calc(var(--guide-delay) + .35s) infinite alternate}
+ .prize-replay.earned .prize-token{animation:prize-stamp .52s cubic-bezier(.18,.85,.28,1.22) var(--arrival) backwards}
+ .prize-replay.earned::after{animation:prize-polish .72s ease-out var(--arrival) both}
+ .prize-replay.earned .prize-info strong{animation:prize-name .78s ease-out var(--arrival) both}
+}
+@keyframes prize-next{from{opacity:0}to{opacity:.6}}
+@keyframes prize-drop{
+ 0%{opacity:0;transform:translateY(calc(-1 * var(--lift))) rotate(var(--tilt)) scale(.6);animation-timing-function:ease-out}
+ 23%{opacity:1;transform:translateY(calc(-.81 * var(--lift))) rotate(var(--tilt)) scale(1.12);animation-timing-function:cubic-bezier(.55,.02,.92,.54)}
+ 54%{transform:translateY(0) scale(1.065,.91);animation-timing-function:ease-out}
+ 72%{transform:translateY(calc(-.12 * var(--lift))) scale(.99,1.025);animation-timing-function:ease-in}
+ 87%{transform:translateY(0) scale(1.016,.986)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes prize-mark{0%,100%{opacity:0}20%,74%{opacity:.92}0%{transform:scale(.5)}70%,100%{transform:scale(1)}}
+@keyframes prize-ripple{0%{opacity:0;transform:scale(.5)}16%{opacity:1}100%{opacity:0;transform:scale(1.88);stroke-width:.45}}
+@keyframes prize-fly{0%{opacity:0}14%{opacity:1}74%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+@keyframes prize-shine{0%{opacity:0;transform:scale(.2) rotate(-30deg)}33%{opacity:1;transform:scale(1.14)}62%{opacity:1}100%{opacity:0;transform:scale(.16) rotate(26deg)}}
+@keyframes prize-stamp{0%{opacity:0;transform:scale(.48) rotate(-20deg)}70%{transform:scale(1.12) rotate(5deg)}}
+@keyframes prize-polish{0%{opacity:0;transform:translateX(-125%)}30%{opacity:.9}100%{opacity:0;transform:translateX(125%)}}
+@keyframes prize-name{0%,60%{color:#ae5f08}}
+/* The original illustration slot can show a lesson and a campus award together. */
+.build-prizes{
+ position:relative;z-index:1;display:flex;align-items:stretch;justify-content:center;
+ width:100%;gap:clamp(8px,4vw,60px);margin:4px auto 0;isolation:isolate;
+}
+.build-prize{flex:0 1 285px;min-width:0;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+.prize-model{position:relative;width:100%;height:clamp(140px,21vh,185px);display:grid;place-items:center}
+.prize-model::before{content:"";position:absolute;inset:0 -7%;pointer-events:none;background:radial-gradient(ellipse closest-side,#fff6b8b8,transparent)}
+.build-prizes .prize-model>svg{display:block;width:100%;height:100%;min-height:0;position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 7px 4px #5a613529);pointer-events:none}
+.build-prizes .prize-replay{
+ position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:10px;max-width:100%;min-width:min(100%,208px);
+ font:inherit;line-height:1.24;text-align:left;cursor:pointer;
+ border:1px solid #eec475;border-radius:19px;padding:6px 11px 6px 7px;
+ color:#325365;background:linear-gradient(155deg,#fffefa,#fff6db);
+ box-shadow:inset 0 1px 0 white,0 3px #eec477,0 7px 15px #9366331c;
+ transition:box-shadow .18s,translate .18s;overflow:hidden;min-height:54px
+}
+.prize-replay::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#fff7 44%,#fffe 48%,transparent 55%);opacity:0}
+.prize-token{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;background:linear-gradient(#ffdf8c,#fff3be);border-radius:50%;box-shadow:inset 0 0 0 1px #e7ad4866,0 1px 0 white}
+.prize-token svg{width:36px;height:36px;overflow:visible;filter:drop-shadow(0 2px 1px #81532e33)}
+.prize-token svg *{animation:none!important}
+.prize-token i{position:absolute;right:-2px;bottom:0;width:16px;height:16px;display:grid;place-items:center;background:#31967a;color:white;font:900 11px/1 sans-serif;border-radius:50%;border:1.5px solid #fff9dd}
+.prize-info{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.prize-info small{font-weight:800;font-size:12px;color:#85602a;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.prize-info b{font:inherit;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prize-info strong{font-weight:900;text-wrap:balance;font-size:16px;letter-spacing:.02em}
+.prize-arrow{display:block;width:17px;height:17px;color:#a37426;flex:none}
+.completion-scene:has(.build-prizes) .victory-kicker::after{content:" · 本次新解锁";letter-spacing:.08em}
+.completion-scene .build-prizes+.stars{margin-top:11px;font-size:45px;height:47px;letter-spacing:6px;padding-left:6px}
+.completion-scene:has(.build-prizes){padding-block:14px 16px}
+.build-prizes .prize-replay:focus-visible{outline:3px solid #207ca3;outline-offset:4px}
+.build-prizes .prize-replay:disabled{opacity:1;cursor:default}
+.build-prizes .prize-replay:disabled .prize-arrow{display:none}
+@media(hover:hover){
+ .build-prizes .prize-replay:enabled:hover{translate:0 -2px;box-shadow:inset 0 1px white,0 4px #edb350,0 10px 20px #93663327}
+}
+.build-prizes .prize-replay:enabled:active{translate:0 2px;box-shadow:0 1px #edb350}
+@media(max-width:620px){
+ .completion-scene:has(.build-prizes){padding-inline:9px}
+ .build-prizes{gap:8px}
+ .build-prizes .build-prize:not(:only-child) .prize-model{height:clamp(110px,33vw,150px)}
+ .build-prizes .build-prize:not(:only-child) .prize-replay{width:100%;padding:6px 7px;gap:4px;border-radius:14px;min-height:52px}
+ .build-prize:not(:only-child) .prize-token{display:none}
+ .build-prize:not(:only-child) .prize-arrow{width:15px;height:15px}
+ .build-prize:not(:only-child) small{font-size:11px;gap:3px;line-height:1.35}
+ .build-prize:not(:only-child) .prize-info strong{font-size:13px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){
+ svg[data-landing] .new-part{animation:none!important}
+ .prize-replay .prize-arrow{display:none}
+ .build-prizes .prize-replay{pointer-events:none;transition:none}
+}
 </style>
 <div class="app" id="app"></div>
 <script src="sounds.js?v=chime1213"></script>
@@ -2965,12 +3052,112 @@ function model(name,count=pieceCount,fresh=0,guide=false){
   const pending=i===done,added=!pending&&i>=first;
   const body=typeof paint==="function"?paint():paint;
   const attrs=pending?'class="placement-guide"':`data-piece="${i}"`;
-  const anim=added?` class="new-part" style="animation-delay:${(.38+Math.min(2.4,(i-first)*.19)).toFixed(2)}s"`:"";
-  const shine=added?`<g class="placement-spark" opacity="0">${star(-7,-6,.74)}${star(6,-10,.53)}</g>`:"";
-  return [depth,`<g transform="translate(${x} ${y}) scale(${z})" ${attrs} data-item="${label}"><g${anim}>${body}${shine}</g></g>`];
+  const anim=added?' class="new-part"':"";
+  return [depth,`<g transform="translate(${x} ${y}) scale(${z})" ${attrs} data-item="${label}"><g${anim}>${body}</g></g>`];
  }).filter(Boolean).sort((a,b)=>a[0]-b[0]).map(row=>row[1]).join("")+"</g>";
 }
-return {rewardList,oak,fir,sailboat,repeat,group,model,pieceCount,partNames,catalogue,architecture,dockyard,flag,warm,star,flowers,booksBySubject};
+// Render only the items earned in this round. Geometry and stacking order come
+// from the same SVG layers used in the module and on the subject page.
+function prize(art,name,labels,count,total) {
+ const first=labels[0].split("·").at(-1),list=rewardList(labels);
+ const caption=labels.length>2 ? first+"等 "+labels.length+" 件" : list;
+ const full=name+" · "+labels.join("、"), complete=count>=total;
+ return `<div class="build-prize">
+   <div class="prize-model">${art}</div>
+   <button class="prize-replay" type="button" title="点击重播摆放 · ${full}" aria-label="重播摆放 · ${full}">
+    <span class="prize-token" aria-hidden="true"><svg viewBox="0 0 1 1"></svg><i>✓</i></span>
+    <span class="prize-info"><small>${name} <b>${complete?"全部建成":count+" / "+total}</b></small><strong>${caption}</strong></span>
+    <svg class="prize-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg>
+   </button>
+ </div>`;
+}
+
+// Work in the part's own coordinate system, including pieces inside translated
+// buildings. One unit of the light effect is 1/100 of a typical model width.
+function landingLight(box,unit,delay){
+ const {x,y,width:w,height:h}=box,base=y+h,mid=x+w/2;
+ const rx=Math.max(8,Math.min(23,w/unit*.68)),ry=rx*.37;
+ const twinkle=(a,b,k,d)=>`<g transform="translate(${a} ${b}) scale(${k})"><path class="prize-glint" style="--spark:${d}ms" fill="#ffbf24" stroke="#fff9cd" stroke-width=".85" stroke-linejoin="round" d="M0-7Q.8-.9 5.5 0Q.8.9 0 7Q-.8.9-5.5 0Q-.8-.9 0-7Z"/></g>`;
+ const dust=Array.from({length:8},(_,i)=>{
+  const a=(i+1)*Math.PI/9,r=rx*(1.2+(i%3)*.28);
+  return `<circle class="prize-dust" r="${i%2?.95:1.35}" fill="${["#ffe084","#fffde9","#ffa91c","#8ae1cb"][i%4]}" style="--dx:${Math.cos(a)*r}px;--dy:${-Math.sin(a)*(r+6)}px"/>`;
+ }).join("");
+ return `<g class="prize-light" aria-hidden="true" pointer-events="none" transform="translate(${mid} ${base}) scale(${unit})" style="--at:calc(${delay}ms + var(--lead,0ms))">
+  <ellipse class="prize-target" rx="${rx}" ry="${ry}" fill="#fff3a8" fill-opacity=".58" stroke="#ffb72d" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <ellipse class="prize-wave" rx="${rx}" ry="${ry}" fill="none" stroke="#fffef1" stroke-width="2"/>
+  <ellipse class="prize-wave echo" rx="${rx}" ry="${ry}" fill="none" stroke="#ffcb48" stroke-width="1"/>
+  ${dust}${twinkle(rx*.85,-h/unit*.73-3,1,20)}${twinkle(-rx*.91,-h/unit*.4,.7,138)}${twinkle(rx*.59+4,-h/unit*.7-10,.52,245)}
+ </g>`;
+}
+function present(root,onContact){
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const scenes=new Set(Array.from(root.querySelectorAll(".new-part"),part=>part.ownerSVGElement));
+ for(const scene of scenes){
+  if(!scene||scene.hasAttribute("data-landing"))continue;
+  const figure=scene.closest(".build-prize"),button=figure?.querySelector(".prize-replay");
+  const parts=Array.from(scene.querySelectorAll(".new-part"));
+  // Paint in depth order, play in lesson order. The first contact is timed
+  // to the wooden note in the existing victory sound, at 680 ms.
+  const index=p=>Number(p.dataset.reward||p.parentNode.dataset.piece);
+  parts.sort((a,b)=>index(a)-index(b));
+  const unit=scene.viewBox.baseVal.width/100;
+  if(!unit||!parts.length)continue;
+  const bounds=parts.map(p=>p.getBBox());
+  const previous=figure?.previousElementSibling;
+  // Stagger the two models on the first play, but respond immediately to a tap.
+  if(previous)figure.style.setProperty("--lead",Math.min(1050,previous.querySelectorAll(".new-part").length*340+80)+"ms");
+  const start=180;
+  const step=Math.min(340,1650/Math.max(1,parts.length-1));
+  if(button){
+   // A magnified copy of the real attachment makes tiny roof details readable.
+   const token=button.querySelector(".prize-token svg");
+   const {x,y,width,height}=bounds[0],side=Math.max(width,height,unit)*1.15;
+   token.setAttribute("viewBox",[x+(width-side)/2,y+(height-side)/2,side,side].join(" "));
+   for(const child of parts[0].children)token.append(child.cloneNode(true));
+   for(const el of token.querySelectorAll("[id]"))el.removeAttribute("id");
+   button.style.setProperty("--arrival",`calc(${start+500}ms + var(--lead,0ms))`);
+   if(reduced){
+    button.disabled=true;
+    const label=button.getAttribute("aria-label").replace("重播摆放 · ","");
+    button.title=label;
+    button.setAttribute("aria-label",label);
+   }
+  }
+  scene.dataset.landing="ready";
+  if(reduced)continue;
+  scene.style.setProperty("--guide-delay",Math.round(start+(parts.length-1)*step+870)+"ms");
+  parts.forEach((part,i)=>{
+   const box=bounds[i],delay=Math.round(start+i*step);
+   part.style.setProperty("--at",`calc(${delay}ms + var(--lead,0ms))`);
+   part.style.setProperty("--lift",Math.min(34*unit,Math.max(16*unit,box.height*.82))+"px");
+   part.style.setProperty("--tilt",i%2?"4deg":"-4deg");
+   if(parts.length<=6||i%Math.ceil(parts.length/6)===0||i===parts.length-1)
+    part.insertAdjacentHTML("afterend",landingLight(box,unit,delay));
+  });
+  // Victory already includes the contact sound. Only replay it on request
+  // or when returning to the actual building, once per batch.
+  let replay=false;
+  const pulse=parts[0].nextElementSibling?.querySelector(".prize-wave");
+  pulse?.addEventListener("animationstart",()=>{
+   if((!button||replay)&&scene.isConnected&&scene.getClientRects().length)onContact();
+  });
+  function play(){
+   scene.dataset.landing="play";
+   button?.classList.add("earned");
+  }
+  play();
+  if(button)button.onclick=()=>{
+   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   replay=true;
+   figure.style.removeProperty("--lead");
+   scene.dataset.landing="ready";
+   button.classList.remove("earned");
+   void button.offsetWidth;
+   play();
+  };
+ }
+}
+return {prize,present,rewardList,oak,fir,sailboat,repeat,group,model,pieceCount,partNames,catalogue,architecture,dockyard,flag,warm,star,flowers,booksBySubject};
 })();
 
 const BUILDS=AtlasArt.booksBySubject;
@@ -3282,7 +3469,7 @@ function matchFeedback(n,el,best=n,scored=true){
  if(!RM){gameRoot.getElementById('streak-n').animate([{transform:'scale(1)'},{transform:'scale(1.2)',offset:.35},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});if(n===3||n===5||n===8)rail.animate([{boxShadow:'0 0 0 0 #ffcc6470'},{boxShadow:'0 0 0 9px #ffcc6400'}],{duration:650,easing:'ease-out'})}
  celebrationTimer=setTimeout(()=>{fx.remove();rail.classList.remove('celebrating')},1300);
 }
-function completionScene(ci,c1,fresh,stars,perfect){return `<section class="completion-scene ${perfect?'perfect':''}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join('')}</div><span class="victory-kicker">${perfect?'PERFECT CLEAR':'LEVEL COMPLETE'}</span><div class="grown">${isleSvg(ci,c1,fresh)}</div><div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?'on':'off'}" style="--i:${i}">★</span>`).join('')}</div><h2>${perfect?'漂亮！全对通关':'闯关成功！'}</h2>${fresh?`<p class="build-reward">${MODE==='R'?'书塔又长高了一层':`小岛新添了 ${fresh} 件建筑`}</p>`:''}</section>`}
+function completionScene(ci,c1,fresh,stars,perfect){return `<section class="completion-scene ${perfect?'perfect':''}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join('')}</div><span class="victory-kicker">${perfect?'PERFECT CLEAR':'LEVEL COMPLETE'}</span>${fresh?`<div class="build-prizes">${AtlasArt.prize(isleSvg(ci,c1,fresh),AtlasArt.catalogue[BUILD[ci]],AtlasArt.partNames(BUILD[ci]).slice(c1-fresh,c1),c1,AtlasArt.pieceCount)}</div>`:`<div class="grown">${isleSvg(ci,c1)}</div>`}<div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?'on':'off'}" style="--i:${i}">★</span>`).join('')}</div><h2>${perfect?'漂亮！全对通关':'闯关成功！'}</h2></section>`}
 
 /* ================= home ================= */
 function coverBg(){const W=1200,H=600,sea=H-96;let r=9;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
@@ -3465,6 +3652,7 @@ function viewCity(b,how,fresh){
   app.querySelectorAll('.tgrid [data-t]').forEach(e=>e.onclick=()=>{whoosh();viewGame(b,e.dataset.t)});
   on('boss',()=>viewBoss(b),1);
   on('back',viewMap);on('prev',()=>viewCity(BOOKS[i-1],'fl2'));on('next',()=>viewCity(BOOKS[i+1],'fr'));
+  if(fresh)AtlasArt.present(app,()=>gameSounds?.play("place"));
   const st=gameRoot.getElementById('stage'),tl=gameRoot.getElementById('tilt');
   st.onpointermove=e=>{
    if(RM||e.pointerType!=="mouse")return;
@@ -3646,7 +3834,7 @@ function viewResult(b,t,G,recordOnly=false){
   const o=order(b),nx=o[o.indexOf(t)+1],ci=BOOKS.indexOf(b),nb=BOOKS[ci+1];
   const cityDone=!wasDone&&doneIn(b)===o.length,c1=builtCount(ci,doneIn(b),o.length),fresh=c1-builtCount(ci,d0,o.length);
   app.innerHTML=`<div class="narrow">${completionScene(ci,c1,fresh,s,missed.length===0)}
-  ${fresh?`<p class="sub" style="text-align:center">新建成 · ${AtlasArt.rewardList(AtlasArt.partNames(BUILD[ci]).slice(c1-fresh,c1))}</p>`:""}
+  ${fresh>2?`<p class="sub" style="text-align:center">新建成 · ${AtlasArt.rewardList(AtlasArt.partNames(BUILD[ci]).slice(c1-fresh,c1))}</p>`:""}
   <h2 style="text-align:center;font-size:30px">${cityDone?`这座${CFG.place}全部建成了！`:`剑${b} · ${levelName(t)} 完成`}</h2>
   <p class="sub" style="text-align:center">得分 ${finalScore} · 最高连击 ×${G.best} · 一次答对 ${all.length-missed.length}/${all.length}</p>
   <div class="score-breakdown"><span>答对<b>${G.base||0}</b></span><span>连击奖励<b>+${G.bonus||0}</b></span><span>全对奖励<b>+${perfectBonus}</b></span></div>
@@ -3657,8 +3845,10 @@ function viewResult(b,t,G,recordOnly=false){
   ${missed.length?`<h3>这次没一次答对的（${missed.length}）</h3><ul class="rev">${missed.map(p=>pairLi(p,false)).join('')}</ul>`:''}
   <h3>${missed.length?'一次答对的':'本关练了这些替换词'}（${all.length-missed.length}）</h3>
   <ul class="rev">${all.filter(p=>!missed.includes(p)).map(p=>pairLi(p,true)).join('')}</ul></div>`;
-  on('boss',()=>viewBoss(b,missed),1);on('next',()=>nx?viewGame(b,nx):viewCity(nb,'fr'),nx?1:0);on('again',()=>viewGame(b,t),1);on('city',()=>native?viewMap():viewCity(b));bindPlay();
-  enter();gameSounds?.play('finish',s,missed.length===0,fresh>0);
+  on('boss',()=>viewBoss(b,missed),1);on('next',()=>nx?viewGame(b,nx):viewCity(nb,'fr'),nx?1:0);on('again',()=>viewGame(b,t),1);on('city',()=>native?viewMap():viewCity(b,'',fresh));bindPlay();
+  if(native&&!prev)native.report({xxl:"placement",mode:MODE});
+  AtlasArt.present(app,()=>gameSounds?.play("place"));
+  enter();gameSounds?.play('finish',s,missed.length===0,!!app.querySelector(".build-prize"));
 }
 
 function launchSnowball(){
