@@ -964,12 +964,11 @@ bindTask.drill=function(t){
     if(!ok&&homoCatch(word,input.value,result)){input.select();return;}
     checked=true;input.readOnly=true;
     record({...t,kind:"practice"},{ok,resp,err:ok?null:"拼写错误"});
-    SES.combo=ok?SES.combo+1:0;SES.best=Math.max(SES.best,SES.combo);updateCombo();
     box.classList.add(ok?"ok":"bad");
     if(ok&&typeof rewardAt==="function")rewardAt(box,SES.combo);
     result.innerHTML=(ok?"拼对了":`正确拼写 · <b>${esc(word.w)}</b>`)+posZh(word);
     button.hidden=true;
-    sfx(ok?"ok":"bad");draw();stats();
+    draw();stats();
   }
   input.oninput=e=>{result.textContent="";draw(e.inputType?.startsWith("insert"));};
   button.onclick=submit;KB.enter=submit;SES.submitCurrent=()=>{if(input.value.trim())submit();};

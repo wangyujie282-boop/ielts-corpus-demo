@@ -1185,15 +1185,19 @@ function rewardAt(el,n){if(RM||!el)return;const r=el.getBoundingClientRect(),x=r
   st.animate([{opacity:1,transform:"translate(-50%,-50%) scale(.4)"},{opacity:1,transform:`translate(calc(-50% + ${dx*.75}px),calc(-50% + ${dy*.75}px)) scale(1)`,offset:.45},{opacity:0,transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.25)`}],{duration:520+k*14,easing:"cubic-bezier(.16,.8,.3,1)"});}
  setTimeout(()=>layer.remove(),850);}
 let comboT=0;
-function streakUpdate(){const rail=$("#streak");if(!rail||!SES)return;const n=SES.combo;
+function updateCombo(earned=false){const rail=$("#streak");if(!rail||!SES)return;const n=SES.combo;
  rail.classList.toggle("hot",n>=5&&n<8);rail.classList.toggle("epic",n>=8);$("#streakN").textContent="×"+n;
  $$("#streak .steps i").forEach((e,i)=>e.classList.toggle("on",i<Math.min(n,5)));
- if(n<2){const f=rail.querySelector(".combo-fx");if(f)f.remove();return;}
- clearTimeout(comboT);const old=rail.querySelector(".combo-fx");if(old)old.remove();
+ rail.classList.toggle("t3",n>=3&&n<5);rail.classList.toggle("t5",n>=5&&n<10);rail.classList.toggle("t10",n>=10);
+ clearTimeout(comboT);
+ rail.querySelector(".combo-fx")?.remove();
+ rail.querySelector(".fxstreakring")?.remove();
+ if(!earned||n<2)return;
  const fx=document.createElement("div");fx.className="combo-fx"+(n>=8?" epic":n>=5?" blazing":"");fx.setAttribute("aria-hidden","true");
  fx.innerHTML=`<strong>×${n}</strong><span>${n>=8?"势不可挡！":n>=5?"手感火热！":n>=3?"太棒了！":"漂亮！"}</span>`;rail.appendChild(fx);
  if(!RM)$("#streakN").animate([{transform:"scale(1)"},{transform:"scale(1.25)",offset:.35},{transform:"scale(1)"}],{duration:350,easing:"ease-out"});
- comboT=setTimeout(()=>fx.remove(),1300);}
+ comboT=setTimeout(()=>fx.remove(),1300);
+ streakMilestone(rail,n);}
 
 /* ============ SESSION ENGINE ============ */
 function stageNums(s){return Object.keys(SUBJ[s].stages).map(Number);}
@@ -1377,7 +1381,6 @@ function closeSession(){clearCelebration();if(practiceDialog.open)practiceDialog
 
 $("#sSfx").onclick=()=>{S.set.sfx=!S.set.sfx;save();paintSfx();mixFx();if(S.set.sfx)sfx("tap");};
 function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"true":"false");b.innerHTML=S.set.sfx?ICON.sndOn+'<span class="sr">关闭音效</span>':ICON.sndOff+'<span class="sr">打开音效</span>';b.title=S.set.sfx?"音效：开":"音效：关";}
-function updateCombo(){streakUpdate();}
 // Contextual instructions shown in practice help.
 function taskGuide(t){
  if(!t)return "";
@@ -1543,7 +1546,7 @@ function shortProgress(pos,total){
 function advance(){
  if(SES.subj==="R")synth?.cancel();
  if(SES.pos>=0&&SES.liveTask&&SES.liveTask===SES.queue[SES.pos])rememberAttempt();
- SES.liveTask=null;
+ SES.liveTask=null;SES.graded=false;
  clearTimeout(SES.fbT);SES.pos++;SES.draft="";
  while(SES.subj==="L"&&heldIsolatedTask(SES.queue[SES.pos])){
   const retired=SES.queue[SES.pos];
@@ -1575,7 +1578,15 @@ function advance(){
 
 /* ---------- results ---------- */
 function record(t,res){
- if(t.kind!=="deck"){SES.graded=true;syncNav();}
+ if(t.kind!=="deck"){
+  if(SES.graded||SES.browse)return;
+  SES.graded=true;syncNav();
+  // 连击按每次正式提交计算，补练也算。首次正确率仍由结算时的 first / kind 筛选。
+  SES.combo=res.ok?SES.combo+1:0;
+  SES.best=Math.max(SES.best,SES.combo);
+  updateCombo(!!res.ok);
+  if(!res.manual||res.shown)sfx(res.ok?"ok":"bad");
+ }
  const s=SES.subj,it=SES.mode==="drill"?null:item(s,t.id);
  const entry={module:SES.setRef?.mid||SES.challengeModule||null,grp:t.grp||null,bad:res.bad||null,sid:SES.id,subj:s,set:SUBJ[s].set,item:t.id,stage:t.st,v:t.v,kind:t.kind,mode:SES.mode,first:t.att===1,ok:!!res.ok,resp:res.resp||"",ms:res.ms||0,hint:!!res.hint,shown:!!res.shown,err:res.ok?null:(res.err||"答错"),slow:!!res.slow,day:S.day,ts:Date.now(),rule:"v2.2",firstDay:it?P(s,t.id).firstDay:null};
  if(s==="L"&&t.dk==="pred"&&res.prediction){entry.prediction=res.prediction;entry.module=entry.module||"pred";}
@@ -1733,8 +1744,6 @@ function miniPlay(text,rate){return `<button class="mini-play" type="button" dat
 /* Compact feedback: correct → short chime + auto-advance; wrong → one line + (optional) retype to continue */
 function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPreview();o=o||{};lockInputs();
  const ok=!!res.ok;
- if(t.att===1&&t.kind!=="retry"&&SES.mode!=="drill"||SES.mode==="drill"){if(ok){SES.combo++;SES.best=Math.max(SES.best,SES.combo);}else SES.combo=0;}
- sfx(ok?"ok":"bad");updateCombo();
  if(t.dk==="pred"){
   const panel=$("#sBody .sgpred");
   panel.querySelectorAll(".all-types,.under,.sgwhy,[data-submit]").forEach(el=>el.hidden=true);
@@ -2630,8 +2639,9 @@ function startSet(s,mid,i){const m=modOf(s,mid);if(!m)return;const spec=m.sets()
  if(sv&&Array.isArray(sv.queue)&&Number.isInteger(sv.pos)&&sv.pos>=0&&(sv.pos<sv.queue.length || sv.submitted&&sv.pos===sv.queue.length || s==="L" && mid==="ref" && sv.refSubmitted && sv.pos===sv.queue.length)){Object.assign(SES,{queue:sv.queue,st:sv.st||{},res:sv.res||[],combo:sv.combo||0,best:sv.best||0,rounds:sv.rounds||0});SES.start=Date.now()-(sv.el||0);SES.pos=sv.pos-1;openSession();advance();toast("从上次的断点继续");return;}
  delete S.part[key];const q=setQueue(s,spec);SES.queue=q.queue;SES.rounds=q.rounds;openSession();advance();}
 function persist(){if(!SES)return;
- if(SES.setRef){if(SES.pos<0||SES.pos>=SES.queue.length)return;const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;S.part[k]={sceneOrder:2,queue:SES.queue.map(stripT),pos:SES.pos+(SES.graded?1:0),submitted:!!SES.graded,st:SES.st,res:SES.res,el:Date.now()-SES.start,combo:SES.combo,best:SES.best,rounds:SES.rounds||0,day:S.day};save();return;}
- if(SES.mode!=="session")return;S.saved={subj:SES.subj,mode:SES.mode,title:SES.title,queue:SES.queue,pos:SES.pos,st:SES.st,res:SES.res,start:SES.start,draft:SES.draft,id:SES.id,combo:SES.combo,best:SES.best,built0:SES.built0};save();}
+ const pos=SES.pos+(SES.graded?1:0);
+ if(SES.setRef){if(SES.pos<0||SES.pos>=SES.queue.length)return;const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;S.part[k]={sceneOrder:2,queue:SES.queue.map(stripT),pos,submitted:!!SES.graded,st:SES.st,res:SES.res,el:Date.now()-SES.start,combo:SES.combo,best:SES.best,rounds:SES.rounds||0,day:S.day};save();return;}
+ if(SES.mode!=="session")return;S.saved={subj:SES.subj,mode:SES.mode,title:SES.title,queue:SES.queue,pos,st:SES.st,res:SES.res,start:SES.start,draft:SES.graded?"":SES.draft,id:SES.id,combo:SES.combo,best:SES.best,built0:SES.built0};save();}
 function stripT(t){const o={};for(const k in t)if(k[0]!=="_")o[k]=t[k];return o;}
 $("#sExit").onclick=()=>{if(!SES)return closeSession();if(SES.setRef){const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;const moved=SES.graded||SES.pos>0||(SES.queue[0]&&SES.queue[0].i>0);if(moved&&SES.pos<SES.queue.length){persist();toast("已保存进度，下次点进这一组会从断点继续");}else{delete S.part[k];save();}}else if(SES.mode==="session"){persist();toast("进度已保存，可在首页或科目页继续");}closeSession();};
 function progress(){const done=SES.pos,total=SES.queue.length;shortProgress(done,total);$("#sBar").style.width=Math.min(100,Math.round(done/Math.max(1,total)*100))+"%";const t=SES.queue[SES.pos];const rd=SES.rounds&&t&&t.rd!=null?` · 第 ${t.rd+1}/${SES.rounds} 轮`:"";$("#sCount").textContent=`${SES.title}${rd} · ${Math.min(done+1,total)} / ${total}`;}
@@ -2888,7 +2898,6 @@ function chartHTML(c){const C=["#3f86d0","#e07b5f","#4caf7d"];
  return `<div class="pproc">${c.steps.map((x,i)=>`<span><em>${i+1}</em>${esc(x)}</span>`).join('<i>→</i>')}</div>`;}
 function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}${q.orderCues?`<div class="stance"><b>本题指定的信息顺序</b>${q.orderCues.map(esc).join(" → ")}</div>`:""}</div>`;}
 /* one continuous screen per question: select 4 of 6 → (same screen) drag into order → model paragraph + explanation */
-function scoreFx(t,ok){if(t.att===1&&t.kind!=="retry"||SES.mode==="drill"){if(ok){SES.combo++;SES.best=Math.max(SES.best,SES.combo);}else SES.combo=0;}sfx(ok?"ok":"bad");updateCombo();}
 function pLayout(q,right,guide=false){
  const intro=guide?`<section class="para-guide" aria-label="段落构建操作说明"><div><b>1　精准选句</b>读题后，从 6 句中选出 4 句准确、切题的句子。再点一次可取消，选好后点「提交选择」。</div><div><b>2　逻辑排序</b>拖动 4 张卡片排成连贯的段落，也可以按顺序点选卡片。检查衔接后点「提交排序」查看解析。</div></section>`:"";
  return `${intro}<div class="pwrap"><div class="pleft">${paraTop(q)}</div><div class="pright" id="pright">${right}</div></div><div id="preveal"></div><div class="pbar" id="pbar"></div>`;}
@@ -2904,7 +2913,7 @@ bindTask.W10=t=>{const q=item("W",t.id);$("#sBody .stage").classList.add("wide")
  const tog=i=>{if(done||i>=t._c.length)return;if(sel.has(i))sel.delete(i);else if(sel.size<4)sel.add(i);else{paint("最多选 4 句，先点掉一句再换");return;}sfx("flip");paint();};
  const submit=()=>{if(done)return;if(sel.size!==4){paint(`还差 <b>${4-sel.size}</b> 句`);return;}done=true;const bad=[...sel].map(i=>t._c[i]).filter(c=>!c.ok);const ok=!bad.length;
   $$("#sBody .psent").forEach(b=>{const i=+b.dataset.pi,c=t._c[i];b.disabled=true;if(c.ok)b.classList.add(sel.has(i)?"right":"miss");else{b.classList.add(sel.has(i)?"wrong":"trap");const tr=q.traps[c.tr];b.querySelector(".ptip").innerHTML=`<span class="chip bad">${PTAG[tr[1]]}</span>${esc(tr[2])}`;}});
-  scoreFx(t,ok);onResult(Object.assign({},t,{st:10}),{ok,resp:JSON.stringify([...sel]),err:ok?null:PTAG[q.traps[bad[0].tr][1]],ms:Date.now()-t0});
+  onResult(Object.assign({},t,{st:10}),{ok,resp:JSON.stringify([...sel]),err:ok?null:PTAG[q.traps[bad[0].tr][1]],ms:Date.now()-t0});
   const msg=`<span class="pmsg ${ok?"ok":"bad"}">${ok?"✓ 4 句都选对了。灰色卡片是干扰项，旁边是排雷提示。":`✗ 选中了 ${bad.length} 个干扰项（红色），先看看旁边的排雷提示。${t.only?"":"本组最后会再练一次选句。"}`}</span><span class="spacer"></span>`;
   setBar(msg);KB={enter:moveTask};setKeys(K("Enter")+(t.only?" 继续":" 进入逻辑排序"));
  };
@@ -2979,7 +2988,7 @@ function bindOrder(t,q){let o;do{o=shuffle([0,1,2,3]);}while(o.join()==="0,1,2,3
   slots.forEach((k,p)=>{const s=$(`#porder .oslot[data-p="${p}"]`);s.classList.add(order[p]===p?"right":p===brk?"wrong":"off");if(p===brk){const tx=card(k).querySelector(".otx");tx.innerHTML=hlPara(q.s[order[p]],true).replace(/<button class="lr"[^>]*>(.*?)<\/button>/g,"$1");}});
   $$("#porder .ocard").forEach(c=>c.classList.add("locked"));
   let note="";if(!ok){note=q.orderCues?`本题第 ${brk+1} 句应写「${q.orderCues[brk]}」，你放入的句子写的是「${q.orderCues[order[brk]]}」。${q.why[brk]}`:q.why[brk];}
-  const t2=Object.assign(stripT(t),{st:11});scoreFx(t2,ok);onResult(t2,{ok,resp:order.join(""),err:ok?null:"衔接断裂",ms:Date.now()-t0});
+  const t2=Object.assign(stripT(t),{st:11});onResult(t2,{ok,resp:order.join(""),err:ok?null:"衔接断裂",ms:Date.now()-t0});
   if(ok)rewardAt($("#porder .oslots"),SES.combo);
   $("#preveal").innerHTML=revealHTML(q,ok,note);bindReveal(q);
   setBar(`<span class="pmsg ${ok?"ok":"bad"}">${ok?"✓ 顺序正确":"✗ 从第 "+(brk+1)+" 句开始不同"} · 下面是这一段的逻辑解析</span>`);
@@ -4134,7 +4143,7 @@ function moveTask(){
   const miss={ok:false,resp:"",err:"未作答",manual:true,bad:t.grp};
   if(t.dk==="pred")miss.prediction=t._prediction||{broad:false,detail:false};
   if(t.dk==="mapq")SES.mapAns[t.di+":"+t.qi]={L:"—",ok:false};
-  SES.combo=0;updateCombo();onResult(t,miss);
+  onResult(t,miss);
   SES.graded=false;
  }
  clearTimeout(SES.fbT);advance();
@@ -6629,12 +6638,11 @@ function markCorrections(label,from,to){
 }
 
 /* 4·5 连击：3 绿 / 5 金 / 10 火焰，里程碑放大闪一下；10 连击画面边缘泛光 */
-{const _su=streakUpdate;streakUpdate=function(){_su();const rail=$("#streak");if(!rail||!SES)return;const n=SES.combo;
- rail.classList.toggle("t3",n>=3&&n<5);rail.classList.toggle("t5",n>=5&&n<10);rail.classList.toggle("t10",n>=10);
+function streakMilestone(rail,n){
  if(FXRM())return;
  if(n===3||n===5||n===10||(n>10&&n%5===0)){fxAnim(rail,[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(1.055)",filter:"brightness(1.12)",offset:.3},{transform:"scale(1)",filter:"brightness(1)"}],{duration:520,easing:"cubic-bezier(.2,.9,.3,1.3)"});
   const ring=document.createElement("i");ring.className="fxstreakring";rail.appendChild(ring);setTimeout(()=>ring.remove(),700);}
- if(n>=10&&n%5===0){const k=(n/5-2)%3;k===0?fxCannon():k===1?fxBalloons():fxFireworks();}};}
+ if(n>=10&&n%5===0){const k=(n/5-2)%3;k===0?fxCannon():k===1?fxBalloons():fxFireworks();}}
 
 /* 6·7·8 完成页：星星落下、数字滚动、全对撒彩带、新纪录印章 */
 function fxRoll(el,dur){const m=el.textContent.match(/^(\D*)(\d+)(\D*)$/);if(!m)return;const to=+m[2];if(!to)return;const t0=performance.now();
