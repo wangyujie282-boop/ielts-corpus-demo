@@ -945,7 +945,16 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .hxstage .lxtop{flex:1 0 auto;overflow:hidden}
 .hxstage .lxsvg{background:var(--hub-sky)}
 .hxstage .lxtop>.ip-hub{right:3%;bottom:4%;height:clamp(48px,18cqw,90px)}
-.hxstage .hub-label{position:absolute;top:clamp(18px,5cqw,24px);left:0;display:block;background:var(--sc);color:white;padding:0 1.9em 0 1.15em;font:900 clamp(10px,3cqw,14px)/2.15 var(--display);letter-spacing:.11em;clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);pointer-events:none}
+/* Align the cloth with the inside edge of the illustration, below the rounded corner. */
+.hxstage .hub-label{
+ position:absolute;left:0;top:clamp(22px,6%,32px);z-index:2;pointer-events:none;
+ display:flex;align-items:center;justify-content:center;height:max(24px,10%);padding:0 1.95em 0 1.2em;
+ font:900 clamp(10px,2.78cqw,20px)/1 var(--display);letter-spacing:.09em;color:white
+}
+.hxstage .hub-label>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+@container (max-width:380px){
+ .hxstage .hub-label{top:5.8cqw;height:clamp(19px,6.2cqw,24px);padding-inline:.7em 1.3em;letter-spacing:.06em}
+}
 @container (max-width:540px){
  .hx .progstrip{grid-template-columns:minmax(0,1fr);padding:12px 15px;gap:8px}
  .hx .ps-big{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
@@ -1076,7 +1085,6 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 #view .hx.study-hub .hxstage.lxcard{display:flex;flex-direction:column;min-width:0}
 #view .hx.study-hub .hxstage .lxtop{width:100%;height:auto;aspect-ratio:1.54!important;flex:1 0 auto;display:block;position:relative;border-bottom:none!important;background:var(--wash)}
 #view .hx.study-hub .lxtop .town-hero{position:absolute;width:100%;height:100%;inset:0;background:none}
-#view .hx.study-hub .hub-label{top:6%;left:4.2%;padding:.03em 1.72em .03em .86em;font:900 clamp(11px,3.22cqw,23px)/1.93 var(--display);letter-spacing:.08em;background:linear-gradient(165deg,color-mix(in srgb,var(--tint),white 12%),var(--tint) 70%,color-mix(in srgb,var(--tint),black 11%));clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);border-radius:4px 0 0 4px}
 #view .hx.study-hub .ip-hub{right:1.6%;bottom:1%;height:clamp(49px,14.5cqw,103px);z-index:3}
 #view .hx.study-hub .hxcap{display:flex;align-items:center;flex-wrap:nowrap;gap:3.2%;padding:2.35% 4.5%;background:#fffdf7;white-space:nowrap}
 #view .hx.study-hub .hxcap :is(b,em){font-size:clamp(13px,3.05cqw,20px);font-weight:900;color:#2a4652}
@@ -1137,7 +1145,6 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  .town-mini .mini-shine{animation:mini-breathe 6s ease-in-out infinite}
 }
 @keyframes mini-breathe{0%,65%,100%{opacity:0}80%{opacity:.86}}
-#view .hx.study-hub.W .hub-label{font-size:clamp(10px,2.74cqw,21px);left:3.7%;top:5%}
 /* Movement is local to the objects in each illustration. */
 .breeze,.wing,.firelight,.second-hand,.waterwheel,.followspot,.glint,.pool-rings,.dial{transform-box:fill-box;transform-origin:50% 50%}
 .dial{transform:scaleY(.5)}
@@ -1294,7 +1301,6 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 #view .hx.study-hub .hxcap .hxbar{min-width:28px;flex:1}
 #view .hx.study-hub .hxcap .next-build{font:750 clamp(11px,2.25cqw,15px)/1.6 var(--font-body);color:#49616a}
 #view .hx.study-hub .ip-hub{height:clamp(43px,12.75cqw,89px)}
-#view .hx.study-hub .hub-label{font-size:clamp(11px,2.9cqw,21px)}
 @media(min-width:801px){
  #view .study-hub .study-lead{padding-block:3.1cqw}
  #view .study-hub .study-lead h3{font-size:clamp(20px,7.4cqw,32px);margin-bottom:1.6cqw}
@@ -1404,12 +1410,6 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 #view .cover.cv2:has(.living-bay) .ctxt .row{gap:.77cqw;flex-wrap:wrap}
 #view .cover.cv2:has(.living-bay) .ip-cv-bird{display:block;left:22%;top:13%;height:12%}
 #view .cover.cv2:has(.living-bay) .ip-cv-kid{display:block;left:14%;bottom:7%;height:19%}
-#view .hx.study-hub .hxstage .hub-label{
- inset:6% auto auto 4.3%;margin:0;transform:none;translate:none;display:flex;align-items:center;
- justify-content:center;box-sizing:border-box;height:10%;min-height:20px;padding:0 1.55em 0 1em;
- font-size:clamp(10px,2.78cqw,20px);line-height:1;letter-spacing:.09em;text-align:center;
- clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%);z-index:2
-}
 @media(max-width:760px){
  #view .cover.cv2:has(.living-bay){height:clamp(494px,calc(100svh - 212px),640px);aspect-ratio:auto;background:linear-gradient(165deg,#def2ee,#fff5da 50%,#88c9df)}
  #view .cover.cv2>.living-bay,#view .cover.cv2>.four.shoreline{inset:auto auto 0 -42%;width:142%;height:min(64%,101cqw);min-height:268px}

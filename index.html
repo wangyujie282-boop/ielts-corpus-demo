@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=corpus1213">
-<link rel="stylesheet" href="styles/home-map.css?v=village1212">
+<link rel="stylesheet" href="styles/home-map.css?v=ribbon1213">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=town1213">
@@ -4725,7 +4725,15 @@ return{svg,place,total,built,NAME,VB,labels:s=>get(s).parts.map(p=>p[0])};})();
 /* luxScene: one grand compound on the island (replaces hero + satellite ring) */
 function hubScene(s){
  const sky=FESTATM[festNow()]?.sky||LUX[s].sky;
- return `<span class="lxtop" style="--hub-sky:linear-gradient(${sky[0]},${sky[1]})">${luxScene(s,undefined,true)}<span class="hub-label" aria-hidden="true">${LUX[s].en.toUpperCase()}</span></span>`;
+ return `<span class="lxtop" style="--hub-sky:linear-gradient(${sky[0]},${sky[1]})">${luxScene(s,undefined,true)}<span class="hub-label" aria-hidden="true">
+  <svg viewBox="0 0 180 50" preserveAspectRatio="none">
+   <defs><linearGradient id="hub-cloth-${s}" x2=".45" y2="1">
+    <stop stop-color="color-mix(in srgb,var(--tint),white 12%)"/>
+    <stop offset=".7" stop-color="var(--tint)"/>
+    <stop offset="1" stop-color="color-mix(in srgb,var(--tint),black 11%)"/>
+   </linearGradient></defs>
+   <path fill="url(#hub-cloth-${s})" d="M0 0H180L164 25 180 50H0Z"/>
+  </svg>${LUX[s].en.toUpperCase()}</span></span>`;
 }
 // All animation coordinates follow the 1448 x 1086 artwork. The sky, the
 // building and the earned props are independent so the building stays still.
