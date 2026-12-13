@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=corpus1213">
-<link rel="stylesheet" href="styles/home-map.css?v=ribbon1213">
+<link rel="stylesheet" href="styles/home-map.css?v=island1213">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
@@ -5060,15 +5060,18 @@ const village=(()=>{
    <rect width="${w}" height="${h}" fill="#875339"/><rect x="5" y="6" width="${w-10}" height="${h}" fill="#ffd388"/>
    <g class="lane-greeting">${resident}</g>${panels}</g></g>`;
  }
+ function openings(s,id){
+  return neighbour(s,id,true)+neighbour(s,id,false);
+ }
  function animate(s,id){
   const {path,cat}=streets[s],coat=campus[s][4];
   const stroll=walkDog(coat);
   const gull=p("M-32 5Q-8-3 5-5Q20-18 24-6L32-4 20-1Q9 13-12 6Z","#fffdfa")+p("M22-7L34-4 22-3Z","#e89a3e")+c(17,-7,1.5,navy)+`<g class="lane-wing">${p("M-7 4Q-14-21-49-30Q-14-34 8 0Z","#e2ecf0")}${p("M-49-30Q-35-33-22-27L-31-23Z",navy)}</g>`;
-  return neighbour(s,id,true)+neighbour(s,id,false)+
+  return openings(s,id)+
    travel(path,"walk",stroll,3,1.18)+travel(cat,"dash",pet(true),9,1.18)+
    travel([8,361,1437,-267],"fly",g(0,0,1.27,gull)+g(-99,34,.8,`<g class="lane-follower">${gull}</g>`),12);
  }
- return {animate,travel,streets,person,pet,g,c,p,stroke,shadow,walkDog};
+ return {animate,openings,travel,streets,person,pet,g,c,p,stroke,shadow,walkDog};
 })();
 // Progress is derived from existing completed sets. The same milestone is
 // never awarded twice, even when a set is repeated or finished out of order.
@@ -5530,22 +5533,119 @@ const waterfront=(()=>{
  const {p,c,g,stroke}=village;
  // The island, hub and course card all render the very same elevations.
  function site(s,k){
-  const [x,y,z]={L:[619,491,.32],R:[638,204,.25],W:[1115,141,.265],S:[1173,449,.26]}[s];
-  const id=++sceneSerial;
-  const walkers=village.travel(village.streets[s].path,"walk",village.person(campus[s][4],false),3+"LRWS".indexOf(s)*2,1.2);
-  // The island previews the completed campus, even on the first visit.
-  // Drawing a preview must never consume a pending milestone on the subject page.
-  const total=campusProjects[s].length;
-  return g(x,y,z,campusGrowth(s,total,true,0)+MapArt.architecture.campus(s)+
-    scenicMotion(s,id)+walkers+campusGrowth(s,total,false,0)+
-    (k==="spring"?"":feastArt.decorate(s,k,true)));
+  const [x,y,z]={L:[619,491,.32],R:[638,179,.25],W:[1115,141,.265],S:[1173,449,.26]}[s];
+  const id=++sceneSerial,total=campusProjects[s].length;
+  const [rear,plaza]=shoreDetails(s);
+  const route=s==="R"?[457,851,141,-65]:village.streets[s].path;
+  const walkers=village.travel(route,"walk",village.person(campus[s][4]),3+"LRWS".indexOf(s)*2,1.2)+
+    (s==="W"?village.travel([750,890,205,-44],"dash",village.pet(true),9,1.12):"");
+  // A complete postcard, independent of saved progress and pending placements.
+  return g(x,y,z,rear+campusGrowth(s,total,true,0)+MapArt.architecture.campus(s)+
+    village.openings(s,id)+plaza+scenicMotion(s,id)+campusLife(s)+walkers+
+    campusGrowth(s,total,false,0)+(k==="spring"?"":feastArt.decorate(s,k,true)));
+ }
+ // Additional ground and facade layers in the landmarks' own 1448 x 1086 space.
+ function shoreDetails(s){
+  const cream="#fff6e4",stone="#e9cab0",navy="#304e67",gold="#f8b33e",wood="#a76639",skin="#ffca97";
+  const layer=(name,body)=>`<g data-layer="${name}">${body}</g>`;
+  const oval=(x,y,rx,ry,color)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}"/>`;
+  const shade=(x,y,w)=>oval(x,y,w,w*.23,"#63432b29");
+  const head=c(0,-59,12,skin)+p("M-10-53Q-20-72-2-74Q12-76 15-66L1-65-6-53Z","#473937")+c(7,-60,1.5,navy);
+  const stand=coat=>shade(2,1,23)+stroke("M-7-26L-10-3M6-26L8-3",navy,9)+
+   stroke("M-10 0H-3M8 0H15","#684238",5)+p("M-13-23L-11-44Q-5-54 10-47L14-24Z",coat)+head;
+  if(s==="L"){
+   const rear=layer("terminal-terrace",
+    p("M-21 585L174 519 223 603 66 678Z","#cebcaa")+p("M-22 565L174 509 219 587 65 660-21 627Z","#e7dcd2")+
+    p("M93 485L196 423 367 436 319 508Z","#e1c5a5")+stroke("M103 458L195 404 313 416",navy,5)+
+    every(6,i=>stroke(`M${108+i*17} ${456-i*10}v26`,navy,4))+
+    p("M693 105L847 97 847 175 798 198 694 184Z","#80bdc6")+
+    stroke("M697 114L697 183 798 198 846 175V107M798 121V189",navy,5));
+   const ramp=p("M531 928L638 826 690 837 585 945Z","#9faeb5")+p("M531 921L638 821 690 832 585 937Z","#f6f4e8")+
+    every(6,i=>stroke(`M${550+i*15} ${916-i*14}l31 7`,"#a6bec6",4))+
+    [0,1].map(i=>g(i*54,i*14,1,every(5,j=>stroke(`M${532+j*26} ${921-j*25}v-35`,navy,4))+
+     stroke("M531 885L636 785",cream,8)+stroke("M531 885L636 785","#6a92a2",3))).join("");
+   const porter=g(1053,815,1.19,stand("#298aa5")+p("M-14-68Q-7-83 8-75L14-69 23-67-14-65Z",navy)+
+    stroke("M-6-41L7-26 25-32",skin,7)+stroke("M-7-43L2-33","#278da3",10)+
+    stroke("M25-31L34-35 41-13",navy,4)+p("M29-20L48-27 59-5 39 1Z","#e76942")+
+    stroke("M39-23L49-3",gold,4)+c(40,1,4,navy)+c(56,-4,4,navy));
+   const deck=oval(206,457,33,10,"#fff2d4")+stroke("M206 463V470",wood,6)+
+    [164,250].map(x=>g(x,457,1,stroke("M-9 0V17M8 0V17",wood,4)+p("M-14-9Q-12-17 10-12L12 1-12 3Z","#c48044"))).join("");
+   const seams=every(4,i=>stroke(`M${1089+28*i} ${303+i*5}L${1186+26*i} ${438-13*i}`,"#23496a",3));
+   const bags=every(3,i=>g(1197+54*i,657-13*i,1,stroke("M-9 0V-10H9V0",navy,4)+
+    stroke("M-12 6V21M10 1V16","#ffffff99",3)));
+   return [rear,layer("boarding-ramp",ramp+porter+deck+seams+bags+
+    every(3,i=>g(759+i*151,911+i*23,1,oval(0,0,13,5,navy)+stroke("M0-2V-17",navy,14)+oval(0,-17,12,5,"#628398"))))];
+  }
+  if(s==="R"){
+   const rear=layer("academy-wing",
+    p("M833 235L1169 271 1328 341 1132 406 856 358Z","#417b5b")+
+    p("M970 282L1081 245 1274 272 1268 316Z","#ead1a9")+
+    stroke("M897 242L1049 262M967 279L1269 317",cream,7)+
+    p("M1281 410L1454 455 1454 540 1295 617Z","#ddb490")+
+    p("M1281 395L1461 441 1459 465 1292 423Z",cream)+
+    every(3,i=>g(1311+44*i,497+11*i,1,p("M0 73V0A17 24 0 0 1 34 0V52Z","#996642")+stroke("M-3 68V0A20 27 0 0 1 37 0V53",cream,5))));
+   const bay=p("M123 614Q263 683 393 616V676Q270 735 123 674Z","#e7c4a0")+
+    p("M126 625Q266 688 392 627V662Q267 722 126 663Z","#f9e0c3")+
+    every(5,i=>stroke(`M${133+i*62} ${627+26*Math.sin(i*Math.PI/4)}v36`,cream,8))+
+    stroke("M120 616Q264 684 396 615M123 675Q262 735 393 677",cream,7)+
+    p("M208 707L228 688 248 707Z",navy)+c(228,689,3,gold);
+   const reader=g(349,914,1.16,shade(18,27,24)+stroke("M-6-5L14 1 9 24M4-9L22-4 20 20",navy,8)+
+    stroke("M9 26H16M20 22H26",wood,5)+p("M-15-4L-11-30Q-2-42 10-34L13-9Z","#cb6440")+g(0,14,1,head)+
+    p("M6-29L21-24 36-31 34-11 20-6 7-9Z","#417d73")+stroke("M6-31L20-26 36-33",cream,4)+
+    stroke("M-9-23L-3-10 10-14",skin,7));
+   return [rear,layer("conservatory-base",bay+reader+shade(1021,890,46)+
+    stroke("M979 880H1056V818L1072 815",wood,6)+c(991,888,8,navy)+c(1046,888,8,navy))];
+  }
+  if(s==="W"){
+   const rear=layer("castle-curtain-wall",
+    p("M868 347L1186 275 1229 309 1213 405 858 487Z","#dbb490")+
+    p("M906 347L1195 285 1213 328 880 425Z","#efd0ac")+
+    p("M239 357L380 375 356 673 250 636Z","#f1d4b1")+
+    stroke("M245 389L342 400M987 363L1195 312","#bd906d",7));
+   const chains="M534 705L448 868M692 722L595 886";
+   const anchor=(x,y,u,v)=>g(x,y,1,
+    stroke(`M0 0L${u} ${v}`,navy,7)+`<path d="M0 0L${u} ${v}" stroke="#f8ece3" stroke-width="3" stroke-dasharray="6 8"/>`+
+    g(u,v,1,p("M-18 2L-3-6 18 0V39L3 49-18 42Z","#cea782")+p("M-18 2L4 9V48L-18 42Z",stone)+
+     p("M-18 2L-3-6 18 0 4 9Z",cream)+c(0,-3,9,navy)+c(0,-3,4,"#a2adb2")));
+   const dove=g(1139,208,.95,stroke("M-5 8L-7 18M3 8L2 17",wood,3)+
+    p("M-29 3L-9-3Q2-4 4-16Q12-31 21-14L16-3Q8 19-14 9Z","#fcf7e9")+
+    p("M-29 4Q-5-10 4-5Q-5 10-29 4","#98adb2")+p("M20-16L29-12 20-10Z",gold)+c(15,-16,2,navy));
+   const folio=g(1030,822,1,shade(0,1,58)+stroke("M-54 0L-39-91 52-82 64 6M-45-46L53-37",wood,8)+
+    every(3,i=>g(-37+30*i,-85+3*i,1,p("M0 0L25 3 19 66-6 63Z",cream)+
+     stroke("M4 10L19 12M2 22L17 24M0 34L15 36M-1 46L9 47","#cc8e50",3)+c(13,-1,4,navy))));
+   return [rear,layer("drawbridge-anchors",stroke(chains,navy,7)+
+    `<path d="${chains}" stroke="${cream}" stroke-width="3" stroke-dasharray="6 8"/>`+
+    anchor(448,868,-58,40)+anchor(595,886,-48,53)+
+    folio+dove+stroke("M462 512L487 497 512 517M719 542L743 527 767 546",gold,4))];
+  }
+  const rear=layer("theatre-vault",
+   p("M312 361L498 347 546 619 309 595Z","#d86d4d")+
+   p("M317 378L489 387 489 571 317 545Z","#f29a61")+
+   every(3,i=>g(331+55*i,412+3*i,1,p("M0 93V0A20 27 0 0 1 40 0V96Z","#ad4330")+
+    stroke("M-3 91V0A23 31 0 0 1 43 0V94",cream,6)+stroke("M20-26V90M1 6L38 9",gold,4)))+
+   p("M1249 541L1481 629 1400 705 1244 701Z","#d7b198")+
+   p("M1249 534L1491 617 1399 701 1244 693Z","#ead6c3"));
+  const singer=g(269,743,1.17,stand("#197279")+stroke("M-3-19L27-46",wood,6)+
+   oval(-4,-22,15,17,"#d48a37")+c(4,-30,12,"#efa641")+c(-1,-25,6,navy)+
+   stroke("M-10-44L-16-32-5-27M12-43L15-35 24-40",skin,7)+stroke("M24-43L31-49",wood,9));
+  const booth=p("M1040 586L1210 555 1210 642 1040 663Z","#99c8ce")+
+   p("M1040 600L1177 574 1058 655 1040 659Z","#cbe7e4")+
+   stroke("M1042 581V661L1203 640V553M1090 572V652M1160 562V645",cream,7)+
+   g(1126,667,1.26,p("M-16-15L-10-47 7-48 19-16Z","#247b7e")+head)+
+   stroke("M1036 665L1212 640",wood,11)+stroke("M1036 660L1212 635",cream,5);
+  const cart=g(1132,831,1,shade(0,1,58)+stroke("M-34-4V-108M33-3V-108",wood,6)+
+   p("M-41-45L40-53 40-15-41-7Z","#d9522d")+p("M-37-94L36-104 36-53-37-44Z","#ffe4ac")+
+   every(6,i=>c(-27+i*11,-56-i+(i%2)*4,10,cream))+
+   p("M-48-92L-29-117 37-125 48-104Z","#e4583a")+
+   stroke("M-44-92L46-103M-42-44L42-54",gold,6)+c(25,-12,17,navy)+c(25,-12,11,gold)+c(-30,-4,9,navy));
+  return [rear,layer("theatre-box-office",booth+cart+singer+stroke("M143 776Q269 819 411 768","#db973e",4))];
  }
  function use(part,extra=""){
   const iv="#fff9d6",gold="#ffbf3a",teal="#24857b",red="#d83a30",ink="#302a4b";
   let art="";
   if(part==="fir")art=feastArt.firTree(1190,678,.5);
   if(part==="pumpkin")art=feastArt.prop("pumpkins",1232,687,128);
-  if(part==="hat")art=g(811,209,1,p("M-27-3Q-8-49 13-42Q20-40 23-33Q28-27 34-34Q33-24 18-28L23 5Z","#57296b",2)+
+  if(part==="hat")art=g(811,184,1,p("M-27-3Q-8-49 13-42Q20-40 23-33Q28-27 34-34Q33-24 18-28L23 5Z","#57296b",2)+
     p("M-19-16L20-5 22 3-24-6Z",ink)+p("M-8-17L8-13 5-1-12-5Z",gold)+p("M-6-13L3-11 1-6-8-8Z",ink)+
     p("M-48-9Q-38-20 20 1Q62 16 35 20Q-13 17-48-9Z","#3e234e"));
   if(part==="moon")art=g(543,170,1,c(0,0,77,"#fff7ca")+c(0,0,73,"#ffe596")+
@@ -5632,7 +5732,7 @@ const waterfront=(()=>{
  function paint(){
   const key=festNow(),k=Object.hasOwn(colors,key)?key:"spring";
   // Local accents stay in the same drawing coordinates as each landmark.
-  const lights={R:[[780,317],[878,271],[922,376]],W:[[1234,257],[1280,174],[1374,277]],
+  const lights={R:[[780,292],[878,246],[922,351]],W:[[1234,257],[1280,174],[1374,277]],
                 L:[[789,603],[889,542],[945,634]],S:[[1309,546],[1378,510],[1448,575]]};
   const glints=s=>lights[s].map(([x,y],i)=>g(x,y,i===0?1:.76,
    `<path class="shore-spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13Z" fill="#fffff3" stroke="#ffda70" stroke-width="1.8" style="--wait:${80+i*120}ms"/>`)).join("");
@@ -5644,7 +5744,7 @@ const waterfront=(()=>{
   const skyline=(k==="xmas"?use("fir"):k==="halloween"?use("pumpkin"):"");
   const air=key&&k==="spring"?g(80,40,.91,feastArt.skyDecor(key,false)):"";
   const wander=village.travel([963,471,119,-40],"walk",village.walkDog("#ab4637"),5,.51);
-  const other=key&&k==="spring"?[["R",653,423],["W",1374,387],["S",1501,652],["L",1001,733]].map(([s,x,y])=>g(x,y,.38,feastArt.stand(s,festivalKits[key]))).join(""):"";
+  const other=key&&k==="spring"?[["R",653,398],["W",1374,387],["S",1501,652],["L",1001,733]].map(([s,x,y])=>g(x,y,.38,feastArt.stand(s,festivalKits[key]))).join(""):"";
   return `<svg class="cvbg living-bay" aria-hidden="true" viewBox="20 73 1630 846" preserveAspectRatio="none">
   ${weather(k,colors[k])}${air}${island(k,colors[k])}${stream}${landmarks}${skyline}${other}${wander}
   ${tide}${k==="halloween"?"":gulls}
@@ -5654,7 +5754,7 @@ const waterfront=(()=>{
  return {paint};
 })();
 function coverStage(){
- const spots={R:[49,46.1,22,31],W:[78,40,22,30],L:[55.15,84.5,27,34],S:[82.8,75.4,23,29]};
+ const spots={R:[46.8,43.9,25,32.5],W:[75.6,41.35,27,34],L:[51.35,89.75,29,40.5],S:[82.45,77.6,24,33.8]};
  return '<div class="cvstage four shoreline">'+Object.entries(spots).map(([s,[x,y,w,h]])=>
   `<a class="cvdio shore-hit" style="--px:${x}%;--py:${y}%;--pw:${w}%;--ph:${h}%" href="#${SUBJ[s].hash}" aria-label="进入${SUBJ[s].name}"><span class="cvlab"><i style="background:var(--${s})"></i>${SUBJ[s].name}</span></a>`).join("")+'</div>';
 }

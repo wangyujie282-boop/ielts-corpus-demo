@@ -1329,6 +1329,9 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .lane-window{--swing:12s;--offset:-4s}
 .lane-door{--swing:15s;--offset:-10s}
 .lane-trip.fly{opacity:0}
+.shore-R .lane-door,.shore-S .lane-window{--offset:-2s}
+.shore-W .lane-door,.shore-R .lane-window{--offset:-6s}
+.shore-S .lane-door,.shore-W .lane-window{--offset:-13s}
 @media(prefers-reduced-motion:no-preference){
  .lane-trip{animation:street-cross 14s linear infinite both}
  .lane-trip.fly{animation-duration:21s}
@@ -1389,16 +1392,21 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 }
 #view .cover.cv2>.four.shoreline .shore-hit{
  pointer-events:auto;position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph);
- translate:-50% -94%;animation:none;cursor:pointer
+ translate:-50% -100%;animation:none;cursor:pointer
 }
 #view .cover.cv2>.four.shoreline .shore-hit .cvlab{
- bottom:0;left:50%;transform:translate(-50%,18%);font-size:clamp(14px,1.47cqw,23px);
+ top:100%;bottom:auto;left:50%;transform:translate(-50%,0);font-size:clamp(14px,1.47cqw,23px);
  padding:.35em 1.06em;line-height:1.28;background:#fffdf5;white-space:nowrap;gap:.45em;
  box-shadow:0 2px 2px #87694624,0 5px 9px #60492833
 }
+/* Keep the upper row's labels clear of the flag and theatre roof below. */
+#view .cover.cv2>.four.shoreline .shore-hit:is([href="#reading"],[href="#writing"]){z-index:1}
+@media(max-width:960px){
+ #view .cover.cv2>.four.shoreline .shore-hit:is([href="#reading"],[href="#writing"]) .cvlab{left:37%}
+}
 #view .cover.cv2>.four.shoreline .shore-hit .cvlab i{width:.5em;height:.5em}
 #view .cover.cv2>.four.shoreline .shore-hit:is(:focus-visible,:hover) .cvlab{
- transform:translate(-50%,9%);background:white;box-shadow:0 3px 0 #e1cf9b,0 8px 15px #32403233
+ transform:translate(-50%,-2px);background:white;box-shadow:0 3px 0 #e1cf9b,0 8px 15px #32403233
 }
 #view .cover.cv2:has(.living-bay) .ctxt{position:absolute;left:4.15%;top:27.5%;align-items:flex-start;padding:0;gap:2.6cqw;max-width:33%;text-align:left}
 #view .cover.cv2:has(.living-bay) .cvh{align-items:flex-start}
@@ -1422,13 +1430,13 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  #view .cover.cv2:has(.living-bay) .ctxt .row{justify-content:center;gap:7px}
  #view .cover.cv2:has(.living-bay) .ip-cv-bird{top:6%;left:auto;right:6%;height:10cqw;max-height:55px}
  #view .cover.cv2:has(.living-bay) .ip-cv-kid{left:4%;top:6%;height:15cqw;max-height:84px}
- #view .cover.cv2>.four.shoreline .shore-hit .cvlab{font-size:clamp(12px,2.6cqw,16px);padding:.28em .7em}
+ #view .cover.cv2>.four.shoreline .shore-hit .cvlab{font-size:clamp(12px,2.6cqw,16px);padding:.21em .55em}
 }
 @media(prefers-reduced-motion:no-preference){
  .shore-ferry{animation:moored 4.7s ease-in-out infinite alternate}
  .shore-boat{animation:regatta 16s ease-in-out infinite alternate}
  .shore-oar,.shore-hat{animation:street-step .68s infinite ease-in-out alternate}
- .shore-hat{transform-origin:812px 220px;animation:street-sway 3.7s ease-in-out infinite alternate}
+ .shore-hat{transform-origin:812px 195px;animation:street-sway 3.7s ease-in-out infinite alternate}
  .shore-lion{animation:lion-dance 1.95s ease-in-out infinite;transform-origin:1337px 688px}
  .island-leaves{animation:street-sway 6.5s ease-in-out infinite alternate}
 }
