@@ -1174,6 +1174,9 @@ body.rd:not(.native)[data-screen="practice"]{padding-block:12px}
 }
 @keyframes harbour-swell{from{transform:translate(0,3px) rotate(-.35deg)}to{transform:translate(3px,-4px) rotate(.65deg)}}
 @keyframes shore-stroke{to{transform:rotate(-13deg)}}
+/* Leave the subject badge clear of the tug and its deck equipment. */
+.living-bay .harbour-tug{transform:translate(367px,145px)}
+.placement-guide{pointer-events:none}
 </style>
 <div class="app" id="app"></div>
 <script src="sounds.js?v=chime1213"></script>
@@ -1343,9 +1346,14 @@ function dockyard(kind,place=(_,svg)=>svg){
   a+=place("救生圈",ring(16,9,1.1));
   a+=place("码头引航旗",flag(56,-21,C));
  }else if(kind==="plural"){
+  // Both rails of the gantry and its four supports come with the crane.
+  a+=post(-27,-23,49,"#d99227",4)+block(-32,-27,46,61,6,5,"#efab31")+block(-32,-25,46,6,32,5,C)+
+    line3(-27,-23,32,-27,-8,46,D,1.4)+line3(28,-23,32,28,-8,46,D,1.4);
   const containers=[[-24,-18,B],[4,-19,G],[4,0,R]];
   containers.forEach(([x,y,c],i)=>{a+=place(["蓝色海运箱","冷藏集装箱","红色转运箱"][i],block(x,y,0,24,14,13,c)+repeat(5,j=>line3(x+3+4*j,y+14,1,x+3+4*j,y+14,12,shade(c,-.19),.85)));});
   a+=post(-27,7,49,"#e4a025",4)+post(28,7,49,C,4)+post(28,-23,49,C,4)+block(-32,4,46,66,6,6,C)+block(25,-27,46,6,35,5,"#f3aa20")+block(-6,3,51,10,8,4,D);
+  a+=block(12,2,37,11,9,10,B)+glass(13,11,40,9,6,"#77bbca")+
+    group(-6,-47,1,trim("M-2 0V9M2 0V9",D,1.25)+dot(0,10,3,C)+trim("M0 12Q0 17 3 14",D,1.7));
   a+=place("正在起吊的货柜",group(-6,-47,1,`<g class="craneload">${trim("M0 0V12L-10 18M0 12L11 18",D,1.6)}${block(-11,-6,-30,22,12,11,"#ed6c42")}</g>`));
   a+=place("港区牵引车",cart(-10,27,B));
  }else if(kind==="pred"){
@@ -2094,9 +2102,19 @@ function specialVillage(name,place=(_,svg)=>svg){
    place("两袋新面粉",
    [-43,-34].map(x=>group(x,10,.8,path("M-4-14Q-17 3 0 3Q14 3 3-14L6-19H-7Z","#ffe2a1","#dfb368",1)+trim("M-4-14H4",wood))).join(""));
  if(depot)return base+oval(-3,1,54,12,"#55413022")+
+   // The waiting hall has a full barrel vault and a glazed end wall of its own.
+   // The clock tower and train can arrive independently of the station.
+   flip(-24,4,-.43,
+     path("M0 0L-23-21V-45L0-22Z","#ca9167")+
+     repeat(3,j=>group(-20+6*j,-20+5.6*j,1,path("M0-16L4-12V-2L0-6Z","#6694a7","#fff0d4",.85)))+
+     path("M-5-22L-28-43Q-26-73-7-73H21Q29-73 35-67L59-45L48-31Z","#4783a8")+
+     path("M-14-71Q-10-73-7-73H21L44-52H16Q12-52 8-50Z","#81b6cd")+
+     repeat(4,i=>group(-5*i,-4.56*i,1,trim("M-5-22Q-3-52 16-52H44","#cde2e6",1.3)))+
+     trim("M-27-43L-5-22M-22-27L0-6","#fff3dc",2))+
    flip(-24,4,-.43,path("M0 0V-22H63V0Z","#e8c198")+path("M-5-22Q-3-52 16-52H44Q62-52 67-22Z","#538bb2")+
      repeat(4,i=>trim("M"+(9+i*12)+"-48v26","#81afd0",1.2))+path("M4-24Q4-45 22-45H42Q59-45 60-24Z","#b5dfea","#fff1db",3)+repeat(6,j=>trim("M"+(12+8*j)+"-25V-41","#fff5d8",1.6))+
      trim("M-4-22H68","#fff5df",4)+repeat(4,i=>trim("M"+(i*19+3)+" 0V-20","#fff5df",4)))+
+   flip(-24,4,-.43,repeat(3,i=>group(6+i*19,0,1,path("M0 0V-14Q6-22 12-14V0Z",i===1?"#2e607c":"#88bdc6",cream,1.5)+trim("M0-11H12M6-17V0",cream,.95))))+
    place("红砖钟楼",
    flip(-49,-5,.47,path("M0 0V-64H20V0Z","#de805c")+path("M3-22V-37Q9-45 16-37V-22","#fff4d8")+trim("M-2-44H22M0-4H20","#ffe2ad",4)+dot(10,-55,7.5,"#fff7db")+trim("M10-60V-55L14-54",wood,1.4))+
    flip(-29,4.4,-.47,path("M0 0V-64H15V0Z","#ffd09e")+trim("M0-44H15",cream,4))+
@@ -2109,9 +2127,9 @@ function specialVillage(name,place=(_,svg)=>svg){
  return base+oval(-7,4,32,12,"#355b2c32")+
    [[-30,-50,25],[-15,-72,25],[18,-69,24],[33,-47,22],[-32,-30,15]].map(([x,y,r],i)=>group(x,y,1,dot(0,0,r,"#4b8847")+dot(-3,-5,r*.96,["#72a940","#8eb954","#73b457"][i%3]))).join("")+
    path("M-22 8Q-9-11-16-34L-32-50-8-38-2-72 6-45 37-61 7-30Q5-7 21 6L7 4 0 11-8 5Z","#885429")+
-   path("M-14 5L-6-28 0-18 0 9Z","#aa6b32")+path("M-39-40L0-58 44-41V-37L1-16-39-35Z","#975c30")+
+   path("M-14 5L-6-28 0-18 0 9Z","#aa6b32")+
+   place("树梢阅览室",path("M-39-40L0-58 44-41V-37L1-16-39-35Z","#975c30")+
    path("M-39-40L2-60 44-41 1-21Z","#e9b970")+
-   place("树梢阅览室",
    flip(-24,-38,.46,path("M0 0V-25L13-41 27-25V0Z","#f7d69d")+path("M4-2V-21H23V-2Z","#905e35")+repeat(2,j=>repeat(5,i=>path("M"+(5+i*3.5)+" "+(-3-j*9)+"v-7h2.7v7Z",["#588cad","#e48756","#ffdb72"][(j+i)%3]))))+
    flip(3,-25,-.46,path("M0 0V-26H28V0Z","#e1ae68")+path("M6-8V-20H21V-8Z","#6097a6",cream,2)+trim("M14-8V-20",cream,1.4))+
    path("M-28-63L-11-80 19-93 35-77 3-49-11-74Z","#307b60")+path("M-11-80L18-94 36-66 3-49Z","#448a6d")+repeat(4,j=>trim("M"+(-7+7*j)+" "+(-81-j*3.4)+"l14 27","#2e7257",1)))+
@@ -2194,8 +2212,11 @@ const districtArt=(()=>{
   const base=(body)=>shadeFloor+body;
   const side=v=>flip(0,0,-.43,v),front=v=>flip(0,0,.43,v);
   const stairs=g(-8,5,1,front(shelf(-6,-2,12,2.5,"#bb8960")+shelf(-6,-4,12,2.3,"#ddb37d")));
-  const ridge=p("M-22-20L-11-29 11-39 22-29 0-19Z",D)+p("M-11-29L11-39 22-29 0-19Z",A)+
-    r(5,i=>t(`M${-9+i*4} ${-29-i*1.82}l10 9`,D,.56))+t("M-22-20L-11-29 0-19 22-29",T,1.55);
+  // Seat the ridge and both eaves on the same 19 × 8 isometric footprint as the walls.
+  const ridge=p("M-22-21L-10-31 0-11Z",T)+p("M-10-31L12-40 22-20.4 0-11Z",A)+
+    p("M-17-20L-10-26-4-14Z",shade(sand,.26))+g(-10,-20,1,front(c(0,0,2.3,D,T,.8)))+
+    r(5,i=>g(i*4,-i*1.7,1,t("M-7-32L3-12.6",D,.65)))+
+    t("M-22-21L-10-31 0-11 22-20.4",T,1.6)+t("M-10-31L12-40",L,1.4)+t("M-20-20L0-11",T,1.35);
   const stacks=(x,y)=>g(x,y,1,cube(0,0,3.5,1.6,9,B)+cube(0,-9,4.3,2,1.8,mid)+e(0,-10.7,2,1,umber));
   const dormer=(x,y)=>g(x,y,1,side(p("M-4 0V-6L0-10 4-6V0Z",T)+glass(-2.7,-6,5.4,5.6,A)+t("M-5-6L0-10 5-6",D,1.3)));
   const shell=(h,col)=>cube(0,0,19,8,h,col)+cube(0,-h,20,8.5,1.55,T);
@@ -2219,38 +2240,40 @@ const districtArt=(()=>{
     awning(0,-9,1,-.42,B)+lamp(-19,-4),
     g(-11,-23,1,front(edge(-6,-4,12,9,U,2)+p("M-3 3V-1Q-5-4 0-4Q5-4 3-1V3Z",G)+t("M-2 1H2",T,.8))))];
   case "gable":return [0,6,.83,kit("主屋 天窗 烟囱 木阶",
-    base(shell(20,clay)+front(p("M-20-13L-11-24 0-13Z",T))+face(9)+porch+ridge),dormer(8,-23),stacks(11,-33),stairs)];
+    base(shell(20,clay)+face(9)+porch+ridge),dormer(8,-18),stacks(10,-31),stairs)];
   case "villa":return [-5,5,.69,kit("小楼 阳台 遮雨篷 山墙阁楼",
-    base(shell(26,mid)+front(r(2,i=>glass(i*8-18,-15,6.5,9,blue)))+face(17)+side(glass(6,-4,8,10,D))+cube(0,-29,19,8,2,A)),
-    cube(-12,-11,10,4,1.7,T)+rail(-20,-10,9,.43),awning(1,-9,.86,-.43,A),g(0,-30,.8,cube(0,0,13,6,9,clay)+cube(0,-9,14,6,2,A)+front(glass(-10,-3,7,8,A))))];
+    base(shell(26,mid)+front(r(2,i=>glass(i*8-18,-15,6.5,9,blue)))+face(17)+side(glass(6,-4,8,10,D))+cube(0,-27,20,8.5,2.5,A)+t("M-20-29L0-20.5 20-29",shade(A,.35),1.1)),
+    cube(-12,-11,10,4,1.7,T)+rail(-20,-10,9,.43),awning(1,-9,.86,-.43,A),g(0,-29,.8,cube(0,0,13,6,9,clay)+front(glass(-10,-3,7,8,A))+side(glass(2,-3,8,7,blue))+g(0,4,.67,ridge)))];
   case "cupola":return [0,6,.75,kit("圆厅 拱窗 铜穹顶 宝珠",base(can(0,0,17,19,clay)+can(0,-19,19,2,T)+can(0,0,18,1.8,T)),
     [-12,-4,4,12].map(x=>g(x,Math.abs(x)>8?1:3,1,p("M-3-2V-12Q0-19 3-12V-2Z",A,T,1)+t("M0-2V-14M-3-10H3",G,.7))).join(""),
     p("M-17-21A17 17 0 0 1 17-21Q0-13-17-21",A)+sym(1,s=>t(`M0-38Q${s*10}-34 ${s*9}-19`,L,1.3))+t("M0-37V-17",T,.7),
     can(0,-37,3.8,2,T)+shine(0,-41,3,G))];
-  case "pagoda":return [5,4,.67,kit("楼阁 红柱回廊 飞檐 宝顶",base(shell(15,T)+porch+face(8)+cube(0,-17,21,9,2,A)),
+  case "pagoda":return [5,4,.67,kit("楼阁 红柱回廊 飞檐 宝顶",base(shell(15,T)+porch+face(8)+cube(0,-16,21,9,2,A)),
     sym(1,s=>r(3,i=>t(`M${s*(1+i*8)} ${7-i*3.45}v-14`,B,2.25))),
     p("M-24-19Q-14-15 0-32Q14-15 24-19L0-9Z",A)+p("M0-32Q14-15 24-19L0-9Z",D)+t("M-24-19L0-9 24-19",G,1.35),
     g(0,-26,1.12,belfry(0,0,B)))];
   case "loft":return [-2,6,.84,kit("木屋 悬梯 吊窗 风标",base(shell(16,copper)+front(planks(-18,-7,17,14,sand,4))+side(glass(3,-4,12,10,A))+g(0,4,1,ridge)),
-    flip(-14,5,.42,t("M-2 0L1-14M4 0L7-14",U,1.6)+r(4,i=>t(`M${i*.72-1} -${i*3+2}h6`,T,1.15))),dormer(12,-21),pole(-7,-26,B))];
+    flip(-14,5,.42,t("M-2 0L1-14M4 0L7-14",U,1.6)+r(4,i=>t(`M${i*.72-1} -${i*3+2}h6`,T,1.15))),dormer(12,-16),pole(-7,-23,B))];
   case "tower":return [6,3,.82,kit("高塔 钟盘 观景层 尖顶",base(cube(-5,-1,13,5,33,mid)+cube(-5,-34,14,6,2,T)+g(-5,-1,.7,porch)+g(-6,-13,.73,face(10))),
     flip(-11,-23,.4,wheel(0,0,A)),g(-5,-34,1,cube(0,0,10,4,8,T)+front(glass(-9,-3,7,6,A))+side(glass(1,-3,7,6,A))),
     g(-5,-42,1,p("M-14 0L0-15 14 0 0 6Z",A)+p("M0-15L14 0 0 6Z",D)+shine(0,-15,1.6,G)))];
-  case "vault":return [1,6,.92,kit("拱顶馆 采光带 雨棚 双壁灯",base(shell(15,mid)+flip(-17,-1,.43,arcade(2,17,10,A))+
-    p("M-20-16Q-22-27-11-31L7-39Q18-41 21-22L0-14Z",A)+p("M-20-16Q-12-39 0-14L0-7Z",T)+p("M-17-16Q-12-32-3-14Z",H)),
-    r(4,i=>g(i*4.4,-14-i*1.94,1,p("M-1-1Q-3-11-10-16L-7-17Q0-12 2-2Z",i===3?L:H))),
+  case "vault":return [1,6,.92,kit("拱顶馆 采光带 雨棚 双壁灯",base(shell(15,mid)+flip(-17,-1,.43,arcade(2,17,10,A))+side(glass(2,-6,15,11,sky))+
+    p("M-20-16C-20-28-16-33-9-29L11-38Q20-36 20-16L0-7Z",A)+
+    p("M-20-16C-20-38 0-28 0-7Z",T)+p("M-17-17C-17-31-4-25-3-11Z",H)+
+    t("M-10-14V-24M-17-19L-3-13M0-7L20-16",T,1.1)),
+    r(4,i=>g(2+i*4.8,-8-i*2.16,1,t("M0 0Q0-18-8-21",i===3?L:H,2.3))),
     awning(0,-8,.93,-.43,B),lamp(-19,-1)+lamp(0,6))];
   case "glass":return [0,6,.82,kit("暖房 玻璃屋架 百叶窗 集水筒",
     base(shell(21,"#a2d9d2")+sym(1,s=>flip(0,0,-s*.43,r(4,i=>t(`M${s*(1+i*6)} 7V-13`,A,1))+t(`M0-5h${s*19}`,T,1.4)))+side(glass(1,-5,9,12,A))),
     p("M-20-23L-9-32 11-41 20-23 0-13Z","#addfdb",A,1.2)+t("M-9-32L0-13M11-41L-9-32M-14-25L-4-14M-3-35L6-16M4-38L13-19",A,.94),
     flip(12,-5,-.43,planks(0,-8,6,8,B,4)),can(-17,3,4.8,8,B)+e(-17,-5,3.5,1.05,sky))];
-  case "mill":return [-6,6,.75,kit("磨坊 水车轴 转轮 引水槽",base(shell(18,clay)+porch+g(0,1,1,ridge)+stacks(-4,-25)),
+  case "mill":return [-6,6,.75,kit("磨坊 水车轴 转轮 引水槽",base(shell(18,clay)+porch+side(glass(2,-7,7,10,blue))+g(0,2,1,ridge)+stacks(-4,-24)),
     flip(12,-6,-.43,t("M-6 0H7",D,3)+c(0,0,3,G)),
     flip(12,-6,-.43,motion("spin",ringAt(0,0,10,U,3.1)+spokes(10,t("M0-1V-10",K,1.5)+edge(-1.8,-11,3.6,2,sand))+shine(0,0,2.5,G))),
     p("M8 3L20-3 25 0 11 7Z",H)+wave(15,3,.62))];
   case "arcade":return [0,7,.82,kit("长廊 大理石柱 人字山花 台阶",base(shell(20,clay)+flip(-18,0,.43,arcade(3,17,11,A))+side(arcade(3,18,11,A))),
     sym(1,s=>r(3,i=>flip(s*i*9,7-i*3.75,0,t("M0 0V-18",T,2.45)+t("M-1-17H1M-1-1H1",T,3.2)))),
-    p("M-23-22L-10-31 12-40 23-22 0-12Z",A)+p("M-23-22L-10-31 0-12Z",T)+t("M-17-22L-10-28-4-17Z",sand,1)+c(-10,-22,1.5,B),stairs)];
+    p("M-23-21L-10-31 12-40 23-21 0-11Z",A)+r(5,i=>g(i*4.1,-i*1.8,1,t("M-8-31L2-12",D,.55)))+p("M-23-21L-10-31 0-11Z",T)+t("M-23-21L0-11 23-21",T,1.7)+t("M-17-22L-10-28-4-17Z",sand,1)+c(-10,-22,1.5,B),stairs)];
   case "stack":return [-8,3,.69,kit("底层厂房 机房 排气管 冷却塔",base(shell(15,mid)+side(planks(3,-5,14,12,A,4))+front(glass(-17,-4,13,9,J))),
     g(-7,-18,.68,shell(13,A)+face(5)+front(glass(-16,-4,14,9,H))),
     t("M-16-20V-24H-8V-27",K,2)+can(-16,-24,3,8,A),
@@ -2269,6 +2292,7 @@ const districtArt=(()=>{
   const support=(w,h,col)=>sym(w,x=>t(`M${x} 0v-${h}`,col,1.8));
   const stripe=(width,h,col,n)=>r(n,i=>edge(i*width/n-width*.5,-h,width/n+.05,h,i%2?T:col,.32));
   const curtain=(w,a)=>sym(w,s=>g(s,-24,1,p(`M-4 0H4L${a*4} 12 4 23H-4Z`,A)+t("M-2 12H3",G,1.4)));
+  const tableTop=(col)=>p("M-17-9L-11-14H22L17-9Z",sand)+shelf(-17,-9,34,3,col)+p("M17-9L22-14V-11L17-6Z",U);
   const tarp=(col)=>p("M-21-24L-12-29H16L22-23Z",D)+r(7,i=>g(-21+i*6,-23,1,p(`M0 0l${9-2*i}-6h4L6 0V2Q3 5 0 2Z`,i%2?T:col)));
   const cab=g(-15,-4,1,edge(-7,-12,12,13,A)+glass(-6,-11,9,7,J)+edge(-7,-3,2,2,G));
   const lampRow=(n)=>r(n,i=>g(4.4*(i-(n-1)/2),0,1,shine(0,0,1.25,i%2?T:G)));
@@ -2284,11 +2308,11 @@ const districtArt=(()=>{
    case "cart":return [0,-11,.77,kit("推车 双轮 伞架 条纹雨篷",box+f(t("M-16-8L-22-11H-25",J,1.55)),f(wheels(12,0)),f(g(0,-13,1,support(14,16,U))),f(g(0,-6,1,tarp(B))))];
    case "booth":return [0,-11,.92,kit("摊位 展台 布篷 灯泡",pad+f(support(15,23,U)+t("M-16-23H16",A,2)+planks(-15,-8,30,8,K,3),-.24),
     f(shelf(-18,-11,36,3,B),-.24),f(tarp(A),-.24),f(g(0,-19,1,lampRow(7)),-.24))];
-   case "stand":return [0,-8,.98,kit("木台 背架 扇面伞 悬牌",pad+f(support(13,7,U)+shelf(-17,-8,34,2,K)),f(t("M-13-8V-23H12V-8",A,2)+t("M0-23V-33",K,1.8)),
+   case "stand":return [0,-8,.98,kit("木台 背架 扇面伞 悬牌",pad+f(support(13,7,U)+tableTop(K)),f(t("M-13-8V-23H12V-8",A,2)+t("M0-23V-33",K,1.8)),
     f(p("M-22-24Q0-43 22-24Q0-18-22-24",A)+p("M-13-22L0-34 12-22 4-21 0-34-5-21Z",T)+shine(0,-34,1.4,G)),
     f(t("M13-23H21",U,1.4)+tag(15,-22,6,8,B)+c(18,-18,1.7,T)))];
    case "stall":return [2,-5,.87,kit("小铺 橱柜 斜棚 卷帘",pad+f(edge(-15,-21,31,21,A)+glass(-14,-16,28,11,J)+p("M16 0L21-6V-25L16-21Z",D)),
-    f(shelf(-17,-6,33,6,B)+shineLine(-16,-3,31)),f(p("M-19-21L-11-26H22L17-21Z",B)+shelf(-19,-21,36,3,T)),
+    f(shelf(-17,-6,33,6,B)+shineLine(-16,-3,31)),f(p("M-19-21L-13-27H23L17-21Z",B)+shelf(-19,-21,36,3,T)+p("M17-21L22-26V-23L17-18Z",U)),
     f(g(-1,-13,1,stripe(34,5,B,9))))];
    case "trail":return [-3,-4,.86,kit("栈桥 护栏 石阶 栈道灯",
     pad+f(planks(-22,-4,44,5,K,2)+p("M-22-4L-14-12H22V-4Z",sand)+r(8,i=>t(`M${i*5-20}-4l7-8`,K,.55)),-.33),
@@ -2311,7 +2335,8 @@ const districtArt=(()=>{
     starfish(0,-34,1.14,B),r(9,i=>g(0,-18,1,turn(i*20-80,shine(0,-15.5,1.25,G)))))];
    case "carousel":return [0,-6,1.17,kit("圆形舞台 镀金围边 小马立杆 彩灯带",
     pad+can(0,1,19,6,B),e(0,-5,19,6,G)+e(0,-6,17,5,T),
-    sym(11,x=>g(x,-6,1,t("M0 0V-18",K,1.7)+shine(0,-18,1.7,G))),
+    sym(11,x=>g(x,-6,1,t("M0 0V-18",K,1.7)+shine(0,-18,1.7,G)))+
+    p("M-16-23Q0-44 16-23Q0-18-16-23Z",A)+p("M-6-21L0-34 6-21Z",T)+shine(0,-34,1.8,G),
     r(7,i=>shine(i*5-15,-2+Math.sin(i*.54)*2.4,1.2,T)))];
    case "gondola":return [-8,-1,.72,kit("索道平台 钢索缆柱 观光吊厢 车厢护栏",
     pad+floor+support(17,23,J),t("M-23-25L23-33",J,1.85)+t("M-17-22V-27M17-23V-32",J,2),
@@ -2325,7 +2350,7 @@ const districtArt=(()=>{
     g(-13,-6,1,leafPair(0,0,.64)+ray(0,0,-10,10,pine,1)+ray(-2,-9,-10,4,K,2.2)),
     g(13,-3,1,e(0,0,5,1.8,pine)+e(-3,2,3.5,1.3,grass)+flower(1,-2,.68,rose)))];
    case "deck":return [0,-7,.78,kit("工作台 工具架 抽屉 伸缩灯",
-    pad+f(support(13,8,U)+shelf(-17,-9,34,3,K),-.29),
+    pad+f(support(13,8,U)+tableTop(K),-.29),
     f(t("M-13-9V-24H14V-9",J,1.5)+t("M-13-19H14",A,1.46),-.29),f(shelf(-12,-6,24,6,A)+sym(6,x=>t(`M${x-2}-3h4`,G,1)),-.29),
     f(t("M14-8L20-21 13-27",J,1.3)+p("M13-29L7-27 14-22Z",B)+c(10,-25,1.36,G),-.29))];
    case "lab":return [0,-5,.82,kit("仪器座 控制柜 线缆 电表",
@@ -2551,62 +2576,62 @@ const districtArt=(()=>{
   throw Error("Unknown installation: "+id);
  }
  // Model : ground, placement sequence, then three independent projects.
- // A project specifies its name, architecture, equipment and two materials.
+ // Each entry names a project, structure, primary equipment, pair of materials and optional side exhibits.
  // L/R/F refer to the free spaces on the left, right and front of the lot.
  const plans={
-  auditorium:["sand RLF","听筒阁 cupola horn be","黑胶廊 arcade record ag","辨音台 deck eq dq"],
+  auditorium:["sand RLF","听筒阁 cupola horn be mic","黑胶廊 arcade record ag drum","辨音台 deck eq dq guitar"],
   radar:["sea LFR","白浪礁 pool beacon hb","测深船 ship radar ab","近岸信标 tower buoy ga"],
-  archive:["lawn RFL","善本楼 pagoda scroll fh","古籍修复台 deck book ni","密集书库 vault shelf fa"],
+  archive:["lawn RFL","善本楼 pagoda scroll fh","古籍修复台 deck book ni brush","密集书库 vault shelf fa"],
   rent:["lawn FLR","搬家货车 van cargo be","新邻居家 villa peach cm","钥匙寄存屋 gable case fm"],
-  library:["sand LRF","旧书小铺 stall shelf ac","故事花园 field book fi","借阅登记桌 deck stamp ia"],
-  balloon:["sand RFL","机票站 hangar plane qm","行李柜台 booth case ed","航线发布厅 vault route bd"],
-  garden:["lawn LFR","水禽池 pool duck aj","育苗台 deck tulip fv","育种温室 glass fern fn"],
-  observatory:["stone RLF","小行星馆 cupola planet db","天文观测塔 tower scope md","月岩展座 plinth stone pk"],
-  garage:["stone LRF","快修工位 hangar tool kb","蓄电车间 stack coil qp","轮胎拖车 van bike ce"],
-  wheel:["lawn FLR","旋转木马 carousel ride ce","棉花糖车 cart milk lt","嘉年华拱门 arch balloon ac"],
+  library:["sand LRF","旧书小铺 stall shelf ac","故事花园 field book fi quill","借阅登记桌 deck stamp ia"],
+  balloon:["sand RFL","机票站 hangar plane qm sock radar","行李柜台 booth case ed","航线发布厅 vault route bd"],
+  garden:["lawn LFR","水禽池 pool duck aj fish","育苗台 deck tulip fv","育种温室 glass fern fn"],
+  observatory:["stone RLF","小行星馆 cupola planet db globe","天文观测塔 tower scope md dish launch","月岩展座 plinth stone pk"],
+  garage:["stone LRF","快修工位 hangar tool kb","蓄电车间 stack coil qp","轮胎拖车 van bike ce gauge route"],
+  wheel:["lawn FLR","旋转木马 carousel ride ce swings drum","棉花糖车 cart milk lt","嘉年华拱门 arch balloon ac camera pop"],
   bank:["stone RFL","地下金库 vault vault dy","汇率牌 lab chart ab","纪念币馆 arcade coin bi"],
-  lecture:["lawn LRF","学术讲台 stage mic de","校史陈列馆 arcade scroll ea","图书交换角 booth book fn"],
+  lecture:["lawn LRF","学术讲台 stage mic de","校史陈列馆 arcade scroll ea quill","图书交换角 booth book fn shelf"],
   studio:["sand RLF","写生平台 trail paint bg","调色工棚 loft palette ac","静物台 deck apple le"],
-  stadium:["track LFR","冲刺跑道 court finish ca","领奖台 plinth cup em","圣火门 arch flame td"],
-  office:["stone RLF","行情大厅 glass chart qa","结算所 villa scale dc","票据专车 van vault bf"],
-  energy:["lawn FLR","光伏阵列 field sun bd","储能舱 hangar coil na","风能调度室 lab wind fg"],
+  stadium:["track LFR","冲刺跑道 court finish ca","领奖台 plinth cup em score","圣火门 arch flame td goal"],
+  office:["stone RLF","行情大厅 glass chart qa","结算所 villa scale dc coin","票据专车 van vault bf cargo"],
+  energy:["lawn FLR","光伏阵列 field sun bd gauge","储能舱 hangar coil na","风能调度室 lab wind fg fan clock chart"],
   farm:["lawn LRF","谷仓 mill grain hi","丰收果园 field apple jf","番茄采收车 van tomato jm"],
-  lab:["stone FLR","实验桌 deck lab pb","样品分析楼 glass micro kb","气体分离塔 stack fan gp"],
-  record:["sand RFL","人声棚 vault mic af","混音台 lab eq dg","监听室 loft speaker db"],
+  lab:["stone FLR","实验桌 deck lab pb","样品分析楼 glass micro kb cell","气体分离塔 stack fan gp tool gauge"],
+  record:["sand RFL","人声棚 vault mic af","混音台 lab eq dg drum","监听室 loft speaker db record"],
   cafe:["sand LFR","手冲吧 stand coffee ai","奶泡车 cart cake ce","鲜奶小屋 gable milk ef"],
-  school:["lawn RLF","课间秋千 field swings be","桃树小院 pagoda peach bq","科学角 deck planet fq"],
-  ferris:["sand LRF","星光检票门 arch clock bd","空中缆车 gondola case cm","爆米花车 cart pop te"],
-  tech:["stone RLF","机器人舱 glass bot mf","航天展厅 hangar launch dc","机械臂模型 plinth arm og"],
+  school:["lawn RLF","课间秋千 field swings be balloon ride","桃树小院 pagoda peach bq","科学角 deck planet fq scope"],
+  ferris:["sand LRF","星光检票门 arch clock bd route","空中缆车 gondola case cm","爆米花车 cart pop te"],
+  tech:["stone RLF","机器人舱 glass bot mf tool","航天展厅 hangar launch dc planet","机械臂模型 plinth arm og gauge"],
   bakery:["sand RFL","麦粉作坊 mill bread hc","鲜果柜 stall berry lh","点心外送车 van cake et"],
-  tower:["stone LRF","通勤电车 tram case da","会议厅 villa screen gc","午间咖啡车 cart coffee mn"],
-  wind:["lawn RFL","风向测量塔 tower wind na","充电桩 lab coil qf","叶片装配棚 hangar arm db"],
-  news:["stone FLR","转播车 van dish db","采访亭 booth mic ac","电视演播楼 vault camera hq"],
-  concert:["sand LFR","钢琴舞台 stage piano pb","乐队鼓台 plinth drum ec","唱片市集 stall record ca"],
-  pitch:["track RLF","计分看台 arch score ad","训练场 court goal fj","奖杯巡游车 van cup oy"],
-  cinema:["sand LRF","露天放映台 stage screen ch","胶片修理铺 loft film bf","冰饮吧 stand milk tc"],
-  ink:["lawn RLF","墨铺 gable quill fa","宣纸晾架 trail scroll ei","装订台 deck press hw"],
-  greenhouse:["lawn FLR","数据展台 deck chart ma","光学展厅 glass scope af","地球模型馆 cupola snow bg"],
-  college:["stone RFL","学生会钟楼 tower book de","自行车棚 trail bike ma","毕业礼堂 arcade cup ho"],
+  tower:["stone LRF","通勤电车 tram case da","会议厅 villa screen gc speaker","午间咖啡车 cart coffee mn"],
+  wind:["lawn RFL","风向测量塔 tower wind na sun tool","充电桩 lab coil qf","叶片装配棚 hangar arm db gauge bot"],
+  news:["stone FLR","转播车 van dish db walkie radar","采访亭 booth mic ac","电视演播楼 vault camera hq speaker"],
+  concert:["sand LFR","钢琴舞台 stage piano pb mic","乐队鼓台 plinth drum ec","唱片市集 stall record ca guitar"],
+  pitch:["track RLF","计分看台 arch score ad finish","训练场 court goal fj","奖杯巡游车 van cup oy flame"],
+  cinema:["sand LRF","露天放映台 stage screen ch speaker","胶片修理铺 loft film bf camera","冰饮吧 stand milk tc"],
+  ink:["lawn RLF","墨铺 gable quill fa","宣纸晾架 trail scroll ei book","装订台 deck press hw type"],
+  greenhouse:["lawn FLR","数据展台 deck chart ma","光学展厅 glass scope af planet globe","地球模型馆 cupola snow bg"],
+  college:["stone RFL","学生会钟楼 tower book de quill","自行车棚 trail bike ma case route","毕业礼堂 arcade cup ho mic"],
   market:["sand LRF","南街果铺 gable apple hf","鲜花摊 booth tulip fa","蜂蜜小车 cart honey ey"],
-  construction:["stone RLF","吊装平台 lab arm eg","工程值班房 hangar clock bm","运料卡车 van tool eb"],
-  mill:["sea FRL","纸浆晾晒架 trail grain nb","活字工坊 gable press hm","运纸驳船 barge scroll ao"],
-  robot:["stone LRF","装配车间 stack arm qb","巡检小车 van bot oe","电路测试台 deck coil qa"],
-  print:["stone RFL","排字楼 villa type hb","油印机 lab press bm","送报专列 tram cargo ac"],
-  globe:["lawn LFR","雪山测绘站 loft snow bm","方位盘座 plinth compass od","远洋考察船 ship route aq"],
-  debate:["stone RLF","辩论主席台 arcade mic db","计时台 plinth clock cm","论据栏 deck scale ib"],
-  author:["lawn RLF","手稿阁 loft scroll fi","诗集小屋 villa book hc","临水写作台 trail quill qb"],
-  fort:["lawn LRF","城墙哨塔 tower beacon dc","王室藏书阁 pagoda book tf","护城河巡船 barge ship mb"],
-  num:["stone LRF","明信片小铺 stall mail tc","包裹分拣房 hangar cargo ab","邮差小车 cart bike bo"],
-  date:["stone FLR","时刻表台 deck clock de","接驳车 tram route bm","候车小屋 villa case bd"],
-  letter:["sea RFL","航空指挥台 tower plane aq","救援艇 ship buoy oc","浮筒检修坪 trail tool bi"],
-  map:["sea LFR","观景长廊 trail scope ad","滨海向导亭 stand compass qc","海岸模型馆 vault snow iq"],
+  construction:["stone RLF","吊装平台 lab arm eg gauge","工程值班房 hangar clock bm walkie","运料卡车 van tool eb"],
+  mill:["sea FRL","纸浆晾晒架 trail grain nb","活字工坊 gable press hm book","运纸驳船 barge scroll ao quill"],
+  robot:["stone LRF","装配车间 stack arm qb tool","巡检小车 van bot oe gauge","电路测试台 deck coil qa"],
+  print:["stone RFL","排字楼 villa type hb book","油印机 lab press bm quill","送报专列 tram cargo ac"],
+  globe:["lawn LFR","雪山测绘站 loft snow bm","方位盘座 plinth compass od globe","远洋考察船 ship route aq"],
+  debate:["stone RLF","辩论主席台 arcade mic db","计时台 plinth clock cm score","论据栏 deck scale ib chart"],
+  author:["lawn RLF","手稿阁 loft scroll fi","诗集小屋 villa book hc type","临水写作台 trail quill qb"],
+  fort:["lawn LRF","城墙哨塔 tower beacon dc","王室藏书阁 pagoda book tf quill","护城河巡船 barge ship mb buoy"],
+  num:["stone LRF","明信片小铺 stall mail tc","包裹分拣房 hangar cargo ab","邮差小车 cart bike bo case route"],
+  date:["stone FLR","时刻表台 deck clock de finish","接驳车 tram route bm","候车小屋 villa case bd"],
+  letter:["sea RFL","航空指挥台 tower plane aq sock radar","救援艇 ship buoy oc","浮筒检修坪 trail tool bi"],
+  map:["sea LFR","观景长廊 trail scope ad planet globe","滨海向导亭 stand compass qc ship","海岸模型馆 vault snow iq"],
   turn:["lawn RFL","道岔岗亭 gable rail yo","巡线车 tram tool ae","线路沙盘 plinth route fo"],
-  ref:["stone FRL","分拣码头 trail cargo og","叉车站 lab tool dq","快件拖车 van mail fm"],
-  sound:["lawn LFR","信号观测室 hangar radar qa","调频台 deck dish aq","直播间 glass mic bm"],
-  pred:["sand RLF","印报坊 stack press ha","新刊橱窗 stall type ad","街头采访车 van camera ey"],
-  para:["sea RLF","登船大厅 vault case db","信标塔架 arch beacon eg","接驳码头 trail buoy bq"],
+  ref:["stone FRL","分拣码头 trail cargo og","叉车站 lab tool dq","快件拖车 van mail fm index"],
+  sound:["lawn LFR","信号观测室 hangar radar qa","调频台 deck dish aq walkie camera","直播间 glass mic bm speaker"],
+  pred:["sand RLF","印报坊 stack press ha book","新刊橱窗 stall type ad quill","街头采访车 van camera ey speaker"],
+  para:["sea RLF","登船大厅 vault case db","信标塔架 arch beacon eg ship","接驳码头 trail buoy bq"],
   plural:["stone LRF","称重仓 stack scale oc","调运塔 tower radar og","集装箱船 barge cargo af"],
-  treehouse:["lawn RFL","树冠阅览台 trail book fj","绳索乐园 arch swings ic","故事放映亭 loft screen fb"],
+  treehouse:["lawn RFL","树冠阅览台 trail book fj","绳索乐园 arch swings ic balloon","故事放映亭 loft screen fb speaker"],
   station:["stone FLR","站台行李车 cart case bi","售票小屋 gable route he","铁道信号台 lab rail af"],
   windmill:["lawn LFR","麦田 field grain jv","面粉车 cart bread of","风车烘焙房 mill cake co"]
  };
@@ -2618,63 +2643,176 @@ const districtArt=(()=>{
   catalogue[id]=catalogue[key];
   plans[id]=[layout,...projects];
  }
- branch("words","cafe","sand RLF","早餐柜 stall bread ga","点餐露台 arcade menu fb","果汁摊 booth citrus en");
- branch("examSchool","school","stone LRF","拼读教室 villa quill qf","校报编辑部 gable type co","听写台 lab mic bd");
- branch("vocabTower","tower","stone FRL","词汇索引台 lab shelf jd","阅读电梯 tower scroll db","培训中心 glass clock mq");
- branch("inn","rent","sand RFL","旅客接待处 booth mail mo","入住登记台 stand type en","露台客房 loft tea bc");
- branch("itinerary","balloon","lawn LFR","营地 field tent gb","旅行接送车 van compass me","跳岛帆船 pool ship af");
- branch("safe","bank","stone RLF","保险档案馆 loft index qb","理赔车 van aid hc","保单服务台 deck type ik");
- branch("finance","bank","stone LFR","证券大厅 glass screen ed","金价天平 plinth scale md","金条加工坊 stack ingot fo");
- branch("readingRoom","library","sand FLR","期刊窗口 booth press dg","电子阅览室 tower screen bf","还书专车 tram mail fa");
- branch("bookSchool","library","lawn RLF","识字学堂 arcade type gb","树屋书舍 loft quill fm","故事会 stage scroll ci");
- branch("jobs","office","sand FLR","面试桌 deck mic ao","招聘大厅 vault screen me","简历投递站 stall scroll ec");
- branch("nursery","garden","lawn RFL","生物观察室 hangar micro af","林木苗圃 field pine av","标本小屋 gable bloom ai");
+ branch("words","cafe","sand RLF","早餐柜 stall bread ga","点餐露台 arcade menu fb coffee","果汁摊 booth citrus en");
+ branch("examSchool","school","stone LRF","拼读教室 villa quill qf book","校报编辑部 gable type co scroll shelf","听写台 lab mic bd speaker");
+ branch("vocabTower","tower","stone FRL","词汇索引台 lab shelf jd book","阅读电梯 tower scroll db quill type","培训中心 glass clock mq speaker mic");
+ branch("inn","rent","sand RFL","旅客接待处 booth mail mo index stamp","入住登记台 stand type en book quill","露台客房 loft tea bc");
+ branch("itinerary","balloon","lawn LFR","营地 field tent gb camera sock","旅行接送车 van compass me case route","跳岛帆船 pool ship af buoy beacon");
+ branch("safe","bank","stone RLF","保险档案馆 loft index qb stamp mail","理赔车 van aid hc case","保单服务台 deck type ik book quill");
+ branch("finance","bank","stone LFR","证券大厅 glass screen ed graph index","金价天平 plinth scale md coin chart","金条加工坊 stack ingot fo");
+ branch("readingRoom","library","sand FLR","期刊窗口 booth press dg book quill","电子阅览室 tower screen bf type shelf","还书专车 tram mail fa cargo bike");
+ branch("bookSchool","library","lawn RLF","识字学堂 arcade type gb book shelf","树屋书舍 loft quill fm stamp","故事会 stage scroll ci mic brush");
+ branch("jobs","office","sand FLR","面试桌 deck mic ao speaker","招聘大厅 vault screen me clock camera","简历投递站 stall scroll ec book quill");
+ branch("nursery","garden","lawn RFL","生物观察室 hangar micro af lab cell","林木苗圃 field pine av nest","标本小屋 gable bloom ai tree");
  branch("biosphere","garden","lawn LFR","细胞馆 cupola cell mj","养蜂工坊 mill honey oj","水族观察廊 vault fish fg");
- branch("habitat","farm","lawn FRL","候鸟湿地 pool nest qv","林间瞭望台 loft pine nf","环境监测塔 tower dish af");
- branch("earth","observatory","lawn LRF","地质档案馆 arcade route cg","雨量站 glass radar gq","雪峰模型 field snow bk");
- branch("research","observatory","stone RFL","航天馆 vault launch dk","火星探测车 van rock md","遥测实验室 hangar dish bb");
- branch("pharmacy","lab","sand RLF","药物咨询台 booth aid nf","药材研磨室 mill mortar fp","心电检查车 van ecg mn");
- branch("medical","lab","lawn LFR","康复诊所 gable scale tc","组织切片台 lab cell np","康复花园 field tulip cm");
+ branch("habitat","farm","lawn FRL","候鸟湿地 pool nest qv","林间瞭望台 loft pine nf bloom","环境监测塔 tower dish af walkie radar camera");
+ branch("earth","observatory","lawn LRF","地质档案馆 arcade route cg","雨量站 glass radar gq dish","雪峰模型 field snow bk pine");
+ branch("research","observatory","stone RFL","航天馆 vault launch dk planet scope","火星探测车 van rock md","遥测实验室 hangar dish bb walkie radar camera");
+ branch("pharmacy","lab","sand RLF","药物咨询台 booth aid nf lab","药材研磨室 mill mortar fp","心电检查车 van ecg mn micro chart");
+ branch("medical","lab","lawn LFR","康复诊所 gable scale tc aid ecg","组织切片台 lab cell np","康复花园 field tulip cm bloom");
  branch("deli","bakery","sand RLF","午餐小店 gable tomato ch","生鲜车 cart citrus fe","下午茶摊 booth tea lb");
- branch("urban","construction","stone RFL","公共交通站 vault rail bo","城市规划展台 stage route kb","节能示范馆 glass sun ga");
- branch("sports","pitch","track LRF","体育入口 booth finish ai","骑行驿站 loft bike cp","赛事直播台 deck camera qc");
- branch("freshman","college","lawn LFR","报到站 booth route fb","迎新报时台 stand clock im","校史塔 pagoda quill cd");
- branch("essay","author","sand RLF","稿件校对棚 booth type af","打印室 hangar press he","颜料柜 deck palette bg");
- branch("argument","author","lawn LRF","观点讲台 stage scale gb","论证藏书室 arcade shelf ae","定稿盖印台 plinth stamp ic");
- branch("museumMarket","market","sand FLR","民俗画摊 stand paint cn","收藏家阁楼 loft stone ia","老街邮局 villa mail ba");
- branch("socialMarket","market","sand RFL","社区面包房 boulangerie bread bc","街头乐队 stage guitar ae","邻里书摊 vault quill ch");
- branch("civicMarket","market","stone LRF","公共议事厅 cupola mic fh","便民服务站 hangar aid td","街区公告栏 deck screen bf");
- branch("scienceLab","tech","stone RFL","显微研究室 cupola micro dq","研究仪器台 lab radar ga","试验品装配房 stack gauge bc");
- branch("smartLab","tech","lawn FLR","智能音响展台 stage speaker mk","智慧生活馆 vault sun fb","无人配送车 van drone ad");
- branch("tutor","school","lawn FLR","数学教具台 stand scale db","晨读钟楼 tower clock mf","美术工作室 glass paint bh");
- branch("newsroom","news","stone LFR","播音大楼 tower eq dh","数据编辑台 lab screen mg","文字编辑室 hangar type gq");
- branch("dialogue","debate","stone LRF","口译室 glass speaker bc","词义对照台 vault type nb","同义词书屋 villa shelf bo");
- branch("atlas","globe","lawn RLF","经纬仪展馆 cupola globe ae","地图档案室 villa scroll ic","野外定位区 stand scope og");
- branch("polysemy","greenhouse","sand LRF","词源展厅 vault book bf","双义画廊 arcade paint cq","语义分枝园 field tree gv");
- branch("charts","greenhouse","stone RLF","统计分析楼 tower graph gb","图表印坊 stack type hb","地图模型台 plinth globe fg");
- branch("calligraphy","ink","sand LFR","词典楼 pagoda shelf fd","练字案 stand brush ic","刻印间 loft stamp ah");
- branch("clean","wind","lawn RLF","太阳能站 deck sun bo","循环工厂 stack tool am","河流净化池 pool fern jg");
- branch("breeze","wind","lawn LFR","风速测量点 trail sock qm","生态花园 field bloom an","自然研习亭 loft tree jf");
- branch("ai","robot","stone RFL","算法中心 hangar eq bp","智能检测台 lab fan ay","自动化研究馆 glass gauge ad");
- branch("logic","print","sand RFL","流程工厂 stack chart hg","词句编排台 booth stamp mf","制图工坊 gable compass dc");
- branch("voice","record","stone LRF","声学试音间 glass fork aq","配音剧场 stage horn hd","黑胶跟读台 deck record dy");
- branch("speech","concert","sand FRL","演讲台 arcade eq gh","听众厅 cupola speaker pa","演讲录制亭 booth camera fo");
- branch("lesson","school","lawn RFL","校园画室 loft easel bh","临摹桌 booth palette jl","自然课堂 cupola fern ad");
- branch("outing","cafe","sand FRL","茶歇吧 vault tea fe","露营点 trail tent te","甜点屋 pagoda berry oc");
- branch("work","tower","stone RFL","商务接待厅 vault stamp ge","演示台 stage chart md","设计室 loft paint ob");
- branch("community","news","sand LFR","社区广播站 loft horn ab","民意访问台 stand scroll ad","志愿者小站 stall aid fb");
- branch("semantic","archive","lawn FRL","索引牌 stand chart of","辞典阅览楼 villa index ah","词源考古馆 arcade stone dc");
- branch("context","cafe","sand LRF","花园咖啡屋 villa rose mc","读书会亭 loft book fo","场景剧场 stage film ob");
- branch("business","office","stone RFL","工商会馆 arcade stamp bm","商贸货运车 tram coin ao","进出口码头 trail ship dh");
- branch("site","construction","sand LFR","测量值班亭 loft compass dm","建筑模型台 plinth house jb","工地调度室 tower walkie qb");
+ branch("urban","construction","stone RFL","公共交通站 vault rail bo clock","城市规划展台 stage route kb","节能示范馆 glass sun ga coil tool");
+ branch("sports","pitch","track LRF","体育入口 booth finish ai score","骑行驿站 loft bike cp case route compass","赛事直播台 deck camera qc speaker film");
+ branch("freshman","college","lawn LFR","报到站 booth route fb","迎新报时台 stand clock im case bike","校史塔 pagoda quill cd scroll");
+ branch("essay","author","sand RLF","稿件校对棚 booth type af book quill","打印室 hangar press he scroll shelf","颜料柜 deck palette bg brush");
+ branch("argument","author","lawn LRF","观点讲台 stage scale gb mic chart","论证藏书室 arcade shelf ae book","定稿盖印台 plinth stamp ic index");
+ branch("museumMarket","market","sand FLR","民俗画摊 stand paint cn","收藏家阁楼 loft stone ia","老街邮局 villa mail ba index");
+ branch("socialMarket","market","sand RFL","社区面包房 boulangerie bread bc","街头乐队 stage guitar ae mic","邻里书摊 vault quill ch");
+ branch("civicMarket","market","stone LRF","公共议事厅 cupola mic fh","便民服务站 hangar aid td","街区公告栏 deck screen bf mail");
+ branch("scienceLab","tech","stone RFL","显微研究室 cupola micro dq lab cell","研究仪器台 lab radar ga dish","试验品装配房 stack gauge bc tool coil arm");
+ branch("smartLab","tech","lawn FLR","智能音响展台 stage speaker mk film camera","智慧生活馆 vault sun fb coil bot","无人配送车 van drone ad cargo radar");
+ branch("tutor","school","lawn FLR","数学教具台 stand scale db coin chart","晨读钟楼 tower clock mf book mic","美术工作室 glass paint bh brush");
+ branch("newsroom","news","stone LFR","播音大楼 tower eq dh mic speaker","数据编辑台 lab screen mg chart graph","文字编辑室 hangar type gq book quill");
+ branch("dialogue","debate","stone LRF","口译室 glass speaker bc mic eq","词义对照台 vault type nb book quill","同义词书屋 villa shelf bo scroll");
+ branch("atlas","globe","lawn RLF","经纬仪展馆 cupola globe ae camera planet route","地图档案室 villa scroll ic book quill","野外定位区 stand scope og rock radar compass");
+ branch("polysemy","greenhouse","sand LRF","词源展厅 vault book bf quill scroll","双义画廊 arcade paint cq brush","语义分枝园 field tree gv bloom");
+ branch("charts","greenhouse","stone RLF","统计分析楼 tower graph gb scale coin","图表印坊 stack type hb book quill","地图模型台 plinth globe fg route compass ship");
+ branch("calligraphy","ink","sand LFR","词典楼 pagoda shelf fd book","练字案 stand brush ic","刻印间 loft stamp ah index");
+ branch("clean","wind","lawn RLF","太阳能站 deck sun bo coil wind","循环工厂 stack tool am","河流净化池 pool fern jg bloom");
+ branch("breeze","wind","lawn LFR","风速测量点 trail sock qm radar gauge","生态花园 field bloom an nest","自然研习亭 loft tree jf honey");
+ branch("ai","robot","stone RFL","算法中心 hangar eq bp graph chart","智能检测台 lab fan ay tool coil arm","自动化研究馆 glass gauge ad bot sun drone");
+ branch("logic","print","sand RFL","流程工厂 stack chart hg scale","词句编排台 booth stamp mf index","制图工坊 gable compass dc route globe");
+ branch("voice","record","stone LRF","声学试音间 glass fork aq mic","配音剧场 stage horn hd drum guitar","黑胶跟读台 deck record dy speaker eq");
+ branch("speech","concert","sand FRL","演讲台 arcade eq gh mic clock","听众厅 cupola speaker pa screen book","演讲录制亭 booth camera fo film case");
+ branch("lesson","school","lawn RFL","校园画室 loft easel bh brush","临摹桌 booth palette jl paint","自然课堂 cupola fern ad bloom");
+ branch("outing","cafe","sand FRL","茶歇吧 vault tea fe","露营点 trail tent te case route","甜点屋 pagoda berry oc");
+ branch("work","tower","stone RFL","商务接待厅 vault stamp ge coffee","演示台 stage chart md graph","设计室 loft paint ob brush");
+ branch("community","news","sand LFR","社区广播站 loft horn ab mic speaker","民意访问台 stand scroll ad index quill","志愿者小站 stall aid fb mortar");
+ branch("semantic","archive","lawn FRL","索引牌 stand chart of book","辞典阅览楼 villa index ah scroll quill","词源考古馆 arcade stone dc");
+ branch("context","cafe","sand LRF","花园咖啡屋 villa rose mc bloom","读书会亭 loft book fo quill scroll","场景剧场 stage film ob speaker camera");
+ branch("business","office","stone RFL","工商会馆 arcade stamp bm index","商贸货运车 tram coin ao","进出口码头 trail ship dh buoy beacon");
+ branch("site","construction","sand LFR","测量值班亭 loft compass dm scope gauge","建筑模型台 plinth house jb tool tree","工地调度室 tower walkie qb dish radar");
  // The two starters and the 24 earned steps use the same progress units
  // as old saves. Paint depth is deliberately independent from completion.
- function project(spec){
-  const [name,kind,part,pair]=spec.split(" ");
+ // A kit is drawn back to front. A space separates rewards, while digits
+ // within a group are inseparable layers (e.g. tower, lantern room, roof).
+ function units(layers,pattern="0 1 2 3"){
+  return pattern.split(" ").map(set=>[layers[+set[0]][0],Array.from(set,n=>layers[+n][1]).join("")]);
+ }
+ const shellUnits={
+  cupola:"012 3",pagoda:"012 3",tower:"023 1",glass:"01 2 3",mill:"0 12 3",
+  arcade:"012 3",van:"012 3",tram:"012 3",cart:"0123",booth:"012 3",stand:"012 3",
+  stall:"02 1 3",ship:"012 3",barge:"01 2 3",stage:"012 3",arch:"01 2 3",
+  carousel:"012 3",gondola:"012 3",pool:"01 2 3",court:"01 2 3",
+  plinth:"02 1 3",lab:"01 2 3",field:"01 2 3"
+ };
+ // Once a complete roof, awning or cabin has been set down, there is
+ // room for independent, site-specific rewards on the building itself.
+ function finishing(kind,A,B){
+  const K=copper,G=honey,T=ivory,J=navy,U=umber,H=sky;
+  const lantern=(x,y)=>g(x,y,1,t("M0-6V-3",U,1.2)+can(0,2,2.1,5,coral)+edge(-1.6,1,3.2,1,G)+t("M0 2V5",G,1.25));
+  const garland=(x,y,w,col)=>g(x,y,w/30,t("M-15-3Q0 4 15-3",U,.8)+r(5,i=>g(i*6-12,i*(4-i)*.54-1.7,1,p("M-2 0H2L0 4Z",[col,T,G][i%3]))));
+  const rescue=(x,y)=>g(x,y,1,ringAt(0,0,3.3,ivory,2.4)+spokes(4,edge(-.95,-4.6,1.9,2.65,coral,.22)));
+  const sign=(x,y,w,h,col)=>g(x,y,1,tag(-w*.5,-h,w,h,col)+t(`M${-w*.3} ${-h*.52}h${w*.6}`,T,1.2));
+  const bud=(x,y,col)=>g(x,y,1,can(0,0,3.8,5,K)+leafPair(0,-5,.46)+flower(0,-9,.8,col));
+  const ticket=(x,y)=>g(x,y,1,t("M-5 0L-1-13H3L6 0",U,1.6)+tag(-5,-13,10,10,sea)+t("M-3-10H3M-3-7H1",T,.95));
+  const cone=x=>g(x,6,1,e(0,0,4,1.4,J)+p("M-3 0L0-10 3 0Z",orange)+t("M-1-4H1",T,1.8));
+  const stripe=(x,y,w)=>g(x,y,1,r(5,i=>edge(i*w/5,0,w/5+.15,2,i%2?T:G,.26)));
+  const vane=(x,y)=>g(x,y,1,t("M0 0V-10",U,1.1)+motion("wave",p("M0-10L9-7 0-4Z",coral))+shine(0,-10,1,G));
+  switch(kind){
+   case "cupola":return [["穹顶金边",t("M-17-21Q0-13 17-21",G,1.75)],["圆厅门前花钵",sym(15,x=>bud(x,5,rose))]];
+   case "pagoda":return [["檐角双灯笼",sym(19,x=>lantern(x,-10))],["金字木匾",tag(-5,-12,10,5,umber)+r(3,i=>edge(-3+i*2.5,-11,1.45,2.4,G))]];
+   case "tower":return [["塔顶小旗",vane(-5,-57)],["上层观景栏",flip(-16,-35,.4,t("M0 0H11M0-4H11",U,.9)+r(5,i=>t(`M${i*2.7} 0V-4`,U,.7)))]];
+   case "glass":return [["窗边花槽",flip(-18,-3,.42,planks(1,0,15,4,K,2)+r(4,i=>flower(3+i*3.4,-1.2,.58,i%2?rose:T)))]];
+   case "mill":return [["磨坊挂招",g(-19,-8,1,t("M2-9H-5V-4",U,1.3)+drum(-5,-3,3.4,B))]];
+   case "arcade":return [["门廊徽章",g(-10,-21,1,starfish(0,0,.82,G))],["阶旁双柏",sym(18,x=>g(x,4,1,can(0,0,3.8,4,K)+e(0,-8,3.7,6,pine)+e(-1,-9,2,4,grass)))]];
+   case "van":return [["车顶行李架",flip(3,-22,.25,planks(-10,-5,20,4,U,2)+sym(7,x=>t(`M${x} 0V-6`,J,1.3)))],["转运安全锥",cone(16)+cone(23)]];
+   case "tram":return [["线路色带",flip(0,-1,-.26,stripe(-19,-9,21))],["站台时刻表",ticket(-20,9)]];
+   case "cart":return [["车篷彩边",flip(0,-1,.25,garland(0,-20,34,B))],["今日小立牌",ticket(16,7)],["把手小铃",g(-22,-16,1,t("M0-2V2",U,1.2)+shine(0,3,2.4,G))]];
+   case "booth":return [["摊顶灯箱",flip(0,-1,-.24,sign(1,-28,18,7,B))],["迎客花篮",bud(-16,5,G)]];
+   case "stand":return [["伞下彩旗",garland(0,-20,32,B)],["折叠木凳",flip(-16,8,.27,t("M-4-6L4 0M4-6L-4 0",U,1.6)+shelf(-5,-8,10,3,K))]];
+   case "stall":return [["角铺挂灯",lantern(17,-11)]];
+   case "ship":return [["驾驶舱天线",g(14,-26,1,t("M0 2V-7",J,1.2)+shine(0,-8,1.4,coral))],["船边救生圈",rescue(13,-8)]];
+   case "barge":return [["系缆木桩",g(-21,4,1,can(0,0,3.5,9,K)+e(0,-9,3.5,1.2,sand)+t("M-3-6Q0-5 3-6",T,1.15))]];
+   case "stage":return [["剧场金徽",starfish(0,-27,.79,G)],["监听音箱",sym(17,x=>g(x,1,1,edge(-3,-10,6,10,J)+c(0,-4,2,graphite,T,.55)+c(0,-8,1,G)))]];
+   case "arch":return [["拱门彩绸",garland(0,-17,27,B)]];
+   case "carousel":return [["舞台顶旗",vane(0,-34)],["游乐票牌",ticket(16,6)]];
+   case "gondola":return [["缆车站灯",sym(17,x=>g(x,x>0?-34:-28,1,shine(0,0,2.3,coral)))],["下站路线牌",ticket(-17,4)]];
+   case "pool":return [["临水踏石",r(3,i=>g(i*4-4,6-i%2,1,can(0,0,2.8,1.65,"#a89d8e",T)))]];
+   case "plinth":return [["展座地灯",sym(13,x=>g(x,3,1,can(0,0,2.5,3,J)+shine(0,-3,1.8,G)))]];
+   case "lab":return [["操作面板",flip(-10,3,.35,tag(-5,-5,12,5,J)+r(3,i=>shine(i*3.3-2,-2.6,.91,i===1?G:T)))]];
+   case "field":return [["园角灌木",g(-14,1,1,leafPair(0,0,.65)+leafPair(-3,0,.49)+flower(-1,-7,.5,T))]];
+   case "court":return [["场边换人席",flip(-14,6,.4,t("M0 0V-4M9 0V-4",J,1.4)+shelf(-2,-5,13,2.8,K)+shelf(-2,-9,13,2.6,sand))]];
+   default:return [];
+  }
+ }
+
+ // The same rule applies to working objects. A rider never receives two
+ // loose wheels, a pilot never receives a fuselage without its wings.
+ const fittingsTogether={
+  ecg:"01 23",easel:"01 2 3",fork:"01 2 3",gauge:"0123",globe:"0123",graph:"01 23",
+  house:"012 3",index:"013 2",menu:"01 2 3",sock:"012 3",stamp:"01 2 3",
+  walkie:"012 3",drone:"0 123",cake:"01 2 3",bloom:"01 2 3",tulip:"01 2 3",
+  fern:"01 2 3",rose:"01 2 3",tree:"01 2 3",pine:"01 2 3",peach:"01 2 3",
+  scope:"0123",planet:"012 3",launch:"0 123",fan:"0123",wind:"0123",sun:"01 23",
+  arm:"012 3",bot:"012 3",dish:"0123",radar:"01 2 3",micro:"012 3",aid:"0 12 3",
+  mail:"01 23",case:"01 2 3",ship:"012 3",clock:"012 3",compass:"012 3",plane:"0123",
+  balloon:"0123",rail:"0 12 3",beacon:"012 3",vault:"012 3",chart:"01 2 3",scale:"012 3",
+  shelf:"01 2 3",book:"012 3",scroll:"012 3",quill:"0 12 3",type:"013 2",press:"012 3",
+  paint:"01 2 3",palette:"0 1 23",camera:"012 3",film:"012 3",screen:"01 23",pop:"01 2 3",
+  mic:"01 2 3",speaker:"012 3",record:"012 3",piano:"012 3",horn:"012 3",guitar:"0123",
+  eq:"012 3",finish:"01 2 3",cup:"0 123",goal:"01 2 3",score:"012 3",bike:"0123",
+  ride:"0123",tent:"012 3",swings:"0123",duck:"012 3",snow:"01 2 3",flame:"012 3",fountain:"012 3"
+ };
+ const toolNames={
+  ecg:"心电监护仪",easel:"写生画架",fork:"共鸣音叉",gauge:"压力表",globe:"地球仪",graph:"坐标图板",
+  house:"山墙屋模型",index:"木制检索柜",menu:"黑板餐牌",sock:"风向标",stamp:"朱砂印泥",walkie:"对讲机",
+  drone:"停机坪",cake:"奶油蛋糕",bloom:"雏菊苗圃",tulip:"郁金香花圃",fern:"蕨类花床",rose:"玫瑰苗圃",
+  tree:"庭院树",pine:"常青松",peach:"粉桃树",scope:"望远镜",planet:"天体仪",launch:"发射塔",fan:"通风机",
+  wind:"风力机",sun:"光伏阵列",arm:"机械臂",bot:"巡检机器人",dish:"卫星接收器",radar:"雷达屏",
+  micro:"显微镜",aid:"药柜",mail:"邮筒",case:"拉杆箱",ship:"帆船",clock:"座钟",compass:"指南针",
+  plane:"螺旋桨飞机",balloon:"热气球",rail:"铁轨",beacon:"信号灯塔",vault:"保险箱",chart:"统计图板",
+  scale:"双盘秤",shelf:"书架",book:"翻开的书",scroll:"羊皮卷",quill:"墨水瓶",type:"打字机",press:"印刷机",
+  paint:"风景画架",palette:"颜料桶",camera:"摄像机",film:"放映机",screen:"放映幕",pop:"条纹纸桶",
+  mic:"麦克风",speaker:"立体音箱",record:"唱机",piano:"钢琴",horn:"留声机",guitar:"木吉他",eq:"调音台",
+  finish:"终点旗",cup:"领奖台",goal:"足球门",score:"电子计分牌",bike:"自行车",ride:"旋转木马",tent:"帐篷",
+  swings:"双绳秋千",duck:"白鹅",snow:"山峰",flame:"火炬",fountain:"庭院喷泉",
+  buoy:"救生浮标",rock:"岩石样本",lab:"试管组",tool:"工具箱",coil:"电池组",coin:"纪念金币",honey:"蜂箱",fish:"锦鲤",
+  tea:"茶具",coffee:"咖啡杯",cargo:"货箱",route:"路线图",brush:"笔墨",bread:"面包篮",grain:"谷物袋",
+  apple:"果篮",cell:"培养皿",mortar:"研钵",stone:"晶簇",drum:"鼓组",nest:"鹭鸟巢",milk:"冰激凌柜"
+ };
+ const secondItem={
+  rail:"铁道信号灯",launch:"探空火箭",drone:"航拍无人机",quill:"鹅毛笔",
+  aid:"急救包",mail:"邮戳信件",cup:"冠军奖杯",ecg:"心电波形",
+  screen:"山景影片",sun:"并网逆变器"
+ };
+ // Keep the support equipment tied to the project, e.g. a windsock and radar at the airport.
+ function project(spec,budget){
+  const [name,kind,part,pair,...companions]=spec.split(" ");
   const [A,B]=Array.from(pair,k=>colors[k]);
   const [x,y,s,body]=craft(kind,A,B),gear=fitting(part,A,B);
-  // A complete annex comes first. The fittings belong to that building.
-  return [...body,...gear].map(([label,svg],i)=>[i?name+"·"+label:name,i<4?svg:g(x,y,s,svg)]);
+  const house=units(body,shellUnits[kind]);
+  if(kind==="mill")house[1][0]="整架水轮";
+  house.push(...finishing(kind,A,B));
+  const items=units(gear,fittingsTogether[part]);
+  if(toolNames[part]&&fittingsTogether[part])items[0][0]=toolNames[part];
+  if(part==="ride")items[0][0]="彩绘小马";
+  if(secondItem[part])items[1][0]=secondItem[part];
+  const rows=[...house,...items.map(([label,svg])=>[label,g(x,y,s,svg)])];
+  const sides=[[-17,5,.59],[16,5,.58],[0,9,.52]];
+  companions.forEach((id,i)=>{
+   const [dx,dy,z]=sides[i];
+   const art=fitting(id,B,A).map(([,svg])=>svg).join("");
+   rows.push([toolNames[id],g(dx,dy,z,shadeUnder(0,0,11)+art)]);
+  });
+  // Combine consecutive, already whole features when an early building
+  // occupies a step. Keep the principal equipment as a separate reward.
+  while(rows.length>budget){
+   const [[,detail]]=rows.splice(1,1);
+   rows[0][1]+=detail;
+  }
+  if(rows.length!==budget)throw Error("Incomplete reward list: "+name);
+  return rows.map(([label,svg],i)=>[i?name+"·"+label:name,svg]);
  }
  const textures={
   lawn:["#c5d989","#9ab967","#97744d"],stone:["#e9e2d9","#d2c6b8","#ae9d8b"],
@@ -2698,10 +2836,10 @@ const districtArt=(()=>{
  // Build the row of shops from the centre out. Draw the rear house under
  // the party wall, whether it was earned before or after its neighbour.
  const streets={
-  socialMarket:["蜂蜜黄街屋","朱红角楼","绿白店篷","百叶橱窗","街头艺人海报","gable hip flat","#edb65a #ffedce #d47655",pine],
-  civicMarket:["蓝瓦办事楼","市政钟楼","办事大厅雨檐","问询台","社区告示牌","hip flat gable","#93c4d3 #fff1d0 #eda662",blue],
-  museumMarket:["红砖画室","收藏行","画室门廊","拱窗花砖","装裱画框","flat gable hip","#d58363 #f7d797 #8db599",umber],
-  market:["糖果铺","果酱屋","水果店篷","彩色糖罐","甜品招牌","gable flat gable","#ffbf63 #d4e3c0 #eb8d79",coral]
+  socialMarket:["蜂蜜黄街屋","朱红角楼","绿白店篷","百叶橱窗","街头艺人海报","gable hip dormer","#edb65a #ffedce #d47655",pine],
+  civicMarket:["蓝瓦办事楼","市政钟楼","办事大厅雨檐","问询台","社区告示牌","hip dormer gable","#93c4d3 #fff1d0 #eda662",blue],
+  museumMarket:["红砖画室","收藏行","画室门廊","拱窗花砖","装裱画框","dormer gable hip","#d58363 #f7d797 #8db599",umber],
+  market:["糖果铺","果酱屋","水果店篷","彩色糖罐","甜品招牌","gable dormer gable","#ffbf63 #d4e3c0 #eb8d79",coral]
  };
  function highStreet(key,place){
   const [left,right,canopy,shop,sign,profiles,facades,tint]=streets[key];
@@ -2719,9 +2857,11 @@ const districtArt=(()=>{
    const end=side(edge(-22,-H,22,H,shade(color,-.11),0)+shelf(-22,-1.4,22,1.6,"#ab8460")+
     windows(2,-19,-17,10)+windows(2,-19,-38,10)+(H>53?windows(2,-19,-54,10):""));
    let top;
-   if(roof[i]==="flat"){
-    top=cube(2,-10,24,11,2,ivory,shade(tile,-.06))+
-     t("M-22-13L2-24 26-13",ivory,2.4)+cube(-2,-13,7,3,5,tile)+cube(-2,-18,7.6,3,1,ivory);
+   if(roof[i]==="dormer"){
+    top=p("M-24-10L-12-24 11-34 28-12 0 1Z",tile)+p("M-24-10L-12-24 0 1Z",shade(tile,-.19))+
+     t("M-24-10L0 1 28-12M-24-10L-12-24 11-34",ivory,1.6)+
+     r(4,j=>g(j*5,-j*2.2,1,t("M-9-25L4-1",shade(tile,.21),.78)))+
+     g(5,-9,1,face(p("M-5 1V-9L0-14 5-9V1Z",ivory)+glass(-3.5,-8,7,8,sky)+t("M-6-8L0-15 6-8",shade(tile,.38),1.8)));
    }else if(roof[i]==="hip"){
     top=p("M-24-10L-7-27 9-34 28-12 0 1Z",tile)+p("M-24-10L-7-27 0 1Z",shade(tile,-.15))+
      t("M-24-10L0 1 28-12",ivory,1.8)+t("M-7-27L0 1M-7-27L9-34",shade(tile,.24),1.2)+
@@ -2787,19 +2927,14 @@ const districtArt=(()=>{
    const [,shape]=spec.split(" "),water=type==="sea"&&!["ship","barge","pool"].includes(shape);
    const raised=pos===2&&["boulangerie","arcade","glass","loft","stack","cupola","gable","tower","vault","mill","villa","pagoda","hangar"].includes(shape);
    const bottom=water?cube(0,0,23,9,3,copper,sand)+sym(16,x=>can(x,5,1.7,4,umber)):"";
-   return project(spec).map(([label,art],n)=>{
+   // Early whole landmarks (e.g. a second warehouse) use some of the
+   // 24 saved milestones. Bundle small companion objects on those plots.
+   const budget=8-Math.ceil((staged.length-i)/3);
+   return project(spec,budget).map(([label,art],n)=>{
     const v=(n===0?bottom:"")+art;
     return [label,depth+n,x,raised?y+3:y,raised?z*.88:z,pos!==1?v:'<g transform="scale(-1 1)">'+v+'</g>'];
    });
   });
-  // Where an existing train, tower or wing can be separated, those real
-  // milestones take the place of fittings. Their drawings still belong
-  // to the completed room, and never leave an incomplete assembly.
-  for(let i=0;i<staged.length;i++){
-   const row=projects[i%3],at=i<3?2:1;
-   const [merged]=row.splice(at,1);
-   row[at-1][5]+=merged[5];
-  }
   // Start with a complete room, then fit it out. All three plots open
   // before graduation, even when several elements land in one lesson.
   for(const project of projects)rows.push(...project);

@@ -534,3 +534,6 @@ body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) #view 
 }
 @keyframes harbour-swell{from{transform:translate(0,3px) rotate(-.35deg)}to{transform:translate(3px,-4px) rotate(.65deg)}}
 @keyframes shore-stroke{to{transform:rotate(-13deg)}}
+/* Leave the subject badge clear of the tug and its deck equipment. */
+.living-bay .harbour-tug{transform:translate(367px,145px)}
+.placement-guide{pointer-events:none}
