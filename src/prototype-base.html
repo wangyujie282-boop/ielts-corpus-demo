@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/home-map.css?v=village1212">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
-<link rel="stylesheet" href="styles/motion.css?v=harbour1213">
+<link rel="stylesheet" href="styles/motion.css?v=town1213">
 
 </head>
 <body>
@@ -1313,7 +1313,7 @@ function moduleView(s,mid,T){let m=modOf(s,mid);if(!m)return hub(s);
    <div class="mt"><span class="eyebrow">${g[1]}</span><h1>${esc(H.name)}</h1></div>
    <div class="mprog"><div class="bar thick"><i style="width:${hp.n?hp.d/hp.n*100:0}%"></i></div><b>${hp.d}/${hp.n} 组</b></div></div>
   <div class="mlayout"><div class="mmap mstage ${s}" id="mmap">${T?`<div class="srctabs" role="tablist">${openTabs(s,T).map(c=>{const cm=modOf(s,c),p=modProg(s,cm);return `<button role="tab" data-tab="${T.id}:${c}" class="${c===mid?"on":""}" aria-selected="${c===mid}"><b>${sourceName(cm)}</b><em>${p.d}/${p.n} 组</em></button>`;}).join("")}</div>`:""}
-    <div class="mdio">${lessonView(s,H.id)}<div class="bob">${DIO.svg(b.k,b.v,b.c,fresh)}</div></div>
+    <div class="mdio">${lessonView(s,H.id)}<div class="bob">${DIO.svg(b.k,b.v,b.c,fresh,"",true)}</div></div>
     <div class="mcap"><b>${DIO.NAME[b.k]}</b><span>已建成 ${b.c}/${b.N}</span><span class="bar"><i style="width:${b.c/b.N*100}%"></i></span>${nextChip(b)}</div>
     <div class="route">${stops}</div></div>
    <aside class="setpanel" id="setPanel">${setPanel(s,m,sel)}</aside></div></div>`;}
@@ -5294,7 +5294,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const m=e.target.closest&&e.target.closest("[data-spmy]");if(m){e.preventDefault();e.stopPropagation();spPlayMine(m.dataset.spmy,m);}});
 
 /* ---------------- 页面：科目页 / 话题墙 / 话题页 ---------------- */
-const spThumb=t=>miniSvg(voicePlaces[t[0]],MapArt.parts.length);
+const spThumb=t=>miniSvg(voicePlaces[t[0]],MapArt.pieceCount);
 function spTopicCard(t,i){const p=spTopicProg(t[0]),done=p.n&&p.d>=p.n,n=spItems(t[0]).length;
  return `<a class="dcard ${done?"done":""}" style="--tc:${t[3]};--i:${i}" href="#sp-${t[0]}"><span class="dscene"><span class="dglow"></span><span class="dthumb">${spThumb(t)}</span>${done?`<span class="dstar">★</span>`:p.d?`<span class="dbadge">进行中</span>`:""}</span>
   <span class="dbody"><b>${esc(t[1])}</b><span class="dsrc"><span class="dsp ${done?"ok":""}"><em>${n} 词</em><span class="ring" style="--f:${p.n?p.d/p.n:0}"></span><b>${p.d}/${p.n} 组</b></span></span></span></a>`;}
@@ -5322,7 +5322,7 @@ function spModule(k){const t=spAllTopics().find(x=>x[0]===k),ss=spSets(k),pr=spT
  return `<div class="mpage spmod" style="--c:var(--S)"><div class="mtop"><a class="mback" href="#speaking">← 口语</a><div class="mt"><span class="eyebrow">${k==="core"?"一区 · 核心词":"二区 · 必备通用词"}</span><h1>${esc(t[1])}</h1></div>
   <div class="mprog"><div class="bar thick"><i style="width:${b*100}%"></i></div><b>${pr.d}/${pr.n} 组</b></div></div>
   <div class="mlayout"><div class="mmap mstage S spstage" style="--tc:${t[3]}"><div class="mdio">${lessonView("S")}${voiceModel(t)}</div>
-   ${(()=>{const N=MapArt.parts.length,c=builtOf(N,pr.d,pr.n),k="town_"+voicePlaces[t[0]];
+   ${(()=>{const N=MapArt.pieceCount,c=builtOf(N,pr.d,pr.n),k="town_"+voicePlaces[t[0]];
     return `<div class="mcap"><b>${MapArt.catalogue[voicePlaces[t[0]]]}</b><span>已建成 ${c}/${N}</span><span class="bar"><i style="width:${100*c/N}%"></i></span>${nextChip({N,c,k,p:pr})}</div>`})()}
    <div class="route">${ss.map((_,i)=>`<button class="stop ${spSetDone(k,i)?"done":""} ${i===si?"cur sel":""}" data-spsel="${k}:${i}" type="button"><span class="rn">${i+1}</span><b>Set ${i+1}</b></button>`).join("")}</div></div>
   <aside class="setpanel"><span class="eyebrow">第 ${si+1} 组 · 共 ${ss.length} 组</span>
@@ -6108,7 +6108,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=pairfit1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=town1213";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -6221,10 +6221,12 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
 
 /* ---------- 每组结尾：评分汇总 ---------- */
 spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&!SP.list&&SP.queue.some(q=>q.lastBlob)){
- const h0=heroBuild("S"),n=MapArt.parts.length,before=spTopicProg(SP.k);
+ const h0=heroBuild("S"),n=MapArt.pieceCount,before=spTopicProg(SP.k);
  spState().done[SP.k+":"+SP.i]=true;
  const h1=heroBuild("S"),after=spTopicProg(SP.k);
  const gain=MapArt.partNames(voicePlaces[SP.k]).slice(builtOf(n,before.d,before.n),builtOf(n,after.d,after.n));
+ JUST_DONE=gain.length?{key:"S:"+SP.k,fresh:gain.length}:null;
+ SP.placement=gain.length?{model:voicePlaces[SP.k],count:builtOf(n,after.d,after.n),fresh:gain.length}:null;
  SP.newBuild=[...gain,...campusPrizes.S.slice(h0.c,h1.c)];
 }save();
  const qs=SP.queue,scored=qs.filter(q=>q.assessment&&q.assessment.score!=null&&!SP_OPEN.includes(q.st)),stars=scored.reduce((a,q)=>a+spStars(q.assessment.score),0);
@@ -6238,7 +6240,7 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
  SP.lowIds=low;
  el.innerHTML=`<div class="session S sp2 spend" style="--c:var(--S)"><div class="scene-bg" aria-hidden="true"></div>
   <div class="s-body"><section class="spfin2">
-   <div class="spf-hero"><div class="spf-ip"><span class="spf-spot"></span>${typeof ipImg==="function"?ipImg("kid_mic","spf-kid"):""}</div>
+   <div class="spf-hero"><div class="spf-ip"><span class="spf-spot"></span>${SP.placement?miniSvg(SP.placement.model,SP.placement.count,refresh?0:SP.placement.fresh):""}${typeof ipImg==="function"?ipImg("kid_mic","spf-kid"):""}</div>
     <div class="spf-head"><span class="spf-eb">${esc(SP.name)}${SP.list?"":` · Set ${SP.i+1}`}</span><h2>${title}</h2>
      ${SP.newBuild?.length?`<p class="build-reward">新建成 · ${gnList(SP.newBuild)}</p>`:""}
      <div class="spf-avg">${[0,1,2,3,4].map(i=>`<span class="spf-st" style="--f:${fill(i)};--d:${500+i*180}ms">${spStar(false)}${spStar(true,"fg")}</span>`).join("")}</div></div></div>
@@ -7580,19 +7582,21 @@ function buildingKey(s,m){
 const legacyDesign=modDesign;
 modDesign=(s,m)=>{const key=buildingKey(s,m);if(key)DIO.NAME["town_"+key]=MapArt.catalogue[key];return key?["town_"+key,0]:legacyDesign(s,m);};
 const originalDio={...DIO};
-function miniSvg(name,n,fresh=0,cls=""){
- const {model,parts}=MapArt;
+function miniSvg(name,n,fresh=0,cls="",guide=false){
+ const {model,pieceCount}=MapArt;
  const shine=`<g class="mini-shine" opacity="0">${MapArt.star(31,-63,1.03)}</g>`;
- return `<svg class="dio town-mini ${cls}" viewBox="-83 -116 166 162" aria-hidden="true"><g>${model(name,n==null?parts.length:n,fresh)}</g>${shine}</svg>`;
+ return `<svg class="dio town-mini ${cls}" viewBox="-83 -116 166 162" aria-hidden="true"><g>${model(name,n==null?pieceCount:n,fresh,guide)}</g>${guide||fresh?"":shine}</svg>`;
 }
-DIO.svg=(k,v,n,fresh,cls,ghost)=>k.startsWith("town_")?miniSvg(k.slice(5),n,fresh,cls):originalDio.svg(k,v,n,fresh,cls,ghost);
+DIO.svg=(k,v,n,fresh,cls,ghost)=>k.startsWith("town_")?miniSvg(k.slice(5),n,fresh,cls,ghost):originalDio.svg(k,v,n,fresh,cls,ghost);
 DIO.labels=(k,from,to)=>k.startsWith("town_")?MapArt.partNames(k.slice(5)).slice(from,to):originalDio.labels(k,from,to);
-DIO.total=k=>k.startsWith("town_")?MapArt.parts.length:originalDio.total(k);
+DIO.total=k=>k.startsWith("town_")?MapArt.pieceCount:originalDio.total(k);
 function studyModel(s,m){
  const b=modBuild(s,m);return DIO.svg(b.k,b.v,b.N);
 }
 function voiceModel(t){
- const p=spTopicProg(t[0]);return miniSvg(voicePlaces[t[0]],builtOf(MapArt.parts.length,p.d,p.n));
+ const p=spTopicProg(t[0]),fresh=JUST_DONE?.key==="S:"+t[0]?JUST_DONE.fresh:0;
+ if(fresh)JUST_DONE=null;
+ return miniSvg(voicePlaces[t[0]],builtOf(MapArt.pieceCount,p.d,p.n),fresh,"",true);
 }
 GRAND.labels=s=>campusPrizes[s];
 GRAND.total=s=>campusPrizes[s].length;
