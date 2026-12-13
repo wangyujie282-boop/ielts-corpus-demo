@@ -504,3 +504,21 @@ body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) #view 
 /* Share the illustration slot on speaking rewards without moving the score panel. */
 .spf-ip>.town-mini{position:absolute;inset:0;width:100%;height:100%}
 .spf-ip>.town-mini~.ipw.spf-kid{left:94%;height:68px;bottom:3px}
+/* The next reward outlines the same SVG geometry that will be placed. */
+.placement-guide :is(path,circle,ellipse,rect){stroke:#23655e;stroke-width:.87;stroke-linejoin:round;stroke-dasharray:2.4 1.8;fill:#fffce5;fill-opacity:.58}
+.placement-guide [fill="none"]{fill:none}
+.placement-guide *{animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .craft-wheel,.craft-upright{animation:craft-turn 43s linear infinite;transform-origin:0 0}
+ .craft-upright{animation-direction:reverse}
+ .craft-spin{animation:craft-turn 20s linear infinite;transform-origin:0 0}
+ .craft-hover{animation:craft-float 3.4s ease-in-out infinite alternate}
+ .craft-pulse{animation:craft-flash 2.8s ease-in-out infinite alternate}
+ .craft-wave{animation:craft-rock 2.3s ease-in-out infinite alternate;transform-origin:0 0}
+ .craft-mist{animation:craft-rise 3.2s ease-out infinite}
+}
+@keyframes craft-turn{to{transform:rotate(1turn)}}
+@keyframes craft-float{to{transform:translate(1.5px,-2.4px)}}
+@keyframes craft-flash{from{opacity:.46}to{opacity:1}}
+@keyframes craft-rock{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes craft-rise{0%{opacity:0;transform:translateY(2px)}32%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
