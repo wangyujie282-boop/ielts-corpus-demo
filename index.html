@@ -6,7 +6,7 @@
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=corpus1213">
 <link rel="stylesheet" href="styles/home-map.css?v=village1212">
-<link rel="stylesheet" href="styles/practice.css?v=harbour1213">
+<link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=harbour1213">
 
@@ -6108,7 +6108,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=harbour1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=pairfit1213";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);

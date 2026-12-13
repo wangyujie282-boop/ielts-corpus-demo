@@ -983,6 +983,161 @@ body[data-screen="map"] .world.dive svg{transform:scale(1.17);opacity:.24}
 @keyframes trail-settle{from{opacity:0;translate:0 -8px}66%{opacity:1;translate:0 1.2px}to{translate:0 0}}
 
 
+
+/* Reading synonym practice only. Reserve the top bar and footer, then
+   share the available height between the rows. Long phrases can grow. */
+.rd.native[data-screen="practice"]{padding-bottom:0}
+body.rd:not(.native)[data-screen="practice"]{padding-block:12px}
+.rd[data-screen="practice"] .app{padding-top:0}
+.rd[data-screen="practice"] .play{
+  --pair-max:676px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(270px,28%,350px);
+  grid-template-rows:auto auto minmax(min-content,1fr);
+  gap:10px 14px;
+  height:min(var(--pair-max), calc(100dvh - var(--map-header,0px) - 62px));
+  min-height:min-content;
+}
+.rd .play:has(.duo.sparse){--pair-max:454px}
+.rd .play:has(.ag > :only-child){--pair-max:370px}
+.rd .play .gscene{grid-column:1/-1;min-height:0;padding:8px 18px;gap:16px}
+.rd .play .gs-isle{width:74px}
+.rd .play .gs-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 24px}
+.rd .play .gs-l .row:last-child{grid-column:1/-1}
+.rd .play .gscene h2{font-size:clamp(18px,1.55vw,22px)}
+.rd .play .btn.sm{padding:6px 12px;min-height:36px}
+.rd .play .toast{min-width:0;min-height:0;padding:6px 14px;gap:10px}
+.rd .play .toast .grow{min-width:0;overflow-wrap:anywhere}
+.rd .play .toast .face{width:36px;height:36px;flex-shrink:0}
+.rd .play .toast .face img{width:100%;height:100%}
+.rd .play .streak-rail{min-height:0;padding:6px 14px;gap:12px}
+.rd .play .streak-count{gap:6px}
+.rd .play .streak-count strong{min-width:0;font-size:24px}
+.rd .play .streak-steps{gap:4px}
+.rd .play .streak-best{white-space:nowrap}
+.rd .play .celebrating .streak-steps{visibility:hidden}
+.rd .play .streak-rail .combo-fx{width:auto;left:76px;right:8px;flex-wrap:nowrap;gap:6px}
+.rd .play .streak-rail .combo-fx strong{font-size:28px;letter-spacing:-1px}
+.rd .play .combo-fx em{position:static;font-size:11px;white-space:nowrap}
+.rd .play .combo-fx::before,.rd .play .combo-fx::after{top:50%;translate:0 -50%;font-size:14px}
+
+.rd .play .duo.rd2{
+  grid-column:1/-1;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.rd .play .duo .col{min-width:0;padding:14px;gap:10px}
+.rd .play .duo h3{font-size:18px;gap:8px}
+.rd .play .duo .num{width:24px;height:24px;font-size:14px}
+.rd .play .duo .board{
+  min-height:0;gap:12px;grid-auto-rows:var(--pair-rows,minmax(min-content,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+/* A little more room on the right for the distractors. Keep both sides
+   aligned for the common six-to-nine round and for shorter review sets. */
+@media(min-width:901px){
+  .rd .play .duo.rd2{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+  .rd .play .duo .tg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rd .play .duo:has(.ag > :nth-child(9):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rd .play .duo .ag:has(> :nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rd .play .duo:has(.ag > :only-child){grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
+  .rd .play .duo .ag:not(:has(> :nth-child(3))){grid-template-columns:minmax(0,1fr)}
+  .rd .play .duo .tg:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rd .play .duo:has(.ag > :nth-child(7)) .board{grid-auto-rows:auto;gap:10px}
+}
+.rd .play .duo.rd2 .tile{
+  min-width:0;min-height:46px;height:auto;
+  padding:6px 9px;border-radius:15px;
+  font-size:calc(clamp(18px,1.45vw,21px) * var(--fsz,1));
+  line-height:1.22;overflow-wrap:anywhere;text-wrap:balance;
+}
+.rd .play .duo.rd2:has(.ag > :nth-child(7)) .tile{
+  font-size:calc(clamp(16px,1.32vw,19px) * var(--fsz,1));
+  padding:4px 6px;line-height:1.2;
+}
+.rd .play .col.locked .tile:not(.gone){opacity:.88}
+/* Keep the two introduction steps in the inactive panel, beside the example. */
+.rd .play .duo .tut{
+  bottom:auto;top:50%;width:min(40%,390px);transform:translate(-50%,-50%);
+  box-shadow:0 8px 24px #43553525;
+}
+.rd .play .duo.tut1 .tut{left:73%}
+.rd .play .duo.tut2 .tut{left:22%}
+/* In context questions, keep the sentence above the four choices.
+   The streak shares a row with the live instructions and feedback. */
+.rd[data-screen="practice"] .play:has(.qcard){
+  height:auto;grid-template-rows:repeat(5,auto);
+}
+.rd .play:has(.qcard) .gs-l{grid-template-columns:1fr}
+.rd .play:has(.qcard) .streak-rail{grid-area:3/2}
+.rd .play .qcard{grid-area:2/1/3/-1;gap:6px;min-height:134px;padding:14px 22px}
+.rd .play .qtext{line-height:1.42;overflow-wrap:anywhere}
+.rd .play .qtext mark{padding-inline:0;border-radius:3px;box-shadow:2px 0 #ffe27a,-2px 0 #ffe27a}
+.rd .play .qmsg{grid-area:3/1;align-self:center;overflow-wrap:anywhere}
+.rd .play .opts.q1{grid-column:1/-1;gap:12px}
+.rd .play .opts.q1 .tile{
+  min-height:clamp(62px,9vh,84px);padding:7px 12px;border-radius:15px;
+  font-size:calc(clamp(18px,1.45vw,21px) * var(--fsz,1));line-height:1.25;overflow-wrap:anywhere;
+}
+.rd .play:has(.qcard) > .row{grid-column:1/-1}
+@media(max-width:1100px), (max-height:730px){
+  .rd[data-screen="practice"] .play{gap:8px 10px}
+  .rd .play .gscene{padding:6px 12px;gap:10px}
+  .rd .play .gs-isle{width:56px}
+  .rd .play .gs-l{gap:4px 14px}
+  .rd .play .duo.rd2{gap:10px}
+  .rd .play .duo .col{padding:10px;gap:8px}
+  .rd .play .duo .board{gap:9px;grid-auto-rows:auto}
+  .rd .play .duo.rd2 .tile{padding:5px 6px}
+  .rd .play .qcard{min-height:110px;padding:12px 16px}
+  .rd .play .opts.q1 .tile{min-height:60px}
+  .rd .play .toast{padding:5px 10px;gap:6px}
+  .rd .play .streak-rail{padding:5px 10px;gap:8px}
+}
+@media(max-width:900px){
+  .rd .play .gs-l{grid-template-columns:1fr}
+  .rd .play .duo.rd2 .tile{font-size:calc(16px * var(--fsz,1))}
+  .rd .play .toast .face{display:none}
+  .rd .play .board > :only-child{grid-column:1/-1}
+}
+@media(max-width:720px){
+  .rd[data-screen="practice"] .play{display:flex;height:auto}
+  .rd .play .gscene .gs-isle{display:none}
+  .rd .play .gscene .gs-l h2{font-size:16px;flex-basis:140px}
+  .rd .play .gs-l .row{gap:6px}
+  .rd .play .rdots{display:none}
+  .rd .play .toast{flex-wrap:nowrap}
+  .rd .play .toast .grow{flex:1 1 auto;font-size:13px}
+  .rd .play .btn.sm{padding:5px 8px;white-space:nowrap}
+  .rd .play .streak-rail{padding:2px 12px}
+  .rd .play .streak-count strong{font-size:20px}
+  .rd .play .duo .col{padding:7px;gap:6px}
+  .rd .play .duo h3{font-size:16px}
+  .rd .play .duo.rd2 .tile{font-size:calc(15px * var(--fsz,1));border-radius:12px}
+  .rd .play .qmsg{align-self:stretch;font-size:14px}
+  .rd .play .opts.q1 .tile{min-height:50px;font-size:calc(16px * var(--fsz,1))}
+  .rd .play .duo:is(.tut1,.tut2) .tut{position:relative;inset:auto;grid-column:1/-1;grid-row:1;transform:none;width:100%;padding:10px}
+}
+@media(min-width:360px) and (max-width:720px){
+  .rd .play .gs-l:has(.rlab){grid-template-columns:auto minmax(65px,1fr);column-gap:8px}
+  .rd .play .gs-l:has(.rlab) .row:first-child{grid-column:1/-1}
+  .rd .play .gs-l:has(.rlab) .row:last-child{grid-column:2;flex-wrap:nowrap}
+  .rd .play .rlab + .grow{display:none}
+}
+@media(max-width:570px){
+  .rd .play .duo.rd2 .board{grid-template-columns:minmax(0,1fr);gap:6px}
+  .rd .play .duo.rd2 .board .tile{min-height:44px;line-height:1.18;padding:3px 4px;font-size:calc(15px * var(--fsz,1))}
+  .rd .play .gscene{padding:4px 10px}
+  .rd .play .gs-l{row-gap:2px}
+  .rd .play .toast{padding:4px 8px}
+  .rd .play .toast .grow{line-height:1.35}
+  .rd .play .streak-rail{line-height:1.15}
+  .rd .play .streak-rail .combo-fx{left:68px}
+  .rd .play .streak-rail .combo-fx strong{font-size:20px}
+  .rd .play .score{font-size:16px}
+  .rd .play .duo .col{padding:6px;gap:5px}
+}
+
 </style>
 <div class="app" id="app"></div>
 <script>
@@ -1616,7 +1771,9 @@ landscape.innerHTML=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax 
 gameBody.appendChild(landscape);
 let celebrationTimer=0,viewEpoch=0,viewCleanup=null;
 function scheduleView(fn,ms){const epoch=viewEpoch;return setTimeout(()=>{if(epoch===viewEpoch)fn()},ms)}
-function setScene(name){if(native&&activeSpeech)stopSpeech();viewEpoch++;if(viewCleanup){viewCleanup();viewCleanup=null}gameBody.dataset.screen=name;clearTimeout(celebrationTimer);clearRewardFx();parts=[];if(raf){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,fx.width,fx.height)}}
+function setScene(name){
+ if(native&&MODE==="R")gameRoot.host.toggleAttribute("data-reading-practice",name==="practice");
+ if(native&&activeSpeech)stopSpeech();viewEpoch++;if(viewCleanup){viewCleanup();viewCleanup=null}gameBody.dataset.screen=name;clearTimeout(celebrationTimer);clearRewardFx();parts=[];if(raf){cancelAnimationFrame(raf);raf=0;cx.clearRect(0,0,fx.width,fx.height)}}
 function streakHtml(best=0){return `<div class="streak-rail" id="streak"><div class="streak-count">连击 <strong id="streak-n">×0</strong></div><div class="streak-steps" aria-hidden="true">${'<i></i>'.repeat(5)}</div><span class="streak-best" id="streak-best">本关最高 ×${best}</span><span class="sr-combo" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></div>`}
 function streakUpdate(n,best){
  const rail=gameRoot.getElementById('streak');if(!rail)return;
