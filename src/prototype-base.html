@@ -1431,7 +1431,7 @@ function practicePlan(session){
  if(session===SP){
   const steps=uniq(session.queue.map(q=>spStepName(spIt(q.id),q.st)).filter(Boolean));
   return {key:"S."+spArea(session.k)+(session.list?".list":""),s:"S",steps,
-   tips:["点「原音」听示范，再点「录音」跟读。","说完点「停止」，用「我的」回听或重录。"]};
+   tips:["有原音时可先听示范，显示「待补录」时可看文字练习。","点「录音」开始，说完点「停止」，用「我的」回听。"]};
  }
  const s=session.subj,t=session.queue[session.pos]||session.queue[0];
  const drill=t.dk||session.drill;
@@ -1536,6 +1536,7 @@ document.addEventListener("click",event=>{
 function spGuide(st,it,q){
  if(SP.recState==="on")return "说完点「停止」保存录音，再点「我的」回听。";
  if(q.lastBlob)return "点「我的」回听，想再试一次可点「重录」。";
+ if(!SPK_REF.includes(st)&&!spTrack(it,spText(it,st)))return "本题暂无原音。看文字朗读，点「录音」开始，说完点「停止」。";
  return ({1:"先听单词，点「录音」跟读，说完点「停止」。",2:"听完整搭配，点「录音」连起来读。",3:"先听完整句子，再点「录音」复述。",4:"根据提示补上空缺，点「录音」说出完整句子。",5:"先听原句，点「录音」模仿语音语调。",6:it.col.length?"听原音，点「录音」跟读整个短语。":"听单词，点「录音」跟读。",7:"用提示词换一种说法，点「录音」说出整句。",8:"看中文和提示词，点「录音」用英文表达。"})[st];
 }
 function shortProgress(pos,total){
@@ -5252,8 +5253,8 @@ function campusScene(s,k,hub,cover=false,gain=null){
  return `<svg class="lxsvg town-hero" viewBox="0 0 1710 1128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${theatreSky(s,A,id)}${weather?"":air}<g transform="translate(103 24)">${art}</g>${weather?air:""}</svg>`;
 }
 function campusProgress(s,{c,N}){
- // The two starter pieces are scenery, not earned rewards on the three course maps.
- const base=["L","R","W"].includes(s)?START:0;
+ // Starter pieces are scenery on all four maps.
+ const base=START;
  return [Math.max(0,c-base),N-base];
 }
 function campusCap(s){
@@ -5355,7 +5356,10 @@ const SPK_STEPS=SPK_PATH.topic;
 function spItems(k){return DATA.S.items.filter(it=>it.tp===k);}
 function spSets(k){const its=spItems(k);const n=Math.max(1,Math.ceil(its.length/8));return chunkEven(its.map(x=>x.id),Math.ceil(its.length/n));}
 function spState(){S.sp=S.sp||{cnt:{},done:{}};return S.sp;}
-function spCnt(id,st){const c=spState().cnt;if(st)return c[id+"|"+st]||0;const it=DATA.S.items.find(x=>x.id===id);return spStepsOf(it).reduce((a,[k])=>a+(c[id+"|"+k]||0),0);}
+// A replacement prompt has its own score and recording. Leave the previous files intact.
+const spVersions=new Map();
+const spKey=(id,st)=>id+"|"+st+(spVersions.has(id)?"|"+spVersions.get(id):"");
+function spCnt(id,st){const c=spState().cnt;if(st)return c[spKey(id,st)]||0;const it=DATA.S.items.find(x=>x.id===id);return spStepsOf(it).reduce((a,[k])=>a+(c[spKey(id,k)]||0),0);}
 function spSetDone(k,i){return !!spState().done[k+":"+i]&&!!spSets(k)[i]?.some(id=>spCnt(id)>0);}
 function spTopicProg(k){const ss=spSets(k);return{n:ss.length,d:ss.filter((_,i)=>spSetDone(k,i)).length};}
 function spAllTopics(){return[SPK_CORE,SPK_GEN,...SPK_TOPICS];}
@@ -5405,6 +5409,7 @@ async function spPlayMine(key,btn){const b=await spGet(key);if(!b)return false;s
 
 /* ---------------- 练习会话 ---------------- */
 let SP=null;   /* {k,i,queue:[{id,st}],pos,rec:{...},stream} */
+function spKind(it,st){return st===1||st===6&&!it.col.length?"word":st===2||st===6?"phrase":"sentence";}
 function spText(it,st){if(st===1)return it.w;if(st===2)return it.col[0][0];if(st===6)return it.col.length?it.col[0][0]:it.w;if(st===7)return it.rep;return it.sen.replace(/\[\[|\]\]/g,"");}
 function spStart(k,i){const ids=spSets(k)[i];if(!ids)return;const its=ids.map(id=>DATA.S.items.find(x=>x.id===id));const q=[];
  SPK_PATH[spArea(k)].forEach(([st])=>its.forEach(it=>{if(!spSkip(it,st))q.push({id:it.id,st});}));
@@ -5440,7 +5445,7 @@ let scoringSubscription;
 async function prepareSpeakingModel(){
  if(!canLoadScoring)return;
  try{
-  const client=await import("./pronunciation/client.js?v=3");
+  const client=await import("./pronunciation/client.js?v=4");
   if(!scoringSubscription)scoringSubscription=client.onModelStatus(paintModelStatus);
   client.preload();
  }catch{paintModelStatus({phase:"error",percent:0});}
@@ -5460,7 +5465,7 @@ function spScorePanel(q){
  const n=spStars(a.score),fresh=!a.seen;a.seen=true;const bad=(a.words||[]).filter(w=>w.flagged&&w.issue!=="missing").map(w=>w.text.replace(/[^\p{L}'’-]/gu,"")).filter(Boolean);
  return `<div class="sprate s${Math.floor(n)} ${fresh?"fresh":""}" role="status"><div class="sprate-row">
   <span class="sprate-stars" aria-label="${n} 颗星，满星 5 颗">${[0,1,2,3,4].map(i=>{const c=spStarCls(n,i);return spStar(!!c,c==="half"?"half":"",`--d:${i*110}ms`);}).join("")}</span>
-  <strong lang="en">${a.cheer||(a.cheer=spCheer(n))}</strong></div><div class="sprate-tip">${esc(a.advice||(a.advice=spAdvice(a,n)))}</div>
+  <strong lang="en">${a.cheer||(a.cheer=spCheer(n))}</strong></div><div class="sprate-tip">${esc(a.advice||(a.advice=spAdvice(a,n,q)))}</div>
   ${bad.length?`<div class="sprate-fix"><span>再读准</span>${bad.map(w=>!spTrack(spIt(q.id),w,true,spText(spIt(q.id),q.st))?`<span class="spfixw" lang="en">${esc(w)}</span>`:`<button class="spfixw" type="button" data-spsay="${esc(w)}" lang="en">${esc(w)}<i>▶</i></button>`).join("")}</div>`:""}</div>`;}
 async function spScore(session,q,blob){
  const item=DATA.S.items.find(it=>it.id===q.id);
@@ -5489,16 +5494,16 @@ async function spScore(session,q,blob){
  };
  update();
  try{
-  const {assess}=await import("./pronunciation/client.js?v=3");
+  const {assess}=await import("./pronunciation/client.js?v=4");
   if(!current())return;
   const result=await assess(blob,spText(item,q.st),current,(_percent,model)=>{
    state.message=model.phase==="ready"?"正在分析发音…":modelLabel(model);
    update();
-  });
+  },spKind(item,q.st));
   if(!current()||!result)return;
   Object.assign(state,result,{pending:false});
   if(Number.isFinite(state.score)){
-   const key=q.id+"|"+q.st,best=spBest();
+   const key=spKey(q.id,q.st),best=spBest();
    best[key]=Math.max(best[key]??0,state.score);save();
   }
   state.retry=result.retry===true;
@@ -5515,7 +5520,7 @@ document.addEventListener("click",e=>{
  if(q?.lastBlob)spScore(SP,q,q.lastBlob);
 });
 function spDraw(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();
- if(!q)return spFinish();const it=DATA.S.items.find(x=>x.id===q.id),st=q.st,key=it.id+"|"+st,n=spCnt(it.id,st);
+ if(!q)return spFinish();const it=DATA.S.items.find(x=>x.id===q.id),st=q.st,key=spKey(it.id,st),n=spCnt(it.id,st);
  const PATH=SPK_PATH[spArea(SP.k)],stepIx=PATH.findIndex(x=>x[0]===st),pct=SP.pos/SP.queue.length*100;const reveal=SP.shown||!SPK_HIDE.includes(st),isRef=SPK_REF.includes(st);
  let card="";
  if(st===1)card=`<div class="spw">${esc(it.w)}</div><div class="spipa">/${esc(it.ph)}/</div><div class="spzh"><em>${esc(it.pos)}</em> ${esc(it.zh)}</div>`;
@@ -5557,7 +5562,7 @@ async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recS
  }catch(e){if(SP!==session)return;SP.err="没有拿到麦克风权限：请在浏览器地址栏允许使用麦克风后再试。";spDraw();return;}finally{session.requesting=false;}
  SP.err=null;const chunks=[];let mr;try{mr=new MediaRecorder(SP.stream);}catch(e){SP.err="这个浏览器不支持录音，请换用最新版 Chrome、Edge 或 Safari。";spDraw();return;}
  SP.mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
- const q=spCur(),key=q.id+"|"+q.st;
+ const q=spCur(),key=spKey(q.id,q.st);
  mr.onstop=async()=>{clearTimeout(session.recT);if(SP!==session)return;session.recState="saving";const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
   if(blob.size>800){try{await spPut(key,blob);}catch(e){if(SP===session){SP.recState="";SP.moveAfterSave=0;SP.err="录音未能保存，请重试。";spDraw();}return;}const c=spState().cnt;c[key]=(c[key]||0)+1;session.recs++;save();if(SP!==session)return;if(spCur()===q&&SPK_HIDE.includes(q.st))SP.shown=true;}
   session.recState="";
@@ -5595,12 +5600,12 @@ function spFinish(){SP.stream?.getTracks().forEach(track=>track.stop());SP.strea
   <div class="spfb"><button class="btn big" data-spagain>再练一遍</button><button class="btn go big" data-spx>完成 →</button></div></div></div>`;}
 document.addEventListener("click",e=>{if(!SP)return;const t=e.target.closest&&e.target.closest("[data-spx],[data-sporig],[data-sprec],[data-spmine],[data-spnext],[data-spagain]");if(!t)return;
  if(t.matches("[data-spx]"))spClose();else if(t.matches("[data-sporig]"))spOrig();else if(t.matches("[data-sprec]"))spRec();
- else if(t.matches("[data-spmine]")){const q=spCur();spPlayMine(q.id+"|"+q.st,t);}else if(t.matches("[data-spnext]"))spGo();else if(t.matches("[data-spagain]")){const{k,i}=SP;spClose();spStart(k,i);}});
+ else if(t.matches("[data-spmine]")){const q=spCur();spPlayMine(spKey(q.id,q.st),t);}else if(t.matches("[data-spnext]"))spGo();else if(t.matches("[data-spagain]")){const{k,i}=SP;spClose();spStart(k,i);}});
 window.addEventListener("keydown",e=>{if(!SP||e.isComposing||e.defaultPrevented)return;if(document.querySelector("#overlay [role=dialog]"))return;
  if(e.repeat&&[" ","Enter","ArrowLeft"].includes(e.key)){e.preventDefault();return;}
  if(e.target.closest("button,summary,a")&&[" ","Enter"].includes(e.key))return;if(["INPUT","TEXTAREA"].includes(e.target.tagName))return;e.stopImmediatePropagation();
  if(e.key===" "){e.preventDefault();if(spCur())spRec();}else if(e.key==="Enter"){e.preventDefault();if(spCur())spGo();else spClose();}
- else if(e.key==="p"||e.key==="P")spOrig();else if(e.key==="m"||e.key==="M"){const q=spCur();if(q)spPlayMine(q.id+"|"+q.st,$("#spSess [data-spmine]"));}else if(e.key==="Escape")spClose();else if(e.key==="ArrowLeft"&&typeof spPrev==="function"){e.preventDefault();spPrev();}},true);
+ else if(e.key==="p"||e.key==="P")spOrig();else if(e.key==="m"||e.key==="M"){const q=spCur();if(q)spPlayMine(spKey(q.id,q.st),$("#spSess [data-spmine]"));}else if(e.key==="Escape")spClose();else if(e.key==="ArrowLeft"&&typeof spPrev==="function"){e.preventDefault();spPrev();}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spstart]");if(b){e.preventDefault();const[k,i]=b.dataset.spstart.split(":");spStart(k,+i);}
  const m=e.target.closest&&e.target.closest("[data-spmy]");if(m){e.preventDefault();e.stopPropagation();spPlayMine(m.dataset.spmy,m);}});
 
@@ -5628,7 +5633,7 @@ const SPSEL={};
 function spModule(k){const t=spAllTopics().find(x=>x[0]===k),ss=spSets(k),pr=spTopicProg(k),PATH=SPK_PATH[spArea(k)];let si=SPSEL[k];if(si==null){si=ss.findIndex((_,i)=>!spSetDone(k,i));if(si<0)si=0;}si=Math.max(0,Math.min(ss.length-1,si));SPSEL[k]=si;
  const its=ss[si].map(id=>DATA.S.items.find(x=>x.id===id)),d=spSetDone(k,si),rec=its.reduce((a,it)=>a+spCnt(it.id),0);
  const steps=PATH.map(([st,nm])=>{const need=its.filter(it=>!spSkip(it,st)),got=need.filter(it=>spCnt(it.id,st)).length,f=need.length?got/need.length:0;return `<span class="spstp ${f>=1?"ok":f>0?"part":""}"><i style="--f:${f}"></i>${nm}</span>`;}).join("");
- const rows=its.map(it=>`<div class="spr"><span class="sprw"><b>${esc(it.w)}</b><em>${esc(it.zh)}</em></span>${PATH.map(([st])=>{const n=spCnt(it.id,st);return spSkip(it,st)?`<span class="spc na">—</span>`:n?`<button class="spmy" data-spmy="${it.id}|${st}" title="听我上次的录音">▶ ${n}</button>`:`<span class="spc">·</span>`;}).join("")}</div>`).join("");
+ const rows=its.map(it=>`<div class="spr"><span class="sprw"><b>${esc(it.w)}</b><em>${esc(it.zh)}</em></span>${PATH.map(([st])=>{const n=spCnt(it.id,st);return spSkip(it,st)?`<span class="spc na">—</span>`:n?`<button class="spmy" data-spmy="${spKey(it.id,st)}" title="听我上次的录音">▶ ${n}</button>`:`<span class="spc">·</span>`;}).join("")}</div>`).join("");
  const b=pr.n?pr.d/pr.n:0;
  return `<div class="mpage spmod" style="--c:var(--S)"><div class="mtop"><a class="mback" href="#speaking">← 口语</a><div class="mt"><span class="eyebrow">${k==="core"?"一区 · 核心词":"二区 · 必备通用词"}</span><h1>${esc(t[1])}</h1></div>
   <div class="mprog"><div class="bar thick"><i style="width:${b*100}%"></i></div><b>${pr.d}/${pr.n} 组</b></div></div>
@@ -5670,7 +5675,7 @@ function spTopic(k){if(spSingle(k))return spModule(k);const t=spAllTopics().find
   const steps=PATH.map(([st,nm])=>{const need=its.filter(it=>!spSkip(it,st)),got=need.filter(it=>spCnt(it.id,st)).length,f=need.length?got/need.length:0;
    return `<span class="spstp ${f>=1?"ok":f>0?"part":""}"><i style="--f:${f}"></i>${nm}</span>`;}).join("");
   const rec=its.reduce((a,it)=>a+spCnt(it.id),0);
-  const rows=its.map(it=>`<div class="spr"><span class="sprw"><b>${esc(it.w)}</b><em>${esc(it.zh)}</em></span>${PATH.map(([st])=>{const n=spCnt(it.id,st);return spSkip(it,st)?`<span class="spc na">—</span>`:n?`<button class="spmy" data-spmy="${it.id}|${st}" title="听我上次的录音">▶ ${n}</button>`:`<span class="spc">·</span>`;}).join("")}</div>`).join("");
+  const rows=its.map(it=>`<div class="spr"><span class="sprw"><b>${esc(it.w)}</b><em>${esc(it.zh)}</em></span>${PATH.map(([st])=>{const n=spCnt(it.id,st);return spSkip(it,st)?`<span class="spc na">—</span>`:n?`<button class="spmy" data-spmy="${spKey(it.id,st)}" title="听我上次的录音">▶ ${n}</button>`:`<span class="spc">·</span>`;}).join("")}</div>`).join("");
   return `<div class="spsc ${d?"done":""}" style="--tc:${t[3]}">
    <div class="spsc-top"><span class="spsc-scene"><span class="dthumb">${spThumb(t)}</span></span>${d?`<span class="dstar">★</span>`:""}<span class="spsc-no">Set ${i+1}</span></div>
    <div class="spsc-body"><div class="spsc-row"><b>${its.length} 个词</b><span class="spsc-rec">${rec?`已录 ${rec} 次`:"还没录音"}</span></div>
@@ -6028,7 +6033,7 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
   <header class="rhead"><div><div class="rbrand"><span class="rbm"><i style="background:${REPCOL.L}"></i><i style="background:${REPCOL.R}"></i><i style="background:${REPCOL.W}"></i><i style="background:${REPCOL.S}"></i></span>IELTS语料练习</div><h1>学习报告</h1></div><div class="rdate">${ds}<br><span>生成于学习第 ${D.days} 天</span></div></header>
   <div class="rkpi"><div><span>学习天数</span><b>${D.days}</b></div><div><span>累计作答</span><b>${D.answered}</b><em>题</em></div><div><span>首次正确率</span><b>${D.acc==null?"—":D.acc}</b><em>${D.acc==null?"":"%"}</em></div><div><span>熟悉以上</span><b>${D.known}</b><em>/ ${D.total} 词</em></div><div><span>口语录音</span><b>${sp.rec}</b><em>次</em></div></div>
   <div class="rgrid">${D.subs.map(card).join("")}
-   <section class="rsub" style="--c:${c}"><header><span class="rdot" style="background:${c}"></span><h3>口语</h3><span class="rbuild">${GRAND.NAME.S} · 已建成 ${sp.build.c}/${sp.build.N}</span></header>
+   <section class="rsub" style="--c:${c}"><header><span class="rdot" style="background:${c}"></span><h3>口语</h3><span class="rbuild">${GRAND.NAME.S} · 已建成 ${campusProgress("S",sp.build).join("/")}</span></header>
     <div class="rtop">${repRing(sp.t?Math.round(sp.done/sp.t*100):0,c)}<div class="rnums"><div><b>${sp.done}</b><span>/ ${sp.t} 词完成全部跟读</span></div><div><b>${sp.rec}</b><span>累计录音次数</span></div></div></div>
     <div class="rzs">${sp.zones.map(z=>zrow(z,c)).join("")}</div>
     <div class="rerr"><span>说明</span><em class="none">朗读星级在练习时显示，报告统计录音次数与完成进度</em></div></section></div>
@@ -6635,8 +6640,8 @@ STEPNAME.Lsc=["认识","听音选义","单词拼写"];STEPNAME.L4e=["认识","�
    3. 每组结尾的评分汇总
    4. 话题模块页与核心词同款（场景 + 组面板）
    5. 复习、语料库加入口语 */
-/* 星级：半星一档，比原来严格一点。站内示范录音的总分中位数约 81，大多落在 4.5 星 */
-const SP_BANDS=[[83,5],[79,4.5],[74,4],[69,3.5],[63,3],[56,2.5],[48,2],[38,1.5]];
+/* 练习星级按真人示范录音校准，保留原始评分供历史记录使用。 */
+const SP_BANDS=[[78,5],[74,4.5],[70,4],[66,3.5],[62,3],[56,2.5],[48,2],[38,1.5]];
 const spStars=s=>{for(const [t,n] of SP_BANDS)if(s>=t)return n;return 1;};
 /* 评语：英文短语 + 一句针对这一遍的中文反馈 */
 const SP_CHEERS={5:["Excellent!","Brilliant!","Spot on!","Perfect!","Outstanding!","Superb!","Amazing!","Fantastic!","Nailed it!","Top marks!"],
@@ -6650,10 +6655,18 @@ const SP_CHEERS={5:["Excellent!","Brilliant!","Spot on!","Perfect!","Outstanding
  1:["Listen and try again!","Let's try again!","Take it slowly!","Every try counts!"]};
 const spPick=a=>a[Math.floor(Math.random()*a.length)];
 const spCheer=n=>spPick(SP_CHEERS[n]||SP_CHEERS[1]);
-function spAdvice(a,n){const bad=(a.words||[]).filter(w=>w.flagged),pz=(a.pauses||[]).filter(p=>p.inPhrase),slow=a.rate!=null&&a.rate<1.8;
+function spAdvice(a,n,q){const bad=(a.words||[]).filter(w=>w.flagged),pz=(a.pauses||[]).filter(p=>p.inPhrase),slow=a.rate!=null&&a.rate<1.8;
+ const item=spIt(q.id),kind=spKind(item,q.st);
+ if(kind!=="sentence"){
+  const target=kind==="word"?"单词":"短语";
+  if(bad.length)return bad[0].issue==="missing"?`试着把这个${target}读完整。`:`注意「${bad[0].text}」的发音，再读一遍。`;
+  if(n>=5)return kind==="word"?"这个单词读得很清楚。":"这个短语读得很自然。";
+  return kind==="word"?"注意重音，试着把每个音节读清楚。":"把短语里的词连起来读，保持节奏自然。";
+ }
+ if(!spTrack(item,spText(item,q.st)))return bad.length?`对照原句，再练一练「${bad[0].text}」。`:n>=5?"发音清晰，节奏自然。":"注意意群之间的停顿，再读一遍。";
  if(bad.length>=3||a.wordCount&&bad.length/a.wordCount>.3)return spPick(["好几个词没读准，先听原音再跟读","标出来的词有点多，放慢一点，先听原音","先把标红的词单独读准，再读整句","跟着原音一个词一个词地对一下"]);
- if(bad.length===1){const w=bad[0].text;return spPick([`「${w}」没读准，点下面听一听`,`注意「${w}」的发音`,`再听听「${w}」，跟着读几遍`,`就差「${w}」了，单独练一下`]);}
- if(bad.length)return spPick([`有 ${bad.length} 个词没读准，点下面的词听一听`,`注意标出来的 ${bad.length} 个词`,`把这 ${bad.length} 个词单独练一练再读整句`]);
+ if(bad.length===1){const w=bad[0].text;if(bad[0].issue==="missing")return `再读一遍，别漏掉「${w}」。`;return spPick([`「${w}」可以再练一下`,`注意「${w}」的发音`,`再听听「${w}」，跟着读几遍`,`就差「${w}」了，单独练一下`]);}
+ if(bad.length)return spPick([`有 ${bad.length} 个词可以再练一练`,`注意标出来的 ${bad.length} 个词`,`把这 ${bad.length} 个词单独练一练再读整句`]);
  if(pz.length===1){const x=`「${pz[0].after} ${pz[0].before}」`;return spPick([`${x}中间停顿了，试着连起来读`,`${x}别断开，一口气读下来`,`${x}之间顿了一下，再读顺一点`]);}
  if(pz.length)return spPick([`句子中间停顿了 ${pz.length} 次，试着一口气读完一个意群`,`中间断了 ${pz.length} 处，先想好整句再开口`,`停顿有点多，跟着原音的节奏再读一遍`]);
  if(slow)return spPick(["语速偏慢，可以再自然一点","读得有点慢，试着跟上原音的速度","可以稍微读快一点，更像平时说话"]);
@@ -6664,7 +6677,7 @@ function spAdvice(a,n){const bad=(a.words||[]).filter(w=>w.flagged),pz=(a.pauses
 function spBest(){const s=spState();s.best=s.best||{};return s.best;}
 function spIt(id){return DATA.S.items.find(x=>x.id===id);}
 function spStepName(it,st){if(st===6&&!it.col.length)return "跟读单词";const p=spStepsOf(it).find(x=>x[0]===st);return p?p[1]:"";}
-function spItemScore(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).map(([s])=>spBest()[id+"|"+s]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
+function spItemScore(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).map(([s])=>spBest()[spKey(id,s)]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;}
 const SPSTAR=`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="b" d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 2.9 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
 const spStar=(on,cls,st)=>cls==="half"?`<i class="sps half" ${st?`style="${st}"`:""}>${SPSTAR}<span class="hf">${SPSTAR}</span></i>`:`<i class="sps ${on?"on":""} ${cls||""}" ${st?`style="${st}"`:""}>${SPSTAR}</i>`;
 const spStarCls=(n,i)=>i<Math.floor(n)?true:i<n?"half":false;
@@ -6785,7 +6798,7 @@ function spRedo(){return spRevList().filter(x=>x.sc!=null&&spStars(x.sc)<=3);}
    <button class="btn S" data-sprev ${redo.length?"":"disabled"} type="button">开始口语复习${redo.length?` · ${Math.min(redo.length,12)}`:""}</button></div>
   ${list.length?`<div class="tbl sprevtbl"><table><thead><tr><th>词条</th><th>星级</th><th>录音</th><th>我的录音</th></tr></thead><tbody>${list.map(x=>{const st=spStepsOf(x.it).filter(([s])=>spCnt(x.it.id,s));return `<tr><td><button class="btn sm ghost" data-word="S:${x.it.id}" style="font-family:var(--font-word);font-size:1rem">${esc(x.it.w)}</button><div class="small muted">${esc(x.it.zh)}</div></td>
    <td>${x.sc==null?'<span class="small muted">未评分</span>':spStarRow(spStars(x.sc))}</td><td class="num">${x.n} 次</td>
-   <td>${st.map(([s,nm])=>`<button class="spmy" data-spmy="${x.it.id}|${s}" type="button">▶ ${esc(nm.replace("跟读",""))}</button>`).join(" ")}</td></tr>`;}).join("")}</tbody></table></div>`
+   <td>${st.map(([s,nm])=>`<button class="spmy" data-spmy="${spKey(x.it.id,s)}" type="button">▶ ${esc(nm.replace("跟读",""))}</button>`).join(" ")}</td></tr>`;}).join("")}</tbody></table></div>`
   :`<div class="empty rich"><span class="eart"></span><b>${spRevF==="redo"?"没有需要重练的词":"这里还没有录音"}</b><span>${spRevF==="redo"?"3 星及以下的词会出现在这里":"练习口语后，录过的词会出现在这里"}</span></div>`}`;};}
 {const _ra=VIEWS.review_after;VIEWS.review_after=function(){_ra&&_ra.apply(this,arguments);$$("#spRevF button").forEach(b=>b.onclick=()=>{spRevF=b.dataset.spf;route();});
  const g=$("[data-sprev]");if(g)g.onclick=()=>{const ids=spRedo().sort((a,b)=>a.sc-b.sc).slice(0,12).map(x=>x.it.id);spStartList(ids,"口语复习");};};}
@@ -6813,7 +6826,7 @@ let spLibF={};
   ${it.col.length?`<div class="spd-sec"><span>搭配</span><p>${it.col.map(c=>`<b>${esc(c[0])}</b> ${esc(c[1])} ${it.audio?.phrase&&c===it.col[0]?`<button class="linkbtn" type="button" data-spdsay="${esc(c[0])}">听搭配</button>`:""}`).join("<br>")}</p></div>`:""}
   <div class="spd-sec"><span>口语句</span>${it.audio?.sentence?`<button class="linkbtn" type="button" data-spdsay="${esc(spText(it,3))}">听例句</button>`:""}<p lang="en">${esc(it.sen.replace(/\[\[|\]\]/g,""))}</p>${it.zhs?`<p class="muted">${esc(it.zhs)}</p>`:""}</div>
   ${it.base?`<div class="spd-sec"><span>基础说法 → 替换说法</span><p>${esc(it.base)}<br><b>${esc(it.rep)}</b></p></div>`:""}
-  <div class="spd-sec"><span>我的录音</span><div class="spd-rec">${steps.map(([st,nm])=>{const n=spCnt(id,st),b=spBest()[id+"|"+st];return `<div class="spd-r"><b>${esc(nm)}</b>${b!=null?spStarRow(spStars(b),"mini"):""}<span class="spacer"></span>${n?`<button class="spmy" data-spmy="${id}|${st}" type="button">▶ ${n} 次</button>`:'<span class="small muted">未录</span>'}</div>`;}).join("")}</div></div>
+  <div class="spd-sec"><span>我的录音</span><div class="spd-rec">${steps.map(([st,nm])=>{const n=spCnt(id,st),b=spBest()[spKey(id,st)];return `<div class="spd-r"><b>${esc(nm)}</b>${b!=null?spStarRow(spStars(b),"mini"):""}<span class="spacer"></span>${n?`<button class="spmy" data-spmy="${spKey(id,st)}" type="button">▶ ${n} 次</button>`:'<span class="small muted">未录</span>'}</div>`;}).join("")}</div></div>
  </aside>`);};}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spdsay]");if(b){const it=spIt(b.closest("[data-spitem]")?.dataset.spitem);if(it)spReference(it,b.dataset.spdsay,{btn:b});}});
 document.addEventListener("click",e=>{
@@ -6847,7 +6860,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* ---------- 学习报告：口语（星级分布、各步骤星级、待重练、读得好的词） ---------- */
 function spRepData(){const its=DATA.S.items,sc=its.map(it=>({it,sc:spItemScore(it.id),n:spCnt(it.id)}));const scored=sc.filter(x=>x.sc!=null);
  const dist=[1,2,3,4,5].map(k=>scored.filter(x=>Math.floor(spStars(x.sc))===k).length),avg=scored.length?scored.reduce((a,x)=>a+spStars(x.sc),0)/scored.length:null;
- const steps=Object.entries({core:"核心词",gen:"必备通用词",topic:"话题词"}).map(([a,nm])=>({nm,steps:SPK_PATH[a].map(([st,sn])=>{const pool=its.filter(it=>spArea(it.tp)===a&&!spSkip(it,st));const got=pool.filter(it=>spCnt(it.id,st));const v=pool.map(it=>spBest()[it.id+"|"+st]).filter(x=>x!=null);return{sn,got:got.length,n:pool.length,av:v.length?v.reduce((s,x)=>s+spStars(x),0)/v.length:null};})}));
+ const steps=Object.entries({core:"核心词",gen:"必备通用词",topic:"话题词"}).map(([a,nm])=>({nm,steps:SPK_PATH[a].map(([st,sn])=>{const pool=its.filter(it=>spArea(it.tp)===a&&!spSkip(it,st));const got=pool.filter(it=>spCnt(it.id,st));const v=pool.map(it=>spBest()[spKey(it.id,st)]).filter(x=>x!=null);return{sn,got:got.length,n:pool.length,av:v.length?v.reduce((s,x)=>s+spStars(x),0)/v.length:null};})}));
  const redo=scored.filter(x=>spStars(x.sc)<=3).sort((a,b)=>a.sc-b.sc),good=scored.filter(x=>spStars(x.sc)>=4).sort((a,b)=>b.sc-a.sc);
  return{its,sc,scored,dist,avg,steps,redo,good,rec:sc.filter(x=>x.n).length,tot:spRecTotal()};}
 const SPDC=["#f2b8a6","#f6cf8a","#f2d36b","#9fd3a8","#4fae74"];
@@ -6876,7 +6889,7 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
  return h.replace('<footer class="rfoot">',blk+'<footer class="rfoot">');};}
 /* 开放题（替换说、看中文说英文）：星级只作参考，不进平均、不进待重练 */
 const SP_OPEN=[7,8];
-spItemScore=function(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).filter(([s])=>!SP_OPEN.includes(s)).map(([s])=>spBest()[id+"|"+s]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;};
+spItemScore=function(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(it).filter(([s])=>!SP_OPEN.includes(s)).map(([s])=>spBest()[spKey(id,s)]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;};
 /* 没录音时「下一个」变「跳过」 */
 {const _d=spDraw;spDraw=function(){const r=_d.apply(this,arguments);const q=SP&&spCur(),b=$("#spSess [data-spnext]");if(q&&b&&!q.lastBlob){b.textContent="下一个 →";b.title="未录音按未答计";b.className="btn ghost spskip";}return r;};}
 document.addEventListener("click",e=>{if(!SP)return;const t=e.target.closest&&e.target.closest("[data-spfill],[data-spquit]");if(!t)return;
@@ -8013,7 +8026,7 @@ function spMarkMissing(root){
  const q=SP&&spCur();
  spKeys().then(keys=>buttons.forEach(b=>{
   if(!b.isConnected)return;
-  const key=b.dataset.spmy||(q&&q.id+"|"+q.st);
+  const key=b.dataset.spmy||(q&&spKey(q.id,q.st));
   if(key&&!keys.has(key)){b.classList.add("spmiss");b.disabled=true;b.setAttribute("aria-disabled","true");b.title="录音只保存在录制时的设备上";b.textContent="本机无录音";}
  }));
 }
@@ -8103,6 +8116,7 @@ GRAND.total=s=>campusPrizes[s].length;
 GRAND.built=s=>heroBuild(s);
 
 if(synth&&synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{};
+for(const it of DATA.S.items)if(it.promptVersion)spVersions.set(it.id,it.promptVersion);
 camRSrcBuild();
 $("#brandMark").innerHTML=`<span class="bm3"><i style="background:var(--L)"></i><i style="background:var(--R)"></i><i style="background:var(--W)"></i><i style="background:var(--S)"></i></span>`;
 route();

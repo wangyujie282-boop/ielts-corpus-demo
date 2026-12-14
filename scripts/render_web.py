@@ -200,10 +200,79 @@ def review_writing(corpus):
 
 
 
+def review_speaking(corpus):
+    """Apply student-facing copy to the workbook and to re-exported pages."""
+    entries = {r['id']: r for r in corpus.get('speaking', [])}
+    if not entries:
+        return
+    feedback = corpus['speakingFeedbackAudio']
+    # Spelling changes do not change the pronunciation of these headwords.
+    for number, old, uk in [
+        (1255, 'cozy', 'cosy'), (1303, 'flavor', 'flavour'), (1485, 'woolen', 'woollen'),
+        (459, 'marvelous', 'marvellous'), (551, 'center', 'centre'),
+    ]:
+        row = entries[f'S-W{number:04d}']
+        if row['w'] != old:
+            continue
+        row['w'] = uk
+        audio = row.setdefault('audio', {})
+        if audio.get('word'):
+            feedback.setdefault(uk, audio['word'])
+        elif feedback.get(uk) in corpus['listening']['tracks']:
+            audio['word'] = feedback[uk]
+        if not audio:
+            row.pop('audio')
+
+    # Keep set membership stable. Only replace the reviewed version of each prompt.
+    # New recordings attached to an already revised prompt survive subsequent builds.
+    def replace(number, previous, word, ipa, pos, meaning, phrase, gloss, sentence, translation, annotation):
+        row = entries[f'S-W{number:04d}']
+        if (row.get('col') or [[]])[0][:1] != [previous]:
+            return
+        assert f'[[{phrase}]]' in sentence
+        assert re.sub(r'[\[\]]', '', sentence) == re.sub(r'[+\[\]]|(?<!\w)-', '', annotation.replace('_', ' '))
+        audio = row.pop('audio', {})
+        if row['w'] == word and audio.get('word'):
+            row['audio'] = {'word': audio['word']}
+        elif audio.get('word') and feedback.get(row['w']) == audio['word']:
+            feedback.pop(row['w'])
+        corpus.get('speakingFeedbackContexts', {}).pop(row['id'], None)
+        row.update(w=word, ph=ipa, pos=pos, zh=meaning, col=[[phrase, gloss]], sen=sentence,
+                   zhs=translation, ann=annotation + ' \\', promptVersion='20261214')
+
+    replace(365, 'paintbrush', 'brush', 'brʌʃ', 'n.', '画笔', 'a fine brush', '一支细画笔',
+            'I use [[a fine brush]] to paint the leaves on the trees.', '我用一支细画笔画树上的叶子。',
+            'I +use_-a +fine +brush -to +paint -the +leaves -on -the [trees].')
+    replace(472, 'obscene language', 'witty', 'ˈwɪti', 'adj.', '诙谐的', 'witty dialogue', '诙谐的对白',
+            'I love this comedy for its [[witty dialogue]].', '我喜欢这部喜剧，因为它的对白很诙谐。',
+            'I +love this +comedy -for_its +witty [dialogue].')
+    replace(485, 'online pornography', 'headline', 'ˈhedlaɪn', 'n.', '新闻标题', 'a catchy headline', '吸引眼球的标题',
+            'I sometimes click on an article just because it has [[a catchy headline]].',
+            '有时我点开一篇文章，只是因为它的标题很吸引人。',
+            'I +sometimes +click_on_-an +article just +because_it has_-a +catchy [headline].')
+    replace(754, 'been kidnapped', 'precaution', 'prɪˈkɔːʃən', 'n.', '预防措施', 'as a precaution', '以防万一',
+            'I always carry a spare key [[as a precaution]].', '我总会带一把备用钥匙，以防万一。',
+            'I +always +carry_-a +spare +key_as_-a [precaution].')
+    replace(768, 'accidental overdose', 'dosage', 'ˈdəʊsɪdʒ', 'n.', '用量，剂量', 'the recommended dosage', '建议用量',
+            'The label shows [[the recommended dosage]] in large print.', '标签上用大号字标出了建议用量。',
+            'The +label +shows -the +recommended +dosage_in +large [print].')
+    replace(908, 'retarded progress', 'hinder', 'ˈhɪndə', 'v.', '阻碍', 'hinder progress', '阻碍进展',
+            'I find that frequent changes to a plan can [[hinder progress]].', '我发现频繁改动计划会阻碍进展。',
+            'I +find that +frequent +changes -to_-a +plan -can +hinder [progress].')
+    replace(1080, 'combating terrorism', 'safety', 'ˈseɪfti', 'n.', '安全', 'public safety', '公共安全',
+            'Better street lighting can improve [[public safety]] at night.', '改善街道照明能提高夜间公共安全水平。',
+            '+Better +street +lighting -can_improve +public +safety_at [night].')
+    replace(1081, 'drug traffic', 'traffic', 'ˈtræfɪk', 'n.', '交通，车流', 'heavy traffic', '繁忙的交通',
+            'I cycle to work to avoid [[heavy traffic]] in the morning.', '我骑车上班，避开早高峰的拥堵。',
+            'I +cycle -to +work -to_avoid +heavy +traffic_in -the [morning].')
+
+
+
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
     review_reading(corpus, src)
     review_writing(corpus)
+    review_speaking(corpus)
     # Public exports carry the same reviewed drills inline without the source directory.
     mixed = src.parent / 'data/listening/mixed1214.json'
     if mixed.exists():

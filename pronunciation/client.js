@@ -20,7 +20,7 @@ export function onModelStatus(listener) {
 
 function scoringWorker() {
   if (worker) return worker;
-  const instance = new Worker(new URL("./worker.js?v=3", import.meta.url), {type: "module"});
+  const instance = new Worker(new URL("./worker.js?v=4", import.meta.url), {type: "module"});
   worker = instance;
   instance.onmessage = ({data}) => {
     if (instance !== worker) return;
@@ -52,7 +52,7 @@ export function preload() {
   }
 }
 
-export async function assess(blob, sentence, current, progress) {
+export async function assess(blob, sentence, current, progress, kind) {
   const samples = await decodeToMono16k(await blob.arrayBuffer());
   const run = async () => {
     if (!current()) return null;
@@ -61,7 +61,7 @@ export async function assess(blob, sentence, current, progress) {
       const instance = scoringWorker();
       return await new Promise((resolve, reject) => {
         pending = {resolve, reject};
-        instance.postMessage({type: "assess", samples, sentence}, [samples.buffer]);
+        instance.postMessage({type: "assess", samples, sentence, kind}, [samples.buffer]);
       });
     } finally {
       pending = null;

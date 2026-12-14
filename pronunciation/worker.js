@@ -25,6 +25,13 @@ function prepare() {
   }, controller.signal).then(async assets => {
     report("initializing", 100);
     const assessor = await createAssessor({ort, ...assets});
+    // Keep the printed British spellings in feedback, even when CMUdict only lists the US form.
+    const aliases = {colourful:"colorful", enrol:"enroll", enrolment:"enrollment", flavour:"flavor",
+      organise:"organize", organised:"organized", organiser:"organizer"};
+    const dict = assessor.g2p.lexicon;
+    for (const [uk, us] of Object.entries(aliases)) {
+      if (!dict.has(uk) && dict.has(us)) dict.set(uk, dict.get(us));
+    }
     report("ready", 100);
     return assessor;
   }).catch(error => {
@@ -59,8 +66,10 @@ self.onmessage = async ({data}) => {
     const result = await assessor.assess(samples, sentence);
     const words = result.differences.words || [];
     if (!result.reliable || !Number.isFinite(result.score)) {
+      const kind = data.kind || (/[.!?]$/.test(sentence) ? "sentence" : /\s/.test(sentence.trim()) ? "phrase" : "word");
+      const target = kind === "word" ? "这个单词" : kind === "phrase" ? "这个短语" : "这句话";
       finish({score: null, words: words.map(w => ({text: w.word, flagged: Boolean(w.mispronounced || w.missing)})),
-        message: "没听出这句话的内容：读错的词或漏读较多时会这样。先听原音，再读一遍。"});
+        message: "没听清" + target + "，请对照练习内容再读一遍。"});
       return;
     }
     finish(review(result, words, sentence));
@@ -70,16 +79,14 @@ self.onmessage = async ({data}) => {
   }
 };
 
-/* ---------- 第二道把关：逐词音素比对 + 句中停顿 ----------
-   模型自带的判词偏宽，读成别的词（cycling → circling）常常放过；句中卡顿对总分影响也很小。
-   这里在模型结果上再加两项检查，并把扣分算进最终分数。阈值用站内示范录音校准：
-   示范录音里约 1.5% 的词会被误标；把示范单词换成近音词测试，能查出约七成。 */
+// Keep model errors and omissions. Require corroboration for extra phone-level
+// flags in connected speech, where individual sounds may be reduced.
 const STOP = new Set("a an the to of in on at for and or but is was are were be been am i my me you your he she it its we our they their them this that these those with as by from not do does did have has had will would can could should there here so very just than then".split(" "));
 const EQ = {"ɐ":"ə","ʌ":"A","ɚ":"ə","ᵻ":"ɪ","i":"iː","u":"uː","ɑ":"A","ɑː":"A","ɒ":"A","ɔ":"O","ɔː":"O","ɜ":"ə","ɜː":"ə","ɝ":"ə","e":"eɪ","o":"O","oʊ":"O","əʊ":"O","oː":"O","ɾ":"t","r":"ɹ","ʁ":"ɹ","aː":"A","eː":"eɪ","ɛː":"ɛ","ʔ":"t","g":"ɡ","ɫ":"l","n̩":"n","l̩":"l","ɨ":"ɪ","oɪ":"ɔɪ",
   "əl":"ə l","ɛɹ":"ɛ ɹ","ɪɹ":"ɪ ɹ","ʊɹ":"ʊ ɹ","ɑːɹ":"A ɹ","ɔːɹ":"O ɹ","oɹ":"O ɹ","aɪɚ":"aɪ ə","aʊɚ":"aʊ ə"};
 const VOWEL = new Set(["ə","A","O","ɪ","ʊ","iː","uː","æ","ɛ","eɪ","aɪ","aʊ","ɔɪ"]);
 const WEAK = new Set(["ə","ɪ","ʊ"]);
-const HALF = [["iː","ɪ"],["uː","ʊ"],["A","O"],["A","æ"],["A","ə"],["ɛ","æ"],["ɛ","ɪ"],["æ","ə"],["O","ə"],["d","t"],["z","s"],["ð","d"],["θ","t"],["n","ŋ"],["ʒ","ʃ"],["dʒ","d"],["tʃ","t"],["p","b"],["b","v"],["eɪ","ɛ"],["ʊ","ə"],["ɔɪ","O"],["ɡ","k"]].map(p => p.sort().join("|"));
+const HALF = [["iː","ɪ"],["iː","ə"],["uː","ʊ"],["A","O"],["A","æ"],["A","ə"],["ɛ","æ"],["ɛ","ɪ"],["æ","ə"],["O","ə"],["d","t"],["z","s"],["ð","d"],["θ","t"],["n","ŋ"],["ʒ","ʃ"],["dʒ","d"],["tʃ","t"],["p","b"],["b","v"],["eɪ","ɛ"],["ʊ","ə"],["ɔɪ","O"],["ɡ","k"]].map(p => p.sort().join("|"));
 function normPhones(seq) {
   const out = [];
   for (const p of seq) out.push(...(EQ[p] || p).split(" "));
@@ -100,7 +107,7 @@ function phoneDiff(a, b) {
   }
   return {distance: D[n][m], hard: H[n][m]};
 }
-function wordIssue(w) {
+function wordIssue(w, connected) {
   if (w.missing) return "missing";
   if (w.mispronounced) return "sound";
   if (w.guessed) return null;
@@ -109,7 +116,11 @@ function wordIssue(w) {
   if (!e.length) return null;
   const {distance, hard} = phoneDiff(e, a);
   const peak = Math.max(0, ...(w.phones || []).map(p => p.confidence || 0));
-  if ((w.confidence || 0) >= 0.3 || (peak >= 0.6 && hard >= 1) || (distance >= 1.5 && distance / e.length >= 0.3)) return "sound";
+  const confidence = w.confidence || 0;
+  if (confidence >= 0.3) return "sound";
+  if (connected) {
+    if (hard && distance >= 1.5 && distance / e.length >= 0.3 && (peak >= 0.6 || confidence >= 0.1)) return "sound";
+  } else if ((peak >= 0.6 && hard >= 1) || (distance >= 1.5 && distance / e.length >= 0.3)) return "sound";
   return null;
 }
 const MID_PAUSE = 0.45, BOUNDARY_PAUSE = 1.2;
@@ -117,7 +128,7 @@ function review(result, words, sentence) {
   const raw = result.score, sub = result.scores || {};
   const tokens = String(sentence || "").split(/\s+/).filter(t => /[\p{L}\d]/u.test(t));
   const boundaryAfter = i => tokens.length === words.length ? /[,.;:!?—–…]["'”’)]*$/.test(tokens[i]) : false;
-  const issues = words.map(w => wordIssue(w));
+  const issues = words.map(w => wordIssue(w, words.length > 1));
   const pauses = [];
   for (let i = 0; i + 1 < words.length; i++) {
     const gap = (words[i + 1].start ?? 0) - (words[i].end ?? 0);
