@@ -34,8 +34,87 @@ def map_art(source):
             + "return {...AtlasArt,atlasLandscape,atlasLayout,atlasPaths};\n})();\n")
 
 
+def review_reading(corpus, src):
+    """Apply reviewed choices by stable ID and answer, including batch/review copies."""
+    edits = json.loads((src / 'reading-review.json').read_text())
+    entries = {x['id']: x for x in corpus['R']}
+    for key, word in edits['headwords'].items():
+        entries[key]['w'] = word
+    entries['R-T1087'].update(zh='高抗药性病毒', en='高抗药性病毒')
+    for key in ('R-T0202', 'R-T0688'):
+        entries[key]['syn'] = ['applying to every member of a group']
+        entries[key]['synNote'] = 'universal 表示适用于所有成员，没有例外。'
+    entries['R-T1274']['syn'] = ['an organism such as a mushroom or yeast']
+
+    def update(row):
+        key = row['id']
+        if key in edits['headwords']:
+            row['meaning_question']['prompt'] = entries[key]['w']
+        for option in row['meaning_question']['options']:
+            if option['id'] == 'R-T1087':
+                option['text'] = entries[option['id']]['zh']
+        for q in row['context_questions']:
+            if key in edits['notes']:
+                q['explanation'] = edits['notes'][key]
+            if key in edits['distractors']:
+                answer = q['correct_text']
+                options = iter(edits['distractors'][key][answer])
+                q['options'] = [v if v == answer else next(options) for v in q['options']]
+                if len(set(q['options'])) != 4 or answer not in q['options']:
+                    raise ValueError(f'Invalid reading choices: {key}')
+
+    for key, entry in entries.items():
+        if not key.startswith('R-T'):
+            continue
+        update(entry['questions'])
+        if key in edits['notes']:
+            entry['synNote'] = edits['notes'][key]
+        for ctx, q in zip(entry['ctx'], entry['questions']['context_questions']):
+            if ctx['s'] != q['prompt']:
+                raise ValueError(f'Mismatched reading context: {key}')
+            if key in edits['notes']:
+                ctx['why'] = q['explanation']
+            if key in edits['distractors']:
+                correct = q['correct_text']
+                ctx['o'] = [correct] + edits['distractors'][key][correct]
+    for batch in corpus['tb']:
+        for row in batch['items']:
+            update(row)
+
+    for card in corpus['syn']:
+        if card['id'] in edits['pairs']:
+            left, right = edits['pairs'][card['id']]
+            card.update(a=left, w=left, b=right, zh=right, syn=[right])
+    for batch in corpus['sb']:
+        for group in batch['rounds']:
+            for i, side in enumerate(('left', 'right')):
+                for tile in group[side]:
+                    if tile['id'] in edits['pairs']:
+                        tile['text'] = edits['pairs'][tile['id']][i]
+
+    for para in corpus['paras']:
+        for q in para['qs']:
+            for field in ('q', 'why'):
+                q[field] = (q[field].replace('找出描述部件当初如何装配的那一句。', '')
+                            .replace('定位进口物件数量的变化，后面讨论的经济繁荣是另一回事。', '')
+                            .replace('accurate to within millimetres', edits['pairs']['R-S1781'][1]))
+            # Accept only the exact same token span without its initial article.
+            words = q['a'].split()
+            if len(words) != 2 or words[0].lower() not in ('a', 'an', 'the') or q['accepted']:
+                continue
+            start = q['end'] - len(words[1])
+            if para['text'][start:q['end']] != words[1]:
+                raise ValueError(f"Invalid reading offsets in {para['id']}")
+            q['accepted'] = [dict(text=words[1], start=start, end=q['end'])]
+            q['core'] = words[1]
+            q['q'] = q['q'].replace('选 2 个词。', '选 1 或 2 个词，开头的冠词可一并选入。')
+
+
+
+
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
+    review_reading(corpus, src)
     # Public exports carry the same reviewed drills inline without the source directory.
     mixed = src.parent / 'data/listening/mixed1214.json'
     if mixed.exists():

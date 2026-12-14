@@ -1,0 +1,3269 @@
+{
+  "headwords": {
+    "R-T0903": "price volatility",
+    "R-T1068": "solar panel",
+    "R-T1148": "age norms",
+    "R-T1274": "fungus",
+    "R-T0153": "quarters",
+    "R-T0186": "surroundings",
+    "R-T0323": "treasure trove",
+    "R-T0305": "slave traders",
+    "R-T0255": "immunity"
+  },
+  "notes": {
+    "R-T0903": "价格波动指价格随时间上下变化。",
+    "R-T1068": "solar panel 指收集太阳能的板状装置。",
+    "R-T1148": "age norms 指同一年龄段的参考标准。",
+    "R-T1274": "fungus 是单数，复数形式为 fungi。",
+    "R-T1087": "这里指对抗病毒药物有较强耐药性的病毒。",
+    "R-T0153": "quarters 在这里指居住的房间或宿舍。",
+    "R-T0186": "surroundings 指周围的环境。",
+    "R-T0323": "treasure trove 指一批珍贵或有价值的东西。",
+    "R-T0305": "slave traders 指从事奴隶买卖的人。",
+    "R-T0255": "immunity 指抵抗疾病的能力。"
+  },
+  "pairs": {
+    "R-S0008": [
+      "verandas that overlook the steps",
+      "verandas that offer a view of the steps"
+    ],
+    "R-S0448": [
+      "when the shells are halved",
+      "when the shells are split into two equal parts"
+    ],
+    "R-S0147": [
+      "a variation on vertical farming",
+      "a different form of vertical farming"
+    ],
+    "R-S1318": [
+      "in Virginia, Texas and South Carolina",
+      "in the three US states of Virginia, Texas and South Carolina"
+    ],
+    "R-S1205": [
+      "cobalt for electric car batteries",
+      "cobalt used in batteries for electric vehicles"
+    ],
+    "R-S1781": [
+      "precise to within fractions of an inch",
+      "accurate to within a fraction of an inch"
+    ]
+  },
+  "distractors": {
+    "R-T0003": {
+      "lodging": [
+        "transport",
+        "catering",
+        "entertainment"
+      ]
+    },
+    "R-T0046": {
+      "portrayal": [
+        "criticism",
+        "rejection",
+        "investigation"
+      ]
+    },
+    "R-T0049": {
+      "discourage": [
+        "encourage",
+        "persuade",
+        "enable"
+      ]
+    },
+    "R-T0050": {
+      "dedicate": [
+        "withdraw",
+        "limit",
+        "transfer"
+      ]
+    },
+    "R-T0072": {
+      "outstanding": [
+        "average",
+        "ordinary",
+        "inadequate"
+      ]
+    },
+    "R-T0074": {
+      "are present": [
+        "are absent",
+        "are disappearing",
+        "are expected"
+      ]
+    },
+    "R-T0075": {
+      "anticipation": [
+        "recollection",
+        "confirmation",
+        "observation"
+      ]
+    },
+    "R-T0078": {
+      "element": [
+        "outcome",
+        "consequence",
+        "exception"
+      ]
+    },
+    "R-T0080": {
+      "comments": [
+        "instructions",
+        "requests",
+        "announcements"
+      ]
+    },
+    "R-T0097": {
+      "powerful": [
+        "insignificant",
+        "dependent",
+        "powerless"
+      ]
+    },
+    "R-T0108": {
+      "inaccessible": [
+        "crowded",
+        "well connected",
+        "centrally located"
+      ]
+    },
+    "R-T0109": {
+      "assessment": [
+        "assumption",
+        "prediction",
+        "instruction"
+      ]
+    },
+    "R-T0110": {
+      "understanding": [
+        "curiosity",
+        "uncertainty",
+        "ignorance"
+      ]
+    },
+    "R-T0122": {
+      "standard": [
+        "exception",
+        "innovation",
+        "anomaly"
+      ]
+    },
+    "R-T0132": {
+      "strange": [
+        "predictable",
+        "typical",
+        "familiar"
+      ]
+    },
+    "R-T0135": {
+      "event": [
+        "explanation",
+        "prediction",
+        "theory"
+      ]
+    },
+    "R-T0137": {
+      "picture": [
+        "drawing",
+        "sculpture",
+        "engraving"
+      ]
+    },
+    "R-T0140": {
+      "interpretation": [
+        "criticism",
+        "translation",
+        "preservation"
+      ]
+    },
+    "R-T0143": {
+      "specific": [
+        "approximate",
+        "vague",
+        "general"
+      ]
+    },
+    "R-T0147": {
+      "possibility": [
+        "certainty",
+        "memory",
+        "obligation"
+      ]
+    },
+    "R-T0150": {
+      "mystery": [
+        "explanation",
+        "solution",
+        "conclusion"
+      ]
+    },
+    "R-T0156": {
+      "rule": [
+        "succession",
+        "abdication",
+        "coronation"
+      ]
+    },
+    "R-T0160": {
+      "restocking": [
+        "distribution",
+        "consumption",
+        "depletion"
+      ]
+    },
+    "R-T0164": {
+      "duty": [
+        "privilege",
+        "choice",
+        "reward"
+      ]
+    },
+    "R-T0167": {
+      "sequence": [
+        "soundtrack",
+        "script",
+        "rehearsal"
+      ]
+    },
+    "R-T0168": {
+      "doubter": [
+        "believer",
+        "supporter",
+        "enthusiast"
+      ]
+    },
+    "R-T0170": {
+      "place of worship": [
+        "place of trade",
+        "seat of government",
+        "private residence"
+      ]
+    },
+    "R-T0177": {
+      "memento": [
+        "admission ticket",
+        "travel guide",
+        "purchase receipt"
+      ]
+    },
+    "R-T0180": {
+      "standing": [
+        "origin",
+        "occupation",
+        "income"
+      ]
+    },
+    "R-T0182": {
+      "organisation": [
+        "size",
+        "function",
+        "history"
+      ]
+    },
+    "R-T0185": {
+      "advantage": [
+        "disadvantage",
+        "equality",
+        "weakness"
+      ]
+    },
+    "R-T0186": {
+      "environment": [
+        "destination",
+        "boundary",
+        "interior"
+      ]
+    },
+    "R-T0190": {
+      "comprehensive": [
+        "partial",
+        "superficial",
+        "selective"
+      ]
+    },
+    "R-T0195": {
+      "characteristic": [
+        "behaviour change",
+        "acquired skill",
+        "temporary state"
+      ]
+    },
+    "R-T0202": {
+      "common to all human groups": [
+        "limited to one region",
+        "specific to one age group",
+        "confined to a single culture"
+      ]
+    },
+    "R-T0204": {
+      "precious": [
+        "worthless",
+        "abundant",
+        "replaceable"
+      ]
+    },
+    "R-T0205": {
+      "modified version": [
+        "original version",
+        "exact copy",
+        "unrelated example"
+      ]
+    },
+    "R-T0232": {
+      "find": [
+        "conceal",
+        "restore",
+        "reconstruct"
+      ]
+    },
+    "R-T0256": {
+      "grow": [
+        "decline",
+        "stabilise",
+        "fluctuate"
+      ]
+    },
+    "R-T0280": {
+      "happen": [
+        "cease",
+        "disappear",
+        "continue"
+      ]
+    },
+    "R-T0316": {
+      "remain": [
+        "disappear",
+        "decay",
+        "collapse"
+      ]
+    },
+    "R-T0335": {
+      "fat-storing": [
+        "oxygen-carrying",
+        "light-sensitive",
+        "nerve-conducting"
+      ]
+    },
+    "R-T0338": {
+      "nimble": [
+        "clumsy",
+        "sluggish",
+        "immobile"
+      ]
+    },
+    "R-T0341": {
+      "unfamiliar": [
+        "native",
+        "recognisable",
+        "commonplace"
+      ]
+    },
+    "R-T0347": {
+      "creature": [
+        "plant",
+        "fungus",
+        "bacterium"
+      ]
+    },
+    "R-T0380": {
+      "fight": [
+        "promote",
+        "spread",
+        "ignore"
+      ]
+    },
+    "R-T0388": {
+      "lethal": [
+        "harmless",
+        "protective",
+        "mild"
+      ]
+    },
+    "R-T0396": {
+      "illness": [
+        "immunity",
+        "recovery",
+        "resistance"
+      ]
+    },
+    "R-T0401": {
+      "twofold": [
+        "single",
+        "threefold",
+        "multiple-stage"
+      ]
+    },
+    "R-T0404": {
+      "come out of": [
+        "retreat into",
+        "remain inside",
+        "move towards"
+      ]
+    },
+    "R-T0412": {
+      "undergo genetic change": [
+        "remain genetically stable",
+        "move between habitats",
+        "change their location"
+      ]
+    },
+    "R-T0414": {
+      "very severe": [
+        "relatively mild",
+        "highly predictable",
+        "fairly ordinary"
+      ]
+    },
+    "R-T0419": {
+      "thread-like material": [
+        "sheet-like material",
+        "gel-like substance",
+        "powdery substance"
+      ]
+    },
+    "R-T0427": {
+      "easily broken": [
+        "highly durable",
+        "resistant to damage",
+        "firmly attached"
+      ]
+    },
+    "R-T0428": {
+      "extremely cold": [
+        "moderately warm",
+        "extremely hot",
+        "slightly cool"
+      ]
+    },
+    "R-T0429": {
+      "seed-bearing plant structure": [
+        "nutrient-absorbing root",
+        "light-absorbing leaf",
+        "supporting stem"
+      ]
+    },
+    "R-T0437": {
+      "digestive tract": [
+        "respiratory system",
+        "circulatory system",
+        "nervous system"
+      ]
+    },
+    "R-T0439": {
+      "made from medicinal herbs": [
+        "made from minerals",
+        "manufactured synthetically",
+        "obtained from animals"
+      ]
+    },
+    "R-T0444": {
+      "colour": [
+        "texture",
+        "pattern",
+        "shape"
+      ]
+    },
+    "R-T0449": {
+      "live in": [
+        "avoid",
+        "depart from",
+        "migrate towards"
+      ]
+    },
+    "R-T0452": {
+      "strength": [
+        "frequency",
+        "duration",
+        "direction"
+      ]
+    },
+    "R-T0465": {
+      "control": [
+        "observe",
+        "imitate",
+        "measure"
+      ]
+    },
+    "R-T0471": {
+      "microscopic organism": [
+        "mineral particle",
+        "chemical compound",
+        "large mammal"
+      ]
+    },
+    "R-T0474": {
+      "water content": [
+        "salt content",
+        "fat content",
+        "sugar content"
+      ]
+    },
+    "R-T0482": {
+      "foster": [
+        "hinder",
+        "restrict",
+        "observe"
+      ]
+    },
+    "R-T0483": {
+      "nourishing substance": [
+        "harmful substance",
+        "waste product",
+        "colouring agent"
+      ]
+    },
+    "R-T0484": {
+      "excessively overweight": [
+        "severely underweight",
+        "physically fit",
+        "poorly nourished"
+      ]
+    },
+    "R-T0487": {
+      "live longer than": [
+        "die earlier than",
+        "grow faster than",
+        "reproduce earlier than"
+      ]
+    },
+    "R-T0492": {
+      "danger": [
+        "protection",
+        "safety",
+        "advantage"
+      ]
+    },
+    "R-T0496": {
+      "colouring substance": [
+        "growth hormone",
+        "digestive enzyme",
+        "storage protein"
+      ]
+    },
+    "R-T0501": {
+      "powerful": [
+        "weak",
+        "harmless",
+        "inactive"
+      ]
+    },
+    "R-T0504": {
+      "quarry": [
+        "predator",
+        "competitor",
+        "host"
+      ]
+    },
+    "R-T0506": {
+      "early": [
+        "advanced",
+        "recent",
+        "modern"
+      ]
+    },
+    "R-T0509": {
+      "shelter": [
+        "threat",
+        "food source",
+        "hunting ground"
+      ]
+    },
+    "R-T0510": {
+      "restore": [
+        "suspend",
+        "abolish",
+        "revise"
+      ]
+    },
+    "R-T0513": {
+      "breed": [
+        "migrate",
+        "hibernate",
+        "feed"
+      ]
+    },
+    "R-T0514": {
+      "able to recover": [
+        "easily damaged",
+        "slow to adapt",
+        "likely to decline"
+      ]
+    },
+    "R-T0515": {
+      "reactive": [
+        "unresponsive",
+        "indifferent",
+        "unaffected"
+      ]
+    },
+    "R-T0516": {
+      "re-establishment": [
+        "deterioration",
+        "removal",
+        "destruction"
+      ]
+    },
+    "R-T0517": {
+      "restart": [
+        "suspend",
+        "cancel",
+        "repeat from the start"
+      ]
+    },
+    "R-T0518": {
+      "sturdy": [
+        "delicate",
+        "weak",
+        "unstable"
+      ]
+    },
+    "R-T0519": {
+      "develop roots": [
+        "produce flowers",
+        "shed leaves",
+        "release seeds"
+      ]
+    },
+    "R-T0520": {
+      "smell": [
+        "colour",
+        "sound",
+        "texture"
+      ]
+    },
+    "R-T0522": {
+      "plant reproductive unit": [
+        "plant food reserve",
+        "young plant stem",
+        "plant defence system"
+      ]
+    },
+    "R-T0523": {
+      "young plant": [
+        "mature plant",
+        "dormant seed",
+        "fallen leaf"
+      ]
+    },
+    "R-T0524": {
+      "biological ageing": [
+        "early development",
+        "sexual maturity",
+        "cell division"
+      ]
+    },
+    "R-T0525": {
+      "susceptible": [
+        "resistant",
+        "indifferent",
+        "immune"
+      ]
+    },
+    "R-T0528": {
+      "hard outer covering": [
+        "soft internal tissue",
+        "flexible inner membrane",
+        "liquid centre"
+      ]
+    },
+    "R-T0531": {
+      "immerse": [
+        "rinse briefly",
+        "dissolve completely",
+        "heat rapidly"
+      ]
+    },
+    "R-T0534": {
+      "spatter": [
+        "absorb",
+        "filter",
+        "store"
+      ]
+    },
+    "R-T0536": {
+      "severe lack of food": [
+        "severe lack of water",
+        "extreme loss of heat",
+        "prolonged lack of sleep"
+      ]
+    },
+    "R-T0540": {
+      "inhibit": [
+        "stimulate",
+        "strengthen",
+        "trigger"
+      ]
+    },
+    "R-T0541": {
+      "live through": [
+        "succumb to",
+        "avoid",
+        "prevent"
+      ]
+    },
+    "R-T0542": {
+      "ingest": [
+        "spit out",
+        "chew",
+        "regurgitate"
+      ]
+    },
+    "R-T0547": {
+      "endanger": [
+        "protect",
+        "support",
+        "stabilise"
+      ]
+    },
+    "R-T0551": {
+      "resistance": [
+        "sensitivity",
+        "dependence",
+        "susceptibility"
+      ]
+    },
+    "R-T0553": {
+      "track": [
+        "territory",
+        "shelter",
+        "destination"
+      ]
+    },
+    "R-T0558": {
+      "small branch": [
+        "main trunk",
+        "plant root",
+        "leaf stalk"
+      ]
+    },
+    "R-T0562": {
+      "susceptible": [
+        "resistant",
+        "immune",
+        "unaffected"
+      ]
+    },
+    "R-T0565": {
+      "undomesticated": [
+        "tame",
+        "captive",
+        "domesticated"
+      ]
+    },
+    "R-T0566": {
+      "tolerate": [
+        "succumb to",
+        "avoid",
+        "reduce"
+      ]
+    },
+    "R-T0568": {
+      "tree-covered land": [
+        "open grassland",
+        "rocky coastline",
+        "cultivated farmland"
+      ]
+    },
+    "R-T0570": {
+      "elongated soft-bodied animal": [
+        "hard-shelled animal",
+        "feathered animal",
+        "multi-legged insect"
+      ]
+    },
+    "R-T0572": {
+      "available": [
+        "unavailable",
+        "restricted",
+        "unreachable"
+      ]
+    },
+    "R-T0574": {
+      "skilled": [
+        "inexperienced",
+        "untrained",
+        "inefficient"
+      ]
+    },
+    "R-T0577": {
+      "support": [
+        "oppose",
+        "question",
+        "discourage"
+      ]
+    },
+    "R-T0580": {
+      "climb": [
+        "descent",
+        "survey",
+        "crossing"
+      ]
+    },
+    "R-T0581": {
+      "evaluate": [
+        "ignore",
+        "predict",
+        "improve"
+      ]
+    },
+    "R-T0582": {
+      "support": [
+        "supervision",
+        "assessment",
+        "permission"
+      ]
+    },
+    "R-T0583": {
+      "supposition": [
+        "established fact",
+        "observation",
+        "finding"
+      ]
+    },
+    "R-T0588": {
+      "ability": [
+        "obligation",
+        "motivation",
+        "opportunity"
+      ]
+    },
+    "R-T0590": {
+      "disorder": [
+        "stability",
+        "coordination",
+        "discipline"
+      ]
+    },
+    "R-T0591": {
+      "assert": [
+        "deny",
+        "question",
+        "doubt"
+      ]
+    },
+    "R-T0592": {
+      "hint": [
+        "solution",
+        "conclusion",
+        "proof"
+      ]
+    },
+    "R-T0594": {
+      "order": [
+        "suggestion",
+        "enquiry",
+        "invitation"
+      ]
+    },
+    "R-T0597": {
+      "constituent": [
+        "outcome",
+        "alternative",
+        "replacement"
+      ]
+    },
+    "R-T0598": {
+      "layout": [
+        "function",
+        "size",
+        "purpose"
+      ]
+    },
+    "R-T0599": {
+      "opposition": [
+        "agreement",
+        "cooperation",
+        "compromise"
+      ]
+    },
+    "R-T0600": {
+      "subdue": [
+        "surrender to",
+        "withdraw from",
+        "negotiate with"
+      ]
+    },
+    "R-T0601": {
+      "uniform": [
+        "irregular",
+        "unpredictable",
+        "contradictory"
+      ]
+    },
+    "R-T0602": {
+      "custom": [
+        "exception",
+        "experiment",
+        "innovation"
+      ]
+    },
+    "R-T0604": {
+      "are linked": [
+        "are unrelated",
+        "fail to match",
+        "are in conflict"
+      ]
+    },
+    "R-T0605": {
+      "match": [
+        "conflict",
+        "distinction",
+        "gap"
+      ]
+    },
+    "R-T0608": {
+      "negative evaluation": [
+        "positive review",
+        "neutral description",
+        "formal request"
+      ]
+    },
+    "R-T0609": {
+      "misleading": [
+        "reliable",
+        "accurate",
+        "straightforward"
+      ]
+    },
+    "R-T0611": {
+      "apparatus": [
+        "signal",
+        "recording",
+        "network"
+      ]
+    },
+    "R-T0612": {
+      "clinical assessment": [
+        "treatment programme",
+        "recovery period",
+        "preventive measure"
+      ]
+    },
+    "R-T0613": {
+      "condition": [
+        "treatment",
+        "skill",
+        "response"
+      ]
+    },
+    "R-T0614": {
+      "upsetting": [
+        "reassuring",
+        "comforting",
+        "encouraging"
+      ]
+    },
+    "R-T0617": {
+      "repetition": [
+        "omission",
+        "revision",
+        "substitution"
+      ]
+    },
+    "R-T0619": {
+      "represent": [
+        "interpret",
+        "retrieve",
+        "store unchanged"
+      ]
+    },
+    "R-T0621": {
+      "institution": [
+        "regulation",
+        "qualification",
+        "curriculum"
+      ]
+    },
+    "R-T0623": {
+      "enlarge": [
+        "reduce",
+        "maintain",
+        "restrict"
+      ]
+    },
+    "R-T0625": {
+      "specialist knowledge": [
+        "general interest",
+        "formal authority",
+        "personal preference"
+      ]
+    },
+    "R-T0626": {
+      "access": [
+        "resistance",
+        "response",
+        "commitment"
+      ]
+    },
+    "R-T0627": {
+      "preferential treatment": [
+        "equal treatment",
+        "formal assessment",
+        "public criticism"
+      ]
+    },
+    "R-T0629": {
+      "counterfeit": [
+        "verify",
+        "authenticate",
+        "examine"
+      ]
+    },
+    "R-T0631": {
+      "high-frequency": [
+        "low-frequency",
+        "low-volume",
+        "high-volume"
+      ]
+    },
+    "R-T0634": {
+      "uninformed": [
+        "knowledgeable",
+        "aware",
+        "certain"
+      ]
+    },
+    "R-T0635": {
+      "unstated": [
+        "explicit",
+        "obvious",
+        "clearly stated"
+      ]
+    },
+    "R-T0636": {
+      "conflicting": [
+        "complementary",
+        "compatible",
+        "identical"
+      ]
+    },
+    "R-T0637": {
+      "mismatch": [
+        "similarity",
+        "agreement",
+        "balance"
+      ]
+    },
+    "R-T0638": {
+      "baby": [
+        "teenager",
+        "adult",
+        "schoolchild"
+      ]
+    },
+    "R-T0640": {
+      "organisation": [
+        "individual",
+        "course",
+        "department"
+      ]
+    },
+    "R-T0642": {
+      "engage with one another": [
+        "work independently",
+        "ignore one another",
+        "remain isolated"
+      ]
+    },
+    "R-T0643": {
+      "instinctive": [
+        "deliberately calculated",
+        "formally taught",
+        "carefully planned"
+      ]
+    },
+    "R-T0646": {
+      "reasoned": [
+        "contradictory",
+        "emotional",
+        "arbitrary"
+      ]
+    },
+    "R-T0647": {
+      "numerous and varied": [
+        "few in number",
+        "identical in form",
+        "limited in scope"
+      ]
+    },
+    "R-T0650": {
+      "deceptive": [
+        "accurate",
+        "informative",
+        "reliable"
+      ]
+    },
+    "R-T0652": {
+      "alter": [
+        "preserve",
+        "copy exactly",
+        "remove"
+      ]
+    },
+    "R-T0654": {
+      "inspire": [
+        "discourage",
+        "prevent",
+        "forbid"
+      ]
+    },
+    "R-T0656": {
+      "idea": [
+        "fact",
+        "proof",
+        "observation"
+      ]
+    },
+    "R-T0657": {
+      "unclear": [
+        "obvious",
+        "familiar",
+        "precise"
+      ]
+    },
+    "R-T0658": {
+      "watching": [
+        "prediction",
+        "explanation",
+        "intervention"
+      ]
+    },
+    "R-T0660": {
+      "pass through": [
+        "bounce off",
+        "remain outside",
+        "move away from"
+      ]
+    },
+    "R-T0661": {
+      "view": [
+        "fact",
+        "intention",
+        "memory"
+      ]
+    },
+    "R-T0665": {
+      "liking": [
+        "dislike",
+        "indifference",
+        "requirement"
+      ]
+    },
+    "R-T0666": {
+      "favoured": [
+        "neutral",
+        "equal",
+        "unfavourable"
+      ]
+    },
+    "R-T0668": {
+      "protection from deterioration": [
+        "removal from display",
+        "replacement with copies",
+        "preparation for sale"
+      ]
+    },
+    "R-T0672": {
+      "identification": [
+        "imitation",
+        "prediction",
+        "description"
+      ]
+    },
+    "R-T0674": {
+      "copy": [
+        "preliminary sketch",
+        "original work",
+        "written description"
+      ]
+    },
+    "R-T0675": {
+      "critic": [
+        "author",
+        "publisher",
+        "reader"
+      ]
+    },
+    "R-T0676": {
+      "recompense": [
+        "penalise",
+        "charge",
+        "burden"
+      ]
+    },
+    "R-T0678": {
+      "extent": [
+        "cause",
+        "location",
+        "duration"
+      ]
+    },
+    "R-T0679": {
+      "in short supply": [
+        "plentiful",
+        "widespread",
+        "readily available"
+      ]
+    },
+    "R-T0680": {
+      "self-adjusting": [
+        "externally controlled",
+        "manually operated",
+        "permanently fixed"
+      ]
+    },
+    "R-T0681": {
+      "refinement": [
+        "simplicity",
+        "familiarity",
+        "inaccuracy"
+      ]
+    },
+    "R-T0682": {
+      "specialist": [
+        "general",
+        "basic",
+        "introductory"
+      ]
+    },
+    "R-T0683": {
+      "unplanned": [
+        "deliberate",
+        "rehearsed",
+        "scheduled"
+      ]
+    },
+    "R-T0685": {
+      "better": [
+        "inferior",
+        "similar",
+        "equal"
+      ]
+    },
+    "R-T0686": {
+      "change": [
+        "withdraw",
+        "benefit",
+        "learn"
+      ]
+    },
+    "R-T0687": {
+      "explanatory framework": [
+        "isolated observation",
+        "confirmed fact",
+        "experimental method"
+      ]
+    },
+    "R-T0688": {
+      "common to all human groups": [
+        "unique to one community",
+        "restricted to a few families",
+        "absent from most populations"
+      ]
+    },
+    "R-T0689": {
+      "oral": [
+        "written",
+        "visual",
+        "physical"
+      ]
+    },
+    "R-T0691": {
+      "merit": [
+        "weakness",
+        "drawback",
+        "limitation"
+      ]
+    },
+    "R-T0692": {
+      "observable": [
+        "hidden",
+        "imaginary",
+        "undetectable"
+      ]
+    },
+    "R-T0714": {
+      "constituent": [
+        "by-product",
+        "substitute",
+        "contaminant"
+      ]
+    },
+    "R-T0715": {
+      "preservation": [
+        "exploitation",
+        "conversion",
+        "depletion"
+      ]
+    },
+    "R-T0716": {
+      "cautious": [
+        "optimistic",
+        "ambitious",
+        "excessive"
+      ]
+    },
+    "R-T0719": {
+      "cultivated plant": [
+        "native weed",
+        "wild shrub",
+        "parasitic plant"
+      ]
+    },
+    "R-T0720": {
+      "wreckage": [
+        "equipment",
+        "cargo",
+        "fuel"
+      ]
+    },
+    "R-T0721": {
+      "rot": [
+        "harden",
+        "sprout",
+        "dry out"
+      ]
+    },
+    "R-T0725": {
+      "ravage": [
+        "protect",
+        "restore",
+        "survey"
+      ]
+    },
+    "R-T0726": {
+      "harmful": [
+        "beneficial",
+        "protective",
+        "harmless"
+      ]
+    },
+    "R-T0730": {
+      "condition": [
+        "remedy",
+        "adaptation",
+        "recovery"
+      ]
+    },
+    "R-T0732": {
+      "disruption": [
+        "stability",
+        "recovery",
+        "protection"
+      ]
+    },
+    "R-T0733": {
+      "prolonged lack of rainfall": [
+        "unusually heavy rainfall",
+        "extended freezing conditions",
+        "prolonged high winds"
+      ]
+    },
+    "R-T0734": {
+      "lack of moisture": [
+        "loss of heat",
+        "excess moisture",
+        "lack of sunlight"
+      ]
+    },
+    "R-T0736": {
+      "scientist studying organism-environment relationships": [
+        "scientist studying weather patterns",
+        "scientist studying rock formations",
+        "specialist in land surveying"
+      ]
+    },
+    "R-T0738": {
+      "interacting biological and physical system": [
+        "individual animal population",
+        "single species of plant",
+        "isolated physical feature"
+      ]
+    },
+    "R-T0739": {
+      "fit to eat": [
+        "safe to touch",
+        "easy to cultivate",
+        "unsuitable for consumption"
+      ]
+    },
+    "R-T0741": {
+      "at risk of extinction": [
+        "growing in number",
+        "widely distributed",
+        "recently discovered"
+      ]
+    },
+    "R-T0742": {
+      "surroundings": [
+        "internal structure",
+        "genetic makeup",
+        "feeding behaviour"
+      ]
+    },
+    "R-T0744": {
+      "wear away": [
+        "reinforce",
+        "deposit",
+        "rebuild"
+      ]
+    },
+    "R-T0745": {
+      "develop across generations": [
+        "remain unchanged",
+        "disappear completely",
+        "move between regions"
+      ]
+    },
+    "R-T0746": {
+      "completely use up": [
+        "replenish",
+        "contaminate",
+        "preserve"
+      ]
+    },
+    "R-T0749": {
+      "productive": [
+        "barren",
+        "waterlogged",
+        "depleted"
+      ]
+    },
+    "R-T0750": {
+      "enrich": [
+        "drain",
+        "compact",
+        "erode"
+      ]
+    },
+    "R-T0751": {
+      "overflowing water": [
+        "falling water levels",
+        "prolonged dry spell",
+        "underground water supply"
+      ]
+    },
+    "R-T0752": {
+      "thrive": [
+        "decline",
+        "struggle",
+        "die out"
+      ]
+    },
+    "R-T0754": {
+      "solidify": [
+        "evaporate",
+        "liquefy",
+        "boil"
+      ]
+    },
+    "R-T0758": {
+      "gene-related": [
+        "climate-related",
+        "diet-related",
+        "behaviour-related"
+      ]
+    },
+    "R-T0760": {
+      "cereal seed": [
+        "root vegetable",
+        "leafy vegetable",
+        "fruit juice"
+      ]
+    },
+    "R-T0761": {
+      "glasshouse": [
+        "grain store",
+        "tool shed",
+        "livestock shelter"
+      ]
+    },
+    "R-T0762": {
+      "natural home": [
+        "food supply",
+        "population size",
+        "migration route"
+      ]
+    },
+    "R-T0763": {
+      "bring in": [
+        "sow",
+        "irrigate",
+        "fertilise"
+      ]
+    },
+    "R-T0766": {
+      "level": [
+        "upright",
+        "inclined",
+        "curved"
+      ]
+    },
+    "R-T0767": {
+      "humankind": [
+        "wildlife",
+        "plant life",
+        "animal life"
+      ]
+    },
+    "R-T0768": {
+      "person who pursues wild animals": [
+        "person who breeds livestock",
+        "person who protects wildlife",
+        "person who studies plants"
+      ]
+    },
+    "R-T0772": {
+      "the rate of new cases": [
+        "the duration of illness",
+        "the proportion of deaths",
+        "the rate of recovery"
+      ]
+    },
+    "R-T0774": {
+      "transmissible": [
+        "hereditary",
+        "non-contagious",
+        "nutritional"
+      ]
+    },
+    "R-T0775": {
+      "basic facilities and systems": [
+        "natural resources",
+        "household goods",
+        "operating costs"
+      ]
+    },
+    "R-T0776": {
+      "consume": [
+        "expel",
+        "avoid",
+        "release"
+      ]
+    },
+    "R-T0777": {
+      "constituent": [
+        "finished product",
+        "substitute",
+        "residue"
+      ]
+    },
+    "R-T0782": {
+      "domesticated animals": [
+        "wild animals",
+        "harvested crops",
+        "farm machinery"
+      ]
+    },
+    "R-T0783": {
+      "cutting trees for timber": [
+        "planting young trees",
+        "protecting ancient forests",
+        "gathering fallen branches"
+      ]
+    },
+    "R-T0784": {
+      "oceanic": [
+        "freshwater",
+        "terrestrial",
+        "airborne"
+      ]
+    },
+    "R-T0785": {
+      "liquefy": [
+        "freeze",
+        "evaporate",
+        "crystallise"
+      ]
+    },
+    "R-T0786": {
+      "microscopic organism": [
+        "mineral particle",
+        "organic compound",
+        "visible colony"
+      ]
+    },
+    "R-T0787": {
+      "movement between regions": [
+        "change in diet",
+        "increase in numbers",
+        "loss of habitat"
+      ]
+    },
+    "R-T0790": {
+      "alleviate": [
+        "worsen",
+        "predict",
+        "measure"
+      ]
+    },
+    "R-T0792": {
+      "breeding shelter": [
+        "feeding ground",
+        "hunting territory",
+        "migration route"
+      ]
+    },
+    "R-T0793": {
+      "provide nutrients for": [
+        "compete with",
+        "feed on",
+        "remove nutrients from"
+      ]
+    },
+    "R-T0794": {
+      "foster": [
+        "hinder",
+        "monitor",
+        "restrict"
+      ]
+    },
+    "R-T0795": {
+      "nourishing substance": [
+        "toxic substance",
+        "waste product",
+        "disease agent"
+      ]
+    },
+    "R-T0798": {
+      "living entity": [
+        "non-living substance",
+        "individual organ",
+        "biological community"
+      ]
+    },
+    "R-T0801": {
+      "harmful organism": [
+        "useful pollinator",
+        "natural fertiliser",
+        "protective agent"
+      ]
+    },
+    "R-T0803": {
+      "toxic substance": [
+        "healing substance",
+        "essential nutrient",
+        "neutral compound"
+      ]
+    },
+    "R-T0804": {
+      "contaminant": [
+        "cleansing agent",
+        "filtering device",
+        "protective barrier"
+      ]
+    },
+    "R-T0808": {
+      "conserve": [
+        "deplete",
+        "consume",
+        "replace"
+      ]
+    },
+    "R-T0809": {
+      "farm products": [
+        "agricultural tools",
+        "crop residues",
+        "soil nutrients"
+      ]
+    },
+    "R-T0810": {
+      "supporter": [
+        "opponent",
+        "observer",
+        "critic"
+      ]
+    },
+    "R-T0811": {
+      "cleanse": [
+        "pollute",
+        "store",
+        "distribute"
+      ]
+    },
+    "R-T0812": {
+      "the amount of rain": [
+        "the rate of evaporation",
+        "the level of humidity",
+        "the volume of groundwater"
+      ]
+    },
+    "R-T0813": {
+      "unprocessed input": [
+        "finished product",
+        "waste product",
+        "production method"
+      ]
+    },
+    "R-T0814": {
+      "reuse": [
+        "discard",
+        "bury",
+        "incinerate"
+      ]
+    },
+    "R-T0817": {
+      "regeneration": [
+        "depletion",
+        "exhaustion",
+        "deterioration"
+      ]
+    },
+    "R-T0818": {
+      "breed": [
+        "mature",
+        "migrate",
+        "hibernate"
+      ]
+    },
+    "R-T0819": {
+      "sanctuary": [
+        "hunting ground",
+        "tourist resort",
+        "farming district"
+      ]
+    },
+    "R-T0820": {
+      "resilience": [
+        "vulnerability",
+        "exposure",
+        "dependence"
+      ]
+    },
+    "R-T0821": {
+      "rehabilitate": [
+        "abandon",
+        "damage",
+        "replace"
+      ]
+    },
+    "R-T0822": {
+      "turn around": [
+        "maintain",
+        "accelerate",
+        "predict"
+      ]
+    },
+    "R-T0823": {
+      "in short supply": [
+        "abundant",
+        "widely available",
+        "easily accessible"
+      ]
+    },
+    "R-T0824": {
+      "disperse": [
+        "gather",
+        "concentrate",
+        "collect"
+      ]
+    },
+    "R-T0825": {
+      "refuge": [
+        "exposure",
+        "threat",
+        "obstacle"
+      ]
+    },
+    "R-T0830": {
+      "distinct biological group": [
+        "single living individual",
+        "group of different organisms",
+        "local ecological community"
+      ]
+    },
+    "R-T0831": {
+      "sample individual": [
+        "entire population",
+        "classification system",
+        "field observation"
+      ]
+    },
+    "R-T0832": {
+      "extend": [
+        "shrink",
+        "retreat",
+        "remain localised"
+      ]
+    },
+    "R-T0833": {
+      "based on numerical analysis": [
+        "based on personal opinion",
+        "based on anecdotal accounts",
+        "based on verbal descriptions"
+      ]
+    },
+    "R-T0835": {
+      "complement": [
+        "replace",
+        "reduce",
+        "eliminate"
+      ]
+    },
+    "R-T0836": {
+      "live through": [
+        "succumb to",
+        "prevent",
+        "cause"
+      ]
+    },
+    "R-T0838": {
+      "artificial": [
+        "organic",
+        "natural",
+        "unprocessed"
+      ]
+    },
+    "R-T0841": {
+      "rubbish": [
+        "packaging",
+        "raw material",
+        "fuel"
+      ]
+    },
+    "R-T0843": {
+      "unmatched": [
+        "ordinary",
+        "inferior",
+        "comparable"
+      ]
+    },
+    "R-T0845": {
+      "low land between hills": [
+        "raised area of flat land",
+        "steep side of a hill",
+        "narrow ridge between peaks"
+      ]
+    },
+    "R-T0847": {
+      "upright": [
+        "level",
+        "sloping",
+        "horizontal"
+      ]
+    },
+    "R-T0848": {
+      "eruptive mountain": [
+        "deep ocean trench",
+        "eroded river bank",
+        "frozen mountain lake"
+      ]
+    },
+    "R-T0849": {
+      "susceptible": [
+        "resistant",
+        "protected",
+        "immune"
+      ]
+    },
+    "R-T0851": {
+      "timber": [
+        "bark",
+        "foliage",
+        "resin"
+      ]
+    },
+    "R-T0852": {
+      "remains": [
+        "cargo",
+        "crew",
+        "interior"
+      ]
+    },
+    "R-T0853": {
+      "output": [
+        "investment",
+        "demand",
+        "cost"
+      ]
+    },
+    "R-T0854": {
+      "aquatic organisms such as seaweeds": [
+        "aquatic animals such as fish",
+        "land plants such as grasses",
+        "fungi such as mushrooms"
+      ]
+    },
+    "R-T0859": {
+      "mixture": [
+        "pure substance",
+        "single ingredient",
+        "separate layer"
+      ]
+    },
+    "R-T0860": {
+      "enormous": [
+        "moderate",
+        "minimal",
+        "negligible"
+      ]
+    },
+    "R-T0862": {
+      "deteriorate": [
+        "improve",
+        "stabilise",
+        "recover"
+      ]
+    },
+    "R-T0863": {
+      "deterioration": [
+        "improvement",
+        "restoration",
+        "expansion"
+      ]
+    },
+    "R-T0864": {
+      "chemically decompose": [
+        "synthesise",
+        "absorb",
+        "concentrate"
+      ]
+    },
+    "R-T0866": {
+      "compression-ignition engine fuel": [
+        "fuel for petrol engines",
+        "fuel for domestic heating",
+        "fuel for jet aircraft"
+      ]
+    },
+    "R-T0868": {
+      "remove liquid from": [
+        "add water to",
+        "store water in",
+        "supply nutrients to"
+      ]
+    },
+    "R-T0869": {
+      "trickle drop by drop": [
+        "flow in a steady stream",
+        "rush out suddenly",
+        "spray in all directions"
+      ]
+    },
+    "R-T0873": {
+      "removal of people from danger": [
+        "delivery of emergency supplies",
+        "return of local residents",
+        "provision of temporary housing"
+      ]
+    },
+    "R-T0875": {
+      "widespread food shortage": [
+        "widespread crop surplus",
+        "temporary water shortage",
+        "rapid population growth"
+      ]
+    },
+    "R-T0876": {
+      "plant nutrient supplement": [
+        "pest control agent",
+        "weed control product",
+        "soil testing device"
+      ]
+    },
+    "R-T0878": {
+      "soft body tissue": [
+        "hard outer layer",
+        "rigid supporting structure",
+        "thin protective skin"
+      ]
+    },
+    "R-T0881": {
+      "weaken": [
+        "improve",
+        "preserve",
+        "restore"
+      ]
+    },
+    "R-T0883": {
+      "unavoidable": [
+        "preventable",
+        "unlikely",
+        "unexpected"
+      ]
+    },
+    "R-T0884": {
+      "thermally protect": [
+        "cool rapidly",
+        "expose to heat",
+        "heat directly"
+      ]
+    },
+    "R-T0888": {
+      "deadly": [
+        "harmless",
+        "minor",
+        "temporary"
+      ]
+    },
+    "R-T0893": {
+      "foul": [
+        "pleasant",
+        "mild",
+        "harmless"
+      ]
+    },
+    "R-T0895": {
+      "community engagement": [
+        "internal training",
+        "private consultation",
+        "staff recruitment"
+      ]
+    },
+    "R-T0896": {
+      "organism living at a host's expense": [
+        "organism that benefits its host",
+        "organism producing its own food",
+        "organism that feeds on dead matter"
+      ]
+    },
+    "R-T0901": {
+      "till": [
+        "harvest",
+        "sow",
+        "irrigate"
+      ]
+    },
+    "R-T0902": {
+      "water falling from the atmosphere": [
+        "water rising as vapour",
+        "water stored underground",
+        "water flowing over land"
+      ]
+    },
+    "R-T0906": {
+      "remaining fragment": [
+        "complete structure",
+        "new addition",
+        "replacement part"
+      ]
+    },
+    "R-T0907": {
+      "artificial lake": [
+        "natural spring",
+        "underground stream",
+        "drainage channel"
+      ]
+    },
+    "R-T0908": {
+      "refuge": [
+        "hunting territory",
+        "commercial plantation",
+        "breeding programme"
+      ]
+    },
+    "R-T0909": {
+      "waste-disposal infrastructure": [
+        "transport infrastructure",
+        "power distribution system",
+        "irrigation network"
+      ]
+    },
+    "R-T0910": {
+      "wastewater": [
+        "drinking water",
+        "rainwater",
+        "groundwater"
+      ]
+    },
+    "R-T0911": {
+      "small-scale farmer": [
+        "agricultural labourer",
+        "large estate owner",
+        "farm equipment supplier"
+      ]
+    },
+    "R-T0912": {
+      "sight": [
+        "sound",
+        "scent",
+        "sensation"
+      ]
+    },
+    "R-T0913": {
+      "replacement": [
+        "original",
+        "supplement",
+        "component"
+      ]
+    },
+    "R-T0914": {
+      "poisonous": [
+        "harmless",
+        "beneficial",
+        "nutritious"
+      ]
+    },
+    "R-T0915": {
+      "flat carrier with a rim": [
+        "deep container with a lid",
+        "tall container with a handle",
+        "narrow vessel with a spout"
+      ]
+    },
+    "R-T0917": {
+      "lush and green": [
+        "dry and barren",
+        "bare and rocky",
+        "covered with snow"
+      ]
+    },
+    "R-T0919": {
+      "marshy area": [
+        "dry grassland",
+        "rocky upland",
+        "sandy desert"
+      ]
+    },
+    "R-T0920": {
+      "answerability": [
+        "independence",
+        "authority",
+        "privacy"
+      ]
+    },
+    "R-T0922": {
+      "supposition": [
+        "observation",
+        "verified fact",
+        "conclusion"
+      ]
+    },
+    "R-T0923": {
+      "financial review": [
+        "budget forecast",
+        "tax payment",
+        "financial investment"
+      ]
+    },
+    "R-T0928": {
+      "governing board": [
+        "advisory group",
+        "management trainee team",
+        "staff union"
+      ]
+    },
+    "R-T0929": {
+      "limiting point": [
+        "starting point",
+        "competitive advantage",
+        "growth target"
+      ]
+    },
+    "R-T0930": {
+      "commercial identity": [
+        "market value",
+        "sales volume",
+        "production cost"
+      ]
+    },
+    "R-T0931": {
+      "enterprise": [
+        "transaction",
+        "investment",
+        "partnership agreement"
+      ]
+    },
+    "R-T0932": {
+      "coordinated promotional effort": [
+        "single customer complaint",
+        "routine financial review",
+        "long-term pricing policy"
+      ]
+    },
+    "R-T0937": {
+      "joint working": [
+        "competition",
+        "independent working",
+        "negotiation"
+      ]
+    },
+    "R-T0938": {
+      "appointed panel": [
+        "public audience",
+        "customer base",
+        "entire workforce"
+      ]
+    },
+    "R-T0939": {
+      "reparation": [
+        "penalty",
+        "subscription",
+        "deposit"
+      ]
+    },
+    "R-T0944": {
+      "mutual concession": [
+        "complete victory",
+        "final rejection",
+        "unilateral decision"
+      ]
+    },
+    "R-T0949": {
+      "offset": [
+        "amplify",
+        "maintain",
+        "forecast"
+      ]
+    },
+    "R-T0950": {
+      "serious emergency": [
+        "routine change",
+        "minor delay",
+        "stable period"
+      ]
+    },
+    "R-T0953": {
+      "decline": [
+        "recovery",
+        "expansion",
+        "stability"
+      ]
+    },
+    "R-T0954": {
+      "decline in economic activity": [
+        "increase in economic activity",
+        "period of economic stability",
+        "rise in consumer confidence"
+      ]
+    },
+    "R-T0955": {
+      "spending": [
+        "revenue",
+        "profit",
+        "savings"
+      ]
+    },
+    "R-T0958": {
+      "financial reserve": [
+        "loan repayment",
+        "unpaid debt",
+        "operating loss"
+      ]
+    },
+    "R-T0960": {
+      "institutional management": [
+        "product marketing",
+        "employee training",
+        "financial reporting"
+      ]
+    },
+    "R-T0961": {
+      "warranty": [
+        "estimate",
+        "instruction",
+        "warning"
+      ]
+    },
+    "R-T0962": {
+      "visitor services": [
+        "manufacturing services",
+        "legal services",
+        "banking services"
+      ]
+    },
+    "R-T0964": {
+      "creative change": [
+        "routine maintenance",
+        "exact imitation",
+        "traditional practice"
+      ]
+    },
+    "R-T0965": {
+      "outlay": [
+        "return",
+        "income",
+        "debt"
+      ]
+    },
+    "R-T0966": {
+      "provider of investment capital": [
+        "recipient of a loan",
+        "supplier of raw materials",
+        "buyer of finished goods"
+      ]
+    },
+    "R-T0968": {
+      "travel schedule": [
+        "travel allowance",
+        "travel insurance",
+        "accommodation cost"
+      ]
+    },
+    "R-T0970": {
+      "rental agreement": [
+        "purchase agreement",
+        "employment contract",
+        "insurance policy"
+      ]
+    },
+    "R-T0972": {
+      "arena for exchange": [
+        "method of production",
+        "source of funding",
+        "system of taxation"
+      ]
+    },
+    "R-T0974": {
+      "operating process": [
+        "final outcome",
+        "initial objective",
+        "technical fault"
+      ]
+    },
+    "R-T0975": {
+      "collapse": [
+        "recovery",
+        "expansion",
+        "stabilisation"
+      ]
+    },
+    "R-T0976": {
+      "quantitative measures": [
+        "strategic goals",
+        "general impressions",
+        "personal opinions"
+      ]
+    },
+    "R-T0977": {
+      "collective confidence and enthusiasm": [
+        "individual job skills",
+        "financial compensation",
+        "workplace safety rules"
+      ]
+    },
+    "R-T0979": {
+      "money paid": [
+        "amount owed",
+        "price quoted",
+        "credit offered"
+      ]
+    },
+    "R-T0980": {
+      "effectiveness": [
+        "profitability",
+        "popularity",
+        "reputation"
+      ]
+    },
+    "R-T0981": {
+      "procedure": [
+        "objective",
+        "principle",
+        "outcome"
+      ]
+    },
+    "R-T0983": {
+      "output per unit of input": [
+        "cost per employee",
+        "total workforce size",
+        "total sales revenue"
+      ]
+    },
+    "R-T0985": {
+      "assertion": [
+        "question",
+        "objection",
+        "instruction"
+      ]
+    },
+    "R-T0988": {
+      "economic contraction": [
+        "economic recovery",
+        "economic growth",
+        "price stability"
+      ]
+    },
+    "R-T0989": {
+      "proposal": [
+        "requirement",
+        "complaint",
+        "warning"
+      ]
+    },
+    "R-T0993": {
+      "payment for work": [
+        "tax on income",
+        "charge for services",
+        "return on savings"
+      ]
+    },
+    "R-T0996": {
+      "the ability to keep staff": [
+        "the cost of hiring staff",
+        "the process of training staff",
+        "the rate of staff departures"
+      ]
+    },
+    "R-T0998": {
+      "competitor": [
+        "partner",
+        "supplier",
+        "customer"
+      ]
+    },
+    "R-T1000": {
+      "plan": [
+        "outcome",
+        "obstacle",
+        "resource"
+      ]
+    },
+    "R-T1001": {
+      "segment of the economy": [
+        "phase of economic growth",
+        "unit of currency",
+        "measure of production"
+      ]
+    },
+    "R-T1002": {
+      "owner of company shares": [
+        "lender to a company",
+        "supplier to a company",
+        "customer of a company"
+      ]
+    },
+    "R-T1004": {
+      "股票": [
+        "债券",
+        "期货",
+        "外汇"
+      ],
+      "储备": [
+        "消耗量",
+        "采购成本",
+        "生产能力"
+      ]
+    },
+    "R-T1005": {
+      "plan of action": [
+        "record of results",
+        "statement of costs",
+        "list of problems"
+      ]
+    },
+    "R-T1007": {
+      "capacity to continue over time": [
+        "capacity for rapid expansion",
+        "ability to generate immediate profit",
+        "rate of resource consumption"
+      ]
+    },
+    "R-T1008": {
+      "go beyond": [
+        "fall short of",
+        "remain within",
+        "conform to"
+      ]
+    },
+    "R-T1009": {
+      "openness": [
+        "secrecy",
+        "complexity",
+        "flexibility"
+      ]
+    },
+    "R-T1017": {
+      "artistic skill": [
+        "technical fault",
+        "practical purpose",
+        "material cost"
+      ]
+    },
+    "R-T1021": {
+      "computer-based": [
+        "manual",
+        "mechanical",
+        "paper-based"
+      ]
+    },
+    "R-T1022": {
+      "temperature reduction": [
+        "temperature increase",
+        "pressure reduction",
+        "humidity control"
+      ]
+    },
+    "R-T1025": {
+      "salt removal": [
+        "water storage",
+        "waste disposal",
+        "temperature control"
+      ]
+    },
+    "R-T1033": {
+      "capacity to do work": [
+        "rate of movement",
+        "change in position",
+        "resistance to motion"
+      ]
+    },
+    "R-T1034": {
+      "applied science": [
+        "theoretical research",
+        "scientific observation",
+        "industrial history"
+      ]
+    },
+    "R-T1037": {
+      "impurity-removing device": [
+        "fluid storage tank",
+        "pressure measuring device",
+        "heat transfer unit"
+      ]
+    },
+    "R-T1040": {
+      "financial support": [
+        "technical advice",
+        "legal approval",
+        "staff training"
+      ]
+    },
+    "R-T1041": {
+      "compilation": [
+        "analysis",
+        "interpretation",
+        "publication"
+      ]
+    },
+    "R-T1042": {
+      "disease-causing microorganisms": [
+        "protective antibodies",
+        "healthy body cells",
+        "harmless nutrients"
+      ]
+    },
+    "R-T1044": {
+      "thermal energy": [
+        "electrical energy",
+        "kinetic energy",
+        "chemical energy"
+      ]
+    },
+    "R-T1048": {
+      "inventiveness": [
+        "accuracy",
+        "efficiency",
+        "reliability"
+      ]
+    },
+    "R-T1049": {
+      "intellectual ability": [
+        "physical strength",
+        "emotional response",
+        "social status"
+      ]
+    },
+    "R-T1051": {
+      "deadly": [
+        "harmless",
+        "temporary",
+        "mild"
+      ]
+    },
+    "R-T1052": {
+      "low in carbon emissions": [
+        "high in carbon emissions",
+        "dependent on fossil fuels",
+        "intensive in energy use"
+      ]
+    },
+    "R-T1054": {
+      "mechanical apparatus": [
+        "chemical substance",
+        "raw material",
+        "energy source"
+      ]
+    },
+    "R-T1057": {
+      "constructing a representation": [
+        "recording an observation",
+        "testing a product",
+        "collecting raw data"
+      ]
+    },
+    "R-T1061": {
+      "software developer": [
+        "hardware supplier",
+        "network user",
+        "equipment operator"
+      ]
+    },
+    "R-T1063": {
+      "online social communication platforms": [
+        "online payment platforms",
+        "digital storage systems",
+        "electronic booking services"
+      ]
+    },
+    "R-T1064": {
+      "networks of interpersonal connections": [
+        "systems of transport links",
+        "collections of digital documents",
+        "networks of computer cables"
+      ]
+    },
+    "R-T1065": {
+      "computer programs": [
+        "computer components",
+        "computer users",
+        "electronic circuits"
+      ]
+    },
+    "R-T1072": {
+      "applied technical knowledge": [
+        "theoretical understanding",
+        "financial support",
+        "scientific uncertainty"
+      ]
+    },
+    "R-T1076": {
+      "air exchange": [
+        "heat retention",
+        "moisture removal",
+        "light transmission"
+      ]
+    },
+    "R-T1078": {
+      "unwanted material": [
+        "useful output",
+        "essential ingredient",
+        "reusable equipment"
+      ]
+    },
+    "R-T1087": {
+      "highly drug-resistant viruses": [
+        "drug-sensitive viruses",
+        "antibiotic-resistant bacteria",
+        "inactive viral particles"
+      ]
+    },
+    "R-T1094": {
+      "avoidance": [
+        "detection",
+        "management",
+        "treatment"
+      ]
+    },
+    "R-T1098": {
+      "circulate": [
+        "subside",
+        "mutate",
+        "recur"
+      ]
+    },
+    "R-T1099": {
+      "return": [
+        "elimination",
+        "initial appearance",
+        "gradual decline"
+      ]
+    },
+    "R-T1105": {
+      "skilled": [
+        "inexperienced",
+        "hesitant",
+        "inefficient"
+      ]
+    },
+    "R-T1107": {
+      "responsive": [
+        "insensitive",
+        "unstable",
+        "inaccurate"
+      ]
+    },
+    "R-T1110": {
+      "unease": [
+        "relief",
+        "excitement",
+        "confidence"
+      ]
+    },
+    "R-T1113": {
+      "psychological conditions": [
+        "physical symptoms",
+        "behavioural patterns",
+        "personality traits"
+      ]
+    },
+    "R-T1114": {
+      "exasperation": [
+        "satisfaction",
+        "anticipation",
+        "embarrassment"
+      ]
+    },
+    "R-T1115": {
+      "listlessness": [
+        "restlessness",
+        "curiosity",
+        "determination"
+      ]
+    },
+    "R-T1116": {
+      "persistent feelings of sadness and loss of interest": [
+        "brief excitement after a success",
+        "intense fear of specific situations",
+        "sudden anger at minor setbacks"
+      ]
+    },
+    "R-T1117": {
+      "lack of concern": [
+        "fear of failure",
+        "sense of urgency",
+        "desire for approval"
+      ]
+    },
+    "R-T1120": {
+      "persuaded": [
+        "undecided",
+        "sceptical",
+        "confused"
+      ]
+    },
+    "R-T1122": {
+      "advantageous in the circumstances": [
+        "harmful in the circumstances",
+        "fixed from birth",
+        "unlikely to aid survival"
+      ]
+    },
+    "R-T1123": {
+      "poisonous": [
+        "harmless",
+        "beneficial",
+        "nutritious"
+      ]
+    },
+    "R-T1127": {
+      "capture": [
+        "divert",
+        "weaken",
+        "divide"
+      ]
+    },
+    "R-T1128": {
+      "concentration": [
+        "recall",
+        "perception",
+        "motivation"
+      ]
+    },
+    "R-T1129": {
+      "experience": [
+        "prevent",
+        "relieve",
+        "diagnose"
+      ]
+    },
+    "R-T1130": {
+      "harmful": [
+        "beneficial",
+        "neutral",
+        "protective"
+      ]
+    },
+    "R-T1131": {
+      "sensory input": [
+        "sensory deprivation",
+        "physical exhaustion",
+        "memory loss"
+      ]
+    },
+    "R-T1134": {
+      "discourage": [
+        "encourage",
+        "enable",
+        "train"
+      ]
+    },
+    "R-T1136": {
+      "understanding": [
+        "description",
+        "rejection",
+        "misinterpretation"
+      ]
+    },
+    "R-T1137": {
+      "medical science": [
+        "medical insurance",
+        "hospital management",
+        "health policy"
+      ]
+    },
+    "R-T1138": {
+      "removal": [
+        "insertion",
+        "retention",
+        "reconstruction"
+      ]
+    },
+    "R-T1139": {
+      "identification of properties": [
+        "removal of impurities",
+        "alteration of properties",
+        "collection of samples"
+      ]
+    },
+    "R-T1140": {
+      "alteration": [
+        "duplication",
+        "preservation",
+        "measurement"
+      ]
+    },
+    "R-T1142": {
+      "independent living entity": [
+        "non-living particle",
+        "single body part",
+        "chemical compound"
+      ]
+    },
+    "R-T1143": {
+      "obstacle": [
+        "incentive",
+        "requirement",
+        "milestone"
+      ]
+    },
+    "R-T1145": {
+      "give off": [
+        "retain",
+        "absorb",
+        "break down"
+      ]
+    },
+    "R-T1146": {
+      "toxic substance": [
+        "protective antibody",
+        "healing agent",
+        "essential nutrient"
+      ]
+    },
+    "R-T1151": {
+      "assist": [
+        "delay",
+        "prevent",
+        "complicate"
+      ]
+    },
+    "R-T1152": {
+      "restrain": [
+        "accelerate",
+        "initiate",
+        "sustain"
+      ]
+    },
+    "R-T1154": {
+      "deadly": [
+        "mild",
+        "treatable",
+        "temporary"
+      ]
+    },
+    "R-T1156": {
+      "medical care": [
+        "disease prevention",
+        "symptom assessment",
+        "health monitoring"
+      ]
+    },
+    "R-T1157": {
+      "treatment professional": [
+        "equipment supplier",
+        "laboratory assistant",
+        "hospital administrator"
+      ]
+    },
+    "R-T1158": {
+      "medical doctor": [
+        "hospital patient",
+        "medical student",
+        "laboratory technician"
+      ]
+    },
+    "R-T1161": {
+      "outpatient healthcare facility": [
+        "residential care home",
+        "medical research laboratory",
+        "hospital operating theatre"
+      ]
+    },
+    "R-T1163": {
+      "process": [
+        "store",
+        "reject",
+        "swallow"
+      ]
+    },
+    "R-T1167": {
+      "living with disabilities": [
+        "recovering from surgery",
+        "developing normally",
+        "receiving treatment"
+      ]
+    },
+    "R-T1169": {
+      "nutrient of inorganic origin": [
+        "nutrient made of amino acids",
+        "organic energy source",
+        "naturally occurring sugar"
+      ]
+    },
+    "R-T1170": {
+      "nourishment": [
+        "digestion",
+        "appetite",
+        "dehydration"
+      ]
+    },
+    "R-T1173": {
+      "length of life": [
+        "age at maturity",
+        "rate of growth",
+        "time to recovery"
+      ]
+    },
+    "R-T1175": {
+      "identify": [
+        "prevent",
+        "cure",
+        "monitor"
+      ]
+    },
+    "R-T1176": {
+      "tablet": [
+        "liquid medicine",
+        "skin patch",
+        "injection"
+      ]
+    },
+    "R-T1177": {
+      "immunising preparation": [
+        "symptom-relieving drug",
+        "diagnostic reagent",
+        "disinfecting solution"
+      ]
+    },
+    "R-T1179": {
+      "food intake": [
+        "energy expenditure",
+        "nutrient absorption",
+        "food preparation"
+      ]
+    },
+    "R-T1181": {
+      "medical condition": [
+        "medical procedure",
+        "physical examination",
+        "clinical trial"
+      ]
+    },
+    "R-T1182": {
+      "obtain": [
+        "separate",
+        "exclude",
+        "remove"
+      ]
+    },
+    "R-T1184": {
+      "microorganism": [
+        "chemical compound",
+        "tissue sample",
+        "body organ"
+      ]
+    },
+    "R-T1185": {
+      "non-cellular infectious agent": [
+        "single-celled bacterium",
+        "protective protein",
+        "parasitic worm"
+      ]
+    },
+    "R-T1187": {
+      "sudden occurrence": [
+        "steady decline",
+        "gradual recovery",
+        "complete disappearance"
+      ]
+    },
+    "R-T1188": {
+      "widespread": [
+        "localised",
+        "uncommon",
+        "seasonal"
+      ]
+    },
+    "R-T1189": {
+      "loss": [
+        "enhancement",
+        "recovery",
+        "stability"
+      ]
+    },
+    "R-T1191": {
+      "fault": [
+        "improvement",
+        "adaptation",
+        "variation"
+      ]
+    },
+    "R-T1195": {
+      "expel air suddenly from their lungs": [
+        "draw air slowly into their lungs",
+        "hold their breath for a moment",
+        "breathe evenly through their noses"
+      ]
+    },
+    "R-T1199": {
+      "human being": [
+        "mythical creature",
+        "immortal being",
+        "divine figure"
+      ]
+    },
+    "R-T1200": {
+      "long life": [
+        "rapid growth",
+        "early maturity",
+        "short life"
+      ]
+    },
+    "R-T1204": {
+      "a long-term respiratory disorder": [
+        "an acute stomach infection",
+        "a chronic skin condition",
+        "a progressive joint disease"
+      ]
+    },
+    "R-T1209": {
+      "difference": [
+        "agreement",
+        "similarity",
+        "correlation"
+      ]
+    },
+    "R-T1214": {
+      "inactive comparison treatment": [
+        "active experimental drug",
+        "standard medical treatment",
+        "alternative surgical procedure"
+      ]
+    },
+    "R-T1215": {
+      "temperament": [
+        "appearance",
+        "intelligence",
+        "physical condition"
+      ]
+    },
+    "R-T1217": {
+      "complex reasoning": [
+        "simple repetition",
+        "automatic imitation",
+        "mechanical recall"
+      ]
+    },
+    "R-T1218": {
+      "distressed": [
+        "calm",
+        "indifferent",
+        "relieved"
+      ]
+    },
+    "R-T1219": {
+      "unable to keep still": [
+        "ready to sleep",
+        "able to concentrate",
+        "reluctant to move"
+      ]
+    },
+    "R-T1220": {
+      "physiological activation": [
+        "physical relaxation",
+        "mental fatigue",
+        "emotional control"
+      ]
+    },
+    "R-T1222": {
+      "the tendency to become annoyed": [
+        "the ability to remain calm",
+        "the desire to avoid others",
+        "the tendency to feel sleepy"
+      ]
+    },
+    "R-T1223": {
+      "susceptibility": [
+        "protection",
+        "resistance",
+        "immunity"
+      ]
+    },
+    "R-T1224": {
+      "limit": [
+        "average",
+        "interval",
+        "duration"
+      ]
+    },
+    "R-T1226": {
+      "minor illness": [
+        "medical test",
+        "minor operation",
+        "course of treatment"
+      ]
+    },
+    "R-T1228": {
+      "toxic": [
+        "harmless",
+        "restorative",
+        "beneficial"
+      ]
+    },
+    "R-T1229": {
+      "free": [
+        "test",
+        "contaminate",
+        "preserve"
+      ]
+    },
+    "R-T1234": {
+      "scrape": [
+        "soothe",
+        "cover",
+        "rinse"
+      ]
+    },
+    "R-T1236": {
+      "reduced bacterial susceptibility to antibiotics": [
+        "increased sensitivity to antibiotics",
+        "allergic reactions to medication",
+        "poor absorption of antibiotics"
+      ]
+    },
+    "R-T1237": {
+      "confusing": [
+        "predictable",
+        "reassuring",
+        "straightforward"
+      ]
+    },
+    "R-T1238": {
+      "medicinal": [
+        "diagnostic",
+        "experimental",
+        "harmful"
+      ]
+    },
+    "R-T1242": {
+      "powerful": [
+        "weak",
+        "ineffective",
+        "inactive"
+      ]
+    },
+    "R-T1243": {
+      "injected toxin": [
+        "digestive fluid",
+        "protective coating",
+        "healing secretion"
+      ]
+    },
+    "R-T1244": {
+      "widespread presence": [
+        "limited distribution",
+        "seasonal appearance",
+        "local disappearance"
+      ]
+    },
+    "R-T1246": {
+      "medicine obtained from insects": [
+        "medicine made from plants",
+        "medicine produced by fungi",
+        "medicine made from minerals"
+      ]
+    },
+    "R-T1248": {
+      "health problem": [
+        "medical appointment",
+        "health check",
+        "treatment plan"
+      ]
+    },
+    "R-T1249": {
+      "disease-causing microorganism": [
+        "protective antibody",
+        "beneficial gut bacterium",
+        "damaged body cell"
+      ]
+    },
+    "R-T1253": {
+      "nervous-system-related": [
+        "immune-system-related",
+        "respiratory-system-related",
+        "digestive-system-related"
+      ]
+    },
+    "R-T1254": {
+      "non-conventional medical practice": [
+        "standard hospital care",
+        "routine medical screening",
+        "conventional drug treatment"
+      ]
+    },
+    "R-T1256": {
+      "practitioner using medicinal plants": [
+        "specialist in bone surgery",
+        "practitioner using massage",
+        "expert in medical imaging"
+      ]
+    },
+    "R-T1257": {
+      "healthcare professional": [
+        "hospital visitor",
+        "research participant",
+        "medical equipment supplier"
+      ]
+    },
+    "R-T1259": {
+      "inflammatory joint disease": [
+        "infectious skin condition",
+        "degenerative eye disease",
+        "inflammatory lung condition"
+      ]
+    },
+    "R-T1260": {
+      "a progressive cognitive disorder": [
+        "a temporary loss of consciousness",
+        "a persistent sleep disorder",
+        "a progressive loss of hearing"
+      ]
+    },
+    "R-T1263": {
+      "genetic inheritance": [
+        "environmental influence",
+        "social learning",
+        "individual experience"
+      ]
+    },
+    "R-T1264": {
+      "researcher of the nervous system": [
+        "researcher of the digestive system",
+        "specialist in blood disorders",
+        "researcher of the immune system"
+      ]
+    },
+    "R-T1275": {
+      "股份": [
+        "债务",
+        "利息",
+        "租金"
+      ],
+      "存货": [
+        "销售额",
+        "订单",
+        "利润"
+      ]
+    }
+  }
+}

@@ -141,9 +141,17 @@ kbd{font-family:var(--display);font-size:0.875rem;font-weight:800;line-height:1.
 .pitem .okey{margin-right:8px;vertical-align:2px;}
 .para{font-size:1.25rem;line-height:1.9;user-select:none;}
 .para .tk{padding:1px 2px;border-radius:6px;cursor:pointer;transition:background .12s;}
-.para .tk:hover{background:#fff1bf;}
+@media(hover:hover){.para .tk:hover{background:#fff1bf;}}
 .para .tk.on{background:#ffe27a;}
-.para .tk.ans{background:#bdefd9;font-weight:700;}
+.loc-tools{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:8px 0;font-size:1rem;}
+.selrow .selbox{overflow-wrap:anywhere;}
+.selrow:has(.loc-mark) [data-submit]{display:none;}
+.loc-tools button{flex:none;min-height:40px;}
+.loc-mark{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:800;}
+.para .tk.ans,.loc-mark.ans{background:#bdefd9;color:#154837;}
+.para .tk.hit,.loc-mark.hit{background:#d4eaff;color:#174979;}
+.para .tk.missing,.loc-mark.missing{background:#c5f1d7;color:#174e36;text-decoration:underline;text-underline-offset:3px;}
+.para .tk.extra,.loc-mark.extra{background:#ffdbd8;color:#832d29;text-decoration:line-through;}
 .timer{display:inline-flex;align-items:center;gap:8px;font-size:0.875rem;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums;}
 .timer svg{width:24px;height:24px;transform:rotate(-90deg);}
 .timer circle{fill:none;stroke-width:3.5;stroke-linecap:round;}

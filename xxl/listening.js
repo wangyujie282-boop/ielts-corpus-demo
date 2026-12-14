@@ -2532,7 +2532,12 @@ function viewGame(b,t,G){
   }
   els.forEach((e,n)=>e.onclick=()=>{
     const x=tiles[n];
-    if(x.type==='a'){setSel(n);tap();if(!RD){if(canSay())say(x.p.t,e);else{e.querySelector('span').textContent=x.p.t}}}
+    if(x.type==='a'){setSel(n);tap();if(RD){
+      // Give enough context to disambiguate a short expression without revealing its match.
+      const contexts={"10|12":"The verandas ___ the steps.","11|9":"One ___ of vertical farming uses stacked trays.","13|117":"The shells can be used as bowls when ___."};
+      const context=contexts[readingKey(x.p)];
+      toast.textContent=context?"语境 · "+context:"从右栏选出意思相同的表达。";
+    }else{if(canSay())say(x.p.t,e);else{e.querySelector('span').textContent=x.p.t}}}
     else if(selA!==null)check(n);
   });
   bindSnd();
@@ -2563,6 +2568,16 @@ function viewResult(b,t,G,recordOnly=false){
   stopSpeech();
   setScene("result");
   const all=testPairs(b,t),missed=all.filter(p=>G.miss.has(p.b+'|'+p.idx)),rate=missed.length/all.length,s=rate<=.1?3:rate<=.3?2:1;
+  if(MODE==="R"&&missed.length===all.length){
+    missed.forEach(p=>srsMiss(p.b+'|'+p.idx));
+    delete S.prog[b+'-'+t];persist();
+    if(recordOnly)return;
+    app.innerHTML=`<div class="narrow"><h2>本关待巩固</h2>
+      <p>一次答对 0/${all.length}，至少获得 1 星才能通关。再试一次吧。</p>
+      <div class="row"><button id="again" class="btn go">再来一次</button><button id="city" class="btn">回到路径图</button></div>
+      <ul class="rev">${missed.map(p=>pairLi(p,false)).join('')}</ul></div>`;
+    on('again',()=>viewGame(b,t),1);on('city',()=>viewMap());bindPlay();enter();return;
+  }
   const key=b+'-'+t,prev=S.rec[key],d0=doneIn(b),wasDone=d0===order(b).length,d=new Date();
   const perfectBonus=missed.length===0?3:0,finalScore=G.score+perfectBonus;
   S.rec[key]={s:Math.max(s,prev?prev.s:0),score:Math.max(finalScore,prev?.scoreVersion===SCORE_VERSION?prev.score:0),scoreVersion:SCORE_VERSION,legacyScore:prev?.legacyScore??(prev&&prev.scoreVersion!==SCORE_VERSION?prev.score:undefined),best:Math.max(G.best,prev?prev.best:0),miss:missed.map(p=>p.idx),n:(prev?prev.n:0)+1,d:(d.getMonth()+1)+'月'+d.getDate()+'日'};

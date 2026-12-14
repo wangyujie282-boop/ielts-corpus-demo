@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=listen1214">
+<link rel="stylesheet" href="styles/base.css?v=read1214">
 <link rel="stylesheet" href="styles/home-map.css?v=listen1214">
-<link rel="stylesheet" href="styles/practice.css?v=listen1214b">
+<link rel="stylesheet" href="styles/practice.css?v=read1214">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
 
@@ -1400,7 +1400,7 @@ function taskGuide(t){
  if(drill[t.dk])return drill[t.dk];
  const action={
   L:{2:"听录音，从相近的拼写中点选听到的词。",3:"听单词，输入完整拼写后提交。",4:"听句子，按语境填入所缺的词。",5:"听单词，点选对应的中文意思。"},
-  R:{2:"读英文单词，点选对应的中文释义。",3:"读完整句，点选标记词在本句中的意思。",4:"点选两列中意思相同的表达，配完后检查。",5:"在原文里拖选或点选对应片段，再确认。",6:"读题干和原文，找到意思相同的表达。",7:"先点左列再点右列，全部配对后检查。",8:"读中文释义，点选对应的英文单词。"},
+  R:{2:"读英文单词，点选对应的中文释义。",3:"读完整句，点选标记词在本句中的意思。",4:"点选两列中意思相同的表达，配完后检查。",5:"点首词，再点末词选中整段。单个词点一次，选好后确认。电脑也可拖选。",6:"读题干和原文，找到意思相同的表达。",7:"先点左列再点右列，全部配对后检查。",8:"读中文释义，点选对应的英文单词。"},
   W:{2:"结合提示和句意，选出填入空格的词。",3:"根据句意和提示补全拼写，再提交。",4:"左右各点一项进行配对，全部配完自动检查。",5:"读搭配，点选不自然的表达。",6:"参考选词框，在空格中手动输入合适的表达。",7:"对照原句，改用名词结构补全下句。",8:"读完整句，选择符合语境的词。",9:"结合上下文，点选搭配正确的表达。",10:"点选四个符合题意的句子，再点一次可取消。",11:"拖动或点选句子排成一段，核对顺序后提交。"}
  };
  return action[SES.subj]?.[t.st]||($("#sBody input")?"按题干要求输入答案，再提交。":"读题后点选答案，核对反馈后继续。");
@@ -1461,7 +1461,7 @@ function practicePlan(session){
   if(stages.has(4)||stages.has(7)&&s==="R")tips.push("左右各点一项进行配对，点错可重新选择。");
   else tips.push(s==="R"?"读清单词或例句，点选符合题意的选项。":"根据题干和上下文点选合适的词。");
   if(s==="W"&&[3,6,7].some(n=>stages.has(n)))tips.push("填空时输入答案，提交后核对。");
-  if(s==="R"&&stages.has(5))tips.push("在原文中拖选或点选对应片段，再确认。");
+  if(s==="R"&&stages.has(5))tips.push("点首词，再点末词选中整段。单个词点一次，选好后确认。电脑也可拖选。");
  }
  const type=path||(mixed?(session.wrongBook?"wrong":"review"):sorted.join("-"));
  return {s,key:s+"."+type,steps:steps.length?steps:["读题","作答","核对答案"],tips};
@@ -1990,27 +1990,61 @@ bindTask.R5=t=>{const lim=rLimit(5);const stop=runTimer(lim);const words=$$("#sB
  const coreOffset=q.a.toLowerCase().indexOf((q.core||q.a).toLowerCase());
  const A=positioned?rangeAt(q.start,q.end):span(q.a);
  const C=positioned&&coreOffset>=0?rangeAt(q.start+coreOffset,q.start+coreOffset+(q.core||q.a).length):span(q.core||q.a);
- let a=null,b=null,cur=-1,drag=false,done=false;const lo=()=>a==null?-1:Math.min(a,b),hi=()=>a==null?-2:Math.max(a,b);
+ let a=null,b=null,cur=-1,drag=null,done=false,pending=false;const lo=()=>a==null?-1:Math.min(a,b),hi=()=>a==null?-2:Math.max(a,b);
  const text=()=>{
   if(a==null)return "";
   if(positioned)return words[lo()].closest(".para").textContent.slice(Number(words[lo()].dataset.start),Number(words[hi()].dataset.end));
   return words.slice(lo(),hi()+1).map(w=>w.textContent).join(" ");
  };
- const paint=()=>{words.forEach((w,i)=>{w.classList.toggle("on",i>=lo()&&i<=hi());w.classList.toggle("cur",i===cur&&!done);});const tx=text();$("#selT").textContent=tx?`“${tx}”`:"";$("#sBody [data-submit]").disabled=!tx||done;if(tx)SES.blankArm=false;};
- words.forEach((w,i)=>{w.addEventListener("pointerdown",e=>{if(done)return;e.preventDefault();if(e.shiftKey&&a!=null)b=i;else{a=b=i;}cur=i;drag=true;paint();});
-  w.addEventListener("pointerenter",()=>{if(drag&&!done){b=i;cur=i;paint();}});});
- const up=()=>{drag=false;};document.addEventListener("pointerup",up);
- const move=(d,e)=>{if(done)return;cur=Math.max(0,Math.min(words.length-1,(cur<0?(d>0?-1:words.length):cur)+d));if(e&&e.shiftKey&&a!=null)b=cur;else{a=b=cur;}paint();words[cur].scrollIntoView({block:"nearest"});};
- const submit=blank=>{if(done)return;done=true;document.removeEventListener("pointerup",up);const ms=stop();const s0=lo(),e0=hi(),tx=text();
+ const para=words[0].closest(".para"),clear=$("#sBody [data-range-clear]"),help=$("#sBody [data-range-help]");
+ const paint=()=>{clear.disabled=done||a==null;words.forEach((w,i)=>{w.classList.toggle("on",!done&&i>=lo()&&i<=hi());w.classList.toggle("cur",i===cur&&!done);});const tx=text();$("#selT").textContent=tx?`“${tx}”`:"";$("#sBody [data-submit]").disabled=!tx||done;if(tx)SES.blankArm=false;};
+ clear.onclick=()=>{if(done)return;a=b=drag=null;cur=-1;pending=false;paint();};
+ // Capture on the paragraph so leaving a token or releasing outside cannot leave a drag active.
+ const indexAt=e=>{const w=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tk");return w&&para.contains(w)?Number(w.dataset.w):-1;};
+ para.onpointerdown=e=>{
+  if(!e.isPrimary){drag=null;return;}
+  if(done||e.button!==0||!e.target.matches(".tk"))return;
+  const i=Number(e.target.dataset.w),mouse=e.pointerType==="mouse";
+  drag={id:e.pointerId,i,x:e.clientX,y:e.clientY,mouse};
+  para.setPointerCapture(e.pointerId);
+  if(mouse){e.preventDefault();pending=false;if(!e.shiftKey||a==null)a=i;b=cur=i;paint();}
+ };
+ para.onpointermove=e=>{
+  if(done||drag?.id!==e.pointerId)return;
+  if(!drag.mouse){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12)drag=null;return;}
+  const i=indexAt(e);if(i>=0&&i!==b){b=cur=i;paint();}
+ };
+ para.onpointerup=e=>{
+  if(done||drag?.id!==e.pointerId)return;
+  const d=drag;drag=null;
+  if(d.mouse){const i=indexAt(e);if(i>=0){b=cur=i;paint();}return;}
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12)return;
+  if(!pending)a=d.i;
+  b=cur=d.i;pending=!pending;paint();
+ };
+ para.onlostpointercapture=para.onpointercancel=()=>{drag=null;};
+ const move=(d,e)=>{if(done)return;pending=false;cur=Math.max(0,Math.min(words.length-1,(cur<0?(d>0?-1:words.length):cur)+d));if(e&&e.shiftKey&&a!=null)b=cur;else{a=b=cur;}paint();words[cur].scrollIntoView({block:"nearest"});};
+ const submit=blank=>{if(done)return;done=true;drag=null;clear.hidden=true;const ms=stop();const s0=lo(),e0=hi(),tx=text();
   const has=!blank&&a!=null&&A&&C;const accepted=[A,...(q.accepted||[]).map(v=>rangeAt(v.start,v.end))].filter(Boolean);
   const ok=!!has&&accepted.some(([first,last])=>s0===first&&e0===last);const slow=ok&&ms>lim;logTime(5,ms);
   const err=ok?null:!has?"暂时想不起":(e0<A[0]||s0>A[1])?"位置不对":(s0>A[0]||e0<A[1])?"选得不完整":"选得太多";
-  if(A)for(let k=A[0];k<=A[1];k++)words[k].classList.add("ans");paint();
+  paint();
+  const marks=new Set();
+  words.forEach((w,i)=>{
+   const selected=a!=null&&i>=s0&&i<=e0,expected=ok?selected:A&&i>=A[0]&&i<=A[1];
+   const mark=ok&&selected?"ans":selected?(expected?"hit":"extra"):expected?"missing":"";
+   if(mark){w.classList.add(mark);marks.add(mark);}
+  });
+  help.innerHTML=Object.entries({ans:"选对了",hit:"已选对",missing:a==null?"正确答案":"漏选",extra:"多选"}).filter(([k])=>marks.has(k)).map(([k,v])=>`<span class="loc-mark ${k}">${v}</span>`).join(" ");
+  if(!ok&&A){
+   const describe=(label,cls)=>{const tokens=words.filter(w=>w.classList.contains(cls));return tokens.length?`<span class="loc-mark ${cls}">${label}</span> ${esc(tokens.map(w=>w.textContent).join(" "))}`:"";};
+   $("#selT").innerHTML=[describe("已选对","hit"),describe(a==null?"答案":"漏选","missing"),describe("多选","extra")].filter(Boolean).join("<br>");
+  }
   feedback(t,{ok,slow,ms,resp:tx,err},{hold:!ok,anchor:words[C?C[0]:0],note:ok?"":`对应原文：<span class="sentence" style="font-size:1rem">${esc(t._q.a)}</span>`});};
  $("#sBody [data-submit]").onclick=()=>submit(false);$("#sBody [data-blank]").onclick=()=>submit(true);
  KB.keys={ArrowRight:e=>move(1,e),ArrowLeft:e=>move(-1,e)};
  KB.enter=()=>{if(a==null){if(SES.blankArm)submit(true);else{SES.blankArm=true;$("#selT").textContent="还没选。再按一次 Enter = 暂时找不到";}}else submit(false);};
- setKeys(`拖动或点选 · ${K("Shift")}+点击 扩展 · ${K("←","→")} 移动 · ${K("Shift","→")} 扩展 · ${K("Enter")} 确认`);};
+ setKeys(`触屏点首尾词 · 鼠标拖选 · ${K("Shift")}+点击 扩展 · ${K("←","→")} 移动 · ${K("Shift","→")} 扩展 · ${K("Enter")} 确认`);};
 
 /* ----- Writing: single words and phrases only. Open answers accept the whole group of equivalent expressions. ----- */
 function writeErr(v,target,miss,forms){const r=norm(v);if(!r)return"暂时想不起";if((forms||[]).some(f=>norm(f)===r))return"词形错误";if((miss||[]).includes(r)||lev(r,norm(target))<=Math.max(2,Math.ceil(target.length/4)))return"拼写错误";return"用词错误";}
@@ -2538,7 +2572,7 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  const current=SES.setRef?.mid||SES.drill||SES.challengeModule;
  const parent=current&&modOf(s,current)?.parent;
  const relevant=go=>!current||![current,parent].filter(Boolean).some(k=>go==="go:m-"+s+"-"+k||go==="drill:"+k);
- if(s==="L")hotRecs(errs).filter(x=>relevant(x[0])).forEach(x=>rec.push(x));{const ab=abilityPick(s,s==="L"?[current,parent]:[]);if(ab&&relevant(ab.go)&&!rec.some(x=>x[0]===ab.go))rec.unshift([ab.go,ab.name,ab.why]);}
+ if(s==="L")hotRecs(errs).filter(x=>relevant(x[0])).forEach(x=>rec.push(x));{const ab=abilityPick(s,s==="R"||s==="L"?[current,parent]:[]);if(ab&&relevant(ab.go)&&!rec.some(x=>x[0]===ab.go))rec.unshift([ab.go,ab.name,ab.why]);}
  if(s==="W"&&S.traps.length>=5)rec.push(["traps:","易错拼写专项",`拼写陷阱已有 ${S.traps.length} 条`]);
  if(s==="R"&&(errs["同义替换未识别"]||0)>=1)rec.push(["lab:R:4","同义替换专项","本轮配对出错"]);
  const SR=SES.setRef,SM=SR&&modOf(SR.s,SR.mid),hasNext=SM&&SR.i+1<SM.sets().length;
@@ -2732,7 +2766,7 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
  const g=SES.res.filter(x=>x.first&&x.kind!=="retry"&&x.kind!=="deck");const acc=g.length?Math.round(g.filter(x=>x.ok).length/g.length*100):100;
  const key=s+":"+mid+":"+i,old=S.sets[key]||{n:0,best:0};
  // A failed replay never revokes an earlier completion or earns a new reward.
- SES.needsPractice=s==="L"&&(!g.length||!starsOf(acc));
+ SES.needsPractice=(s==="L"||s==="R")&&(!g.length||!starsOf(acc));
  const score=SES.needsPractice?0:acc;
  S.sets[key]={done:!!old.done||!SES.needsPractice,n:old.n+1,best:Math.max(old.best,score),last:score,day:SES.needsPractice?old.day:S.day};
  delete S.part[key];
@@ -2849,8 +2883,9 @@ function R5(t,it){const para=t.para?DATA.R.paras.find(pp=>pp.id===t.para):(DATA.
  }).join("");
  return `<div class="row"><div class="s-title">Locate the paraphrase · 在文中找出同义表达</div><span class="spacer"></span>${timerHTML()}</div>
  <div class="qstate">${esc(q.q)}</div>
+ <div class="loc-tools"><span data-range-help role="status">点首词和末词选中连续片段，单词只点一次。电脑也可拖选。</span><button type="button" class="linkbtn" data-range-clear disabled>重选</button></div>
  <div class="bigcard"><div class="para">${html}</div></div>
- <div class="selrow"><span class="selbox" id="selT"></span><span class="spacer"></span><button class="linkbtn" type="button" data-blank>暂时找不到</button><button class="btn primary" data-submit disabled>确认</button></div>`;}
+ <div class="selrow"><span class="selbox" id="selT" aria-live="polite"></span><span class="spacer"></span><button class="linkbtn" type="button" data-blank>暂时找不到</button><button class="btn primary" data-submit disabled>确认</button></div>`;}
 function R6(t,it){const others=shuffle(DATA.R.syn.filter(x=>x.id!==it.id)).slice(0,3);t._opts=shuffle([it,...others]).map(x=>({ok:x.id===it.id,txt:x.b}));
  return `<div class="s-title">同义快选 · 题干里会怎么改写？</div><div class="bigcard" style="text-align:center;padding:24px"><div class="difflab">原文 Passage</div><div class="word" style="font-size:1.875rem">${esc(it.a)}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
 bindTask.R6=t=>chooseBind(t,{err:"同义替换未识别",show:it=>`<b>${esc(it.a)}</b> ≈ <b>${esc(it.b)}</b>`});
@@ -4341,7 +4376,7 @@ function abilityPick(s,exclude=[]){
   const harb=ABILITY.L.filter(id=>!exclude.includes(id)).map(id=>modOf("L",id)).filter(m=>m&&firstOpen("L",m)>=0);
   const m=(fineTurn?fine[0]:harb[0])||harb[0]||fine[0];if(!m)return null;
   return{go:"go:m-L-"+(m.group==="finesub"?m.parent:m.id),name:m.group==="finesub"?"语句精听 · "+m.name.replace(/ · .*/,""):m.name+" · 港口专项",why:m.group==="finesub"?"把词放进整句里听":"考场必拿分的硬技能"};}
- const list=ABILITY[s].map(id=>modOf(s,id)).filter(m=>m&&firstOpen(s,m)>=0);const m=list[0];if(!m)return null;
+ const list=ABILITY[s].filter(id=>!exclude.includes(id)).map(id=>modOf(s,id)).filter(m=>m&&firstOpen(s,m)>=0);const m=list[0];if(!m)return null;
  return{go:"go:m-"+s+"-"+m.id,name:m.name,why:s==="R"?"练真题式的同义改写和定位":"把词用进一整段"};}
 
 /* ============ 例句分级与重试 ============
@@ -5158,8 +5193,8 @@ function campusScene(s,k,hub,cover=false,gain=null){
  return `<svg class="lxsvg town-hero" viewBox="0 0 1710 1128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${theatreSky(s,A,id)}${weather?"":air}<g transform="translate(103 24)">${art}</g>${weather?air:""}</svg>`;
 }
 function campusProgress(s,{c,N}){
- // The two starter pieces are scenery, not earned listening rewards.
- const base=s==="L"?START:0;
+ // The two starter pieces are scenery, not earned rewards in listening or reading.
+ const base=s==="L"||s==="R"?START:0;
  return [Math.max(0,c-base),N-base];
 }
 function campusCap(s){
@@ -6410,6 +6445,7 @@ function saveGameResult(d){
  if(d.xxl!=="done"||!Number.isInteger(d.n)||d.n<1||!Number.isInteger(d.miss)||d.miss<0||d.miss>d.n)return;
  const levels=d.mode==="L"?XPSETS:readingGameSets;
  const i=levels.findIndex(v=>v.b===d.b&&String(v.t)===String(d.t));if(i<0)return;
+ if(d.mode==="R"&&d.miss===d.n)return;
  festCheck();festPop();
  const key=d.mode+":"+(d.mode==="L"?"para":"rxxl")+":"+i,old=S.sets[key]||{n:0,best:0};
  const accuracy=Math.round(100*(d.n-d.miss)/d.n);
@@ -6497,7 +6533,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=prizes1213";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=read1214";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
