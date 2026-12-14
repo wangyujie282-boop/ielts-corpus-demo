@@ -6,7 +6,7 @@
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=listen1214">
 <link rel="stylesheet" href="styles/home-map.css?v=listen1214">
-<link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
+<link rel="stylesheet" href="styles/practice.css?v=listen1214b">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
 
@@ -2548,7 +2548,7 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  const predicted=predictionOnly?graded.filter(x=>typeof x.prediction?.detail==="boolean"):[];
  const title=retry?"本组待巩固，至少获得 1 星才能通关":browse?"浏览完成":!stars?"本组待巩固":perfect?(predictionOnly?"听填全部答对":"漂亮！全部答对"):stars===3?"做得很好！":stars===2?"完成了，继续加油":"完成了，明天再巩固";
  $("#sBody").innerHTML=`<div class="stage" style="--c:var(--${s})">
-  <section class="completion-scene ${perfect?"perfect":""}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join("")}</div>
+  <section class="completion-scene ${retry?"needs-practice":perfect?"perfect":""}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join("")}</div>
    <span class="victory-kicker">${retry?`第 ${SR.i+1} 组 · 待巩固`:SR?`SET ${SR.i+1} COMPLETE`:browse?"PREVIEW":perfect?"PERFECT CLEAR":"ROUND COMPLETE"}</span>
    ${retry?"":groupPrize(s,counts2)}
    ${graded.length?`<div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?"on":"off"}" style="--i:${i}">★</span>`).join("")}</div>`:""}
@@ -2572,7 +2572,9 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  $("#sBody [data-done]").onclick=done;const nb=$("#sBody [data-nextset]");if(nb)nb.onclick=nextSet;
  if(retry){
   const repeat=()=>{closeSession();startSet(SR.s,SR.mid,SR.i);};
-  $("#sBody [data-repeatset]").onclick=repeat;
+  const again=$("#sBody [data-repeatset]");
+  summary.after(again.closest(".actions"));
+  again.onclick=repeat;
   KB={enter:repeat,keys:{escape:done,Escape:done}};
   setKeys(`${K("Enter")} 再练这一组 · ${K("Esc")} ${backLabel}`);
  }else{
@@ -6487,7 +6489,7 @@ const _renderSummary_cam=renderSummary;renderSummary=function(){_renderSummary_c
  const R=SES.setRef;if(!R)return;const fine=R.s==="L"&&camFine(R.mid),rr=R.s==="R"&&camPickR(R.mid,1);if(!fine&&!rr&&(!CAM_ST[R.s]||!CAM_ST[R.s].includes(R.mid)))return;
  const g=SES.res.filter(x=>x.first&&x.kind!=="retry"&&x.kind!=="deck");const wrong=g.filter(x=>!x.ok).length;
  const html=fine?camCardFine(R.mid,2):rr?camCardR(R.mid,2):camCard(R.s,R.mid,wrong?2:1);if(!html)return;const acts=[...document.querySelectorAll("#sBody .actions")].pop();
- if(acts)acts.insertAdjacentHTML("beforebegin",html);}catch(e){}};
+ if(acts)acts.insertAdjacentHTML(SES.needsPractice?"afterend":"beforebegin",html);}catch(e){}};
 const _moduleView_cam=moduleView;moduleView=function(s,mid,T){const h=_moduleView_cam(s,mid,T);if(s==="L"&&camFine(mid))return h+camCardFine(mid,3);if(s==="R"&&camPickR(mid,1))return h+camCardR(mid,3);if(!(CAM_ST[s]||[]).includes(mid))return h;return h+camCard(s,mid,3);};
 
 /* ============ 听力和阅读同义替换组件 ============ */

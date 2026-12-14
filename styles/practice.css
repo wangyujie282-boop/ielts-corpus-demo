@@ -161,6 +161,10 @@ kbd{font-family:var(--display);font-size:0.875rem;font-weight:800;line-height:1.
 .okin{border-bottom-color:var(--ok)!important;background:var(--ok-soft)!important;}
 .badin{border-bottom-color:var(--bad)!important;background:var(--bad-soft)!important;}
 .completion-scene{isolation:isolate;overflow:hidden;min-height:380px;padding:22px 20px 24px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 35%,#fff5bf,#fffcf1 48%,#e2f1f3);border:2px solid #fff;border-radius:28px;box-shadow:0 15px 40px #355f7014;text-align:center;}
+.completion-scene.needs-practice{min-height:0;padding-block:18px;text-align:center}
+.completion-scene.needs-practice .stars{margin:6px 0 0;height:auto;font-size:2rem;line-height:1.1}
+.completion-scene.needs-practice h2{font-size:1.35rem;text-wrap:balance}
+.completion-scene.needs-practice :is(.victory-rays,.victory-halo){display:none}
 .completion-scene.perfect{background:radial-gradient(ellipse at 50% 35%,#ffe793,#fff9e4 45%,#e1f3ea);}
 .victory-kicker{font-size:0.875rem;letter-spacing:.22em;color:#a77429;font-weight:900;z-index:2;}
 .completion-scene .grown{position:relative;z-index:1;animation:victory-island .8s cubic-bezier(.2,.8,.3,1) both;margin-top:4px;}
