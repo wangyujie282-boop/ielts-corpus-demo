@@ -1445,3 +1445,67 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 @keyframes regatta{from{transform:translate(24px,0)}to{transform:translate(-188px,6px)}}
 @keyframes lion-dance{0%,65%,100%{transform:none}22%{transform:translateY(-9px) rotate(-4deg)}46%{transform:rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.living-bay *{animation:none!important}}
+
+/* Keep the bay, interactive signs and mascots in the same poster space. */
+#view:has(.living-bay){max-width:1780px;padding-top:0;padding-inline:clamp(14px,1.1vw,22px)}
+#view .cover.cv2:has(.living-bay){border-radius:clamp(20px,2.2vw,40px);border:4px solid #fffdf6}
+#view .cover.cv2>.four.shoreline .shore-hit .cvlab{font-size:clamp(13px,1.47cqw,26px);padding:.32em 1em}
+#view .cover.cv2>.four.shoreline .shore-hit[href="#listening"]{left:50.6%}
+#view .cover.cv2>.four.shoreline .shore-hit[href="#listening"] .cvlab{left:67.6%}
+.bay-quit{font:inherit;font-size:clamp(13px,1.2cqw,21px);font-weight:700;background:none;border:0;color:#3f5057;padding:.3em .55em;margin-top:-1.7cqw;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+@media(min-width:761px){
+ #view .cover.cv2:has(.living-bay) .ctxt{top:26.6%;left:3.8%;gap:2.2cqw}
+ #view .cover.cv2:has(.living-bay) .cv-en{font-size:7.48cqw;letter-spacing:.03em}
+ #view .cover.cv2:has(.living-bay) .cv-bar{margin:.86cqw 0 .78cqw .48cqw}
+ #view .cover.cv2:has(.living-bay) .cv-zh{margin-left:.24cqw;font-size:3.94cqw;letter-spacing:.115em}
+ #view .cover.cv2:has(.living-bay) .ctxt .row{margin-left:-.08cqw}
+ #view .cover.cv2:has(.living-bay) .btn.big{font-size:clamp(13px,1.24cqw,22px);padding:.67em 1.37em}
+ #view .cover.cv2:has(.living-bay) .ip-cv-bird{height:11.8%;left:22.3%;top:13.75%}
+ #view .cover.cv2:has(.living-bay) .ip-cv-kid{height:17.6%;left:14.5%;bottom:8.5%}
+}
+@media(max-width:760px){
+ #view .cover.cv2>.living-bay,#view .cover.cv2>.four.shoreline{height:73.7cqw;min-height:0}
+ #view .cover.cv2:has(.living-bay){height:clamp(220px,32vw,258px);padding-bottom:73.7cqw;box-sizing:content-box;width:calc(100% - 8px);background:linear-gradient(#fff8e6,var(--bay-sky,#9edaf5) calc(100% - 73.7cqw))}
+ #view .cover.cv2:has(.living-bay) .ctxt{top:calc((100% - 73.7cqw)/2)}
+ #view .cover.cv2>.four.shoreline .shore-hit .cvlab{font-size:clamp(11px,2.35cqw,15px);padding:.1em .55em}
+ #view .cover.cv2>.living-bay{mask-image:linear-gradient(transparent,#000 7%)}
+ #view .cover.cv2:has(.living-bay) .cvh{flex-direction:column;gap:2px}
+ #view .cover.cv2:has(.living-bay) .cv-bar{position:static;width:auto}
+ #view .cover.cv2:has(.living-bay) .btn.big{padding:.68em 1em}
+ .bay-quit{margin-top:-.6em}
+ body[data-fest="xmas"]{--bay-sky:#96bcfc}
+ body[data-fest="cny"]{--bay-sky:#f1999c}
+ body[data-fest="midautumn"]{--bay-sky:#829ed8}
+ body[data-fest="duanwu"]{--bay-sky:#87dafa}
+ body[data-fest="halloween"]{--bay-sky:#b294d9}
+}
+@media(min-width:761px) and (max-width:960px){
+ #view .cover.cv2:has(.living-bay) .btn.big{padding:.7em .86em}
+ #view .cover.cv2:has(.living-bay) .ctxt{gap:1.6cqw}
+ #view .cover.cv2:has(.living-bay) .ip-cv-kid{height:15%;bottom:5%}
+}
+@media(max-width:365px){
+ #view .cover.cv2:has(.living-bay) .btn.big{padding:.64em .73em}
+}
+/* Gentle local movement so that lettering, roof profiles and hit areas stay put. */
+.living-bay .island-leaves{transform-origin:0 0}
+.living-bay .bay-pendant{transform-origin:0 0}
+.living-bay .bay-ripple{opacity:.78}
+.living-bay .shore-hat{transform-origin:810px 214px}
+.living-bay .shore-lion{transform-origin:1332px 686px}
+#view .cover.cv2:has(.living-bay) .ip-cv-bird::after{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .living-bay .moon-gleam{animation:moon-reflection 3.8s ease-in-out infinite alternate}
+ .living-bay .bay-pendant{animation:paper-lantern 4.9s ease-in-out infinite alternate}
+ .living-bay .lion-mask{animation:lion-nod 1.95s ease-in-out infinite}
+ .living-bay .snow-flight{animation:snow-flight 27s ease-in-out infinite alternate}
+ .living-bay .shore-boat{animation:bay-regatta 12s ease-in-out infinite alternate}
+ .living-bay .shore-rower{animation:crew-lean 1.42s ease-in-out var(--beat,0s) infinite}
+ .living-bay .shore-lion{animation:lion-dance 1.95s ease-in-out infinite}
+}
+@keyframes moon-reflection{from{opacity:.44;transform:scaleX(.68)}to{opacity:1;transform:scaleX(1.1)}}
+@keyframes paper-lantern{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes lion-nod{0%,56%,100%{transform:none}20%{transform:translate(-3px,-5px) rotate(12deg)}38%{transform:rotate(-9deg)}}
+@keyframes snow-flight{from{transform:translate(128px,-10px)}to{transform:translate(-271px,13px)}}
+@keyframes bay-regatta{0%{transform:translate(21px,0)}48%{transform:translate(-28px,4px)}100%{transform:translate(-91px,0)}}
+@keyframes crew-lean{0%,100%{transform:rotate(-6deg)}46%{transform:rotate(13deg)}}
