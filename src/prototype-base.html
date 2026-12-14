@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=corpus1213">
-<link rel="stylesheet" href="styles/home-map.css?v=island1213">
+<link rel="stylesheet" href="styles/base.css?v=listen1214">
+<link rel="stylesheet" href="styles/home-map.css?v=listen1214">
 <link rel="stylesheet" href="styles/practice.css?v=pairfit1213">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
@@ -1361,7 +1361,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-set]");if(
 const REVIEW_WEEK=7;
 function planScope(){const auto=parseFloat(S.set.target)>=7;const adv=S.set.withAdv==null?auto:S.set.withAdv;return{adv,auto};}
 
-function planToday(s){const all=planSets(s);const left=all.filter(x=>!(setRec(s,x.mid,x.i)||{}).done);const doneToday=all.filter(x=>{const r=setRec(s,x.mid,x.i);return r&&r.day===S.day;}).length;
+function planToday(s){const all=planSets(s);const left=all.filter(x=>!(setRec(s,x.mid,x.i)||{}).done);const doneToday=all.filter(x=>{const r=setRec(s,x.mid,x.i);return r?.done&&r.day===S.day;}).length;
  const days=S.set.examDays-S.day-REVIEW_WEEK;const sprint=days<=0;const perDay=sprint?0:Math.ceil((left.length+doneToday)/Math.max(1,days));
  const list=sprint?[]:left.slice(0,Math.max(0,perDay-doneToday)).map(x=>Object.assign(x,{mins:setInfo(s,x.m,x.spec,x.i).mins}));
  const due=dueItems(s).length;const revMin=Math.ceil(due*0.5);
@@ -1750,7 +1750,12 @@ function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPrevi
   o={...o,hold:true,head:res.shown?"应选类别与答案":ok?"听填正确":"听填错误"};
  }
  const head=o.head||(ok?(res.slow?"正确 · 稍慢":"正确"):(res.err||"不对"));
- if(SES.subj==="L"&&["date","plural"].includes(t.dk)){
+ const mixed=SES.subj==="L"&&DATA.L.drills[t.dk]?.items?.[t.di];
+ if(mixed?.mixed){
+  const section=(title,text)=>'<p><b>'+title+'</b><br>'+esc(text).replaceAll("\n","<br>")+'</p>';
+  o={...o,hold:true,replay:mixed.s,show:'<span class="fb-w">'+esc(mixed.a[0])+'</span>',
+   note:'<div class="read-example mixed-review">'+section("解析",mixed.why)+section("原文",mixed.s)+section("译文",mixed.zh)+'</div>'};
+ }else if(SES.subj==="L"&&["date","plural"].includes(t.dk)){
   const d=DATA.L.drills[t.dk].items[t.di];
   o={...o,hold:true,show:`<span class="date-answer">答案　<b>${esc(d.a[0])}</b></span>`,note:readingExample(d.s)};
  }
@@ -2121,7 +2126,13 @@ const MAPS=[
       {p:"Archery",a:"E",s:"Archery is down in the south-west corner, well away from the paths.",cue:"in the south-west corner"},
       {p:"Kayak store",a:"D",s:"The kayak store is just to the south of the lake.",cue:"just to the south of the lake"},
       {p:"Changing rooms",a:"F",s:"The changing rooms are directly behind the main building, on the north side.",cue:"directly behind the main building"}]}];
-function mapSVG2(m,ans){const sp=Object.entries(m.spots).map(([L,r])=>{const nm=ans&&ans[L];const st=nm?" filled":"";const tag=nm?(r.length===3?`<text class="tag" x="${r[0]}" y="${r[1]+r[2]+14}" text-anchor="middle">${esc(nm)}</text>`:`<text class="tag" x="${r[0]+r[2]/2}" y="${r[1]+r[3]-8}" text-anchor="middle">${esc(nm)}</text>`):"";
+function mapLocationTag(r,name){
+ const width=Math.min(200,Math.max(54,Math.ceil(name.length*7.8)+18));
+ const x=Math.max(4+width/2,Math.min(636-width/2,r[0]));
+ const y=r[1]+r[2]+28>408?r[1]-r[2]-15:r[1]+r[2]+15;
+ return `<g pointer-events="none"><rect class="location-label" x="${x-width/2}" y="${y-11}" width="${width}" height="22" rx="6"/><text class="tag" x="${x}" y="${y+5}" text-anchor="middle">${esc(name)}</text></g>`;
+}
+function mapSVG2(m,ans){const sp=Object.entries(m.spots).map(([L,r])=>{const nm=ans&&ans[L];const st=nm?" filled":"";const tag=nm?(r.length===3?mapLocationTag(r,nm):`<text class="tag" x="${r[0]+r[2]/2}" y="${r[1]+r[3]-8}" text-anchor="middle">${esc(nm)}</text>`):"";
   if(r.length===3)return `<g class="spot${st}" data-spot="${L}"><circle cx="${r[0]}" cy="${r[1]}" r="${r[2]}"/><text x="${r[0]}" y="${r[1]+7}" text-anchor="middle">${L}</text>${tag}</g>`;
   return `<g class="spot${st}" data-spot="${L}"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="8"/><text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+(nm?2:8)}" text-anchor="middle">${L}</text>${tag}</g>`;}).join("");
  return `<svg class="lmap ${m.scene}" viewBox="0 0 640 420" role="img" aria-label="${esc(m.title)}"><rect class="ground" width="640" height="420" rx="14"/>${m.draw()}${sp}${MP.N}</svg>`;}
@@ -2430,10 +2441,19 @@ function drillHTML(t){const k=t.dk;
  if(k==="dict"){const d=DATA.L.dict[t.di];let gi=0;const html=d.s.split(/(\s+)/).map(w=>{const core=w.replace(/[.,]/g,"");if(d.g.includes(core)){const tail=w.slice(core.length);return `<input ${IN} data-g="${gi++}" aria-label="空格${gi}" style="width:${Math.max(5,core.length*0.75)}em">${esc(tail)}`;}return esc(w);}).join("");
   return `<div class="s-title">精听 · 填出所有空格</div><div class="bigcard">${mainPlay("重播句子",true)}${scriptPeek(d.s)}<div class="gapline" style="margin-top:16px">${html}</div></div>`;}
  const dr=DATA.L.drills[k],d=dr.items[t.di];
+ if(d.mixed){
+  const input='<input class="ans tyin" '+IN+' placeholder="答案" aria-label="答案">';
+  const source=d.source.startsWith("C")?"剑雅 "+d.source:d.source;
+  return '<div class="s-title">'+esc(source)+'</div><div class="bigcard">'+mainPlay("重播",true)+
+    '<div class="formcard"><div class="fh">Notes</div><div class="fbody">'+
+    '<div class="small muted" data-answer-instruction>'+esc(d.examInstruction)+'</div>'+
+    '<div class="gapline">'+esc(d.p).replaceAll("\n","<br>").replace("___",input)+'</div></div></div></div>'+
+    '<div class="under"><button class="linkbtn" type="button" data-blank>暂时想不起</button><span id="nudge" hidden>还没输入答案</span></div>';
+ }
  if(k==="map")return `<div class="s-title">${esc(d.p)} 在哪里？</div><div class="bigcard">${mainPlay("重播",true)}${scriptPeek(d.s)}${mapSVG()}</div>`;
  const type=listeningDrillType(k,d),hint=type.endsWith("名词")?"名词":type;
  return `<div class="s-title">${esc(dr.name)}</div><div class="bigcard">${mainPlay("重播",true)}
-  <div class="formcard"><div class="fh">Notes<span class="tychip">填${esc(hint)}</span></div><div class="fbody">${d.examInstruction?`<div class="small muted" data-answer-instruction>${esc(d.examInstruction)}</div>`:""}<div class="gapline">${esc(d.p).replace("___",`<input class="ans tyin" ${IN} placeholder="${esc(hint)}" aria-label="${esc(hint)}">`)}</div></div></div>
+  <div class="formcard"><div class="fh">Notes<span class="tychip">填${esc(hint)}</span></div><div class="fbody">${d.examInstruction?`<div class="small muted" data-answer-instruction>${esc(d.examInstruction.replace("Do not repeat the currency.","The printed currency symbol is optional."))}</div>`:""}<div class="gapline">${esc(d.p).replace("___",`<input class="ans tyin" ${IN} placeholder="${esc(hint)}" aria-label="${esc(hint)}">`)}</div></div></div>
   <div class="under"><button class="linkbtn" type="button" data-blank>暂时想不起</button><span class="nudge" id="nudge" hidden>还没输入。再按一次 ${K("Enter")} 表示“暂时想不起”。</span></div></div>`;}
 bindTask.drill=t=>{const k=t.dk;
  if(k==="mapq")return bindMapq(t);if(k==="mapv")return bindMapv(t);if(k==="fine")return bindFine(t);if(k==="fine2")return bindFine2(t);
@@ -2514,8 +2534,11 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  if(SES.mode==="diag"){const by={};SES.res.forEach(x=>{const it=item(s,x.item);(by[it.diff]=by[it.diff]||{n:0,ok:0}).n++;if(x.ok)by[it.diff].ok++;});
   extra=`<div class="card" style="margin-top:16px"><h3>分层结果</h3>${Object.entries(by).map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v.ok}/${v.n}（${Math.round(v.ok/v.n*100)}%）</b></div>`).join("")}
    <p class="small" style="margin-top:10px">${Object.entries(by).some(([k,v])=>k==="基础"&&v.ok/v.n>=0.8)?"基础层正确率 ≥ 80%：建议新词从“进阶”开始。":"建议从基础层开始学新词。"}</p><p class="small muted">答对的词标为“熟悉”，明天再复查一次，两天都答对才算“已掌握”。</p></div>`;}
- const rec=[];const recentL=S.log.filter(x=>x.subj==="L").slice(-20);
- if(s==="L")hotRecs(errs).forEach(x=>rec.push(x));{const ab=abilityPick(s);if(ab&&!rec.some(x=>x[0]===ab.go))rec.unshift([ab.go,ab.name,ab.why]);}
+ const rec=[],retry=!!SES.needsPractice;
+ const current=SES.setRef?.mid||SES.drill||SES.challengeModule;
+ const parent=current&&modOf(s,current)?.parent;
+ const relevant=go=>!current||![current,parent].filter(Boolean).some(k=>go==="go:m-"+s+"-"+k||go==="drill:"+k);
+ if(s==="L")hotRecs(errs).filter(x=>relevant(x[0])).forEach(x=>rec.push(x));{const ab=abilityPick(s,s==="L"?[current,parent]:[]);if(ab&&relevant(ab.go)&&!rec.some(x=>x[0]===ab.go))rec.unshift([ab.go,ab.name,ab.why]);}
  if(s==="W"&&S.traps.length>=5)rec.push(["traps:","易错拼写专项",`拼写陷阱已有 ${S.traps.length} 条`]);
  if(s==="R"&&(errs["同义替换未识别"]||0)>=1)rec.push(["lab:R:4","同义替换专项","本轮配对出错"]);
  const SR=SES.setRef,SM=SR&&modOf(SR.s,SR.mid),hasNext=SM&&SR.i+1<SM.sets().length;
@@ -2523,11 +2546,11 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  const browse=!graded.length;
  const predictionOnly=s==="L"&&(SR?.mid==="pred"||SES.drill==="pred"||graded.length>0&&graded.every(x=>x.module==="pred"));
  const predicted=predictionOnly?graded.filter(x=>typeof x.prediction?.detail==="boolean"):[];
- const title=browse?"浏览完成":!stars?"本组待巩固":perfect?(predictionOnly?"听填全部答对":"漂亮！全部答对"):stars===3?"做得很好！":stars===2?"完成了，继续加油":"完成了，明天再巩固";
+ const title=retry?"本组待巩固，至少获得 1 星才能通关":browse?"浏览完成":!stars?"本组待巩固":perfect?(predictionOnly?"听填全部答对":"漂亮！全部答对"):stars===3?"做得很好！":stars===2?"完成了，继续加油":"完成了，明天再巩固";
  $("#sBody").innerHTML=`<div class="stage" style="--c:var(--${s})">
   <section class="completion-scene ${perfect?"perfect":""}"><div class="victory-halo" aria-hidden="true"></div><div class="victory-rays" aria-hidden="true">${Array.from({length:12},(_,i)=>`<i style="--a:${i*30}deg;--delay:${i*.04}s"></i>`).join("")}</div>
-   <span class="victory-kicker">${SR?`SET ${SR.i+1} COMPLETE`:browse?"PREVIEW":perfect?"PERFECT CLEAR":"ROUND COMPLETE"}</span>
-   ${groupPrize(s,counts2)}
+   <span class="victory-kicker">${retry?`第 ${SR.i+1} 组 · 待巩固`:SR?`SET ${SR.i+1} COMPLETE`:browse?"PREVIEW":perfect?"PERFECT CLEAR":"ROUND COMPLETE"}</span>
+   ${retry?"":groupPrize(s,counts2)}
    ${graded.length?`<div class="stars" aria-label="${stars} 星">${[0,1,2].map(i=>`<span class="${i<stars?"on":"off"}" style="--i:${i}">★</span>`).join("")}</div>`:""}
    <h2>${title}</h2>${SES.dioGain?.fresh>2?`<p class="build-reward">新建成 · ${gnList(SES.dioGain.labels)}</p>`:""}
    ${graded.length?`<div class="score-breakdown"><span>${predictionOnly?"听填首次正确率":"首次正确率"}<b>${acc}%</b></span><span>计分题<b>${graded.length}</b></span>${predictionOnly&&predicted.length?`<span>预判正确<b>${predicted.filter(x=>x.prediction.detail).length} / ${predicted.length}</b></span>`:""}<span>用时<b>${mins}</b> 分钟</span>${SES.best>=2?`<span>最长连击<b>×${SES.best}</b></span>`:""}</div>`:`<p class="small muted" style="z-index:2">浏览了 ${(SES.queue[0].ids||[]).length} 个词，体验模式不记录进度。</p>`}
@@ -2535,8 +2558,8 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
   ${extra}
   ${graded.length&&Object.keys(errs).length?`<div class="card" style="margin-top:14px"><h3>这一轮的错因</h3><div class="row">${Object.entries(errs).map(([k,v])=>`<span class="chip bad">${esc(k)} × ${v}</span>`).join("")}</div></div>`:""}
   ${rec.length?`<div class="card" style="margin-top:14px;border-color:#efc46b;background:linear-gradient(95deg,#fff0c5,#fffcf2)"><h3>推荐专项练习</h3><div class="grid" style="gap:8px">${rec.map(x=>`<div class="row"><b>${x[1]}</b><span class="small muted">${x[2]}</span><span class="spacer"></span><button class="btn sm" data-rec="${x[0]}">去练习</button></div>`).join("")}</div></div>`:""}
-  <div class="actions" style="justify-content:center">${hasNext?`<button class="btn big ghost" data-done>${backLabel} ${K("Esc")}</button><button class="btn go big" data-nextset>下一组 · Set ${SR.i+2} ${K("Enter")}</button>`:`<button class="btn go big" data-done>${backLabel} ${K("Enter")}</button>`}</div></div>`;
- $("#sBar").style.width="100%";delete $("#sCount").dataset.short;$("#sCount").textContent=`${SES.title} · 完成`;
+  <div class="actions" style="justify-content:center">${retry?`<button class="btn big ghost" data-done>${backLabel} ${K("Esc")}</button><button class="btn go big" data-repeatset>再练这一组 ${K("Enter")}</button>`:hasNext?`<button class="btn big ghost" data-done>${backLabel} ${K("Esc")}</button><button class="btn go big" data-nextset>下一组 · Set ${SR.i+2} ${K("Enter")}</button>`:`<button class="btn go big" data-done>${backLabel} ${K("Enter")}</button>`}</div></div>`;
+ $("#sBar").style.width="100%";delete $("#sCount").dataset.short;$("#sCount").textContent=`${SES.title} · ${retry?"待巩固":"完成"}`;
  const summary=$("#sBody .completion-scene"),earned=!!summary.querySelector(".build-prize");
  $("#sBody").scrollTop=0;
  MapArt.present(summary,()=>sfx("place"));
@@ -2547,7 +2570,14 @@ function renderSummary(){KB={};const s=SES.subj,r=SES.res.filter(x=>x.kind!=="de
  const done=()=>{const pm=SR&&modOf(SR.s,SR.mid).parent&&modOf(SR.s,modOf(SR.s,SR.mid).parent);const back=SR?`m-${SR.s}-${pm&&pm.tabbed?pm.id:SR.mid}`:SES.mode==="session"||SES.mode==="diag"?SUBJ[s].hash:null;closeSession();if(back&&location.hash.slice(1)!==back)location.hash=back;};
  const nextSet=()=>{const r=SR;closeSession();startSet(r.s,r.mid,r.i+1);};
  $("#sBody [data-done]").onclick=done;const nb=$("#sBody [data-nextset]");if(nb)nb.onclick=nextSet;
+ if(retry){
+  const repeat=()=>{closeSession();startSet(SR.s,SR.mid,SR.i);};
+  $("#sBody [data-repeatset]").onclick=repeat;
+  KB={enter:repeat,keys:{escape:done,Escape:done}};
+  setKeys(`${K("Enter")} 再练这一组 · ${K("Esc")} ${backLabel}`);
+ }else{
  KB=hasNext?{enter:nextSet,keys:{escape:done,Escape:done}}:{enter:done};setKeys(hasNext?`${K("Enter")} 下一组 · ${K("Esc")} ${backLabel}`:`${K("Enter")} ${backLabel}`);
+ }
  $$("#sBody [data-rec]").forEach(b=>b.onclick=()=>{const a=b.dataset.rec;closeSession();setTimeout(()=>{const fake=document.createElement("button");fake.dataset.act=a;document.body.appendChild(fake);fake.click();fake.remove();},50);});}
 
 /* ============ EXPORT ============ */
@@ -2675,7 +2705,7 @@ function setPanel(s,m,i){const sets=m.sets(),spec=sets[i],info=setInfo(s,m,spec,
   <div class="sp-stars">${[0,1,2].map(k=>`<span class="${r.done&&k<starsOf(r.best)?"on":""}">★</span>`).join("")}</div>
   ${spec.sub?`<div class="sp-tag"><span class="chip partc ${spec.sub.startsWith("Part")?"p"+spec.sub[5]:""}">${esc(spec.sub)}</span></div>`:""}
   <ol class="sp-route">${steps.map(x=>`<li><i></i>${esc(x)}</li>`).join("")}</ol>
-  <div class="sp-kv">${info.nNew?`<div><span>${s==="W"&&/^w[st]/.test(m.id)||m.id==="rsyn"?"新条目":"新词"}</span><b>${info.nNew}</b></div>`:""}<div><span>题量</span><b>${info.q}</b></div><div><span>预计</span><b>${info.mins}<small> 分钟</small></b></div><div><span>最佳</span><b>${r.done?r.best+"<small>%</small>":"—"}</b></div></div>
+  <div class="sp-kv">${info.nNew?`<div><span>${s==="W"&&/^w[st]/.test(m.id)||m.id==="rsyn"?"新条目":"新词"}</span><b>${info.nNew}</b></div>`:""}<div><span>题量</span><b>${info.q}</b></div><div><span>预计</span><b>${info.mins}<small> 分钟</small></b></div><div><span>最佳</span><b>${r.done?r.best+"<small>%</small>":r.n?"待巩固":"—"}</b></div></div>
   ${part?`<div class="sp-resume"><span class="bar"><i style="width:${Math.round(part.pos/Math.max(1,part.queue.length)*100)}%"></i></span><span>${s==="L" && m.id==="ref" && part.refSubmitted && part.pos===part.queue.length?"已答完 · 待查看成绩":"上次做到第 "+(part.pos+1)+" / "+part.queue.length+" 题"}</span></div><button class="btn go big sp-go" data-go>继续练习 →</button><button class="linkbtn sp-restart" data-restart type="button">从头开始</button>`:`<button class="btn go big sp-go" data-go>${r.done?"再练一次":"开始"} Set ${i+1} →</button>`}
   ${challenge.length?`<button type="button" class="btn sp-chal" data-scene-challenge="${esc(m.id)}" data-set-index="${i}">拼写挑战 · ${challenge.length} 词逐个拼写</button>`:""}
   <p class="keyline">${K("←","→")} 切换 · ${K("Enter")} ${part?"继续":"开始"}</p>`;}
@@ -2698,7 +2728,12 @@ function progress(){const done=SES.pos,total=SES.queue.length;shortProgress(done
 
 function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.parent&&modOf(s,m.parent);const BT=pm&&pm.tabbed?pm:m;const b0=m?modBuild(s,BT):null;const h0=heroBuild(s);
  const g=SES.res.filter(x=>x.first&&x.kind!=="retry"&&x.kind!=="deck");const acc=g.length?Math.round(g.filter(x=>x.ok).length/g.length*100):100;
- const key=s+":"+mid+":"+i;const old=S.sets[key]||{n:0,best:0};S.sets[key]={done:true,n:old.n+1,best:Math.max(old.best,acc),last:acc,day:S.day};delete S.part[key];
+ const key=s+":"+mid+":"+i,old=S.sets[key]||{n:0,best:0};
+ // A failed replay never revokes an earlier completion or earns a new reward.
+ SES.needsPractice=s==="L"&&(!g.length||!starsOf(acc));
+ const score=SES.needsPractice?0:acc;
+ S.sets[key]={done:!!old.done||!SES.needsPractice,n:old.n+1,best:Math.max(old.best,score),last:score,day:SES.needsPractice?old.day:S.day};
+ delete S.part[key];
  /* per-word: each word's own first attempts decide its level */
  if(m&&m.path)m.sets()[i].ids.forEach(id=>{
   if(s==="L"&&item(s,id)?.holdIsolatedSpelling&&!g.some(x=>x.item===id))return;
@@ -2706,6 +2741,10 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
   if(p.level===0){p.level=1;p.firstDay=S.day;}
   if(!miss&&p.level<2){p.level=2;p.r=0;}else if(p.r==null)p.r=-1;
   if(p.due==null)p.due=S.day+1;if(!miss&&(SES.knownOK||[]).includes(id)){p.r=Math.max(p.r||0,1);p.due=S.day+3;}if((SES.unsure||[]).includes(id)){if(p.level>1&&p.r===0)p.level=1;p.r=-1;p.due=S.day+1;}else if(miss&&p.level>=2)p.due=Math.min(p.due,S.day+1);});
+ if(SES.needsPractice){
+  if(!S.days.includes(S.day))S.days.push(S.day);
+  delete MSEL[s+":"+mid];save();return 0;
+ }
  const b1=m?modBuild(s,BT):null;const fr=b1?b1.c-b0.c:0;JUST_DONE={key:s+":"+mid,i,fresh:fr};delete MSEL[s+":"+mid];if(b1)SES.dioGain={k:b1.k,v:b1.v,c:b1.c,N:b1.N,fresh:fr,labels:DIO.labels(b1.k,b0.c,b1.c)};
  const h1=heroBuild(s);
  SES.heroGain=campusGain(s,h0.c,h1.c);
@@ -2878,7 +2917,7 @@ const FINE_TAG={ins:["life"],accom:["life"],jobs:["life"],daily:["life"],travel:
 let DTAG="all",DSEL=0;
 function dictList(){return Object.keys(FINE_TAG).filter(c=>{const m=modOf("L","fc_"+c);if(!m)return false;if(DTAG==="all")return true;if(DTAG==="doing"){const p=modProg("L",m);return p.d>0&&p.d<p.n;}return FINE_TAG[c].includes(DTAG);});}
 
-function dictProg(){let n=0,d=0;mods("L").filter(m=>m.group==="finesub"&&m.cat!=="biz").forEach(m=>{const p=modProg("L",m);n+=p.n;d+=p.d;});return{n,d};}
+function dictProg(){let n=0,d=0;mods("L").filter(m=>m.group==="finesub").forEach(m=>{const p=modProg("L",m);n+=p.n;d+=p.d;});return{n,d};}
 const DTCOL={life:"#ef8a5c",campus:"#4a8fd8",sci:"#8467d0"};
 function dFull(m){return studyModel("L",m);}
 function dSrc(m){return openTabs("L",m).map(c=>{const cm=modOf("L",c),p=modProg("L",cm);const f=p.n?p.d/p.n:0;return `<span class="dsp ${p.n&&p.d>=p.n?"ok":""}"><em>${sourceName(cm)}</em><span class="ring" style="--f:${f}"></span><b>${p.d}/${p.n}</b></span>`;}).join("");}
@@ -3288,9 +3327,15 @@ function fineReviewCard(d){
     else open=t.w;
    }else{words.push({...t,left:open});open="";}
   }
+  // A quotation may close immediately outside the marked sense group.
+  const last=words.at(-1);
+  if(last && /^[”’"']/.test(view.post) && words.some(t=>t.left)){
+   last.right=(last.right||"")+view.post[0];
+   view.post=view.post.slice(1);
+  }
   view.toks=words;
   const line=d.lines[d.k][1];
-  view.chunk=line.slice(d.pre.length,line.length-d.post.length);
+  view.chunk=line.slice(view.pre.length,line.length-view.post.length);
  }
  return view;
 }
@@ -3300,7 +3345,7 @@ function fineLines(d,mid){return dlgHTML(d.lines,x=>esc(x),d.k,mid,true);}
 const FSPD=[0.5,0.75,1,1.25];const fspd=()=>S.set.fspd||1;
 function fine2HTML(t){const d=fineReviewCard(DATA.L.fine2[t.di]);const cat=FINE_CATS.find(x=>x[0]===d.cat)[1];t._boxes=d.toks;
  const box=(tk,i)=>`<span class="fcell ${tk.gold?"gold":""}"><input ${IN} data-g="${i}" class="fbox ${tk.gold?"gold":""}" aria-label="${tk.gold?"答案":"第"+(i+1)+"个词"}" data-mw="${tk.w.length<=3?3.4:5.4}" style="width:${tk.w.length<=3?3.4:5.4}em"></span>`;
- let cells="";d.toks.forEach((tk,i)=>{const first=tk.gold&&!(i&&d.toks[i-1].gold),last=tk.gold&&!(d.toks[i+1]&&d.toks[i+1].gold);cells+=esc(tk.left||"")+(first?`<span class="fgoldgrp">`:"")+box(tk,i)+(last?`</span>`:"")+esc(tk.right||"");});
+ let cells="";d.toks.forEach((tk,i)=>{const first=tk.gold&&!(i&&d.toks[i-1].gold),last=tk.gold&&!(d.toks[i+1]&&d.toks[i+1].gold);cells+=(first?`<span class="fgoldgrp">`:"")+esc(tk.left||"")+box(tk,i)+esc(tk.right||"")+(last?`</span>`:"");});
  const echo=d.review?.echo;
  // Echoes in the reviewed list are literal English words/phrases, never HTML.
  const hide=echo?s=>s.replace(new RegExp("\\b"+echo+"\\b","gi"),"…"):s=>s;
@@ -4286,12 +4331,12 @@ const _modDesignC=modDesign;modDesign=function(s,m){const k=CORE_DIO[s]&&CORE_DI
 /* ============ one ability set to go with today's vocabulary (港口 / 精听 · 同义替换 / 定位 · 段落构建) ============ */
 const ABILITY={L:["num","date","letter","map","sound","plural","para"],R:["locate","poly","pairs"],W:["wp1","wp2"]};
 function firstOpen(s,m){const sets=m.sets();for(let i=0;i<sets.length;i++){const r=setRec(s,m.id,i);if(!r||!r.done)return i;}return -1;}
-function abilityPick(s){
+function abilityPick(s,exclude=[]){
  if(s==="L"){const hc=hotCounts();const hot=HARB.map(h=>h[0]).filter(id=>(hc[id]||0)>=3);
-  for(const id of hot){const m=modOf("L",id);if(m&&firstOpen("L",m)>=0)return{go:"go:m-L-"+id,name:m.name+" · 港口专项",why:"近期这类错误较多"};}
+  for(const id of hot){if(exclude.includes(id))continue;const m=modOf("L",id);if(m&&firstOpen("L",m)>=0)return{go:"go:m-L-"+id,name:m.name+" · 港口专项",why:"近期这类错误较多"};}
   const n=S.log.filter(x=>x.subj==="L"&&x.mode==="set").length;const fineTurn=Math.floor(n/30)%2===1;
-  const fine=mods("L").filter(m=>m.group==="finesub"&&m.cat!=="biz"&&m.cat!=="loc"&&firstOpen("L",m)>=0);
-  const harb=ABILITY.L.map(id=>modOf("L",id)).filter(m=>m&&firstOpen("L",m)>=0);
+  const fine=mods("L").filter(m=>m.group==="finesub"&&!exclude.includes(m.parent)&&!exclude.includes(m.id)&&m.cat!=="loc"&&firstOpen("L",m)>=0);
+  const harb=ABILITY.L.filter(id=>!exclude.includes(id)).map(id=>modOf("L",id)).filter(m=>m&&firstOpen("L",m)>=0);
   const m=(fineTurn?fine[0]:harb[0])||harb[0]||fine[0];if(!m)return null;
   return{go:"go:m-L-"+(m.group==="finesub"?m.parent:m.id),name:m.group==="finesub"?"语句精听 · "+m.name.replace(/ · .*/,""):m.name+" · 港口专项",why:m.group==="finesub"?"把词放进整句里听":"考场必拿分的硬技能"};}
  const list=ABILITY[s].map(id=>modOf(s,id)).filter(m=>m&&firstOpen(s,m)>=0);const m=list[0];if(!m)return null;
@@ -4472,12 +4517,26 @@ function listeningDrillType(dk,d){
 }
 function gradeListeningDrill(dk,d,response){
  const text=v=>String(v??"").normalize("NFC").trim().toLowerCase();
- const value=text(response),answers=(d.a||[]).map(text).filter(Boolean);
+ let value=text(response);
+ const answers=(d.a||[]).map(text).filter(Boolean);
  if(d.scoreHold||!value||!answers.length)return false;
+ // Only remove a duplicate of the currency already printed next to this blank.
+ const currency=dk==="num"&&(d.p||"").match(/([£$€])\s*___/)?.[1];
+ if(currency&&value.startsWith(currency)){
+  const amount=value.slice(1).trim();
+  if(!/^\d/.test(amount)||/[£$€]/.test(amount))return false;
+  if(answers.includes(value))return true;
+  value=amount;
+ }
+ if(dk==="date"&&/^(?:the )?\d{1,2}(?:st|nd|rd|th)? (?:of )?[a-z]+$/.test(value)){
+  const short=value.replace(/^the /,"").replace(" of "," ");
+  if(answers.includes(short))return true;
+ }
  if(d.examInstruction){
   // Only this exercise's reviewed forms can pass; spacing never changes a unit or qualifier.
   const form=s=>{
    let v=s.replace(/[‘’]/g,"'").replace(/\s+/g," ");
+   if(d.mixed)v=v.replace(/[–—]/g,"-");
    if(d.examSpacing==="code"&&/^[a-z0-9 ]+$/.test(v))return v.replace(/ /g,"");
    if(d.examSpacing==="thousands")v=v.replace(/\d(?:[\d, ]*\d)?/g,n=>
     /^(?:\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)$/.test(n)?n.replace(/[, ]/g,""):n);
@@ -5096,9 +5155,15 @@ function campusScene(s,k,hub,cover=false,gain=null){
  if(cover)return `<svg class="grand town-cover" viewBox="-137 -24 1770 1144" aria-hidden="true">${art}${weather?air:""}</svg>`;
  return `<svg class="lxsvg town-hero" viewBox="0 0 1710 1128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${theatreSky(s,A,id)}${weather?"":air}<g transform="translate(103 24)">${art}</g>${weather?air:""}</svg>`;
 }
+function campusProgress(s,{c,N}){
+ // The two starter pieces are scenery, not earned listening rewards.
+ const base=s==="L"?START:0;
+ return [Math.max(0,c-base),N-base];
+}
 function campusCap(s){
  const {c,N}=GRAND.built(s),next=GRAND.labels(s)[c],dist=nextPiece(heroBuild(s))?.sets||1;
- return `<span class="hxcap" title="${next?'下一件解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*c/N}%"></i></span><em>${c} / ${N}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span>${next}`:"已全部建成 ★"}</span></span>`;
+ const [earned,total]=campusProgress(s,{c,N});
+ return `<span class="hxcap" title="${next?'下一件解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*earned/total}%"></i></span><em>${earned} / ${total}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span>${next}`:"已全部建成 ★"}</span></span>`;
 }
 function studyPanel(s,f,empty){
  const speak=s==="S",tot=DATA[s].items.length,due=speak?spRecTotal():dueItems(s).length;
@@ -5855,7 +5920,7 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
  const LVC=["#d9d4c8","#f2b54a","#3f8fc6","#4fae74","#8467d0"];
  const zrow=(z,c)=>`<div class="rz"><span class="rzn" style="background:${c}">${z.n}</span><b>${esc(z.name)}</b><span class="rbar"><i style="width:${z.t?z.d/z.t*100:0}%;background:${c}"></i></span><em>${z.d}/${z.t} 组</em></div>`;
  const card=x=>{const c=REPCOL[x.s];return `<section class="rsub" style="--c:${c}">
-  <header><span class="rdot" style="background:${c}"></span><h3>${x.name}</h3><span class="rbuild">${GRAND.NAME[x.s]} · 已建成 ${x.build.c}/${x.build.N}</span></header>
+  <header><span class="rdot" style="background:${c}"></span><h3>${x.name}</h3><span class="rbuild">${GRAND.NAME[x.s]} · 已建成 ${campusProgress(x.s,x.build).join("/")}</span></header>
   <div class="rtop">${repRing(x.pct,c)}<div class="rnums"><div><b>${x.known}</b><span>/ ${x.t} 词熟悉以上</span></div><div><b>${x.acc==null?"—":x.acc+"%"}</b><span>首次作答正确率（${x.answered} 题）</span></div><div><b>${x.due}</b><span>待复习</span></div></div></div>
   <div class="rlv">${x.c.map((n,i)=>`<i style="flex:${n||0.0001};background:${LVC[i]}"></i>`).join("")}</div>
   <div class="rleg">${x.c.map((n,i)=>`<span><i style="background:${LVC[i]}"></i>${LEVELS[i]} ${n}</span>`).join("")}</div>
@@ -6102,7 +6167,7 @@ function repSubjHTML(s){if(s==="S")return repSpeakHTML();const c=REPCOL[s],LVC=[
  const b=GRAND.built(s),tw=logs.filter(l=>!l.ok).length;
  return `<div class="rpage" style="--c:${c}">${repHead(SUBJ[s].name,c).replace("</span></div></header>",`</span><br><span class="rrg">统计区间：${rangeLabel()}</span></div></header>`)}
  <div class="rkpi"><div><span>熟悉以上</span><b>${known}</b><em>/ ${t} 词</em></div><div><span>首次正确率</span><b>${acc==null?"—":acc}</b><em>${acc==null?"":"%"}</em></div><div><span>作答题数</span><b>${first.length}</b><em>题</em></div><div><span>错误次数</span><b>${tw}</b><em>次</em></div><div><span>待复习</span><b>${dueItems(s).length}</b><em>词</em></div></div>
- <div class="rrow2"><section class="rblk"><h4>掌握度分布<em>${GRAND.NAME[s]} ${b.c}/${b.N}</em></h4><div class="rtop">${repRing(pct,c,84)}<div class="rlvw"><div class="rlv">${C.map((n,i)=>`<i style="flex:${n||0.0001};background:${LVC[i]}"></i>`).join("")}</div>
+ <div class="rrow2"><section class="rblk"><h4>掌握度分布<em>${GRAND.NAME[s]} ${campusProgress(s,b).join("/")}</em></h4><div class="rtop">${repRing(pct,c,84)}<div class="rlvw"><div class="rlv">${C.map((n,i)=>`<i style="flex:${n||0.0001};background:${LVC[i]}"></i>`).join("")}</div>
    <div class="rlvt">${C.map((n,i)=>`<div><i style="background:${LVC[i]}"></i>${LEVELS[i]}<b>${n}</b></div>`).join("")}</div></div></div></section>
   <section class="rblk"><h4>各阶段首次作答正确率</h4><div class="rst">${st.map(x=>{const f=x.n?x.ok/x.n:0;return `<div class="rm"><b>${esc(x.name)}</b>${repBar(f,c)}<em>${x.n?Math.round(f*100)+"%":"—"}</em></div>`;}).join("")}</div></section></div>
  ${repFreq(all,c)}
@@ -7123,6 +7188,7 @@ const L_INSTR={num:"听录音，在空格里写出听到的数字或金额",date
  dict:"听句子，把每个空格都填上",fine:"听录音，把空里的每个词都写出来",para:null};
 function setTitle(h,txt){return txt?h.replace(/(<div class="s-title">)([^<]*)/,(_,a)=>a+esc(txt)):h;}
 {const _d=drillHTML;drillHTML=function(t){let h=_d.apply(this,arguments);const k=t.dk;
+ if(DATA.L.drills[k]?.items?.[t.di]?.mixed)return h;
  if(k==="mapq")return setTitle(h,`听导览，跟着路线找到 ${esc(MAPS[t.di].qs[t.qi].p)}，点击地图上对应的字母。`);
  if(k==="map"){const d=DATA.L.drills.map.items[t.di];return setTitle(h,`听导览，找到 ${esc(d.p)}，点击地图上对应的字母。`);}
  if(k==="fine2"||k==="fine"){return setTitle(h,/题干/.test(h)?"对照题干听原文，把空里的每个词都写出来":L_INSTR.fine);}
@@ -7185,9 +7251,9 @@ bindTask.L5=t=>{const it=item("L",t.id);let done=false,t0=null;wireAudio(it.w,0.
  const input=$("#sBody input.ans");
  if(!input){bind(t);return;}
  const word=item("L",t.id);
- const target=word.w.trim().split(/\s+/);
+ const baseForm=word.spellingTarget||word.w;
  // Allow explicitly accepted variants with different punctuation or spelling.
- const forms=word.spellingCue?[word.w]:[word.w,...(word.isolatedSpellingForms||word.acc||[])];
+ const forms=word.isolatedSpellingForms||[word.w,...(word.acc||[])];
  const compactLength=s=>s.replace(/\s/g,"").length;
  input.maxLength=Math.max(...forms.map(s=>s.length));
  const limit=Math.max(...forms.map(compactLength));
@@ -7202,6 +7268,8 @@ bindTask.L5=t=>{const it=item("L",t.id);let done=false,t0=null;wireAudio(it.w,0.
  input.before(box);box.append(input,slots);input.classList.add("l3in");
  function draw(){
   const compact=input.value.replace(/\s/g,"");let offset=0,cursor=false;
+  const match=forms.find(x=>strictContextMatch(x,input.value));
+  const target=(match||baseForm).trim().split(/\s+/);
   const groups=target.map((word,index)=>{
    const val=compact.slice(offset,index===target.length-1?undefined:offset+word.length);
    offset+=val.length;
@@ -7724,7 +7792,7 @@ let FEST_NEW=null;
 function festCheck(){const a=festActive();if(!a)return;const st=fSt();if(st.got[a.f.k])return;st.got[a.f.k]=fStr(fToday());fSave(st);FEST_NEW=a.f.k;}
 function festPop(){if(!FEST_NEW)return;const k=FEST_NEW;FEST_NEW=null;const f=FKEY[k];
  setTimeout(()=>{overlay(`<div class="scrim" data-close></div><div class="modal fpop" role="dialog" aria-label="获得节日邮票"><div class="fpopst">${festStamp(k,"fpopimg")}</div><h3>获得「${f.n}」邮票</h3><div class="fpopbtn"><button class="btn sm" data-close>好的</button><a class="btn sm go" href="#report" data-close data-falbum>去收藏册</a></div></div>`);},600);}
-{const _f=finishSet;finishSet=function(){const r=_f.apply(this,arguments);festCheck();return r;};}
+{const _f=finishSet;finishSet=function(){const r=_f.apply(this,arguments);if(!SES.needsPractice)festCheck();return r;};}
 {const _r=renderSummary;renderSummary=function(){const r=_r.apply(this,arguments);festPop();return r;};}
 {const _s=spFinish;spFinish=function(){const r=_s.apply(this,arguments);if(SP&&!SP.list&&SP.queue.some(q=>q.lastBlob)&&!$("#spSess .spinc")){festCheck();festPop();}return r;};}
 /* 收藏册（学习报告页） */
@@ -7750,7 +7818,7 @@ window.__festT={festCheck,festPop,festActive,festNow,fSt,lux:s=>luxScene(s)};
 
 /* ============ 判分、存档兼容和交互 ============ */
 /* ① ② 同音词 */
-const HOMO_G=["fare fair","mail male","sale sail","weather whether","right write","there their","hear here","whole hole","piece peace","pair pear","stair stare","flour flower","meet meat","week weak","knight night","road rode","sea see","son sun","tail tale","wait weight","waste waist","plane plain","principal principle","stationary stationery","site sight cite","course coarse","aloud allowed","brake break","buy by","cell sell","cent scent sent","check cheque","die dye","hire higher","hour our","key quay","muscle mussel","pain pane","pause paws","poor pour","rain reign","role roll","root route","seam seem","steal steel","suite sweet","threw through","toe tow","vain vein","wear where","whine wine","wood would","bored board","dual duel","guest guessed","idle idol","lesson lessen","made maid","missed mist","morning mourning","prey pray","profit prophet","residence residents","serial cereal","side sighed","story storey","tide tied","warn worn","which witch","knew new","know no","main mane","berth birth","bare bear","flew flu","grate great","groan grown","heal heel","hair hare","aisle isle","loan lone","medal meddle","miner minor","patience patients","peak peek","raise rays","sole soul","some sum","stake steak","taught taut","tyre tire","bean been","blue blew","cereal serial","fir fur","forth fourth","gate gait","hall haul","herd heard","mall maul","pedal peddle","pole poll","rap wrap","read reed","rose rows","scene seen","sew so sow","tea tee","team teem","weigh way","ceiling sealing","council counsel","complement compliment","altar alter","bridal bridle","coarse course","desert dessert"].map(x=>x.split(" "));
+const HOMO_G=["fare fair","mail male","sale sail","weather whether","right write","there their","hear here","whole hole","piece peace","pair pear","stair stare","flour flower","meet meat","week weak","knight night","road rode","sea see","son sun","tail tale","wait weight","waste waist","plane plain","principal principle","stationary stationery","site sight cite","course coarse","aloud allowed","brake break","buy by","cell sell","cent scent sent","check cheque","die dye","hire higher","hour our","key quay","muscle mussel","pain pane","pause paws","poor pour","rain reign","role roll","root route","seam seem","steal steel","suite sweet","threw through","toe tow","vain vein","wear where","whine wine","wood would","bored board","dual duel","guest guessed","idle idol","lesson lessen","made maid","missed mist","morning mourning","prey pray","profit prophet","residence residents","serial cereal","side sighed","story storey","tide tied","warn worn","which witch","knew new","know no","main mane","beach beech","berth birth","bare bear","flew flu","grate great","groan grown","heal heel","hair hare","aisle isle","loan lone","medal meddle","miner minor","patience patients","peak peek","raise rays","sole soul","some sum","stake steak","taught taut","tyre tire","bean been","blue blew","cereal serial","fir fur","forth fourth","gate gait","hall haul","herd heard","mall maul","pedal peddle","pole poll","rap wrap","read reed","rose rows","scene seen","sew so sow","tea tee","team teem","weigh way","ceiling sealing","council counsel","complement compliment","altar alter","bridal bridle","coarse course","desert dessert"].map(x=>x.split(" "));
 let homoIndex;
 function homoOf(word){
  const items=DATA.L.items,scenes=DATA.L.scene||[],w=normW(word);

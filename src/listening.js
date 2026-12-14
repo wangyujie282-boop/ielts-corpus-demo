@@ -26,6 +26,13 @@ if(refLevels){
   });
   if(!valid)CORPUS.strategy.ref=[];
 }
+// Anchor the question to the unambiguous possessive in the supplied recording.
+const football=CORPUS.strategy.ref.find(r=>r.id==="L-R0023");
+if(football && football.s.some(([,line])=>line.includes("their children"))){
+  football.q="Whose children were expected to learn valuable lessons from football?";
+  football.o[football.a]="The parents who contacted the schools";
+  football.tw=["their"];football.rf=["parents"];
+}
 const priorRefSamples=DATA.L.drills.ref.items;
 if(!Array.isArray(CORPUS.strategy.ref) || !CORPUS.strategy.ref.every(r=>/^L-R\d{4}$/.test(r.id))){
   CORPUS.strategy.ref=[]; // Missing workbook data must not make the embedded demos scorable.
@@ -110,6 +117,17 @@ for(const d of DATA.L.fine2){
 }
 DATA.L.items = listening.words.map(it=>it.zh?.endsWith("（原回忆措辞）")
   ? {...it,zh:it.zh.replace(/（原回忆措辞）$/,"")} : it);
+// Limit spelling alternatives to the isolated task. Sentence keys and audio stay intact.
+for(const it of DATA.L.items){
+  const bare=it.w.replace(/^(?:the|an?) /i,"");
+  if(it.id.startsWith("jj-") && bare!==it.w){
+    it.spellingTarget=bare;
+    it.isolatedSpellingForms=[...new Set([it.w,...(it.acc||[])].flatMap(v=>[v,v.replace(/^(?:the|an?) /i,"")]))];
+    it.zh=it.zh.replace(/（含(?:a|an|the)）$/,"");
+  }
+  if(["north-west","hard-working"].includes(it.w))
+    it.isolatedSpellingForms=[it.w,it.w.replace("-",""),...(it.acc||[])];
+}
 const sceneKeys = Object.fromEntries(Object.entries(SCN).map(([key,[name]]) => [name.replace("讲座 · ",""),key]));
 DATA.L.scene = listening.scenes;
 for (const it of DATA.L.scene) it.sk = sceneKeys[it.scene];
@@ -117,14 +135,61 @@ for (const key of Object.keys(ITEM)) if (key.startsWith("L:")) delete ITEM[key];
 for (const it of [...DATA.L.items,...DATA.L.scene]) ITEM["L:"+it.id] = it;
 for(const [old,id] of Object.entries(listening.aliases)) ITEM["L:"+old]=ITEM["L:"+id];
 for (const [key, questions] of Object.entries(listening.drills)) DATA.L.drills[key].items = questions;
+// Append question indices for saved queues, but display the new groups first.
+const mixedStations = new Map();
+if (listening.mixed1214) {
+  Object.assign(listening.tracks,listening.mixed1214.tracks);
+  for (const station of ["date","letter"]) {
+    const items=DATA.L.drills[station].items;
+    const added=listening.mixed1214[station];
+    const base=items.length;
+    DATA.L.drills[station].items=items.concat(added);
+    mixedStations.set(station,{base,groups:added.length/10});
+    if (!S.originalAudio1214) {
+      const prefix="L:"+station+":";
+      for (const records of [S.sets,S.part]) {
+        const old=Object.keys(records).filter(k=>k.startsWith(prefix)&&/^\d+$/.test(k.slice(prefix.length)));
+        for (const key of old.sort((a,b)=>Number(b.slice(prefix.length))-Number(a.slice(prefix.length)))) {
+          records[prefix+(Number(key.slice(prefix.length))+added.length/10)]=records[key];
+          delete records[key];
+        }
+      }
+    }
+  }
+  if(!S.originalAudio1214){
+    // Pre-release business checkpoints referred to example cards at different indices.
+    // Archive those attempts instead of marking the new recorded set complete.
+    for(const field of ["sets","part"]){
+      for(const key of Object.keys(S[field]).filter(k=>/^L:f_biz_(jj|jy):\d+$/.test(k))){
+        (S.businessExamples??={sets:{},part:{}})[field][key]=S[field][key];
+        delete S[field][key];
+      }
+    }
+    S.originalAudio1214=true;save();
+  }
+}
 for (const [index,clip] of Object.entries(listening.consoleMap)) {
   const q=DATA.L.drills.map.items[index];
   if(q?.s===clip.s)q.audio=clip.audio;
 }
-DATA.L.para = listening.para;
+const paraphrasePrompts={
+  "05/L-P0199":["Where will readers find news of the gold brooch when the exhibition opens?","说话人提到电视和报纸。题目问读者能在哪里读到报道，展签介绍的是其他展品。"],
+  "05/L-P0204":["Which phrase means that a problem may be dismissed as unimportant?","discounted as trivial 表示被当成小事忽略。"],
+  "05/L-P0213":["Which phrase describes foliage that keeps its colour throughout the seasons?","stay green all year round 表示四季常青。"],
+  "05/L-P0214":["Which phrase means that growers are paid once a year?","growers 指种植者，once a year 对应 annual，receive a payment 表示收到款项。"]
+};
+DATA.L.para = listening.para.map(q=>{
+  const prompt=paraphrasePrompts[q.audio];
+  return prompt?{...q,stem:prompt[0],why:prompt[1]}:q;
+});
 MAPVOC.splice(0, MAPVOC.length, ...listening.mapv);
 MAPS.splice(0, MAPS.length, ...listening.maps);
-for (const m of MAPS) m.draw = () => `<image href="${m.image}" width="640" height="420"/>`;
+// These two labels are baked into the original drawings. Keep the routes and pins intact.
+const mapCaptions={
+  "Riverside Town Centre":'<rect x="180" y="196" width="120" height="28" fill="#ded7c8"/><text x="238" y="215" text-anchor="middle" fill="#504c40" font-size="14" font-weight="800">HIGH STREET</text>',
+  "City Museum · Ground Floor":'<rect x="330" y="380" width="108" height="20" rx="5" fill="#fffaf1"/><text x="335" y="395" font-size="14" font-weight="900" fill="#b62943">You are here</text>'
+};
+for (const m of MAPS) m.draw = () => `<image href="${m.image}" width="640" height="420"/>${mapCaptions[m.title]||""}`;
 const previousDiagram = vocDiagram;
 vocDiagram = key => {
   const v = MAPVOC.find(v=>v.dg===key);
@@ -177,8 +242,8 @@ function moveSceneCheckpoint(key,ids,part){
   const res=(part.res||[]).filter(r=>members.has(r.item));
   if(pos===queue.length){
     if(!S.sets[key]){
-      const graded=res.filter(r=>r.first&&r.kind!=="retry"),score=graded.length?Math.round(100*graded.filter(r=>r.ok).length/graded.length):100;
-      S.sets[key]={done:true,n:1,last:score,best:score,day:part.day};
+      const graded=res.filter(r=>r.first&&r.kind!=="retry"),score=graded.length?Math.round(100*graded.filter(r=>r.ok).length/graded.length):0;
+      S.sets[key]={done:score>0,n:1,last:score,best:score,day:part.day};
     }
     return;
   }
@@ -219,8 +284,17 @@ buildMods = function() {
     get(tier).sets=orderedListeningSets(tier,sets);
   }
   for(const k of ["num","date","letter"]){
-    const old=listening.oldDrillSizes[k], ix=DATA.L.drills[k].items.map((_,i)=>i);
+    const mix=mixedStations.get(k);
+    const old=listening.oldDrillSizes[k], ix=listening.drills[k].map((_,i)=>i);
     const sets=[...chunkEven(ix.slice(0,old),SET_MAX.drill),...chunkEven(ix.slice(old),SET_MAX.drill)].map(idx=>({kind:"drill",drill:k,idx}));
+    if(mix){
+      sets.forEach((s,i)=>s.sub="自编练习 · 第 "+(i+1)+" 组");
+      const first=Array.from({length:mix.groups},(_,i)=>({
+        kind:"drill",drill:k,sub:"原音混编 · 第 "+(i+1)+" 组",
+        idx:Array.from({length:10},(_,j)=>mix.base+i*10+j)
+      }));
+      sets.unshift(...first);
+    }
     get(k).sets=()=>sets;
   }
   // Filter within each old set without reindexing the bank or later set checkpoints.
@@ -431,7 +505,7 @@ feedback=function(t,res,opts){
   if(SES?.subj==="L"&&heldReviewedDrill(t))return;
   if(!res.ok&&t.kind==="drill"&&t.dk==="para"){
     const d=DATA.L.para[t.di];
-    if(d&&reviewedParaFeedback.has(d.audio))opts={...opts,note:esc(d.why)};
+    if(d&&(reviewedParaFeedback.has(d.audio)||paraphrasePrompts[d.audio]))opts={...opts,note:esc(d.why)};
   }
   if(t.dk==="turn"){
     const q=DATA.L.drills[t.dk].items[t.di];
@@ -536,6 +610,15 @@ for(const row of listening.newFine){
   const cat=fineCats[row.scene],mid="f_"+cat+"_"+row.src;
   const d=parseFine(cat,row.src,[row.lines,row.question,row.part]);
   Object.assign(d,{record:row.id,group:row.group,audio:row.audio,sourceLabel:row.source});
+  if(row.audio?.startsWith("biz8/")){
+    // Show editorial punctuation beside the word rather than grading it.
+    for(const token of d.toks){
+      if(!token.gold && /[:,]$/.test(token.w)){
+        token.right=token.w.slice(-1);
+        token.w=token.w.slice(0,-1);
+      }
+    }
+  }
   if(row.audio?.startsWith("fine1212/")){
     // Quote marks around the answer are typography, not extra words to type.
     const words=[];let left="";
@@ -565,7 +648,10 @@ buildMods=function(){
   for(const m of all.L){
     const groups=addedFineGroups.get(m.id);if(!groups)continue;
     const newIndices=new Set([...groups.values()].flat());
-    const sets=m.sets().map(set=>({...set,idx:set.idx.filter(i=>!newIndices.has(i))})).filter(set=>set.idx.length);
+    // The first recorded set for a scene replaces its unnumbered prototype examples.
+    const sets=m.sets().map(set=>({...set,idx:set.idx.filter(i=>
+      !newIndices.has(i) && DATA.L.fine2[i].record
+    )})).filter(set=>set.idx.length);
     for(const [group,idx] of groups){
       const existing=sets.find(set=>DATA.L.fine2[set.idx[0]].group.slice(0,2)===group);
       const setNumber=sets.indexOf(existing),key="L:"+m.id+":"+setNumber;

@@ -36,6 +36,12 @@ def map_art(source):
 
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
+    # Public exports carry the same reviewed drills inline without the source directory.
+    mixed = src.parent / 'data/listening/mixed1214.json'
+    if mixed.exists():
+        corpus['listening']['mixed1214'] = json.loads(mixed.read_text())
+    elif not corpus['listening'].get('mixed1214'):
+        raise ValueError('Missing original-audio listening drills')
     if key_points is not None:
         _, start, end = json_at(template, KEY_POINTS)
         template = template[:start] + embedded(key_points) + template[end:]

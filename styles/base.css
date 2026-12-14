@@ -179,9 +179,9 @@ body[data-fest="xmas"]{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22ht
 body :is(button, [role="button"], [role="option"], input[type="button"], input[type="submit"], select, summary, .btn, .opt, .pitem, .tile, .mback, .linkbtn, .ord, .option, a[href]),
 body :is(button,.btn,.opt,[role="button"],[role="option"]) :is(b,strong,span:not(.ic),em){font-weight:800!important}
 @media(max-width:760px){
- body .topbar #nav{display:grid;grid-template-columns:1fr 1fr 1.32fr 1.72fr;gap:3px;padding-inline:0;overflow:visible}
+ body .topbar #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding-inline:0;overflow:visible}
  body .topbar #nav :is(a,.navdd){justify-content:center;min-width:0}
- body .topbar #nav a{padding:5px 0;font-size:min(1.125rem,5.5vw)}
+ body .topbar #nav a{padding:5px 0;font-size:min(1.125rem,4.65vw)}
  body .topbar #nav .dot{display:none}
 }
 
