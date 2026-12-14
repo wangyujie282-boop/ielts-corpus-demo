@@ -629,24 +629,59 @@ const architecture=(()=>{
  // Campus elevations are drawn in the same local units as the paths used
  // by the residents. The window & door leaves also work as moving parts.
  const plaster="#ffe9c9",mortar="#c49c76",pine="#386955",steel="#305777",brass="#eb9e2f";
+ // Warm daylight from the upper left. Model the return faces and undersides
+ // separately so the bevels still read on the small island and course cards.
  const paintStops={
-  travertine:["#fff3d9","#f6ddc1","#e7c6a4"],apricot:["#ffd5aa","#f6b48a","#de8b68"],
-  zinc:["#6192b5","#3e739e","#275780"],ocean:["#83d2d0","#48adba","#79ced5"],
-  teal:["#9fd8d1","#6ab0bd","#4a8099"],golden:["#fff9ba","#ffdb74","#eb9842"],
-  pine:["#6faa76","#45825c","#295948"],tile:["#ffae70","#e47043","#b44131"],
-  lawn:["#dae58d","#b9d279","#90b766"],velvet:["#c44437","#aa2828","#7d2326"]
+  travertine:["#ffe9c8","#fff0d9","#f6ddbf","#efd3b6"],apricot:["#f3bd99","#ffd6af","#f5b290","#de8b69"],
+  zinc:["#548db9","#467fac","#376b94","#2b5475"],ocean:["#a1e0dc","#55b6bb","#69c1cf"],
+  teal:["#51899d","#9ccec6","#96d0cc","#53849a"],golden:["#f9bc64","#ffeb9d","#ffdc79","#eb9946"],
+  pine:["#79b688","#559869","#408061","#2d5c4b"],tile:["#ffaf70","#f28952","#dc643d","#bc4c32"],
+  lawn:["#d4e397","#bbd57c","#96bb69"],velvet:["#e35138","#c63531","#9d2229"],
+  recess:["#57301871","#86522b27","#a5643100"],gable:["#fffcf1","#fff1dd","#f3d4b6"],
+  ledge:["#fff9e9","#ffefda","#efd8be"],flagstone:["#e6d6ca","#f1e5db","#e6d7cc"],
+  copper:["#f7c674","#df924a","#af6630"],carved:["#f2d9bb","#e7c29c","#c79d7e"],
+  canopy:["#62999f","#ade1d5","#effae6","#91c7bc"],vault:["#ffbe86","#f98850","#d86138","#ab4231"]
+ };
+ const sideStops={
+  drum:["#d6b394","#ffebca","#fff4e2","#ffeacf","#edd2b2","#cca584"],
+  column:["#f1d1ad","#fffaec","#fff8eb","#ffebd0","#ecc6a1","#cfa480"],
+  silk:["#8d2630","#df423b","#a3182a","#e64f42","#96252d"],
+  patina:["#426d52","#7ec285","#63ae72","#47915f","#357457","#265746"],
+  oak:["#a66032","#d69450","#bd7843","#924b2b"],gilt:["#cf802e","#fff1aa","#ffc652","#dd8e22"],
+  slate:["#346581","#78abca","#4e83ac","#356184","#203f61"],
+  clay:["#b7482c","#ffac74","#ed754e","#c45033","#a23c2d"],
+  brasswork:["#b2742e","#f7c766","#ffe692","#eeaf3a","#ce8531"]
  };
  let edition=0,ref;
  const wash=id=>"url(#"+ref+id+")";
  function campus(s,{island=false}={}){
   ref="architecture-"+s+"-"+(++edition)+"-";
-  const defs=Object.entries(paintStops).map(([k,pal])=>`<linearGradient id="${ref+k}" x2="${k==="ocean"?0:.24}" y2="1">${pal.map((x,i)=>`<stop offset="${i/2}" stop-color="${x}"/>`).join("")}</linearGradient>`).join("");
+  const stops=pal=>pal.map((x,i)=>`<stop offset="${i/(pal.length-1)}" stop-color="${x}"/>`).join("");
+  const linear=(colors,dx,dy)=>Object.entries(colors).map(([id,tones])=>
+   `<linearGradient id="${ref+id}" x2="${id==="recess"||id==="ocean"?0:dx}" y2="${dy}">${stops(tones)}</linearGradient>`).join("");
+  const radial=(id,colors)=>`<radialGradient id="${ref+id}">${stops(colors)}</radialGradient>`;
+  const floor=island?"":`<pattern id="${ref}coursing" patternUnits="userSpaceOnUse" width="116" height="55" patternTransform="rotate(7)">
+   <path d="M0 0H116L58 27.5Z" fill="#fff5e428"/>
+   <path d="M0 0L116 55M0 55L116 0" fill="none" stroke="#a274581c" stroke-width="1.5"/>
+  </pattern>`;
+  const defs=floor+linear(paintStops,.18,1)+linear(sideStops,1,0)+
+   radial("pool",["#66442661","#61432b30","#583c2400"])+radial("halo",["#fffaafda","#ffd2666b","#ffc15400"]);
   return layer("campus-"+s,"<defs>"+defs+"</defs>"+({L:terminal,R:athenaeum,W:citadel,S:opera})[s](island));
  }
- const cutStone=(x,y,w,h,col=cream)=>g(x,y,1,q(0,0,w,h,col)+q(0,0,w,2.4,white)+q(0,h-3,w,3,"#ab775454"));
- const astragal=(x,y,w,h=14)=>g(x,y,1,q(4,0,w-8,h+7,"#80442631")+cutStone(0,0,w,h));
- const pilaster=(x,y,h,w=28)=>g(x,y,1,q(-w*.47,0,w,h,"#d5ab85")+q(-w*.5,0,w*.83,h,plaster)+q(-w*.5,0,w*.26,h,cream)+
-  cutStone(-w*.75,0,w*1.5,12)+cutStone(-w*.58,11,w*1.16,9)+cutStone(-w*.67,h-23,w*1.34,10)+cutStone(-w*.86,h-15,w*1.72,21));
+ const contact=(x,y,w,h)=>o(x,y,w,h,wash("pool"));
+ const underside=(x,y,w,h)=>q(x,y,w,h,wash("recess"));
+ const cutStone=(x,y,w,h,col=cream)=>g(x,y,1,q(0,0,w,h,col===cream?wash("ledge"):col)+q(0,0,w,Math.min(h*.29,3),white)+
+  q(0,h*.76,w,h*.24,"#8d56363b")+p(`M${w} 0v${h}h-4V3Z`,"#9b62302b"));
+ const astragal=(x,y,w,h=14)=>g(x,y,1,underside(4,h-1,w-8,h+7)+cutStone(0,0,w,h)+q(4,h,w-8,2.5,"#96563038"));
+ function pilaster(x,y,h,w=28){
+  const barrel=w>=26;
+  return g(x,y,1,
+   p(`M0 4h${w*.65}l${w*.42} 16V${h}H0Z`,"#77432529")+
+   q(-w/2,0,w,h,wash("column"))+q(-w*.31,6,w*.09,h-13,"#fffefa88")+
+   (barrel?t(`M${w*.23} 24V${h-28}M${-w*.33} 24V${h-28}`,"#b3845630",2):"")+
+   cutStone(-w*.76,0,w*1.52,12)+cutStone(-w*.59,10,w*1.18,10)+underside(-w/2,20,w,13)+
+   cutStone(-w*.62,h-25,w*1.24,10)+cutStone(-w*.8,h-16,w*1.6,22,plaster));
+ }
  function balusters(x,y,w,n,col=cream){
   return g(x,y,1,rows(n,w/(n-1),(v,i)=>g(v,0,1,i===0||i===n-1?
    cutStone(-10,-39,20,39,col)+cutStone(-13,-41,26,6)+jewel(0,-48,8,gold):
@@ -655,88 +690,138 @@ const architecture=(()=>{
  function hinged(s,j,w,h,isDoor){
   const stain={R:"#366451",L:"#2b5c7c",W:"#975727",S:"#22636c"}[s],col=isDoor?stain:s==="W"?wood:slate;
   const lw=Math.min(4,w*.135),glass=s==="R"||s==="S"||s==="W"?"#ffe08b":"#a0d6d9";
-  return layer(isDoor?"door-leaf":"casement",q(0,0,w,h,col)+q(1,1,w-2,2,"#ffffff61")+
+  return layer(isDoor?"door-leaf":"casement",q(0,0,w,h,col)+q(1,1,w-2,2,"#ffffff61")+q(1,2,2,h-3,"#ffedac55")+
    (isDoor&&s==="W"?rows(4,w/4,v=>q(v,0,2,h,umber))+two(h*.43,u=>q(0,h/2+u,w,8,brass))+strokeCircle(j?13:w-13,50,7,gold,3):
-    q(lw,lw,w-2*lw,(isDoor?h*.61:h)-lw*2,glass)+q(w*.48,1,2,isDoor?h*.61:h-2,col)+q(0,isDoor?h*.3:h*.51,w,2,col)+
+    q(lw,lw,w-2*lw,(isDoor?h*.61:h)-lw*2,glass)+
+    p(`M${lw} ${(isDoor ? .46 : .7)*h}L${w*.62} ${lw}H${w-lw}L${lw} ${(isDoor ? .56 : .9)*h}Z`,"#fffddd92")+
+    q(lw,lw,w-2*lw,3,"#46342844")+q(w*.48,1,2,isDoor?h*.61:h-2,col)+q(0,isDoor?h*.3:h*.51,w,2,col)+
     (isDoor?q(lw,h*.72,w-lw*2,h*.21,shade(col,-.2),1)+q(j?lw:w-lw-4,h*.47,4,h*.2,gold,2):"")));
  }
  const aperture=(s,door,x,y,w,h,m)=>flip(x,y,m,q(-5,-6,w+10,h+10,cream)+q(-2,-2,w+4,h+4,umber)+
   hinged(s,0,w/2,h,door)+g(w/2,0,1,hinged(s,1,w/2,h,door)));
- const light=(x,y,z=1)=>g(x,y,z,t("M0-31V-19",ink,4)+p("M-15-13L0-22 15-13 9 10 0 17-9 10Z",slate)+p("M-11-10H11L7 8 0 12-7 8Z",wash("golden"))+t("M0-10V12",brass,1.5)+c(0,15,2.5,gold));
+ const light=(x,y,z=1)=>g(x,y,z,c(0,0,37,wash("halo"))+t("M0-31V-19",ink,4)+p("M-15-13L0-22 15-13 9 10 0 17-9 10Z",slate)+p("M-11-10H11L7 8 0 12-7 8Z",wash("golden"))+t("M0-10V12",brass,1.5)+c(0,15,2.5,gold));
  function lunette(x,y,r,col=wash("teal"),rim=steel,n=7){
-  return g(x,y,1,p(`M${-r} 0A${r} ${r} 0 0 1 ${r} 0Z`,col,rim,4)+
-   p(`M${-r*.65} 0A${r*.65} ${r*.65} 0 0 1 ${r*.65} 0Z`,"#ffdf9288",rim,3)+
-   repeat(n,j=>rotate(180*(j+1)/(n+1)-90,t(`M0 0V${-r}`,rim,3)))+p(`M${-r*.24} 0a${r*.24} ${r*.24} 0 0 1 ${r*.48} 0Z`,wash("golden"),rim,3));
+  const arc=R=>`M${-R} 0A${R} ${R} 0 0 1 ${R} 0`;
+  return g(x,y,1,p(arc(r+13)+"Z",wash("carved"))+t(arc(r+10),white,5)+
+   p(arc(r)+"Z",col,rim,5)+p(arc(r*.64)+"Z","#ffdf929e",rim,3)+
+   p(`M${-r*.94} 0L${-r*.38} ${-r*.88}L${-r*.14} ${-r*.96}L${-r*.74} 0Z`,"#fffdf344")+
+   repeat(n,j=>rotate(180*(j+1)/(n+1)-90,t(`M0 0V${-r}`,rim,3.6)))+
+   t(arc(r-7),"#25405435",10)+p(arc(r*.24)+"Z",wash("golden"),rim,3)+t(`M${-r} 0H${r}`,rim,5));
  }
  function lancet(x,y,w,h,lit=false,shelves=false){
-  const frame=shelves?"#86633c":lit?"#b97841":"#477185",d=w*.5;
-  return g(x,y,1,g(-7,-8,1,arch(w+14,h+12,cream))+g(-3,-3,1,arch(w+6,h+5,frame))+
-   arch(w,h,wash(lit?"golden":"teal"))+p(`M1 ${d}L${w*.74} 6L1 ${h*.66}Z`,"#ffffff46")+
-   (shelves?tr(`translate(2 ${h}) scale(${(w-4)/16} ${(h-d)*.043})`,bookcase(0,0,16,2)):"")+
-   t(`M0 ${d+2}H${w}M1 ${(h+d)*.54}H${w}M${d} 0V${d}M${w*.31} ${d}V${h}M${w*.69} ${d}V${h}`,frame,2.6)+
-   p(`M${d-6}-10h12l-2 14h-8Z`,cream)+astragal(-8,h,w+16,7));
+  const frame=shelves?"#815938":lit?"#a46434":"#406578",d=w*.5;
+  const inner=`M1 ${h-1}V${d}A${d-1} ${d-1} 0 0 1 ${w-1} ${d}`;
+  return g(x,y,1,
+   g(-3,-4,1,arch(w+14,h+10,"#96502d35"))+g(-8,-9,1,arch(w+16,h+12,wash("ledge")))+
+   g(-4,-5,1,arch(w+9,h+5,"#b48059"))+g(-2,-2,1,arch(w+5,h+4,frame))+
+   arch(w,h,wash(lit?"golden":"teal"))+
+   (shelves?tr(`translate(2 ${h}) scale(${(w-4)/16} ${(h-d)*.053})`,bookcase(0,0,16,2)):"")+
+   t(inner,"#4b332543",Math.min(6,w/9))+
+   p(`M2 ${d}L${w*.61} 4L2 ${h*.71}ZM2 ${h*.8}L${w*.76} 7L${w*.83} 9L2 ${h*.91}Z`,"#fffdf043")+
+   t(`M0 ${d+2}H${w}M1 ${(h+d)*.54}H${w}M${d} 0V${d}M${w*.31} ${d}V${h}M${w*.69} ${d}V${h}`,frame,2.8)+
+   (w<40?"":t(`M${d} ${d+1}l${-d*.67} ${-d*.7}M${d} ${d+1}l${d*.67} ${-d*.7}`,frame,2)+
+    t(`M-6 ${d}a${d+6} ${d+6} 0 0 1 ${w+12} 0`,white,2.7))+
+   p(`M${d-7}-12h14l-3 14h-8Z`,cream)+astragal(-8,h,w+16,7));
  }
+ // Standing seams converge towards the ridge. Each projects a fine
+ // light edge onto the sunlit panel and a dark return on its neighbour.
  const hipped=(x,y,w,h,d,col=steel)=>g(x,y,1,pts([[0,0],[d,-h],[w-d,-h],[w,0]],col)+
-  pts([[w-2*d,0],[w-d,-h],[w,0]],"#18293633")+rows(14,1,(v,i)=>t(`M${w*(v+1)/15} 0L${d+(w-2*d)*(i+1)/15} ${-h}`,"#203b4c5e",2.5))+
-  t(`M${d} ${-h}H${w-d}`,"#ffffff99",5)+astragal(-9,0,w+18,16));
- const dormer=(x,y,col=steel)=>g(x,y,1,p("M-30 0V-39L0-58 27-43V0Z",plaster)+p("M27-43L55-56 51-13 27 0Z","#284a63")+
-  p("M-38-36L0-65 28-74 61-57 26-36 0-54Z",col)+t("M-33-34L0-57 28-37",cream,6)+lancet(-13,-35,26,33));
- const stoop=(x,y,w,n=6)=>g(x,y,1,rows(n,14,(v,i)=>cutStone(-v*.72,v,w+v*1.44,15,i%2?"#f6e0cd":"#f9eada")+q(-v*.72,v+8,w+v*1.44,7,"#cebaa7")));
+  pts([[w-2*d,0],[w-d,-h],[w,0]],"#192b3f38")+pts([[0,0],[d,-h],[d*.58,0]],"#fafff718")+
+  rows(14,1,(v,i)=>{
+   const seam=`M${w*(v+1)/15} 0L${d+(w-2*d)*(i+1)/15} ${-h}`;
+   return t(seam,"#14374c69",3)+g(3,0,1,t(seam,"#eaf9ff40",1.7));
+  })+t(`M${d} ${-h}H${w-d}`,"#fff7e4cb",5)+astragal(-9,0,w+18,16));
+ const dormer=(x,y,col=steel)=>g(x,y,1,p("M-27 1L27-38 82-26 60 12Z","#122e4e4d")+
+  p("M-30 0V-39L0-58 27-43V0Z",wash("ledge"))+p("M27-43L55-56 51-13 27 0Z","#254561")+
+  p("M-38-36L0-65 28-74 61-57 26-36 0-54Z",col)+t("M0-65L28-74 61-57","#b2d4dc",2.3)+
+  t("M-33-34L0-57 28-37",cream,6)+lancet(-13,-35,26,33));
+ const stoop=(x,y,w,n=6)=>g(x,y,1,contact(w*.54,14*n,w*.74,24)+
+  rows(n,14,v=>g(-v*.72,v,1,
+   p(`M0 0H${w+v*1.44}l6 7H-6Z`,wash("ledge"))+q(-6,7,w+v*1.44+12,8,"#cdb299")+
+   q(-6,7,w+v*1.44+12,2.1,white)+p(`M${w+v*1.44} 0l12-4 8 9-14 10v-8Z`,"#bc987b"))));
+ const bed=(x,y,w,h)=>g(x,y,1,
+   p(`M0 0l${w} ${w*.105} 42 ${h}L12 ${h*.78}Z`,"#8d613321")+contact(w*.51,w*.052,w*.62,h*1.21));
+ const litPane=(x,y,w,h)=>g(x,y,1,q(0,0,w,h,wash("teal"))+
+  p(`M0 ${h*.63}L${w*.46} 0H${w*.75}L0 ${h}Z`,"#ffffff45")+underside(0,0,w,12));
  // On the home map the waterfront owns the ground, water and paths.
  // Every standalone model keeps its own plinth and paved approaches.
- const podium=(d,col="#e9ded4")=>layer("terrace",g(0,14,1,p(d,"#b69c81"))+p(d,col)+p(d,"none","#fffcf144",4));
- const gardenTub=(x,y,z=1)=>g(x,y,z,ground(0,0,25)+p("M-17-2L-21-31H21L17-2 0 4Z",tan)+p("M0-26L21-31 17-2 0 4Z",wood)+o(0,-31,21,6,umber)+c(0,-46,21,"#628843")+c(-12,-44,15,"#78a94d")+c(14,-43,14,"#507e40")+c(-1,-58,13,"#92bb59"));
+ const podium=(d,col=wash("flagstone"))=>layer("terrace",
+  g(0,15,1,p(d,wash("carved")))+p(d,col)+(col===wash("flagstone")?p(d,wash("coursing")):"")+p(d,"none","#fffcf17d",4));
+ const gardenTub=(x,y,z=1)=>g(x,y,z,contact(6,2,36,10)+p("M-17-2L-21-31H21L17-2 0 4Z",tan)+p("M0-26L21-31 17-2 0 4Z",wood)+o(0,-31,21,6,umber)+c(0,-46,21,"#628843")+c(-12,-44,15,"#78a94d")+c(14,-43,14,"#507e40")+c(-1,-58,13,"#92bb59")+o(-9,-58,8,5,"#dcf5856e"));
  const paving=(x,y,w,n,dy)=>g(x,y,1,rows(n,dy,v=>t(`M${v*.7} ${v}l${w} ${w*.096}`,"#ac927546",1.8)+t(`M${v*2} ${v*.19}l${-n*dy*.91} ${n*dy*.63}`,"#ad97733c",1.8)));
- const beacon=(x,y,z=1)=>g(x,y,z,ground(0,1,16)+cylinder(0,0,10,13,slate)+t("M0-4V-121",ink,7)+t("M-2-16V-102","#738997",2)+light(0,-121,1.19)+jewel(0,-144,4,gold));
+ const beacon=(x,y,z=1)=>g(x,y,z,contact(5,3,21,7)+cylinder(0,0,10,13,slate)+t("M0-4V-121",ink,7)+t("M-2-16V-102","#738997",2)+light(0,-121,1.19)+jewel(0,-144,4,gold));
  const codex=(x,y,z=1)=>g(x,y,z,two(1,d=>tr("scale("+d+" 1)",p("M0 12V-18Q14-27 36-21V11Q13 6 0 15Z",gold,wood,2)+p("M1 8V-21Q17-29 33-24V6Q14 4 1 8Z",cream)+t("M6-15Q17-19 28-18M6-9Q17-13 28-12M6-3Q17-7 28-6",tan,1.7))));
  // The listening hall. A ferry moves as one assembly, independently of the quay.
  function ferry(){
-  const deck=(x,y,n,z)=>g(x,y,z,p("M0 0L15-55H319L348 0Z",white)+rows(n,298/n,u=>p(`M${15+u} -9l3-34h${277/n-5}v34Z`,steel))+q(0,-3,348,6,"#f3cc85"));
+  const deck=(x,y,n,z)=>g(x,y,z,p("M0 0L15-55H319L348 0Z",white)+rows(n,298/n,u=>p(`M${15+u} -9l3-34h${277/n-5}v34Z`,wash("zinc"))+p(`M${15+u} -9l3-34h${213/n-4}Z`,"#bbede53d"))+q(0,-3,348,6,"#f3cc85"));
   return layer("passenger-ferry",g(388,955,1,ground(17,28,216,45)+
    `<g class="craft-ferry">${rotate(7,
      p("M-207-57L204-46Q252-34 185 36Q101 71-159 42Q-195 18-207-57",wash("zinc"))+
      p("M-181 15Q40 51 202 18L188 38Q42 75-164 41Z",red)+
      p("M-209-75Q46-42 216-63L204-25Q100-1-199-35Z",cream,white,5)+
-     deck(-193,-55,10,1.1)+deck(-138,-115,7,.66)+t("M-48-151L-50-176",wood,5)+
+     t("M-183-23Q-26 5 203-18","#4d9ac3",4)+rows(7,43,v=>c(-144+v,0,5,"#243e59","#c1dee5",2))+
+     deck(-193,-55,10,1.1)+deck(-138,-115,7,.66)+
+     q(-132,-119,303,7,"#e1e9da")+t("M-123-110H160","#7ca2ad",3)+
+     t("M-196-73V-92H-181M157-87H200V-63M185-85V-65",slate,3)+
+     t("M-17-177H28M6-178V-160",steel,4)+c(6,-179,4,gold)+t("M-48-151L-50-176",wood,5)+
      two(82,x=>g(x,-40,1,strokeCircle(0,0,15,white,9)+orbit(4,t("M-5-14H5",red,8))))+
-     q(-75,-162,54,15,blue,2))}</g>`));
+     p("M-88-160L-83-187-51-191-30-186-20-160Z",white)+p("M-84-185L-53-188-32-184-28-174-86-174Z",steel)+q(-77,-165,54,7,blue,2))}</g>`));
  }
  function terminal(island){
   const windows=layer("arcade",flip(314,384,.098,q(0,0,824,274,wash("apricot"))+
-   astragal(-3,251,833,24)+astragal(-5,139,834,12)+q(0,3,824,30,steel)+rows(13,62,v=>c(v+38,17,11,aqua,gold,5))+
+   astragal(-3,251,833,24)+astragal(-5,139,834,12)+q(0,0,824,38,wash("zinc"))+
+   rows(13,62,v=>c(v+38,29,8,wash("teal"),brass,3.5)+t(`M${v+30} 29q1-8 9-8`,cream,2))+
    [60,147,230,580,665,750].map((x,i)=>pilaster(x-40,38,209,13)+lancet(x-24,58,48,72,i%3===1)+lancet(x-24,162,48,77,i%3===2)).join("")+
    pilaster(801,28,221,27))+
-   flip(1138,465,-.52,q(0,0,135,274,"#ddaf88")+rows(3,42,u=>lancet(9+u,32,27,79))+q(19,144,106,109,umber)+
-    g(14,144,4,striped(0,0,32,blue,7)))+aperture("L",false,463,480,41,37,.08));
+   flip(1138,465,-.52,q(0,0,135,274,wash("carved"))+underside(2,0,132,35)+rows(3,42,u=>lancet(9+u,32,27,79))+q(19,144,106,109,umber)+
+    g(14,144,4,striped(0,0,32,blue,7))+astragal(-2,123,141,12))+aperture("L",false,463,480,41,37,.08));
   const roof=layer("slate-dormers",flip(302,370,.096,hipped(0,0,859,144,100,wash("zinc"))+
     [117,208,292,588,677,758].map(x=>dormer(x,-19)).join("")+balusters(111,-145,603,34,steel))+
-   p("M1160 452L1061 298 1194 318 1295 388Z","#315a7c")+t("M1159 456L1290 393",cream,15)+
-   flip(343,380,.098,g(0,0,4.25,striped(0,0,181,blue,51))));
-  const tower=layer("clock-tower",flip(648,196,.108,q(0,0,156,208,wash("travertine"))+two(69,u=>pilaster(78+u,20,170,14))+
+   p("M1160 452L1061 298 1194 318 1295 388Z",wash("zinc"))+p("M1160 452L1061 298 1194 318 1295 388Z","#182e4638")+t("M1159 456L1290 393",cream,15)+
+   flip(343,382,.098,underside(4,13,774,24)+g(0,-4,2.7,striped(0,0,284,blue,49))));
+  const dial=(x,y,z)=>g(x,y,z,c(4,7,46,"#1b344333")+c(0,0,47,wash("gilt"))+
+    c(0,0,42,"#29527b")+c(0,0,39,wash("ledge"))+
+    orbit(12,t("M0-31V-36",steel,2.6))+t("M-20-15L0 0 21-20","#274761",5)+jewel(0,0,4,brass));
+  const tower=layer("clock-tower",p("M804 256L923 319 949 402 789 389Z","#0c294c40")+flip(648,196,.108,q(0,0,156,208,wash("travertine"))+two(69,u=>pilaster(78+u,20,170,14))+
    astragal(-10,5,176)+q(25,148,106,60,red)+rows(4,24,x=>q(x+38,149,12,45,aqua)))+
-   flip(804,213,-.47,q(0,0,86,201,"#dbaf88")+astragal(-4,5,95)+tr("translate(43 83) scale(.77 1)",clock(0,0,3.45)))+
-   clock(728,288,4,false)+p("M643 198L718 154 902 174 805 219Z",plaster)+
+   flip(804,213,-.47,q(0,0,86,201,wash("carved"))+astragal(-4,5,95)+
+    q(15,148,50,33,"#c66f4d")+rows(3,15,v=>q(v+20,151,9,29,steel))+
+    tr("translate(43 83) scale(.76 1)",dial(0,0,.9)))+
+   dial(728,288,1)+p("M643 198L718 154 902 174 805 219Z",plaster)+
    flip(649,194,.115,balusters(0,0,156,10,steel))+flip(805,212,-.38,balusters(0,0,92,7,steel))+
-   q(694,106,105,79,wash("teal"))+p("M799 106L849 94V174L799 186Z",steel)+
+   litPane(694,106,105,79)+p("M799 106L849 94V174L799 186Z",wash("teal"))+
+   t("M824 103V180M848 99V174",steel,4)+p("M799 130L848 111V137L799 176Z","#fffece50")+
    o(755,153,32,29,"#ffe483")+rows(5,26,v=>q(693+v,112,4,71,steel))+
    t("M694 145L800 151 847 137M693 176L800 185 849 172",steel,4)+
-   p("M671 111L768 54 868 99 800 128Z",wash("zinc"),steel,4)+t("M712 116L768 56 800 127M768 59L830 113",sky,3)+
+   p("M674 111L800 126 866 98 866 106 800 137 674 118Z",steel)+
+   p("M671 111L768 54 868 99 800 128Z",wash("zinc"),steel,3)+
+   p("M768 54L868 99 800 128Z","#0b30533c")+t("M673 109L768 54 866 98","#94c3d6",3)+t("M712 116L768 56 800 127M768 59L830 113",sky,3)+
    t("M768 57V18",brass,5)+jewel(768,54,11,gold)+jewel(768,16,6,gold)+
    t("M920 288V164Q1000 213 1103 192V325",wood,4)+rows(5,32,(v,i)=>g(938+v,174+8*Math.min(i,2),1,
-    p("M0 0l24 5v26l-24-5Z",[blue,white,red,gold,blue][i])+t("M0 11l24 5",cream,4))));
-  const gate=layer("portico",flip(576,414,.1,cutStone(0,0,278,266,plaster)+pilaster(15,0,240)+pilaster(261,0,240)+
+    p("M0 0l24 5v26l-24-5Z",[blue,white,red,gold,blue][i])+
+    [p("M0 0l12 2v13l-12-2ZM12 15l12 2v13l-12-2Z",cream),t("M2 12l18 4",red,8),t("M1 2l21 26M2 24L23 7",cream,4),t("M0 11l24 5",navy,7),t("M0 10l24 5",gold,8)][i])));
+  const gate=layer("portico",flip(576,414,.1,p("M276 0L310 20V264H273Z","#4c241632")+cutStone(0,0,278,266,plaster)+pilaster(15,0,240)+pilaster(261,0,240)+
    lunette(135,116,85,wash("teal"),steel,9)+q(37,120,193,137,steel)+rows(7,26,v=>q(v+43,133,22,118,"#87b7ae"))+
-   p("M-15 0L137-85 290 0Z",cream,mortar,5)+p("M13-8L137-68 259-8Z",steel)+astragal(-20,-4,315,13)+
+   p("M-15 0L137-85 290 0Z",cream,mortar,5)+p("M13-8L137-68 259-8Z",wash("zinc"))+t("M-15-3L137-88 290-3",white,7)+astragal(-20,-4,315,13)+
    g(137,-29,1,t("M0-13V10M-11-6H11M-16 0Q0 21 16 0",gold,4)+strokeCircle(0,-19,5,gold,3)))+
    flip(574,677,.095,stoop(0,0,292,4))+aperture("L",true,695,609,51,73,.08)+
-   flip(603,531,.102,p("M0 0L-63 39H212L265 0Z","#b3e2df",steel,7)+rows(9,29,v=>t(`M${v} 0l-59 39`,steel,3))+
-   g(-59,42,4,striped(0,0,69,blue,17))+t("M-48 60V99M205 60V99",steel,7))+light(615,612)+light(811,637));
-  const base=island?"":podium("M16 699L477 442 1244 520 1434 717V856L1064 1043 434 1043 16 828Z",wash("ocean"));
+   flip(603,531,.102,
+   p("M-14 16L237 1 259 73 12 86Z","#183a5636")+
+   p("M-65 39V49H212L265 11V0Z","#224967")+
+   p("M0 0L-63 39H212L265 0Z",wash("canopy"),steel,7)+rows(9,29,v=>t(`M${v} 0l-59 39`,steel,3))+
+   t("M-45 57Q-25 59-26 113M190 61Q214 78 210 117",steel,7)+
+   t("M-45 57Q-25 59-26 113M190 61Q214 78 210 117","#749bae",2)+
+   g(-53,44,2.7,striped(0,0,98,blue,23)))+light(615,612)+light(811,637));
+  const base=island?"":podium("M16 699L477 442 1244 520 1434 717V856L1064 1043 434 1043 16 828Z",wash("ocean"))+
+   p("M19 755L1101 912 1429 730V774L1104 996 109 857Z","#286c812d")+
+   t("M109 850q12 7 24 0t24 0M718 986q20 9 53 3M956 1010q15 5 30 0t37 2M1315 871q14 7 35-5","#d9fffa",3);
   const pier=island?"":podium("M18 689L458 421 1267 512 1432 711 1087 941 54 771Z");
-  return base+layer("stone-quay",pier+paving(339,687,673,5,23)+
+  return base+layer("stone-quay",pier+bed(309,656,842,39)+p("M1123 742L1277 658 1324 701 1179 766Z","#855f4626")+
+   contact(202,639,158,27)+(island?paving(339,687,673,5,23):"")+
    p("M61 765L1090 937V967L60 794Z","#9e7757")+flip(59,772,.166,q(0,0,1038,18,tan)+rows(14,79,x=>cylinder(x,37,11,63,wood,cream))+t("M0-18H1033",steel,4)))+
-   windows+roof+tower+gate+layer("customs-kiosk",flip(98,481,.1,q(0,0,221,154,plaster)+
-    two(54,x=>g(x+64,30,1,arch(90,115,"#ae7954")+g(10,12,1,arch(70,102,"#86c8ce")+t("M35 1V102M10 41H60M16 14L53 100","#4b8793",3))))+balusters(0,0,221,15,steel))+
+   windows+roof+tower+gate+layer("customs-kiosk",flip(98,481,.1,q(0,0,221,154,wash("travertine"))+underside(0,0,221,34)+
+    two(54,x=>g(x+64,30,1,arch(90,115,"#ba896b")+g(9,9,1,arch(73,107,wash("teal"))+
+    p("M1 58L44 3 58 11 1 91Z","#fffee645")+t("M36 1V102M1 39H72M2 78H72M10 13L36 39 62 13","#386578",3.5))))+balusters(0,0,221,15,steel))+
    flip(100,627,.105,astragal(-5,1,231,12)+rows(2,105,x=>g(x+38,1,1,cutStone(-20,-14,65,17,tan)+rows(6,9.3,(v,i)=>c(v-12,-16-i%2*6,9,"#7da357")+c(v-11,-22-i%2*6,4,i%2?gold:cream)))))+
    umbrella(220,484,4.25,blue)+g(351,547,4.7,striped(0,0,31,blue,9))+gardenTub(331,690)+beacon(47,708,.82))+
    layer("harbour-square",compass(445,769,4.9)+bench(795,832,3.86)+
@@ -744,167 +829,323 @@ const architecture=(()=>{
     p("M15 23H65L56 32H23Z",white)+q(28,13,23,8,cream)+t("M39 12V7",cream,3)))+
     layer("passenger-bench",g(199,697,1,flip(0,0,.127,t("M-51-10V9M45-10V9",ink,7)+rows(3,12,v=>cutStone(-59,-36+v,115,11,tan)))))+beacon(578,812,.77)+beacon(1204,872,.83)+
     gardenTub(1268,788)+gardenTub(881,756,.85)+g(962,829,1,block(0,0,50,67,11,steel)+parcel(0,-20,3.6)+parcel(28,-28,3.2))+
-    flip(1167,690,-.24,q(0,-6,184,26,slate,12)+rows(2,153,x=>q(x+12,15,9,38,slate))+rows(3,54,(x,i)=>q(x+13,-32,39,28,[gold,blue,red][i],4))))+
+    flip(1167,690,-.24,q(0,-6,184,26,slate,12)+q(2,-5,179,6,"#75939c",3)+rows(6,31,v=>c(14+v,11,3,"#afc2cb"))+rows(2,153,x=>q(x+12,15,9,38,slate))+rows(3,54,(x,i)=>g(x+13,-32,1,p("M0 0L9-5H48L39 0Z","#fff0ce")+
+     p("M39 0L48-5V23L39 28Z",shade([gold,blue,red][i],-.3))+q(0,0,39,28,[gold,blue,red][i],4)))))+
     ferry();
  }
 
 
  function athenaeum(island){
-  const rotunda=layer("reading-room",p("M530 193V302Q722 397 922 302V192Z",wash("travertine"))+
-   p("M534 297Q724 344 919 298L918 331Q720 375 534 331Z","#ddb894")+
-   rows(7,54,(v,i)=>lancet(548+v,242-4*(i-3)**2,35,78,true,i>0&&i<6))+
-   p("M524 187C534 85 608 59 723 49C838 58 910 84 918 188Q917 233 727 235Q515 231 524 187Z",wash("pine"))+
-   rows(11,1,(u,i)=>{const m=(i-5)/5;return t(`M${722+35*m} 60Q${720+195*m} 94 ${722+191*m} ${232-36*m*m}`,i%2?"#295d4d":"#eff4c9",i%2?4:6)})+
-   t("M522 188C530 248 911 253 919 186",cream,16)+t("M525 201C563 266 887 255 914 203","#c79e73",5)+
-   o(722,66,46,12,cream)+cylinder(722,64,28,12,brass,gold)+jewel(722,30,21,gold));
+  const rotunda=layer("reading-room",
+   p("M549 313Q723 352 919 285L1009 371Q716 426 549 313Z","#142d2459")+
+   p("M530 191V311Q722 399 922 306V186Z",wash("drum"))+
+   t("M530 305C583 371 864 369 921 305","#d9a777",19)+
+   t("M530 302C583 368 864 366 921 302",cream,13)+
+   rows(7,1,(v,i)=>{
+    const u=(i-3)/3;
+    return tr(`translate(${724+169*u} ${250-32*u*u}) skewY(${-19*u}) scale(${1-.24*u*u} 1)`,
+     lancet(-17,0,34,70,true,i>0&&i<6));
+   })+
+   p("M528 188C569 230 881 244 922 184L922 240C842 293 607 288 528 237Z",wash("recess"))+
+   p("M524 187C535 92 608 56 723 49C838 54 912 89 922 188Q917 239 722 239Q521 237 524 187Z",wash("patina"))+
+   p("M525 180Q708 226 811 154Q864 113 803 67Q914 98 922 188Q885 251 645 229Q549 219 525 180Z","#19483c2b")+
+   rows(13,1,(v,i)=>{
+    const a=(i-6)*Math.PI/13,u=Math.sin(a),z=Math.cos(a);
+    const rib=`M${722+35*u} 59C${722+111*u} 73 ${722+198*u} 104 ${722+198*u} ${190+46*z}`;
+    return g(3,1,1,t(rib,"#194e42a1",i%2?3:6))+t(rib,i%2?"#91c995":"#fff2c7",i%2?1.8:5);
+   })+
+   t("M521 190C531 256 914 260 925 189","#bd926d",23)+
+   t("M521 185C531 251 914 255 925 184",cream,18)+t("M521 180C531 246 914 250 925 179",white,5)+
+   o(722,66,47,13,cream)+cylinder(722,64,30,14,brass,gold)+
+   o(722,53,25,6,wash("gilt"))+jewel(722,31,19,gold)+t("M710 26Q714 19 723 19","#fff1af",4));
   const wings=layer("stacks",flip(157,355,.104,q(0,0,1019,338,wash("travertine"))+
+   astragal(0,318,1021,21)+underside(0,13,1013,42)+
    astragal(-10,168,1035)+rows(4,86,u=>lancet(683+u,198,64,117,true,true))+
    hipped(0,0,1022,110,120,wash("pine"))+balusters(135,-115,573,22))+
-   flip(1176,461,-.53,q(0,0,186,340,"#ddb994")+rows(4,45,u=>lancet(10+u,47,28,107,true)+lancet(10+u,204,28,105,true))+
+   flip(1176,461,-.53,q(0,0,186,340,wash("carved"))+astragal(-2,318,190,20)+astragal(0,165,187,12)+
+   underside(2,5,184,42)+rows(4,45,u=>lancet(10+u,47,28,107,true)+lancet(10+u,204,28,105,true))+
    p("M0 0L-112-174L63-158 192-2Z","#437457")+rows(5,37,x=>t(`M${x} 0l-116-163`,"#31583b69",2))+astragal(-6,-7,208))+
-   flip(213,358,.1,rows(8,34,v=>p(`M${v} 0l55-69h34l-55 69Z`,"#bce3c8",pine,5)))+
-   flip(944,419,.1,rows(6,31,v=>p(`M${v} 0l-53-71h31l53 71Z`,"#bce3c8",pine,5)))+
+   flip(213,358,.1,rows(8,34,v=>p(`M${v} 0l55-69h34l-55 69Z`,wash("canopy"),pine,5)))+
+   flip(944,419,.1,rows(6,31,v=>p(`M${v} 0l-53-71h31l53 71Z`,wash("canopy"),pine,5)))+
+   p("M1003 278L1090 242 1274 265 1273 306 1010 286Z","#fbebd5")+
+   p("M1003 278L1090 242 1274 265 1222 279 1020 279Z","#ddbea1")+
    flip(1014,282,.12,cutStone(-4,0,260,33,plaster)+balusters(0,0,251,14)+g(141,-36,1,t("M-28 29L0-26 26 30M0-26V31",steel,5)+rotate(-18,inset(-51,-38,88,15,wood)+inset(14,-43,47,23,gold)+q(47,-44,7,25,ink)))));
-  const terrace=layer("reading-terrace",flip(865,431,.112,q(0,0,299,170,plaster)+rows(3,96,v=>lancet(v+13,13,76,131,true,true))+
-   astragal(-8,161,327,23)+balusters(2,164,295,17))+
+  const terrace=layer("reading-terrace",flip(865,431,.112,q(0,0,299,170,wash("gable"))+
+   rows(3,96,v=>lancet(v+13,13,76,131,true,true)+pilaster(v+3,39,109,13))+
+   underside(0,0,299,27)+p("M-3 120H295L318 148-10 151Z",wash("ledge"))+
+   astragal(-8,153,327,22))+
    g(975,560,1,cylinder(0,-1,6,22,wood)+o(0,-22,45,11,tan)+codex(21,-23,.45))+
    umbrella(965,570,4.1,leaf)+umbrella(1110,584,3.9,leaf)+gardenTub(875,577,.75)+gardenTub(1157,599,.75)+
+   flip(865,431,.112,balusters(2,154,295,17))+
+   g(849,445,1,t("M48-21C-25 7 57 45 11 89C-14 130 20 140-5 219","#668145",4)+
+    rows(18,13,(v,i)=>g(i<3?44-v:10+11*Math.sin(i*.8),v-18,1,rotate(i%2?-42:53,
+     o(0,0,9,14,["#7aa342","#437641","#628936"][i%3])+o(-3,-4,3,6,"#c6db765c")))))+
    aperture("R",false,939,669,62,63,.1));
-  const conservatory=layer("winter-garden",p("M124 443L393 423V619Q259 701 128 619Z",wash("teal"),pine,9)+
-   rows(5,50,(u,i)=>g(139+u,615+17*Math.sin(i*.72),2.62,bookcase(0,0,16,3)))+
-   p("M125 443L259 366 401 441Q276 524 125 443Z","#bbe0bf",pine,8)+
+  const conservatory=layer("winter-garden",
+   p("M124 443L393 423V619Q259 701 128 619Z",wash("teal"),pine,8)+
+   rows(5,50,(u,i)=>g(139+u,606+17*Math.sin(i*.72),2.65,bookcase(0,0,16,4)))+
+   p("M135 599Q260 669 390 599V624Q258 686 135 624Z","#885c39")+
+   two(49,u=>g(259+u,607,1,o(0,3,43,11,"#d99f58")+o(0,0,43,10,"#f4ca7c")+
+    t("M0 0V-45",umber,4)+c(0,-41,42,wash("halo"))+
+    p("M-21-34Q-14-64 14-55L22-35Q0-26-21-34Z","#fff2ac")+o(0,-34,21,4,white)))+
+   p("M128 456L391 456V617Q275 701 128 617Z","#85bb9a43")+
+   p("M129 525L172 467 216 469 132 602ZM179 634L292 472H307L199 640ZM309 644L390 521V565L339 638Z","#fcfce949")+
+   p("M125 443L259 366 401 441Q276 524 125 443Z",wash("canopy"),pine,7)+
    rows(7,44,(v,i)=>t(`M${258+7*(i-3)} 373L${128+v} ${444+37*Math.sin(i*.525)}V${621+31*Math.sin(i*.525)}`,pine,6))+
-   t("M124 447Q258 517 395 441M128 486Q260 552 394 487",pine,8)+t("M122 615Q265 695 398 616",cream,14)+o(259,371,37,8,pine)+light(223,582)+light(309,585));
-  const portico=layer("library-entrance",flip(400,422,.108,q(0,0,411,252,wash("apricot"))+
+   t("M124 447Q258 517 395 441M128 486Q260 552 394 487",pine,8)+
+   t("M138 449L233 379M182 467L247 379M225 474L257 380","#f7fff1a1",4)+
+   t("M122 615Q265 695 398 616",cream,14)+o(259,371,37,8,pine)+o(259,368,30,5,"#90c494"));
+  const portico=layer("library-entrance",p("M811 460L842 442V695L811 715Z","#ba8663")+
+   flip(400,422,.108,q(0,0,411,252,wash("apricot"))+underside(0,0,412,52)+
    two(123,u=>lancet(171+u,48,65,134,true,true))+lancet(166,29,90,162,true)+
    [21,117,295,393].map(x=>pilaster(x,1,246,36)).join("")+stoop(0,239,415,6)+
-   p("M-11 0L206-146 436 0Z",cream,"#caa17b",6)+p("M29-14L206-117 394-14Z",pine,"#dfc6a0",7)+
+   p("M-11 0L206-146 436 0Z",wash("ledge"),"#caa17b",5)+
+   t("M-12-2L206-148 436-2",white,8)+p("M23-9L206-122 400-9Z","#c5976b")+
+   p("M30-10L206-111 390-10Z",wash("pine"))+t("M45-12L206-105 383-12","#224d4080",8)+
    astragal(-21,-8,459,22)+codex(211,-47,1.24)+
    two(1,d=>g(210,-43,1,tr("scale("+d+" 1)",t("M48 7Q68 3 78-25",brass,3)+rows(3,7,u=>g(57+u,-u,1,rotate(48,o(0,0,4,11,gold))))))))+
    aperture("R",true,581,565,87,112,.085)+light(559,597,.8)+light(684,610,.8)+gardenTub(400,679)+gardenTub(831,723));
   const base=island?"":podium("M11 748L675 417 1438 745V804L1202 938 661 1045 271 950 11 836Z",wash("lawn"))+
-   layer("promenade",p("M203 905L498 695 813 714 1094 832 930 863 759 810 381 964Z","#fce8cf")+paving(505,766,282,4,20));
-  return base+wings+rotunda+conservatory+terrace+portico+
+   layer("promenade",p("M203 905L498 695 813 714 1094 832 930 863 759 810 381 964Z","#fce8cf")+
+    p("M203 905L498 695 813 714 1094 832 930 863 759 810 381 964Z",wash("coursing")));
+  return base+bed(157,686,1028,46)+contact(1260,736,135,32)+wings+rotunda+conservatory+terrace+portico+
    layer("library-garden",rows(9,1,(u,i)=>g([98,207,320,445,519,752,873,1112,1237][i],[788,843,866,951,983,976,901,858,841][i],1,
     p("M-14 0Q-20-21-3-6Q-3-28 5-6Q23-19 13 0Z","#699e4e")))+
    shadeTree(1333,780,6.8)+shadeTree(1303,760,5.1)+
-   t("M1281 638L1254 754M1281 638L1301 754",wood,3)+o(1276,752,29,13,tan)+shadeTree(68,754,4.4)+
+   t("M1263 632L1234 764M1263 632L1280 764",wood,3)+o(1257,763,26,14,wood)+o(1257,760,24,12,cream)+
+   p("M1232 759Q1226 709 1261 719L1282 741Q1251 729 1232 759Z",tan)+shadeTree(68,754,4.4)+
    beacon(228,857,1.08)+beacon(1136,910,1.05)+bench(370,927,4.12)+bike(132,824,3.6)+
-   cylinder(619,934,119,14,stone,cream)+cylinder(619,922,92,22,"#dbc6a6",white)+o(619,903,80,33,wash("ocean"))+
-   o(619,904,21,10,white)+block(881,958,57,61,33,"#d2ba9d",plaster)+codex(881,899,1.32));
+   contact(627,939,147,51)+cylinder(619,934,119,14,stone,cream)+
+   t("M514 919Q564 974 726 934M549 957L570 941M625 969V948M697 953L678 943","#d5ba9f",2)+
+   p("M525 900H712V922C705 967 531 961 525 924Z",wash("drum"))+
+   o(619,903,95,38,white)+o(619,903,83,34,"#d2c5aa")+o(619,906,81,31,wash("ocean"))+
+   two(46,u=>c(619+u,908,3.5,white)+c(619+u*.76,917,2,cream))+
+   o(619,904,21,10,white)+contact(883,953,87,29)+block(881,963,63,65,9,"#c6ab8a",cream)+block(881,958,57,61,33,"#d2ba9d",plaster)+
+   block(881,929,61,64,7,"#d0ac8b",cream)+block(881,899,32,33,12,wood,tan)+codex(881,884,1.51));
  }
- const merlons=(x,y,w,n)=>g(x,y,1,astragal(0,0,w,22)+rows(n,(w-30)/(n-1),u=>cutStone(u,-23,30,26,plaster)+p(`M${u+3} 21h23l-6 14h-9Z`,mortar)));
+ const merlons=(x,y,w,n)=>g(x,y,1,astragal(0,0,w,22)+rows(n,(w-30)/(n-1),u=>
+  g(u,0,1,p("M0-23L11-29H39L30-23Z",white)+p("M30-23L39-29V-3L30 3Z","#cdac8b")+
+   cutStone(0,-23,30,26,plaster)+p("M2 21H27L32 29 19 40 7 36Z","#926d4f69")+
+   p("M2 21H24L19 35H9Z",wash("carved")))));
  function turret(x,y,z,col,h){
-  return g(x,y,z,layer("battlement",cylinder(0,h,76,h,"#f5dcb8",plaster)+
-   p(`M-73 0Q-55 13-27 11V${h+27}Q-55 ${h+21}-73 ${h+7}Z`,"#fff2d76b")+
-   p(`M37 18L76 3V${h}L37 ${h+30}Z`,"#9d775336")+
-   rows(6,71,v=>t(`M-74 ${v+42}q68 27 148 0`,"#a979481f",2.8))+
-   rows(3,122,v=>lancet(-9,v+77,18,46,v>0))+cylinder(0,25,86,42,"#d4b993",plaster)+
-   rows(7,25,u=>cutStone(u-84,-36+21*Math.sin(u/48),17,33)))+
-   layer("conical-roof",p("M-69-22L0-134 69-22Q0 6-69-22Z",col)+p("M3-122L49-12 69-22Z","#471e2226")+
-   rows(3,26,v=>{const x=65-v*.59;return t(`M${-x} ${-27-v}q${x} ${x*.36} ${x*2} 0`,"#61371f59",2.3)})+
-   t("M0-133V-181",wood,5)+jewel(0,-135,8,gold)+jewel(0,-180,6,gold)));
+  const curve=v=>`M-76 ${v}q76 45 152 0`;
+  const barrel=`M-76 0H76V${h}q-76 45-152 0Z`;
+  return g(x,y,z,layer("battlement",contact(5,h+12,103,27)+p(barrel,wash("drum"))+
+   rows(Math.floor(h/56),56,(v,i)=>t(curve(v+48),"#9a6c451f",2)+
+    t(`M${i%2?39:-53} ${v+(i%2?65:59)}v23`,"#9b6f421a",2))+
+   t(curve(h-26),"#d5b18e",9)+t(curve(h-29),cream,6)+
+   rows(3,124,v=>g(-1,v+69,1,arch(21,49,"#fff7dd")+g(4,3,1,arch(15,43,"#aa7852"))+
+    g(8,6,1,arch(11,39,v?wash("golden"):"#865232"))+astragal(-4,46,30,6)))+
+   p("M-76 3H76V52Q0 120-76 52Z",wash("recess"))+
+   p("M-85-25H85V20Q0 82-85 20Z",wash("drum"))+
+   t("M-84 15Q0 74 84 15","#cdaa85",9)+t("M-84 10Q0 67 84 10",cream,8)+
+   o(0,-20,85,25,"#c9a780"))+
+   layer("conical-roof",p("M-69-22L0-134 69-22Q0 6-69-22Z",col)+
+   p("M0-132L66-25Q48-18 39-16Z","#612d2829")+
+   t("M-65-24L0-134 68-22","#fff1c277",2.6)+
+   rows(3,27,v=>{const u=66-v*.617;return t(`M${-u} ${-27-v}q${u} ${u*.36} ${u*2} 0`,"#4824204a",2.4)})+
+   t("M0-133V-181",wood,5)+jewel(0,-135,8,gold)+jewel(0,-180,6,gold))+
+   rows(6,1,(_,i)=>{
+    const a=(i-2.5)*.54;
+    return tr(`translate(${78*Math.sin(a)} ${-46+28*Math.cos(a)}) skewY(${-22*Math.sin(a)}) scale(${1.16-.53*Math.abs(Math.sin(a))} 1)`,
+     p("M-10 0L-4-5H17L10 0Z",white)+p("M10 0L17-5V16L10 22Z","#cdac8c")+cutStone(-10,0,20,24));
+   }));
+ }
+ function standard(x){
+  return g(x,112,1,
+   p("M-25 1L27 2 40 16V168L7 146-26 162Z","#9b6b443d")+
+   p("M-31 0H31V158L0 137-31 158Z",wash("slate"),brass,3)+
+   t("M-25 6V146L0 129 24 145V6","#a3c7db80",2)+
+   p("M12 42Q5 56 7 75Q3 89-21 85Q-10 78-11 53Z",cream,"#f1d7a3",2)+
+   t("M-13 51L15 44M-20 84L3 81","#f7cd79",6)+t("M-4 60L4 58M-4 66L2 65","#b48557",2)+
+   t("M-36 0L0-30 36 0M-38 0H38",brass,4)+two(37,u=>jewel(u,0,5,gold))+jewel(0,-29,6,gold)+lancet(-11,208,25,42,true));
  }
  function citadel(island){
-  const mill=layer("mill-gallery",flip(867,489,-.244,q(0,0,419,283,wash("travertine"))+
-    rows(4,100,u=>g(u+18,17,1,arch(79,124,umber)+g(3,123,4.2,bookcase(0,0,17,2))+pilaster(0,0,150,16)))+
+  const mill=layer("mill-gallery",flip(867,489,-.244,q(0,0,419,283,wash("carved"))+
+    astragal(-2,261,423,24)+p("M0 0H419V46L359 84 40 91Z","#77492528")+
+    rows(4,100,u=>g(u+18,17,1,arch(79,124,"#73412b")+g(8,7,1,arch(71,117,"#8c5336"))+
+     g(5,123,4.1,bookcase(0,0,17,2))+pilaster(-11,9,141,18)+
+     p("M-22 0H8L-22 35Z","#965e2c")+t("M-21 26L2 0","#cc8e4a",4)))+
     balusters(14,166,376,19)+hipped(0,-10,438,71,68,wash("zinc"))+
     merlons(0,-129,322,9))+
-    p("M1182 698A109 142 0 0 1 1345 533L1371 683 1209 778Z","#a75e2f")+
-    (island?"":p("M1167 758L1322 720 1413 754 1283 824 1110 805Z",wash("ocean"))));
+    contact(1268,766,143,32)+
+    p("M1182 698A109 142 0 0 1 1345 533L1371 683 1209 778Z",wash("copper"))+
+    p("M1182 698Q1158 623 1207 567L1241 586 1229 715Z","#6f3c247d")+
+    t("M1189 581l30 11M1174 620l29 9M1178 656l27 10M1217 551l29 12M1262 522l26 15M1298 515l24 12","#854722ab",5)+
+    (island?"":p("M1167 748Q1322 719 1400 744L1320 796Q1226 859 1127 839Q1160 817 1167 748Z",wash("ocean"))));
   const vane=layer("gilded-feather",g(660,132,1,t("M0 23V-112M-20-53L90-44",brass,5)+p("M-6-50Q21-112 97-118Q52-51-6-50",gold,brass,2)+
    t("M0-48Q48-99 88-113M32-74L32-91M41-81L61-79",wood,2.9)+p("M94-44L73-57 79-45 73-36Z",brass)+jewel(0,-109,8,gold)+jewel(0,-50,7,gold)));
+  const undersign=()=>g(209,252,1,underside(-72,30,154,13)+cutStone(-78,-29,155,59,plaster)+codex(0,4,1.15)+
+   two(1,d=>tr(`scale(${d} 1)`,t("M42 20Q62 12 67-18",brass,2)+rows(4,6,v=>g(50+v,-v*1.6+12,1,rotate(-28,o(0,0,3,7,gold)))))));
   const main=layer("great-hall",flip(405,275,.126,q(0,0,495,481,wash("travertine"))+
-   rows(10,47,v=>t(`M3 ${v}H419`,"#ae896a24",2))+
+   p("M389 0H491V474H418Z","#98644027")+
+   rows(10,47,(v,i)=>t(`M3 ${v}H469m-${50+(i%2)*36} 0v46m-106-46v46m-171-46v46`,"#9b704c19",2))+
+   underside(0,35,448,58)+astragal(0,449,454,19)+
+   p("M354-165L430-187 546-40 474 3Z",wash("carved"))+
+   p("M156-189H430L354-165H119Z",wash("zinc"))+t("M357-162L431-185 544-39",steel,15)+
+   g(433,-114,1,arch(31,54,wash("teal"))+t("M15 1V52M1 21H30",pine,3))+
    hipped(0,0,474,165,119,wash("zinc"))+rows(3,89,u=>dormer(149+u,-36,navy))+
    merlons(17,19,442,10)+
-   two(128,u=>g(210+u,112,1,p("M-29 0H29V157L0 134-29 157Z",steel,gold,4)+p("M-14 55H12Q6 81-12 83L-19 82Z",cream)+
-    t("M-38 0L0-30 38 0M-37 0H36",brass,4)+jewel(0,-29,6,gold)+lancet(-11,208,25,42,true)))+
-   g(210,210,1,p("M-61 0V-72Q-59-111 0-151Q57-112 61-74V0Z",wash("golden"),cream,12)+
+   two(128,u=>standard(210+u))+
+   g(210,210,1,p("M-70 7V-71Q-69-115 0-161Q75-111 75-72V9Z",wash("carved"))+
+    p("M-61 0V-72Q-59-111 0-151Q57-112 61-74V0Z",wash("golden"),cream,12)+
     t("M-54-4V-78Q-54-106 0-141Q54-106 54-78V-4ZM-54-47H54M-54-84H54M0-84V-1M-32-82V-1M32-82V-1",wood,4)+
-    orbitAt(0,-104,4,strokeCircle(0,-13,10,wood,4)))+cutStone(145,222,127,58,cream)+codex(209,257,1.1))+
-   g(617,787,1,p("M-85 0V-95Q-86-161 0-192Q86-160 86-97V0Z",cream)+p("M-67 0V-94Q-69-141 0-175Q70-143 67-93V0Z",umber)+
-   t("M0-175V-88M-32-154V-84M31-154V-86","#633521",4))+aperture("W",true,558,690,121,97,.1)+
+    orbitAt(0,-104,4,strokeCircle(0,-13,10,wood,4))+astragal(-70,2,140,10))+
+   undersign())+
+   g(617,787,1,p("M-96 0V-95Q-95-163 0-205Q96-161 96-96V10Z",wash("ledge"))+
+   t("M-84 4V-95Q-85-156 0-193Q86-157 86-93V10","#dfbd99",3)+
+   two(1,d=>tr(`scale(${d} 1)`,t("M70-92H95M59-124L86-133M33-152L52-176","#cbab88",2)))+
+   p("M-71 2V-94Q-71-142 0-177Q71-146 71-93V5Z","#754429")+
+   p("M-60 0V-93Q-60-140 0-165Q62-137 62-90V0Z",wash("oak"))+
+   t("M0-165V-88M-32-146V-84M31-146V-86M48-130V-90M-49-130V-90","#66351f",3))+
+   aperture("W",true,558,690,121,97,.1)+
    light(497,665,.88)+light(726,689,.9)+vane);
-  const oriel=layer("oriel",p("M212 420L326 363 420 429 362 459 226 447Z",wash("zinc"))+flip(224,441,.089,
-   q(0,0,141,102,plaster)+rows(4,31,(u,i)=>pane(6+u,6,32,90,i>1?"#edba61":"#93c2aa",1,3))+
+  const oriel=layer("oriel",p("M218 425L327 376 437 438 386 609 242 556Z","#65402830")+
+   p("M212 420L326 363 420 429 362 459 226 447Z",wash("zinc"))+
+   p("M326 365L421 429 362 460Z","#25456a7a")+t("M219 425L364 439 413 424",steel,8)+
+   t("M246 421L326 365 363 436M287 425L326 365 324 429","#91b4bc",2.5)+flip(224,441,.089,
+   q(0,0,141,102,pine)+rows(4,32,(u,i)=>g(5+u,4,1,q(0,0,29,91,wash(i>1?"golden":"teal"))+
+    p("M0 46L19 0H28L0 76Z","#fffff34d")+t("M0 31H29M0 63H29",pine,3)))+underside(1,0,138,18)+
    astragal(-5,101,151)+rows(4,38,v=>p(`M${v} 113h23v45Z`,mortar)))+
    flip(365,454,-.46,q(0,0,42,113,mortar)+pane(4,8,33,84,gold))+aperture("W",false,307,494,53,50,.07));
   const base=island?"":podium("M22 714L749 392 1417 698 1419 811 965 1050 317 972 22 820Z",wash("lawn"))+
-   layer("moat",p("M104 742L1205 565 1311 801 887 1001 316 937Z","#e8ddc9")+
-    p("M206 850L864 931 788 977 159 897Z",wash("ocean"))+
-    p("M480 860L554 785 694 803 594 951 422 938Z","#5facc1"));
-  return base+shadeTree(122,750,5.8)+
-   layer("west-wing",p("M226 679L224 461 267 308 424 363 433 782Z",wash("travertine"))+
-    flip(220,344,.132,merlons(12,0,152,4)+lancet(42,249,34,83,true)))+turret(1213,292,.85,wash("zinc"),416)+turret(388,240,.95,wash("tile"),503)+mill+main+oriel+
-   turret(954,297,1,wash("tile"),472)+
-   layer("drawbridge",p("M531 779L701 802 560 978 375 946Z","#b2885f")+
+   layer("moat",p("M104 742L1205 565 1311 801 887 1001 316 937Z",wash("flagstone"))+
+    p("M104 742L1205 565 1311 801 887 1001 316 937Z",wash("coursing"))+
+    p("M162 863Q247 857 334 879L657 915Q789 938 909 895C1014 855 1115 897 1171 790L1311 785C1176 929 1048 858 890 950Q799 989 643 969L229 913Z",wash("ocean"))+
+    t("M179 866Q267 863 324 882L637 919M720 926Q805 932 895 903M959 877Q1122 875 1163 817","#d9fcfe",3)+
+    t("M279 914L363 925M705 976Q784 986 819 973M961 922Q1001 906 1071 896","#96d2bc",4)+
+    p("M374 946L562 978 539 1008 345 973Z","#e5dbc9")+
+    p("M480 871L641 890 601 955 433 927Z","#31748564"));
+
+  return base+contact(627,765,484,79)+contact(1086,713,201,65)+shadeTree(122,750,5.8)+
+   layer("west-wing",p("M226 717L224 349 267 308 425 363 438 760Z",wash("travertine"))+
+    flip(220,344,.132,merlons(12,0,152,4)+lancet(42,249,34,83,true)))+turret(1213,292,.85,wash("slate"),416)+turret(388,240,.95,wash("clay"),503)+mill+main+oriel+
+   turret(954,297,1,wash("clay"),472)+
+   layer("drawbridge",p("M541 791L722 812 565 988 382 954Z","#41281551")+
+    p("M531 779L701 802 560 978 375 946Z","#995d2e")+
     rows(10,16,v=>p(`M${534-v*.91} ${785+v}l155 21-15 16-155-22Z`,"#d99c57",wood,1.8))+
-    t("M534 705L448 868M692 722L595 886",slate,6)+
-    rows(10,16,v=>two(1,f=>g((f<0?534:692)-v*.565,v+(f<0?710:722),1,rotate(28,q(-2,-4,5,8,cream,2)))))+
-    beacon(332,902,.92)+beacon(695,965,.92))+
-   layer("workbench",umbrella(193,784,5.8,cream)+block(252,803,59,72,36,tan,wood)+
+    t("M523 792L668 813M393 939L543 960","#ffe5a4",3)+
+    t("M534 705L448 868M745 718L595 886",slate,6)+
+    two(1,d=>g(d>0?745:534,d>0?718:705,1,jewel(0,0,8,slate)))+
+    two(1,d=>g(d>0?760:388,d>0?894:850,1,cylinder(0,6,31,16,"#c4a481",cream)+beacon(0,-7,.92))))+
+   layer("workbench",umbrella(193,784,5.8,cream)+
+    contact(234,805,90,26)+two(44,x=>t(`M${218+x} 749v66M${250+x} 732v60`,umber,8))+
+    block(247,768,81,63,11,wood,tan)+q(292,748,18,13,steel,4)+
     g(229,745,1,t("M0 0L29-63",wood,3)+p("M5-13Q-3-44 31-70Q42-39 5-13Z",cream,brass,1.7))+
     codex(257,739,.72)+
-    cylinder(331,787,25,58,wood)+g(331,732,1,t("M-4 0l-6-44M5 0l10-38M0 0V-49",cream,9))+
+    cylinder(331,787,25,58,wood)+t("M307 739Q331 756 355 739M307 775Q331 792 355 775","#674b38",5)+g(331,732,1,t("M-4 0l-6-44M5 0l10-38M0 0V-49",cream,9))+
     block(895,824,43,68,84,wood,tan)+
     g(896,822,1,front(inset(-40,-72,37,64,"#58371f")+rows(3,14,v=>q(-38,-30-v,33,4,cream)))+
      side(q(4,-71,59,62,"#c08959")+t("M12-58H52M12-45H52M12-32H52",tan,4)))+
-    t("M782 696V830M974 701V818",wood,10)+t("M790 789L895 804 969 776",tan,14)+codex(862,786,.69)+g(778,640,7.8,striped(0,0,29,blue,9))+gardenTub(1222,886)+
-    g(847,994,1,block(0,0,44,35,75,navy)+block(0,-73,49,40,6,steel)+
+    g(866,722,1,t("M-52-44V68M36-39V56",umber,10)+
+     p("M-60-43L47-34V-17L-60-27Z",wash("oak"))+t("M-9-32V31",slate,7)+
+     t("M-22-9L11-15M-38 31H23",wood,9))+t("M782 696V830M974 701V818",wood,10)+t("M790 789L895 804 969 776",tan,14)+codex(862,786,.69)+g(778,640,7.8,striped(0,0,29,blue,9))+gardenTub(1222,886)+
+    g(871,995,1,contact(-1,-3,56,14)+block(0,0,44,35,75,navy)+block(0,-73,49,40,6,steel)+
      front(q(-37,-57,28,20,cream,2)+t("M-36-56L-23-45-10-56",brass,2)))+
-    g(1014,968,1,q(-13,-97,26,97,wood)+inset(-76,-107,74,54,navy)+codex(-39,-74,.61)));
+    g(1014,968,1,contact(1,1,32,8)+q(-10,-110,20,110,wash("oak"))+jewel(0,-112,8,gold)+inset(-76,-107,74,54,navy)+codex(-39,-74,.61)));
  }
 
 
  function opera(island){
-  const vault=layer("barrel-vault",p("M314 375Q304 209 521 165L1119 23Q1267 15 1320 184L584 390Z",wash("tile"),cream,14)+
+  const vault=layer("barrel-vault",p("M314 375Q304 209 521 165L1119 23Q1267 15 1320 184L584 390Z",wash("vault"),cream,14)+
+   p("M315 364Q310 214 496 179Q600 183 639 371Z","#b8403054")+
+   t("M325 368Q319 205 510 179Q621 185 659 372",cream,11)+
+   t("M354 364Q337 219 510 195Q585 197 640 364","#ffb475",6)+
    rows(9,74,v=>t(`M${448+v} ${190-v*.237}q133-11 182 159`,"#a94b34a9",6))+
    p("M572 158L1041 39Q1106 11 1151 78L662 211Z",wash("teal"),cream,9)+
+   p("M586 159L1057 42Q1070 38 1087 43L607 171Z","#f9ffdf63")+
+   t("M667 219L1155 85","#763e344f",6)+
    rows(6,72,x=>t(`M${638+x} ${146-x*.24}q42-16 75 46`,cream,5))+
-   flip(855,291,-.238,q(0,0,469,487,wash("tile"))+astragal(-7,-5,475,21)+rows(4,91,u=>lancet(u+89,276,53,133,true))+
-    rows(3,127,u=>lancet(u+64,53,109,137))+astragal(31,207,447)));
-  const piano=layer("piano-loggia",flip(918,329,-.22,rows(3,120,(u,i)=>g(u,0,1,
-   arch(115,138,"#e9a16f")+p("M0 38Q58-53 110 36Q52 20 23 96L0 122Z",wash("velvet"))+pilaster(-2,47,101,17)))+
-   astragal(-3,129,393,28)+balusters(8,129,363,18,brass))+
-   g(1108,410,1,t("M-38-28V17M39-29V7M6-15V7",ink,6)+p("M-58-19L-55-40 43-55Q91-49 50-33L3-14Z",steel)+p("M-37-40L28-86 64-74 4-39Z",ink)+
-   rows(19,3,v=>q(v-56,-31+v*.11,2.6,7,white)))+light(979,336,.9)+light(1094,301,.9)+light(1212,275,.9));
-  const stage=layer("outdoor-stage",p("M105 754L119 466 455 449 479 756Q326 901 105 754",wash("travertine"))+
-   p("M136 743V610Q144 519 266 523Q404 519 422 610V735Q296 806 136 743",wash("tile"))+
+   flip(855,291,-.238,q(0,0,469,487,wash("tile"))+astragal(-7,-5,475,21)+
+    rows(4,91,u=>lancet(u+89,266,53,143,true))+astragal(30,454,441,29)+
+    pilaster(451,231,229,29)+underside(21,224,447,41)));
+  const piano=layer("piano-loggia",
+   flip(918,329,-.22,q(-12,-37,409,175,wash("travertine"))+underside(0,-38,394,29)+
+    rows(3,127,u=>g(4+u,-22,1,arch(115,152,"#ae673f")+
+     g(9,9,1,arch(100,141,wash("apricot")))+
+     p("M1 144V56Q8 5 63 2Q61 45 24 81L36 144Z",wash("silk"))+
+     t("M7 82L25 82",gold,6)+pilaster(-6,52,114,17)))+
+    pilaster(381,30,120,18)+
+    p("M-3 116H386L400 137H-17Z",wash("ledge"))+astragal(-18,137,420,22))+
+   g(1102,405,1,contact(0,6,97,20)+t("M-38-28V17M39-29V7M6-15V7",ink,7)+
+    p("M-58-19L-55-40 43-55Q91-49 50-33L3-14Z",steel)+p("M-37-40L28-86 64-74 4-39Z",ink)+
+    t("M39-78L54-49",ink,4)+t("M-35-42L28-86 64-74","#7294ac",3)+
+    p("M-59-18L2-13V-2L-60-8Z",ink)+rows(19,3,v=>q(v-56,-19+v*.11,2.6,7,white))+
+    t("M-78-45V23M-91 25L-78 18  -67 24",ink,4)+q(-94,-56,32,22,slate)+q(-91,-53,26,16,cream)+t("M-78-52V-38",tan,1.6))+
+   flip(918,329,-.22,rows(8,55,u=>g(u-6,133,1,q(-3,-41,6,46,wash("gilt"))+jewel(0,-41,6,gold)))+
+    t("M-18 92H390",brass,5)+t("M-17 90H389","#ffdf7b",2))+
+   light(979,336,.9)+light(1094,301,.9)+light(1212,275,.9));
+  const stage=layer("outdoor-stage",contact(277,795,218,47)+p("M105 754L109 466 455 449 480 756Q326 901 105 754",wash("drum"))+
+   p("M113 477H457V564Q284 598 113 552Z",wash("recess"))+
+   p("M118 745V606Q131 497 266 501Q400 497 441 606V750Z",wash("ledge"))+
+   t("M129 736V601Q147 515 270 513Q396 510 432 603V733","#d4ac89",8)+
+   p("M136 743V610Q144 519 266 523Q404 519 422 610V735Q296 806 136 743",wash("silk"))+
+   p("M186 728V613Q259 507 375 616V735Z",wash("copper"))+underside(196,560,167,93)+
+   t("M199 581L364 560",ink,6)+
    o(277,742,150,36,"#ffda96")+
-   two(1,a=>tr(`translate(${a>0?140:417} 531) scale(${a} 1)`,p("M1 208V60Q14 2 112 0Q106 72 25 116L46 207Z",wash("velvet"))+
+   two(1,a=>tr(`translate(${a>0?140:417} 531) scale(${a} 1)`,p("M1 208V60Q14 2 112 0Q106 72 25 116L46 207Z",wash("silk"))+
     t("M14 107Q23 13 97 7M25 114Q79 45 89 27","#e15c45",5)+t("M0 115H29",gold,8)+
-    q(40,144,39,58,ink)+c(59,156,7,slate)+c(59,181,13,slate)))+
+    p("M40 144L52 137 88 140 79 144Z",slate)+p("M79 144L88 140V193L79 202Z","#1b2736")+
+    q(40,144,39,58,ink)+c(59,156,7,slate)+c(59,181,13,slate)+c(59,181,6,"#162f43")))+
    light(259,602)+light(317,590)+light(357,582)+
-   t("M155 781Q284 835 434 778",brass,5)+rows(6,52,u=>t(`M${164+u} ${779+26*Math.sin(u/85)}v28`,brass,5))+
+   p("M115 750Q287 840 464 751V769Q277 877 115 768Z",wash("drum"))+
+   t("M115 750Q287 840 464 751",white,6)+
+   t("M145 765Q284 819 432 762",brass,5)+rows(6,56,u=>g(147+u,765+25*Math.sin(u/89),1,
+    t("M0 0V25",brass,5)+jewel(0,-1,5,gold)))+
    g(308,749,1,t("M0 0V-69L-19-75M-11 0H11",ink,5)+c(-17,-75,6,slate)));
-  const cafe=layer("theatre-cafe",o(273,474,172,51,"#e6c8b0",1)+
-   flip(170,480,-.035,balusters(0,0,233,14,brass))+
-   t("M213 294V435M407 294V429",ink,6)+q(204,292,221,7,white)+g(209,298,7,striped(0,0,30,jade,9))+shadeTree(173,451,2.6)+
+  const cafe=layer("theatre-cafe",
+   p("M102 468H445V494C441 562 112 567 102 495Z",wash("drum"))+
+   t("M105 488C117 554 432 550 445 483",cream,8)+o(273,474,172,51,"#e6c8b0",1)+
+   p("M170 432L331 422 394 460 240 473Z","#7940232a")+
+   t("M191 314V444M395 300V452",ink,6)+
+   flip(177,311,.105,
+    p("M0 0L66-65H284L218 0Z","#1d766f")+
+    rows(9,24.2,(v,i)=>g(v,0,1,
+     p("M0 0L66-65H90.5L24.5 0Z",i%2?white:jade)+
+     p("M0-1H24.5V10Q12 21 0 10Z",i%2?"#f7e2c8":"#20675f")))+
+    t("M65-65H285",cream,5))+
+   shadeTree(155,448,2.82)+
+   t("M112 463C144 517 400 518 429 460",brass,5)+
+   rows(9,1,(_,i)=>g(272-157*Math.cos(i*Math.PI/8),462+41*Math.sin(i*Math.PI/8),1,
+    q(-3,0,6,23,wash("gilt"))+jewel(0,0,5,gold)))+
    cylinder(306,447,6,36,ink)+o(306,412,29,9,wood)+cylinder(303,412,7,12,cream)+
    two(45,x=>g(306+x,451,1,t("M-7-16L-10 0M6-16L10 0",wood,4)+o(0,-19,17,6,tan)+inset(-14,-46,29,23,wood,7))));
-  const entrance=layer("sunburst",flip(474,377,-.078,q(0,0,441,379,wash("tile"))+astragal(0,0,445)+
+  const entrance=layer("sunburst",flip(474,377,-.078,q(0,0,448,379,wash("apricot"))+
+    p("M9 0H407L460 189V260H0Z","#8b48265b")+underside(10,208,427,62)+
+    rows(4,112,u=>pilaster(u+89,223,152,21))+astragal(0,0,445)+
     rows(3,112,u=>lancet(107+u,260,75,95,true))+stoop(61,380,395,5))+
    two(1,d=>tr(`translate(718 292) scale(${d} 1)`,rows(5,36,u=>g(41+u,u*1.06,1,
-    q(0,-113,39,364-u,plaster)+q(4,-112,14,350-u,cream)+q(30,-100,7,329-u,brass)))+
-    p("M2-35L7-167 41-154 26-11Z",gold,cream,5)))+
-   g(718,514,1,p("M-162 12V-19C-164-251 164-251 163-9V14Z",cream)+
+    p(`M0-113L18-123 52-121 39-113Z`,white)+
+    p(`M39-113L52-121V${240-u}L39 ${248-u}Z`,"#c48756")+
+    q(0,-113,39,364-u,wash("column"))+q(4,-112,9,350-u,cream)+q(30,-100,7,329-u,wash("gilt"))))+
+    p("M2-35L7-167 41-154 26-11Z",wash("gilt"),cream,5)+
+    p("M7-167L16-156 10-28Z","#fff4c4")))+
+   g(718,514,1,p("M-173 12V-19C-167-277 179-247 174-9V14Z","#83451b44")+
+    p("M-162 12V-19C-164-251 164-251 163-9V14Z",wash("ledge"))+
+    t("M-160-4C-164-257 164-248 161-3",white,6)+
     tr("scale(1 1.21)",lunette(0,0,130,wash("teal"),"#2f6771",11)))+
-   jewel(718,282,59,gold)+c(718,282,49,"#215b63")+g(718,283,1,inset(-13,-37,26,45,gold,11)+
+   c(723,291,61,"#80331545")+c(718,282,59,wash("brasswork"))+
+   c(718,282,48,"#225463","#ffdb85",3)+t("M667 266Q678 231 720 229","#fff3b0",4)+g(718,283,1,inset(-13,-37,26,45,gold,11)+
     rows(4,8,v=>q(-13,-29+v,17,3,wood,1))+t("M-20-14Q-20 16 0 16T20-14M0 17V29M-16 29H16",gold,5))+
+   p("M494 569Q703 521 948 548L985 610Q779 567 506 630Z","#7a352744")+
    p("M493 529Q674 481 904 500Q959 497 957 523V563Q957 579 914 584Q715 564 544 607Q489 609 493 577Z","#23616c",gold,6)+
    t("M496 534Q648 503 878 521Q954 529 952 505",cream,10)+
-   rows(15,30.5,u=>c(516+u,556+27*Math.exp(-(((u-32)/104)**2))+5*Math.sin((u-207)/59),7.6,"#ffeb94"))+
+   t("M499 589Q520 605 568 594Q740 560 914 576Q945 576 953 562","#ffc575",3)+
+   [[516,580],[544,583],[575,581],[607,576],[639,568],[672,562],[704,559],[736,556],[766,556],[797,556],[827,559],[856,560],[886,562],[916,561],[943,552]].map(([x,y],i)=>
+    c(x,y,17,wash("halo"))+c(x,y,7.5,"#fffbd8",gold,1.6)+
+    `<circle cx="${x}" cy="${y}" r="9.5" class="marquee-lamp" style="animation-delay:-${3-i*.127}s" fill="#ffde60"/>`).join("")+
    aperture("S",true,688,633,78,93,-.07)+aperture("S",true,578,640,75,93,-.07)+aperture("S",true,797,624,75,92,-.07)+
    p("M675 742L806 732 910 819 766 844Z",wash("velvet"),brass,4)+rows(5,18,v=>t(`M${678+v} ${751+v}l132 ${-8-v*.17}`,"#a3332b",6))+light(550,652)+light(920,622));
   const base=island?"":podium("M24 770L615 463 1307 513 1441 765 1183 936 499 1050Z");
-  return base+paving(590,875,330,4,29)+vault+piano+stage+cafe+entrance+
-   layer("box-office",flip(1021,549,-.14,q(0,0,198,154,plaster)+pane(19,11,169,107,"#e8bc7e",3,1)+
+  return base+contact(691,748,348,63)+contact(1098,679,246,42)+
+   p("M918 690L1312 537 1359 602 996 748Z","#79533927")+(island?paving(590,875,330,4,29):"")+vault+piano+stage+cafe+entrance+
+   layer("box-office",flip(1021,549,-.14,p("M199 0L215-7V145L199 155Z","#ab6145")+
+    q(0,0,198,154,wash("ledge"))+q(13,5,176,113,wash("oak"))+underside(0,7,198,55)+
     g(0,0,6,striped(0,0,34,jade,11))+astragal(-6,128,207))+
     aperture("S",false,1221,547,49,72,-.15)+beacon(1388,734,1.13)+beacon(54,778,1.04)+gardenTub(1244,867)+gardenTub(437,837)+
-    flip(1052,783,-.28,rows(5,54,(v,i)=>g(v,0,1,cylinder(0,0,9,5,wood)+t("M0 0V-61",brass,5)+jewel(0,-62,6,gold)+(i===4?"":t("M0-54q27 27 54 0",red,4)))))+
+    flip(1052,783,-.28,rows(5,54,(v,i)=>g(v,0,1,contact(6,0,23,6)+cylinder(0,0,9,5,wood)+t("M0 0V-61",brass,5)+jewel(0,-62,6,gold)+(i===4?"":t("M0-54q27 27 54 0",red,4)))))+
     layer("matinee-poster",g(979,759,1,t("M-36 0L-25-99 39 0",wood,6)+rotate(-9,
-    q(-36,-103,69,89,tan,2)+q(-30,-97,57,77,slate)+p("M-21-73L5-65 0-36Q-26-36-21-73Z",cream)+p("M-8-78L20-86 22-51Q-2-33-8-78Z",gold)+
+    q(-36,-103,69,89,wash("gilt"),2)+q(-30,-97,57,77,slate)+p("M-21-73L5-65 0-36Q-26-36-21-73Z",cream)+p("M-8-78L20-86 22-51Q-2-33-8-78Z",gold)+
     t("M-3-69L3-70M11-73L16-74M3-56Q8-53 13-60",ink,3))))+
    bench(591,988,4.1)+g(741,915,1,rows(5,9,v=>t(`M-96 ${v-29}c60-57 135 33 216-8`,"#bd987a",2.7))+
     t("M-59-48V-6M-58-48L-23-56V-15",wood,6)+o(-68,-6,12,8,wood)+o(-31,-14,12,8,wood)));
