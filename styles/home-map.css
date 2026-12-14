@@ -1021,7 +1021,7 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .coast-label .nm{fill:#304a53;font-size:18px}
 .coast-stop.sel .plate{stroke:#ffe6a0;fill:var(--ink);stroke-width:3}
 .coast-stop.sel .nm{fill:#fff}
-.coast-stop.sel circle{fill:white}
+.coast-stop.sel .coast-label>circle{fill:white}
 .coast-stop.sel .ns{fill:var(--ink)}
 .coast-ring{fill:#fff0ae;fill-opacity:.52;stroke:#fff8de;stroke-width:5;filter:drop-shadow(0 1px 2px #b0762a);opacity:0;transition:opacity .15s}
 .coast-stop.sel .coast-ring,.coast-stop:focus-visible .coast-ring{opacity:1}
@@ -1243,7 +1243,7 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .coast-stop .coast-label{cursor:pointer}
 .coast-stop .coast-ring{stroke:#f7bb49;stroke-width:5;fill:#fff4b6}
 .coast-stop .plate{filter:drop-shadow(0 3px 3px #533f2e22)}
-.coast-pane .coast-stop.sel circle{fill:#fff}
+.coast-pane .coast-stop.sel .coast-label>circle{fill:#fff}
 .coast-pane .coast-stop.sel .ns{fill:var(--ink)}
 .coast-pane .coast-stop.sel .nm{fill:#fff}
 

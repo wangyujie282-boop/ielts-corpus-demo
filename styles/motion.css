@@ -501,6 +501,102 @@ body:has(>#session:not([hidden]),>#spSess:not([hidden]),>#overlay>.scrim) #view 
 .placement-guide :is(path,circle,ellipse,rect){stroke:#23655e;stroke-width:.87;stroke-linejoin:round;stroke-dasharray:2.4 1.8;fill:#fffce5;fill-opacity:.58}
 .placement-guide [fill="none"]{fill:none}
 .placement-guide *{animation:none!important}
+/* Small landmark mechanisms. Each transform acts inside its fixed SVG pivot.
+   Offset the scene and then the individual beats (keys, lamps, seats). */
+.detail-vapour,.detail-glint,.detail-leaf,.detail-letter,.detail-bubble,.detail-window,.detail-signal,
+.detail-scan,.detail-scanner,.detail-track,.detail-flame,.detail-page,.detail-jet,.detail-note,.detail-go{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ [data-model] [class^="detail-"]{
+  transform-origin:0 0;
+  animation-duration:var(--period,6s);
+  animation-timing-function:ease-in-out;
+  animation-iteration-count:infinite;
+  animation-delay:calc(var(--town-shift,0s) + var(--beat,0s));
+ }
+ .detail-rotor{animation-name:town-rotor;--period:8.8s}
+ .detail-crown{animation-name:town-bough;--period:7.6s}
+ .detail-blossom,.detail-quill{animation-name:town-stem;--period:4.2s}
+ .detail-leaf{animation-name:town-leaf;--period:7s}
+ .detail-glint{animation-name:town-spark;--period:5.7s}
+ .detail-window{animation-name:town-glow;--period:9s}
+ .detail-vapour{animation-name:town-smoke;--period:4.6s}
+ .detail-steam{animation-name:town-steam;--period:3.2s}
+ .detail-flame{animation-name:town-burner;--period:5.4s}
+ .detail-bubble{animation-name:town-bubbles;--period:3.69s}
+ .detail-ripple{animation-name:town-wave;--period:4s}
+ .detail-jet{animation-name:town-jet;--period:1.64s}
+ .detail-swing,.detail-sign,.detail-hook{animation-name:town-swing;--period:4.4s}
+ .detail-barn{animation-name:town-door;--period:9.6s}
+ .detail-shutter{animation-name:town-rollup;--period:8.5s}
+ .detail-page{animation-name:town-page;--period:5.7s}
+ .detail-scan{animation-name:town-scan;--period:2.5s}
+ .detail-scanner{animation-name:town-scanner;--period:4.2s}
+ .detail-roller{animation-name:town-roller;--period:2.8s}
+ .detail-press{animation-name:town-press;--period:3.6s}
+ .detail-paper{animation-name:town-sheet;--period:2.8s}
+ .detail-meter{animation-name:town-level;--period:2.7s}
+ .detail-marquee{animation-name:town-chase;--period:2.1s}
+ .detail-note{animation-name:town-note;--period:3.9s}
+ .detail-spot{animation-name:town-spot;--period:6.8s}
+ .detail-onair{animation-name:town-live;--period:3.6s}
+ .detail-signal{animation-name:town-transmit;--period:3s}
+ .detail-letter{animation-name:town-post;--period:6.8s}
+ .detail-pass{animation-name:town-pass;--period:6.6s}
+ .detail-ball{animation-name:town-roll;--period:6.6s}
+ .detail-train{animation-name:town-depart;--period:10s}
+ .detail-stop{animation-name:town-stop;--period:10s}
+ .detail-go{animation-name:town-go;--period:10s}
+ .detail-track{animation-name:town-track;--period:10s}
+ .detail-barrier{animation-name:town-gate;--period:10s}
+ [data-model] .detail-barrier{transform-origin:2px 1px}
+ [data-model] :is(.detail-minute,.detail-sweep,.detail-disc){
+   animation-name:town-turn;animation-timing-function:linear;--period:36s
+ }
+ [data-model] .detail-sweep{--period:5.8s}
+ [data-model] .detail-disc{--period:3.4s}
+ [data-model] .mill-vane{animation:town-turn 31s linear infinite;transform-origin:0 0}
+}
+@keyframes town-turn{to{transform:rotate(1turn)}}
+@keyframes town-rotor{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes town-bough{20%,80%{transform:rotate(1.1deg)}44%{transform:rotate(-2.2deg)}64%{transform:rotate(.1deg)}}
+@keyframes town-stem{0%,100%{transform:rotate(-5deg)}35%{transform:rotate(7deg)}65%{transform:rotate(-3deg)}80%{transform:rotate(1deg)}}
+@keyframes town-leaf{
+ 0%,16%{opacity:0;transform:translate(0,0) rotate(-12deg)}
+ 25%{opacity:1}46%{transform:translate(-10px,15px) rotate(-90deg)}
+ 71%{opacity:.9;transform:translate(1px,28px) rotate(26deg)}
+ 88%,100%{opacity:0;transform:translate(-6px,40px) rotate(-65deg)}
+}
+@keyframes town-spark{0%,37%,71%,100%{opacity:0;transform:scale(.18)}52%{opacity:1;transform:scale(1.13)}}
+@keyframes town-glow{0%,18%,80%,100%{opacity:0}27%,59%{opacity:.77}}
+@keyframes town-smoke{0%{opacity:0;transform:scale(.4)}36%{opacity:.85}100%{opacity:0;transform:translate(5px,-12px) scale(1.12)}}
+@keyframes town-steam{0%{opacity:0}23%{opacity:.96}55%{transform:translate(1px,-3px)}100%{opacity:0;transform:translate(-1px,-7px)}}
+@keyframes town-burner{0%,32%,65%,100%{opacity:0;transform:scaleY(.1)}41%,54%{opacity:1;transform:scaleY(1)}46%{opacity:.81;transform:scaleY(.57)}}
+@keyframes town-bubbles{0%{opacity:0;transform:scale(.46)}21%{opacity:.92}51%{transform:translate(-3px,-10px)}100%{opacity:0;transform:translate(1px,-20px) scale(1.32)}}
+@keyframes town-wave{0%{opacity:0;transform:scaleX(.45)}28%{opacity:1}100%{opacity:0;transform:translate(-5px,2px) scaleX(1.44)}}
+@keyframes town-jet{0%{opacity:0;transform:translateY(3px)}38%{opacity:1;transform:translateY(-3px)}100%{opacity:0;transform:translateY(8px)}}
+@keyframes town-swing{0%,100%{transform:rotate(-5.2deg)}50%{transform:rotate(5.2deg)}}
+@keyframes town-door{0%,21%,85%,100%{transform:translateX(0)}39%,65%{transform:translateX(5px)}}
+@keyframes town-rollup{0%,15%,87%,100%{transform:scaleY(1)}40%,61%{transform:scaleY(.34)}}
+@keyframes town-page{0%,31%{opacity:0;transform:scaleX(1)}39%{opacity:1}53%{transform:skewY(-18deg) scaleX(.08)}65%{opacity:1}73%,100%{opacity:0;transform:scaleX(-.96)}}
+@keyframes town-scan{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
+@keyframes town-scanner{0%,100%{opacity:.4}50%{opacity:1;transform:translateX(32px)}}
+@keyframes town-roller{0%,62%{opacity:.8}90%,100%{opacity:0;transform:translateY(4px)}}
+@keyframes town-press{0%,30%,87%,100%{transform:translateY(0)}53%,62%{transform:translateY(3.5px)}}
+@keyframes town-sheet{0%,12%{transform:scaleY(.66)}56%,88%{transform:scaleY(1)}100%{transform:scaleY(.66)}}
+@keyframes town-level{0%,100%{transform:scaleY(.85)}18%,76%{transform:scaleY(.38)}33%,87%{transform:scaleY(1)}49%{transform:scaleY(.6)}60%{transform:scaleY(.92)}}
+@keyframes town-chase{0%,55%,100%{opacity:.42}74%,84%{opacity:1}}
+@keyframes town-note{0%,14%{opacity:0}36%{opacity:.9;transform:translate(2px,-5px) rotate(8deg)}86%,100%{opacity:0;transform:translate(-3px,-17px) rotate(-9deg)}}
+@keyframes town-spot{0%,100%{opacity:.65;transform:rotate(-13deg)}50%{opacity:1;transform:rotate(13deg)}}
+@keyframes town-live{0%,100%{opacity:.46}50%{opacity:1}}
+@keyframes town-transmit{0%,85%,100%{opacity:0}30%{opacity:.95;transform:scale(.98)}80%{opacity:0;transform:scale(1.32)}}
+@keyframes town-post{0%,24%{opacity:0;transform:translate(3px,-8px) rotate(18deg)}39%,52%{opacity:1;transform:translateY(-2px)}65%,100%{opacity:0;transform:scaleY(.86)}}
+@keyframes town-pass{0%,10%,93%,100%{transform:translate(-20px,-6px)}43%,57%{transform:translate(21px,6.5px)}}
+@keyframes town-roll{0%,10%,93%,100%{transform:rotate(0)}43%,57%{transform:rotate(635deg)}}
+@keyframes town-depart{0%,10%,88%,100%{transform:translateX(-2px)}47%,57%{transform:translateX(10px)}}
+@keyframes town-track{0%,42%{opacity:0}48%,61%{opacity:1}67%,100%{opacity:0;transform:translateX(46px)}}
+@keyframes town-gate{0%,17%,89%,100%{transform:rotate(-26deg)}36%,71%{transform:rotate(39deg)}}
+@keyframes town-go{0%,18%,91%,100%{opacity:1}20%,89%{opacity:.18}}
+@keyframes town-stop{0%,18%,91%,100%{opacity:.18}20%,89%{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
  .craft-wheel,.craft-upright{animation:craft-turn 43s linear infinite;transform-origin:0 0}
  .craft-upright{animation-direction:reverse}
@@ -633,3 +729,6 @@ svg[data-landing] .prize-light g{opacity:1}
  .spf-hero:has(.build-prizes) .spf-ip .spf-kid{height:98px;bottom:0}
  .spf-hero .build-prizes{grid-column:1/-1;width:min(100%,510px);justify-self:center}
 }
+
+.splicense a{color:#366373;text-underline-offset:.18em;text-decoration-color:#83a8ad}
+.splicense a:hover{color:#194761;text-decoration-color:currentColor}
