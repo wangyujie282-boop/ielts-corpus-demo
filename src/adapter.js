@@ -84,7 +84,20 @@ if(S.writingTaskOneEdition!=='c5-21'){
 }
 
 const baseChartHTML=chartHTML;
-chartHTML=c=>c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
+// Keep labels as real text so both plans stay readable at narrow widths and large font sizes.
+function communityPark(){
+ const plan=(year,nw,sw,se)=>`<section class="park-plan" aria-label="${year}">
+  <header><strong>${year}</strong><span aria-label="North">↑ N</span></header>
+  <div class="park-lots">
+   <span>${nw}</span><span class="park-pond">Pond</span>
+   <span>${sw}</span><span>${se}</span>
+   <b class="park-path">Path</b>
+  </div><div class="park-entrance">Entrance</div>
+ </section>`;
+ return `<figure class="park-map" lang="en"><figcaption>Community park</figcaption>
+  <div class="park-plans">${plan(2005,"Storage building","Car park","Flower garden")}${plan(2025,"Cafe","Playground","Seating area")}</div></figure>`;
+}
+chartHTML=(c,id)=>id==="W-P042"?communityPark():c&&c.kind==='image'?`<figure class="pchart" style="margin:12px 0"><img src="${c.src}" alt="${esc(c.alt)}" style="display:block;width:100%;height:auto;max-height:480px;object-fit:contain"></figure>`:baseChartHTML(c);
 const baseRevealHTML=revealHTML;
 revealHTML=(q,ok,note)=>baseRevealHTML(q,ok,note).replaceAll('7 分范文','参考段落');
 // Only the active sentence is shown to the learner. Source metadata stays in the corpus.

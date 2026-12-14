@@ -226,6 +226,23 @@ svg[data-s="W"] .land-listening{display:none;}
 .stance b{color:var(--W);}
 .pchart{display:flex;gap:14px;align-items:center;}
 .pchart svg{width:100%;max-width:440px;font:0.875rem system-ui;fill:#6d6650;}
+.park-map{scroll-margin-block:24px 140px;margin:12px 0 0;line-height:1.25;color:#263f41;font-size:1rem;text-align:center;}
+.park-map figcaption{font-weight:900;font-size:1.125rem;}
+.park-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;}
+.park-plan header{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;position:static;background:none;}
+.park-plan header strong{font-size:1.125rem;}
+.park-lots{display:grid;grid-template-columns:minmax(0,1fr) 1.8em minmax(0,1fr);grid-template-rows:repeat(2,minmax(4.4em,auto));gap:.55em .25em;background:#eff5ea;border:1.5px solid #73927d;border-radius:8px;padding:0 .32em;}
+.park-lots span{display:grid;place-items:center;min-width:0;padding:.35em .08em;border:1px solid #99ada0;background:#fff;border-radius:6px;overflow-wrap:anywhere;font-size:.9375rem;font-weight:750;}
+.park-lots span:nth-child(-n+2){margin-top:.6em;}
+.park-lots span:nth-child(3),.park-lots span:nth-child(4){margin-bottom:.6em;}
+.park-lots .park-pond{background:#dcebfa;border-color:#97b7c8;}
+.park-path{grid-area:1/2/3/3;writing-mode:vertical-rl;display:grid;place-items:center;background:#d9ddda;letter-spacing:.05em;}
+.park-entrance{padding-top:.35em;font-weight:800;}
+@media(max-width:980px){
+ .pwrap:has(.park-map)~.pbar{position:static;}
+ .pleft:has(.park-map){min-width:0;}
+}
+@media(max-width:380px){.pq:has(.park-map){padding-inline:10px;}}
 .pchart .pu{font-weight:700;}
 .pchart .pv{font-weight:800;fill:#3a3420;}
 .plg{display:flex;flex-direction:column;gap:6px;font-size:0.875rem;}

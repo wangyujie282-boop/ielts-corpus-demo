@@ -7,7 +7,7 @@ html{font-size:calc(100% * var(--fsz,1))}
 html,body{min-height:100%;}
 body{margin:0;color:var(--fg);font-family:var(--display);font-size:0.96875rem;line-height:1.6;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 12% 0,#dbeaf0,transparent 62%),linear-gradient(150deg,#edf3ed,#f7f1df);background-attachment:fixed;}
 body[data-subj="R"]{background:radial-gradient(ellipse at 10% 0,#ddebd9,transparent 65%),linear-gradient(140deg,#eff2df,#f8efdb);min-height:100vh;background-repeat:no-repeat;background-attachment:scroll;}
-body[data-subj="W"]{background:radial-gradient(ellipse at 12% 0,#f6e2e4,transparent 62%),linear-gradient(150deg,#f6efe8,#f8f0dd);background-attachment:fixed;}
+body[data-subj="W"]{background:radial-gradient(ellipse at 12% 0,#f6e2e4,transparent 62%),linear-gradient(150deg,#f6efe8,#f8f0dd);min-height:100vh;background-repeat:no-repeat;background-attachment:scroll;}
 button,input,select,textarea{font:inherit;color:inherit;}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;}
 :focus-visible{outline:3px solid #45a6cf;outline-offset:3px;border-radius:10px;}

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=read1214">
+<link rel="stylesheet" href="styles/base.css?v=write1214">
 <link rel="stylesheet" href="styles/home-map.css?v=listen1214">
-<link rel="stylesheet" href="styles/practice.css?v=read1214">
+<link rel="stylesheet" href="styles/practice.css?v=write1214">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
 
@@ -2901,8 +2901,8 @@ bindTask.W2=t=>chooseBind(t,{err:"用词错误",show:it=>`<b>${esc(it.w)}</b> = 
 function W3(t,it){return `<div class="s-title">首字母提示拼写</div><div class="bigcard"><div class="zh" style="font-size:1.625rem;margin:0">${esc(it.zh)}</div><div class="ipa">${esc(it.pos||"")}</div>
  ${writingContext(it)}<div class="small muted">按提示拼写本课词条，填写词条形式。</div>${answerRow(it.w.split(/\s+/).map(w=>w[0]+"·".repeat(Math.max(0,w.length-1))).join(" "))}</div>`;}
 bindTask.W3=t=>{const it=item("W",t.id);const t0=Date.now();
- bindAnswer($("#sBody input.ans"),(v,blank)=>{const ok=!blank&&writingKey(v)===writingKey(it.w);const err=ok?null:writeErr(v,it.w,it.miss);if(err==="拼写错误"&&SES.mode!=="sandbox")addTrap(it,v);
-  feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{show:`<span class="fb-w word" style="font-size:1.375rem">${focusMark(it.focus||it.w)}</span>`}:{show:diffLine(v,it.w),correct:it.w});});
+ bindAnswer($("#sBody input.ans"),(v,blank)=>{const ok=!blank&&writingSpellingMatches(v,it.w);const err=ok?null:writeErr(v,it.w,it.miss);if(err==="拼写错误"&&SES.mode!=="sandbox")addTrap(it,v);
+  feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{show:`<span class="fb-w word" style="font-size:1.375rem">${focusMark(it.focus||it.w)}</span>`}:{show:diffLine(v,it.w),correct:it.w,correctionMatches:v=>writingSpellingMatches(v,it.w)});});
  setKeys(`${K("Enter")} 提交 · 空着按两次 ${K("Enter")} = 暂时想不起`);};
 function W4(t){t._g=shuffle([...t.grp]);const its=t._g.map(id=>item("W",id));const col=its[0].k==="col",trend=its.every(x=>x.tr);
  return matchHTML(t,its.map(x=>x.pair[0]),its.map(x=>col?x.pair[1]:x.k==="task1"?x.zh:x.pair[1]),col?["词伙连连看 · 组成地道搭配","动词 / 形容词","名词短语"]:["连连看 · 表达 ↔ 意思","英文表达","中文意思"],false);}
@@ -2917,10 +2917,13 @@ bindTask.W6=t=>{const it=item("W",t.id);const t0=Date.now();
   const err=ok?null:blank?"暂时想不起":"请核对本空的用词范围与词形";
   feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:alsoLine(it.gap.a,v)}:{show:diffLine(v,it.gap.a[0]),correct:it.gap.a[0],note:it.gap.a.length>1?alsoLine(it.gap.a,it.gap.a[0]):""});});
  setKeys(`${K("Enter")} 提交 · 空着按两次 ${K("Enter")} = 暂时想不起`);};
-function W7(t,it){const r=it.tr;return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}</div>${blankRow()}`;}
+function W7(t,it){const r=it.tr;return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${nominalGap(r)}</div>${rewriteHint(r.a)}</div>${blankRow()}`;}
 bindTask.W7=t=>{const it=item("W",t.id),r=it.tr;const t0=Date.now();
- bindAnswer($("#sBody .gapline input"),(v,blank)=>{const ok=!blank&&writingMatches(r.a,v);const err=ok?null:blank?"暂时想不起":"请核对名词表达、冠词及原意";
-  feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:alsoLine(r.a,v)}:{show:diffLine(v,r.a[0]),correct:r.a[0]});});
+ const input=$("#sBody .gapline input");trackArticle(input,r);
+ bindAnswer(input,(raw,blank)=>{const v=nominalValue(r,raw),ok=!blank&&writingMatches(r.a,v);
+  if(ok)input.value=v;
+  const err=ok?null:blank?"暂时想不起":"请核对名词表达、冠词及原意";
+  feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:nominalAnswers(r,v)}:{show:diffLine(v,r.a[0]),correct:r.a[0],correctionMatches:x=>writingMatches(r.a,nominalValue(r,x))});});
  setKeys(`${K("Enter")} 提交`);};
 
 RENDER.W={2:W2,3:W3,4:W4,5:W5,6:W6,7:W7,8:W8,9:W9};
@@ -3020,7 +3023,7 @@ function chartHTML(c){const C=["#3f86d0","#e07b5f","#4caf7d"];
   return `<div class="pchart"><svg viewBox="0 0 ${W0} ${H0}">${c.vals.map((v,i)=>{const h=(H0-B-16)*v/mx,x=L+bw*i+bw*.18;return `<rect x="${x}" y="${H0-B-h}" width="${bw*.64}" height="${h}" rx="5" fill="${C[0]}"/><text x="${x+bw*.32}" y="${H0-B-h-5}" text-anchor="middle" class="pv">${v}${esc(c.unit)}</text><text x="${x+bw*.32}" y="${H0-B+18}" text-anchor="middle">${esc(c.x[i])}</text>`;}).join("")}<line x1="${L}" x2="${W0-10}" y1="${H0-B}" y2="${H0-B}" stroke="#cfc6ad"/></svg></div>`;}
  if(c.kind==="map")return `<div class="pmap">${c.panels.map(p=>`<div><b>${esc(p[0])}</b>${p[1].map(x=>`<span>${esc(x)}</span>`).join("")}</div>`).join('<span class="parr">→</span>')}</div>`;
  return `<div class="pproc">${c.steps.map((x,i)=>`<span><em>${i+1}</em>${esc(x)}</span>`).join('<i>→</i>')}</div>`;}
-function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}${q.orderCues?`<div class="stance"><b>本题指定的信息顺序</b>${q.orderCues.map(esc).join(" → ")}</div>`:""}</div>`;}
+function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart,q.id)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}${q.orderCues?`<div class="stance"><b>本题指定的信息顺序</b>${q.orderCues.map(esc).join(" → ")}</div>`:""}</div>`;}
 /* one continuous screen per question: select 4 of 6 → (same screen) drag into order → model paragraph + explanation */
 function pLayout(q,right,guide=false){
  const intro=guide?`<section class="para-guide" aria-label="段落构建操作说明"><div><b>1　精准选句</b>读题后，从 6 句中选出 4 句准确、切题的句子。再点一次可取消，选好后点「提交选择」。</div><div><b>2　逻辑排序</b>拖动 4 张卡片排成连贯的段落，也可以按顺序点选卡片。检查衔接后点「提交排序」查看解析。</div></section>`:"";
@@ -3192,6 +3195,18 @@ function writingKey(value){
   .replace(/\s+/g,' ').replace(/\bhealth care\b/g,'healthcare').replace(/\bchild care\b/g,'childcare').replace(/\bextra-curricular\b/g,'extracurricular').replace(/\bco-operat(e|ion)\b/g,'cooperat$1').replace(/\bhome-school\b/g,'homeschool')
   .replace(/[a-z]+/g,word=>writingVariants.get(word)||word);
 }
+// Only relax a boundary where the target has a hyphen or a known compound spelling.
+function writingSpellingMatches(value,expected){
+ const key=x=>writingKey(x).replace(/[‒–—−]/g,"-").replace(/\s*-\s*/g,"-")
+   .replace(/\bsight[- ]seeing\b/g,"sightseeing").replace(/\be[- ]commerce\b/g,"ecommerce")
+   .replace(/\bextra[- ]curricular\b/g,"extracurricular").replace(/\bhome[- ]school\b/g,"homeschool")
+   .replace(/\b(health|child)[- ]care\b/g,"$1care").replace(/\bco[- ]operat(e|ion)\b/g,"cooperat$1");
+ const target=key(expected),answer=key(value);
+ if(target===answer)return true;
+ if(!target.includes("-"))return false;
+ const escaped=target.split("-").map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+ return new RegExp("^"+escaped.join("[- ]?")+"$").test(answer);
+}
 function writingGapKey(value){
  const percentages={twenty:20,forty:40,fifty:50,'one hundred':100,fifteen:15,ten:10};
  return writingKey(value).replace(/\b(twenty|forty|fifty|one hundred|fifteen|ten)\s*(?:%|per\s?cent\b)/g,(_,n)=>percentages[n]+'%')
@@ -3208,8 +3223,39 @@ function rewriteSource(s){
  if(!match)return esc(s);
  return esc(s.slice(0,match.index))+"<mark>"+esc(match[0])+"</mark>"+esc(s.slice(match.index+match[0].length));
 }
+function nominalGap(r){
+ const html=gapIn(r.t,16,"");
+ return html.replace(/^There was (an?) /,'There was <span data-article>$1</span> ');
+}
+function nominalArticle(phrase){
+ return /^increase\b/i.test(phrase)?"an":"a";
+}
+function nominalValue(r,raw){
+ const text=raw.trim();
+ if(!/^There was an? ___/.test(r.t))return text;
+ // A pasted lead-in or sentence is valid only if its article and any copied tail agree.
+ const match=text.match(/^(?:there was )?(an?)\s+(.+)$/i);
+ if(!match)return text;
+ const tail=r.t.split("___")[1].replace(/\.$/,"");
+ let body=match[2].replace(/\.$/,"").trim();
+ if(body.toLowerCase().endsWith(tail.toLowerCase()))body=body.slice(0,-tail.length).trim();
+ return match[1].toLowerCase()===nominalArticle(body)&&writingMatches(r.a,body)?body:text;
+}
+function trackArticle(el,r){
+ const article=el.closest(".gapline").querySelector("[data-article]");
+ if(!article)return;
+ const update=()=>{article.textContent=nominalArticle(nominalValue(r,el.value)||r.a[0]);};
+ el.addEventListener("input",update);update();
+}
+function nominalAnswers(r,v){
+ const samples=r.examples||r.a;
+ const other=samples.filter(x=>writingGapKey(x)!==writingGapKey(v)).slice(0,2);
+ if(!other.length)return "";
+ const short=x=>/^There was an? ___/.test(r.t)?nominalArticle(x)+" "+x:x;
+ return "也可以说："+other.map(x=>`<b>${esc(short(x))}</b>`).join(" · ");
+}
 function rewriteGuide(){
- return `<div class="rewrite-guide">把原句中的变化改写成名词短语，保留原意。注意空格前是否已有冠词。<div lang="en">例：Prices <b>fell rapidly</b>. → There was a <b>rapid fall</b> in prices.</div></div>`;
+ return `<div class="rewrite-guide">把原句中的变化改写成名词短语，保留原意。只填空缺部分。题面已有的 a / an 会随名词调整。<div lang="en">例：Prices <b>fell rapidly</b>. → There was a <b>rapid fall</b> in prices.</div></div>`;
 }
 function writingContext(it){
  if(!it.ex||!it.ex.includes('['))return '';
@@ -3925,7 +3971,7 @@ bindTask.W8=t=>chooseBind(t,{err:"词义混淆",show:it=>`${esc(it.zh)} = <b>${e
 function W9(t,it){if(!it.cs){const pool=wPool(it,x=>x.tp===it.tp&&x.pos===it.pos);t._opts=shuffle([it,...shuffle(pool).slice(0,3)]).map(x=>({ok:x.id===it.id,txt:x.w}));
   return `<div class="s-title">短句选词 · 选出最合适的词</div><div class="bigcard"><div class="sentence">${esc(it.ex).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
  const m=it.cs.match(/\[(.+?)\]/);const right=m?m[1]:it.w;t._opts=shuffle([{ok:true,txt:right},...it.cd.slice(0,3).map(x=>({ok:false,txt:x}))]);
- return `<div class="s-title">搭配选词 · 哪个词放进去是地道的搭配？</div><div class="bigcard"><div class="sentence">${esc(it.cs).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
+ return `<div class="s-title">搭配选词 · ${right==="cultural"?"选出适合修饰后面名词的形容词。":"哪个词放进去是地道的搭配？"}</div><div class="bigcard"><div class="sentence">${esc(it.cs).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
 bindTask.W9=t=>chooseBind(t,{err:item("W",t.id).cs?"搭配错误":"用词错误",show:it=>it.col?`<b>${esc(it.col)}</b>`:`<b>${esc(it.w)}</b>`,note:it=>it.cw?esc(it.cw):""});
 SUBJ.R.stages[3][0]="句内选义";SUBJ.W.stages[6][0]="同义轮换填空";SUBJ.W.stages[8][0]="语境选词";SUBJ.W.stages[9][0]="搭配选词";
 /* ============ Task 1 · 同义轮换填空: same-meaning sentences on one page, every blank must use a different word ============ */
@@ -4024,14 +4070,15 @@ function trendSVG(it){if(it.k!=="task1"||!["up","down","flat"].includes(it.sub))
 /* ============ Task 1 · 句式转换 on one page ============ */
 const _bindW7one=bindTask.W7;
 function W7g(t,it){if(!t.grp)return W7(t,it);t._g=shuffle([...t.grp]);
- return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard gpage">${t._g.map((id,i)=>{const r=item("W",id).tr;return `<div class="grow-i" data-gi="${i}"><span class="gnum">${i+1}</span><div class="gbody"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${gapIn(r.t,16,"")}</div>${rewriteHint(r.a)}<div class="gmsg"></div></div></div>`;}).join("")}</div>
+ return `<div class="s-title">句式转换 · 名词化填空</div>${rewriteGuide()}<div class="bigcard gpage">${t._g.map((id,i)=>{const r=item("W",id).tr;return `<div class="grow-i" data-gi="${i}"><span class="gnum">${i+1}</span><div class="gbody"><div class="trsrc">${rewriteSource(r.s)}</div><div class="gapline sentence">${nominalGap(r)}</div>${rewriteHint(r.a)}<div class="gmsg"></div></div></div>`;}).join("")}</div>
  <div class="row gact"><span class="gdup" id="gdup"></span><span class="spacer"></span><button class="btn go" data-gsubmit>提交 ${K("Enter")}</button></div>`;}
 bindTask.W7=t=>{if(!t.grp)return _bindW7one(t);const its=t._g.map(id=>item("W",id));const inps=$$("#sBody .gpage input");const t0=Date.now();let done=false;
+ inps.forEach((el,i)=>trackArticle(el,its[i].tr));
  inps.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!done){e.preventDefault();e.stopPropagation();const nx=inps.slice(i+1).find(x=>!x.value.trim())||inps.find(x=>!x.value.trim());if(nx&&nx!==el)nx.focus();else submit();}}));
  const submit=()=>{if(done)return;if(inps.some(x=>!x.value.trim())&&!SES.gArm){SES.gArm=true;$("#gdup").textContent="还有空没填。再按一次提交，空着的算“暂时想不起”。";return;}done=true;SES.gArm=false;
-  const bad=[],errs=[];its.forEach((x,i)=>{const el=inps[i],v=el.value.trim(),r=x.tr,row=el.closest(".grow-i");const ok=!!v&&writingMatches(r.a,v);
+  const bad=[],errs=[];its.forEach((x,i)=>{const el=inps[i],r=x.tr,v=nominalValue(r,el.value),row=el.closest(".grow-i");const ok=!!v&&writingMatches(r.a,v);if(ok)el.value=v;
    const err=ok?null:!v?"暂时想不起":"请核对名词表达、冠词及原意";row.classList.add(ok?"right":"wrong");if(!ok){bad.push(x.id);errs.push(err);}
-   row.querySelector(".gmsg").innerHTML=ok?`<span class="gok">✓</span> ${alsoLine(r.a,v)}`:`<span class="gbad">${esc(err)}</span> 应为 <b>${esc(r.a[0])}</b>${r.a.length>1?` · 也可以：${r.a.slice(1).map(a=>`<b>${esc(a)}</b>`).join(" · ")}`:""}`;});
+   row.querySelector(".gmsg").innerHTML=ok?`<span class="gok">✓</span> ${nominalAnswers(r,v)}`:`<span class="gbad">${esc(err)}</span> 可填 <b>${esc(r.a[0])}</b> ${nominalAnswers(r,r.a[0])}`;});
   inps.forEach(el=>el.disabled=true);const ga=$("#sBody .gact");if(ga)ga.remove();const all=!bad.length;
   feedback(t,{ok:all,ms:Date.now()-t0,resp:JSON.stringify(inps.map(e=>e.value)),err:all?null:errs[0],bad:all?null:bad},{hold:!all||SES.subj==="W",note:all?"":"留意空前是否已有冠词、空后是否已有介词，并保留原句的趋势、程度和数值。"});};
  $("#sBody [data-gsubmit]").onclick=submit;KB.enter=submit;SES.gArm=false;setKeys(`${K("Enter")} 下一空 / 提交`);setTimeout(()=>inps[0]?.focus({preventScroll:true}),60);};
@@ -4445,7 +4492,7 @@ DATA.L.para=[
    每个说法都点过一遍，「下一个」才亮。 */
 const T1TRIED={};
 function t1vars(it){const v=[];(it.gap&&it.gap.a||[]).forEach(a=>v.push({g:"v",w:a,s:it.gap.s,fill:a}));
- if(it.tr)(it.tr.a||[]).forEach(a=>v.push({g:"n",w:a,s:it.tr.t,fill:a}));
+ if(it.tr)(it.tr.examples||it.tr.a||[]).forEach(a=>v.push({g:"n",w:a,s:it.tr.t,fill:a}));
  const seen=new Set();return v.filter(x=>{const k=x.g+"|"+x.w.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
 function t1sent(x){return esc(x.s).replace("___",`<mark class="t1fill">${esc(x.fill)}</mark>`);}
 function t1v2(it){const vs=t1vars(it),tc=trendSVG(it),tried=T1TRIED[it.id]||(T1TRIED[it.id]=new Set([0]));
@@ -5193,8 +5240,8 @@ function campusScene(s,k,hub,cover=false,gain=null){
  return `<svg class="lxsvg town-hero" viewBox="0 0 1710 1128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${theatreSky(s,A,id)}${weather?"":air}<g transform="translate(103 24)">${art}</g>${weather?air:""}</svg>`;
 }
 function campusProgress(s,{c,N}){
- // The two starter pieces are scenery, not earned rewards in listening or reading.
- const base=s==="L"||s==="R"?START:0;
+ // The two starter pieces are scenery, not earned rewards on the three course maps.
+ const base=["L","R","W"].includes(s)?START:0;
  return [Math.max(0,c-base),N-base];
 }
 function campusCap(s){

@@ -1,6 +1,7 @@
 """Render the static practice page or export its published practice data for a rebuild."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,9 +113,97 @@ def review_reading(corpus, src):
 
 
 
+def review_writing(corpus):
+    """Keep student-facing text in sync across lessons and reviews without changing source records."""
+    entries = {x['id']: x for x in corpus['W']}
+    british = {
+        'behavior': 'behaviour', 'aging': 'ageing', 'flavor': 'flavour', 'labor': 'labour',
+        'center': 'centre', 'neighborhood': 'neighbourhood', 'program': 'programme',
+        'organized': 'organised', 'marginalization': 'marginalisation',
+        'revitalization': 'revitalisation', 'commercialization': 'commercialisation',
+        'homogenization': 'homogenisation', 'militarization': 'militarisation',
+        'polarization': 'polarisation', 'sensationalized': 'sensationalised',
+        'specialize': 'specialise', 'specializing': 'specialising', 'specializes': 'specialises',
+        'publicize': 'publicise', 'publicizing': 'publicising', 'publicizes': 'publicises',
+    }
+
+    def display(text):
+        def convert(match):
+            token = match.group()
+            word = british.get(token.lower())
+            if word is None:
+                return token
+            return word.capitalize() if token.istitle() else word
+        return re.sub(r'\b[A-Za-z]+\b', convert, text)
+
+    for entry in entries.values():
+        if entry['k'] == 'core' and '（本句' in entry['zh']:
+            entry['zh'] = entry['zh'].split('（本句')[0]
+            entry['questions']['meaning_zh'] = entry['zh']
+        if entry['k'] != 'topic':
+            continue
+        for field in ('w', 'ex', 'cs', 'cw', 'col', 'usageNote'):
+            if entry.get(field):
+                entry[field] = display(entry[field])
+        for field in ('meaningOptions', 'cd'):
+            entry[field] = [display(s) for s in entry[field]]
+        if '[cultural]' in entry['cs'] and 'cultivate' in entry['cd']:
+            entry['cd'] = ['culture', 'culturally', 'cultures']
+
+    # These two non-spelling slots share a subtopic. Keep both example sentences and stable IDs.
+    rounds = {r['round_id']: r for group in corpus['wh'] for r in group['rounds']}
+    first, second = rounds['WH-R012'], rounds['WH-R013']
+    if 'W-H0455' in first['items'] and 'W-H0458' in second['items']:
+        a, b = first['items'], second['items']
+        i, j = a.index('W-H0455'), b.index('W-H0458')
+        a[i], b[j] = b[j], a[i]
+    for group in corpus['wh']:
+        words = [entries[key]['w'].casefold() for r in group['rounds'] for key in r['items']]
+        if len(set(words)) != len(words) or any(not set(r['spelling']) <= set(r['items']) for r in group['rounds']):
+            raise ValueError(f"Check writing set {group['set_id']}")
+
+    # Keep short teaching examples distinct from the wider list of accepted noun phrases.
+    up = ('rise', 'increase')
+    down = ('fall', 'decline', 'decrease', 'drop')
+    slight = ('slight', 'small', 'marginal')
+    sharp = ('sharp', 'steep', 'dramatic', 'sudden', 'rapid', 'sudden sharp', 'sudden large')
+
+    def phrases(adjectives, nouns):
+        return [f'{adj} {noun}' for adj in adjectives for noun in nouns]
+
+    def percent(nouns, amount):
+        return [s for n in nouns for s in (f'{amount}% {n}', f'{n} of {amount}%')]
+
+    extra = {
+        4: phrases(slight, up), 8: phrases(slight, up),
+        9: percent(up, 100) + ['twofold rise', 'two-fold rise', 'two-fold increase'],
+        10: ['surge'] + phrases(sharp, up),
+        11: ['surge'] + phrases(sharp, up),
+        12: phrases(slight, up), 13: percent(up, 20),
+        14: ['rise to 40%', 'climb to 40%'],
+        15: ['increase from 10% to 20%'],
+        18: phrases(['steady'], down), 19: phrases(['gradual'], down),
+        20: phrases(slight, down), 21: ['plunge'] + phrases(sharp, down),
+        22: ['halving'] + percent(down + ('reduction',), 50),
+        23: percent(down + ('reduction',), 20),
+        24: [n + ' to 15%' for n in down],
+        25: [n + ' from 60% to 40%' for n in down],
+        26: phrases(['continuous'], down), 27: phrases(['rapid'], down),
+        28: phrases(['moderate'], down), 29: phrases(slight, down + ('reduction',)),
+        30: phrases(slight, down + ('reduction',)), 31: phrases(['consistent'], down),
+        32: ['plunge'] + phrases(sharp, down),
+    }
+    for number, answers in extra.items():
+        tr = entries[f'W-T{number:04d}']['tr']
+        tr.setdefault('examples', tr['a'])
+        tr['a'] = list(dict.fromkeys(tr['a'] + answers))
+
+
+
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
     review_reading(corpus, src)
+    review_writing(corpus)
     # Public exports carry the same reviewed drills inline without the source directory.
     mixed = src.parent / 'data/listening/mixed1214.json'
     if mixed.exists():
