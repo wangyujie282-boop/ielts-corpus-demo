@@ -2913,7 +2913,7 @@ function hotRecs(errs){const hc=hotCounts();const out=[];Object.entries(errs).fo
 function hotBadge(id,x,y,w,preview){if(preview)return"";const st=HARB.find(h=>h[0]===id);if(!st)return"";const n=hotCounts()[id]||0;if(n<3)return"";return `<g class="hotb"><rect x="${x-w*.48}" y="${y-w*.8}" width="74" height="24" rx="12"/><text x="${x-w*.48+37}" y="${y-w*.8+16}" text-anchor="middle">近期常错</text></g>`;}
 /* ---------- Listening zone 3: pinned card + tag filter + card wall ---------- */
 const DTAGS=[["all","全部"],["life","日常生存"],["campus","校园学习"],["sci","自然与社科"],["doing","进行中"]];
-const FINE_TAG={ins:["life"],accom:["life"],jobs:["life"],daily:["life"],travel:["life"],health:["life","sci"],sport:["life"],lib:["life","campus"],built:["life","sci"],orient:["campus"],assign:["campus"],research:["campus"],geo:["sci"],bio:["sci"],human:["sci"]};
+const FINE_TAG={ins:["life"],accom:["life"],jobs:["life"],daily:["life"],travel:["life"],health:["life","sci"],sport:["life"],lib:["life","campus"],built:["life","sci"],orient:["campus"],assign:["campus"],research:["campus"],geo:["sci"],bio:["sci"],human:["sci"],biz:["sci"]};
 let DTAG="all",DSEL=0;
 function dictList(){return Object.keys(FINE_TAG).filter(c=>{const m=modOf("L","fc_"+c);if(!m)return false;if(DTAG==="all")return true;if(DTAG==="doing"){const p=modProg("L",m);return p.d>0&&p.d<p.n;}return FINE_TAG[c].includes(DTAG);});}
 
