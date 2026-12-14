@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=write1214">
+<link rel="stylesheet" href="styles/base.css?v=write1214b">
 <link rel="stylesheet" href="styles/home-map.css?v=listen1214">
-<link rel="stylesheet" href="styles/practice.css?v=write1214">
+<link rel="stylesheet" href="styles/practice.css?v=write1214b">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=prizes1213">
 
@@ -2921,7 +2921,7 @@ function W7(t,it){const r=it.tr;return `<div class="s-title">句式转换 · 名
 bindTask.W7=t=>{const it=item("W",t.id),r=it.tr;const t0=Date.now();
  const input=$("#sBody .gapline input");trackArticle(input,r);
  bindAnswer(input,(raw,blank)=>{const v=nominalValue(r,raw),ok=!blank&&writingMatches(r.a,v);
-  if(ok)input.value=v;
+  displayNominalAnswer(input,v,ok);
   const err=ok?null:blank?"暂时想不起":"请核对名词表达、冠词及原意";
   feedback(t,{ok,resp:v,err,ms:Date.now()-t0},ok?{note:nominalAnswers(r,v)}:{show:diffLine(v,r.a[0]),correct:r.a[0],correctionMatches:x=>writingMatches(r.a,nominalValue(r,x))});});
  setKeys(`${K("Enter")} 提交`);};
@@ -3246,6 +3246,14 @@ function trackArticle(el,r){
  if(!article)return;
  const update=()=>{article.textContent=nominalArticle(nominalValue(r,el.value)||r.a[0]);};
  el.addEventListener("input",update);update();
+}
+function displayNominalAnswer(el,value,ok){
+ if(!value)return;
+ // Keep the submitted phrase visible even when it no longer fits a single-line field.
+ const phrase=document.createElement("span");
+ phrase.className="nominal-answer "+(ok?"correct":"incorrect");
+ phrase.textContent=value;
+ el.value=value;el.hidden=true;el.after(phrase);
 }
 function nominalAnswers(r,v){
  const samples=r.examples||r.a;
@@ -4076,7 +4084,7 @@ bindTask.W7=t=>{if(!t.grp)return _bindW7one(t);const its=t._g.map(id=>item("W",i
  inps.forEach((el,i)=>trackArticle(el,its[i].tr));
  inps.forEach((el,i)=>el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!done){e.preventDefault();e.stopPropagation();const nx=inps.slice(i+1).find(x=>!x.value.trim())||inps.find(x=>!x.value.trim());if(nx&&nx!==el)nx.focus();else submit();}}));
  const submit=()=>{if(done)return;if(inps.some(x=>!x.value.trim())&&!SES.gArm){SES.gArm=true;$("#gdup").textContent="还有空没填。再按一次提交，空着的算“暂时想不起”。";return;}done=true;SES.gArm=false;
-  const bad=[],errs=[];its.forEach((x,i)=>{const el=inps[i],r=x.tr,v=nominalValue(r,el.value),row=el.closest(".grow-i");const ok=!!v&&writingMatches(r.a,v);if(ok)el.value=v;
+  const bad=[],errs=[];its.forEach((x,i)=>{const el=inps[i],r=x.tr,v=nominalValue(r,el.value),row=el.closest(".grow-i");const ok=!!v&&writingMatches(r.a,v);displayNominalAnswer(el,v,ok);
    const err=ok?null:!v?"暂时想不起":"请核对名词表达、冠词及原意";row.classList.add(ok?"right":"wrong");if(!ok){bad.push(x.id);errs.push(err);}
    row.querySelector(".gmsg").innerHTML=ok?`<span class="gok">✓</span> ${nominalAnswers(r,v)}`:`<span class="gbad">${esc(err)}</span> 可填 <b>${esc(r.a[0])}</b> ${nominalAnswers(r,r.a[0])}`;});
   inps.forEach(el=>el.disabled=true);const ga=$("#sBody .gact");if(ga)ga.remove();const all=!bad.length;
