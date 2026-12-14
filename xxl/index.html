@@ -1896,10 +1896,10 @@ const architecture=(()=>{
  };
  let edition=0,ref;
  const wash=id=>"url(#"+ref+id+")";
- function campus(s){
+ function campus(s,{island=false}={}){
   ref="architecture-"+s+"-"+(++edition)+"-";
   const defs=Object.entries(paintStops).map(([k,pal])=>`<linearGradient id="${ref+k}" x2="${k==="ocean"?0:.24}" y2="1">${pal.map((x,i)=>`<stop offset="${i/2}" stop-color="${x}"/>`).join("")}</linearGradient>`).join("");
-  return layer("campus-"+s,"<defs>"+defs+"</defs>"+({L:terminal,R:athenaeum,W:citadel,S:opera})[s]());
+  return layer("campus-"+s,"<defs>"+defs+"</defs>"+({L:terminal,R:athenaeum,W:citadel,S:opera})[s](island));
  }
  const cutStone=(x,y,w,h,col=cream)=>g(x,y,1,q(0,0,w,h,col)+q(0,0,w,2.4,white)+q(0,h-3,w,3,"#ab775454"));
  const astragal=(x,y,w,h=14)=>g(x,y,1,q(4,0,w-8,h+7,"#80442631")+cutStone(0,0,w,h));
@@ -1940,6 +1940,8 @@ const architecture=(()=>{
  const dormer=(x,y,col=steel)=>g(x,y,1,p("M-30 0V-39L0-58 27-43V0Z",plaster)+p("M27-43L55-56 51-13 27 0Z","#284a63")+
   p("M-38-36L0-65 28-74 61-57 26-36 0-54Z",col)+t("M-33-34L0-57 28-37",cream,6)+lancet(-13,-35,26,33));
  const stoop=(x,y,w,n=6)=>g(x,y,1,rows(n,14,(v,i)=>cutStone(-v*.72,v,w+v*1.44,15,i%2?"#f6e0cd":"#f9eada")+q(-v*.72,v+8,w+v*1.44,7,"#cebaa7")));
+ // On the home map the waterfront owns the ground, water and paths.
+ // Every standalone model keeps its own plinth and paved approaches.
  const podium=(d,col="#e9ded4")=>layer("terrace",g(0,14,1,p(d,"#b69c81"))+p(d,col)+p(d,"none","#fffcf144",4));
  const gardenTub=(x,y,z=1)=>g(x,y,z,ground(0,0,25)+p("M-17-2L-21-31H21L17-2 0 4Z",tan)+p("M0-26L21-31 17-2 0 4Z",wood)+o(0,-31,21,6,umber)+c(0,-46,21,"#628843")+c(-12,-44,15,"#78a94d")+c(14,-43,14,"#507e40")+c(-1,-58,13,"#92bb59"));
  const paving=(x,y,w,n,dy)=>g(x,y,1,rows(n,dy,v=>t(`M${v*.7} ${v}l${w} ${w*.096}`,"#ac927546",1.8)+t(`M${v*2} ${v*.19}l${-n*dy*.91} ${n*dy*.63}`,"#ad97733c",1.8)));
@@ -1957,7 +1959,7 @@ const architecture=(()=>{
      two(82,x=>g(x,-40,1,strokeCircle(0,0,15,white,9)+orbit(4,t("M-5-14H5",red,8))))+
      q(-75,-162,54,15,blue,2))}</g>`));
  }
- function terminal(){
+ function terminal(island){
   const windows=layer("arcade",flip(314,384,.098,q(0,0,824,274,wash("apricot"))+
    astragal(-3,251,833,24)+astragal(-5,139,834,12)+q(0,3,824,30,steel)+rows(13,62,v=>c(v+38,17,11,aqua,gold,5))+
    [60,147,230,580,665,750].map((x,i)=>pilaster(x-40,38,209,13)+lancet(x-24,58,48,72,i%3===1)+lancet(x-24,162,48,77,i%3===2)).join("")+
@@ -1987,8 +1989,9 @@ const architecture=(()=>{
    flip(574,677,.095,stoop(0,0,292,4))+aperture("L",true,695,609,51,73,.08)+
    flip(603,531,.102,p("M0 0L-63 39H212L265 0Z","#b3e2df",steel,7)+rows(9,29,v=>t(`M${v} 0l-59 39`,steel,3))+
    g(-59,42,4,striped(0,0,69,blue,17))+t("M-48 60V99M205 60V99",steel,7))+light(615,612)+light(811,637));
-  return podium("M16 699L477 442 1244 520 1434 717V856L1064 1043 434 1043 16 828Z",wash("ocean"))+
-   layer("stone-quay",podium("M18 689L458 421 1267 512 1432 711 1087 941 54 771Z")+paving(339,687,673,5,23)+
+  const base=island?"":podium("M16 699L477 442 1244 520 1434 717V856L1064 1043 434 1043 16 828Z",wash("ocean"));
+  const pier=island?"":podium("M18 689L458 421 1267 512 1432 711 1087 941 54 771Z");
+  return base+layer("stone-quay",pier+paving(339,687,673,5,23)+
    p("M61 765L1090 937V967L60 794Z","#9e7757")+flip(59,772,.166,q(0,0,1038,18,tan)+rows(14,79,x=>cylinder(x,37,11,63,wood,cream))+t("M0-18H1033",steel,4)))+
    windows+roof+tower+gate+layer("customs-kiosk",flip(98,481,.1,q(0,0,221,154,plaster)+
     two(54,x=>g(x+64,30,1,arch(90,115,"#ae7954")+g(10,12,1,arch(70,102,"#86c8ce")+t("M35 1V102M10 41H60M16 14L53 100","#4b8793",3))))+balusters(0,0,221,15,steel))+
@@ -2004,7 +2007,7 @@ const architecture=(()=>{
  }
 
 
- function athenaeum(){
+ function athenaeum(island){
   const rotunda=layer("reading-room",p("M530 193V302Q722 397 922 302V192Z",wash("travertine"))+
    p("M534 297Q724 344 919 298L918 331Q720 375 534 331Z","#ddb894")+
    rows(7,54,(v,i)=>lancet(548+v,242-4*(i-3)**2,35,78,true,i>0&&i<6))+
@@ -2037,9 +2040,9 @@ const architecture=(()=>{
    astragal(-21,-8,459,22)+codex(211,-47,1.24)+
    two(1,d=>g(210,-43,1,tr("scale("+d+" 1)",t("M48 7Q68 3 78-25",brass,3)+rows(3,7,u=>g(57+u,-u,1,rotate(48,o(0,0,4,11,gold))))))))+
    aperture("R",true,581,565,87,112,.085)+light(559,597,.8)+light(684,610,.8)+gardenTub(400,679)+gardenTub(831,723));
-  return podium("M11 748L675 417 1438 745V804L1202 938 661 1045 271 950 11 836Z",wash("lawn"))+
-   layer("promenade",p("M203 905L498 695 813 714 1094 832 930 863 759 810 381 964Z","#fce8cf")+paving(505,766,282,4,20))+
-   wings+rotunda+conservatory+terrace+portico+
+  const base=island?"":podium("M11 748L675 417 1438 745V804L1202 938 661 1045 271 950 11 836Z",wash("lawn"))+
+   layer("promenade",p("M203 905L498 695 813 714 1094 832 930 863 759 810 381 964Z","#fce8cf")+paving(505,766,282,4,20));
+  return base+wings+rotunda+conservatory+terrace+portico+
    layer("library-garden",rows(9,1,(u,i)=>g([98,207,320,445,519,752,873,1112,1237][i],[788,843,866,951,983,976,901,858,841][i],1,
     p("M-14 0Q-20-21-3-6Q-3-28 5-6Q23-19 13 0Z","#699e4e")))+
    shadeTree(1333,780,6.8)+shadeTree(1303,760,5.1)+
@@ -2060,13 +2063,13 @@ const architecture=(()=>{
    rows(3,26,v=>{const x=65-v*.59;return t(`M${-x} ${-27-v}q${x} ${x*.36} ${x*2} 0`,"#61371f59",2.3)})+
    t("M0-133V-181",wood,5)+jewel(0,-135,8,gold)+jewel(0,-180,6,gold)));
  }
- function citadel(){
+ function citadel(island){
   const mill=layer("mill-gallery",flip(867,489,-.244,q(0,0,419,283,wash("travertine"))+
     rows(4,100,u=>g(u+18,17,1,arch(79,124,umber)+g(3,123,4.2,bookcase(0,0,17,2))+pilaster(0,0,150,16)))+
     balusters(14,166,376,19)+hipped(0,-10,438,71,68,wash("zinc"))+
     merlons(0,-129,322,9))+
     p("M1182 698A109 142 0 0 1 1345 533L1371 683 1209 778Z","#a75e2f")+
-    p("M1167 758L1322 720 1413 754 1283 824 1110 805Z",wash("ocean")));
+    (island?"":p("M1167 758L1322 720 1413 754 1283 824 1110 805Z",wash("ocean"))));
   const vane=layer("gilded-feather",g(660,132,1,t("M0 23V-112M-20-53L90-44",brass,5)+p("M-6-50Q21-112 97-118Q52-51-6-50",gold,brass,2)+
    t("M0-48Q48-99 88-113M32-74L32-91M41-81L61-79",wood,2.9)+p("M94-44L73-57 79-45 73-36Z",brass)+jewel(0,-109,8,gold)+jewel(0,-50,7,gold)));
   const main=layer("great-hall",flip(405,275,.126,q(0,0,495,481,wash("travertine"))+
@@ -2085,11 +2088,11 @@ const architecture=(()=>{
    q(0,0,141,102,plaster)+rows(4,31,(u,i)=>pane(6+u,6,32,90,i>1?"#edba61":"#93c2aa",1,3))+
    astragal(-5,101,151)+rows(4,38,v=>p(`M${v} 113h23v45Z`,mortar)))+
    flip(365,454,-.46,q(0,0,42,113,mortar)+pane(4,8,33,84,gold))+aperture("W",false,307,494,53,50,.07));
-  return podium("M22 714L749 392 1417 698 1419 811 965 1050 317 972 22 820Z",wash("lawn"))+
+  const base=island?"":podium("M22 714L749 392 1417 698 1419 811 965 1050 317 972 22 820Z",wash("lawn"))+
    layer("moat",p("M104 742L1205 565 1311 801 887 1001 316 937Z","#e8ddc9")+
     p("M206 850L864 931 788 977 159 897Z",wash("ocean"))+
-    p("M480 860L554 785 694 803 594 951 422 938Z","#5facc1"))+
-   shadeTree(122,750,5.8)+
+    p("M480 860L554 785 694 803 594 951 422 938Z","#5facc1"));
+  return base+shadeTree(122,750,5.8)+
    layer("west-wing",p("M226 679L224 461 267 308 424 363 433 782Z",wash("travertine"))+
     flip(220,344,.132,merlons(12,0,152,4)+lancet(42,249,34,83,true)))+turret(1213,292,.85,wash("zinc"),416)+turret(388,240,.95,wash("tile"),503)+mill+main+oriel+
    turret(954,297,1,wash("tile"),472)+
@@ -2112,7 +2115,7 @@ const architecture=(()=>{
  }
 
 
- function opera(){
+ function opera(island){
   const vault=layer("barrel-vault",p("M314 375Q304 209 521 165L1119 23Q1267 15 1320 184L584 390Z",wash("tile"),cream,14)+
    rows(9,74,v=>t(`M${448+v} ${190-v*.237}q133-11 182 159`,"#a94b34a9",6))+
    p("M572 158L1041 39Q1106 11 1151 78L662 211Z",wash("teal"),cream,9)+
@@ -2152,8 +2155,8 @@ const architecture=(()=>{
    rows(15,30.5,u=>c(516+u,556+27*Math.exp(-(((u-32)/104)**2))+5*Math.sin((u-207)/59),7.6,"#ffeb94"))+
    aperture("S",true,688,633,78,93,-.07)+aperture("S",true,578,640,75,93,-.07)+aperture("S",true,797,624,75,92,-.07)+
    p("M675 742L806 732 910 819 766 844Z",wash("velvet"),brass,4)+rows(5,18,v=>t(`M${678+v} ${751+v}l132 ${-8-v*.17}`,"#a3332b",6))+light(550,652)+light(920,622));
-  return podium("M24 770L615 463 1307 513 1441 765 1183 936 499 1050Z")+
-   paving(590,875,330,4,29)+vault+piano+stage+cafe+entrance+
+  const base=island?"":podium("M24 770L615 463 1307 513 1441 765 1183 936 499 1050Z");
+  return base+paving(590,875,330,4,29)+vault+piano+stage+cafe+entrance+
    layer("box-office",flip(1021,549,-.14,q(0,0,198,154,plaster)+pane(19,11,169,107,"#e8bc7e",3,1)+
     g(0,0,6,striped(0,0,34,jade,11))+astragal(-6,128,207))+
     aperture("S",false,1221,547,49,72,-.15)+beacon(1388,734,1.13)+beacon(54,778,1.04)+gardenTub(1244,867)+gardenTub(437,837)+
