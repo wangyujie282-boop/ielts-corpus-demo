@@ -569,6 +569,10 @@ function reviewedMapIntro(t) {
   const m=MAPS[t.di],q=m?.qs[0];
   return q?.id==="L-MP20-Q1"&&!q.audio&&m.introAudio==="mapfix-20261210/L-MP20/intro"&&listening.tracks[m.introAudio]?m:null;
 }
+// Browsing preserves SES.pos so the live answer can be resumed.
+function visibleListeningTask(){
+  return SES?.subj==="L"?SES.queue?.[SES.browse?.at??SES.pos]:null;
+}
 speak=function (text,opt={}) {
   if (opt.btn && (!opt.btn.isConnected || opt.btn.closest("[hidden]"))) return;
   if(opt.track && listening.tracks[opt.track])return playRecording([opt.track],opt);
@@ -578,7 +582,7 @@ speak=function (text,opt={}) {
     stopRecording();toast("这条阅读录音暂不可用。");opt.onerror?.();return;
   }
   const drawerId=opt.btn?.dataset.listenId;
-  const t=!drawerId && SES?.subj==="L"?SES.queue?.[SES.pos]:null;
+  const t=drawerId?null:visibleListeningTask();
   const it=drawerId?item("L",drawerId):listeningItem(t);
   const line=joined(text);
   const keys=drawerId || t?recordedKeys(line,t,it):null;
@@ -586,7 +590,7 @@ speak=function (text,opt={}) {
   const mixed=reviewedMapIntro(t);
   if(mixed&&line===mixed.intro+" "+mixed.qs[0].s){
     return playRecording([mixed.introAudio],{...opt,onend:()=>{
-      if(SES?.queue?.[SES.pos]===t&&(!opt.btn||(opt.btn.isConnected&&!opt.btn.closest("[hidden]"))))basicSpeak(mixed.qs[0].s,opt);
+      if(visibleListeningTask()===t&&(!opt.btn||(opt.btn.isConnected&&!opt.btn.closest("[hidden]"))))basicSpeak(mixed.qs[0].s,opt);
     }});
   }
   const speech=it?.spokenCx && line===it.sent?it.spokenCx:it?.spoken && line===it.w?it.spoken:text;
@@ -629,7 +633,8 @@ RENDER.L[4]=(t,it)=>origContext(t,it)+(it.questionAudio?'<button class="linkbtn"
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-question-audio],[data-vocab-example],[data-fine-pause]");
   if(!b||!SES)return;
-  const t=SES.queue[SES.pos];
+  const t=visibleListeningTask();
+  if(!t)return;
   if(b.hasAttribute("data-question-audio")){cancelListeningPreview();playRecording([item("L",t.id).questionAudio],{btn:b});}
   if(b.hasAttribute("data-vocab-example"))speak(MAPVOC[t.di].ex,{btn:b});
   if(b.hasAttribute("data-fine-pause")&&recording){const a=recording.player;if(a.paused)a.play().catch(()=>toast("请点播放重试。"));else a.pause();}

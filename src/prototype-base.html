@@ -1667,7 +1667,9 @@ document.addEventListener("keydown",e=>{
  if(!SES||$("#session").hidden||$("#overlay").innerHTML)return;
  if(e.defaultPrevented||e.isComposing||e.keyCode===229)return;
  if(e.repeat&&["Enter"," ","ArrowLeft","ArrowRight"].includes(e.key)&&!(e.target.matches("input,textarea")&&e.key!=="Enter")){e.preventDefault();return;}
- if(e.target.matches("button,a,summary")&&(e.key==="Enter"||e.key===" "))return;
+ // Returning from history can leave focus on the Next button.
+ const replayShortcut=SES.subj==="L"&&e.code==="Space"&&e.shiftKey&&KB.replay;
+ if(!replayShortcut&&e.target.matches("button,a,summary")&&(e.key==="Enter"||e.key===" "))return;
  studySounds?.unlock();
  const typing=["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName);
  if(e.key==="Enter"){if(e.isComposing||e.keyCode===229)return;if(KB.enter){e.preventDefault();KB.enter(e);}return;}
@@ -1820,6 +1822,8 @@ function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPrevi
   $("#fb [data-fix-next]").onclick=check;KB={enter:check,replay:rp};setKeys(`${K("Enter")} 订正并继续${rp?" · "+K("Shift","空格")+" 重播":""}`);}
  else if(auto){KB={enter:next};SES.fbT=setTimeout(next,850);setKeys(`${K("Enter")} 立即下一题`);}
  else{KB={enter:next,replay:rp};setKeys(`${K("Enter")} 继续${rp?" · "+K("空格")+" 重播":""}`);}}
+// Save only the prompt, never a live task's counters or completion callbacks.
+const replayPrompts=new WeakMap();
 let pendingListeningAudio=null;
 function cancelListeningPreview(){
  const pending=pendingListeningAudio;
@@ -1849,6 +1853,7 @@ function bindListeningPlayback(button,play){
 }
 function wireAudio(text,rate,onend){
  const b=$("#sBody .play[data-main]");if(!b)return;
+ replayPrompts.set(b,{text,rate});
  bindListeningPlayback(b,()=>{
   b.dataset.n=(+b.dataset.n||0)+1;
   speak(text,{btn:b,rate,onend:()=>onend&&onend(+b.dataset.n)});
@@ -1870,7 +1875,7 @@ function renderDeck(t){
    <div class="deck-nav"><button class="btn ghost" data-prev ${t.i===0&&SES.pos===0?"disabled":""} aria-label="上一个">← 上一个</button>
     ${canKnow?`<button class="btn knowbtn ${kn?"on":""}" data-know aria-pressed="${kn}">${kn?"✓ ":""}${knowWord} ${K("K")}</button><button class="btn unsurebtn ${un?"on":""}" data-unsure aria-pressed="${un}">${un?"✓ ":""}有点眼熟 ${K("U")}</button>`:""}
     <span class="spacer"></span><button class="btn ${s}" data-nx>${last?(single?"继续练习":SES.mode==="sandbox"?"完成":"开始练习"):"下一个"} →</button></div></div>`;
-  progress();const pb=$("#sBody .play[data-main]");if(pb){const run=()=>speak(it.w,{btn:pb,rate:.9});pb.onclick=run;KB.replay=run;if(s==="L")setTimeout(()=>{if(pb.isConnected&&SES?.subj==="L")run();},250);}else KB.replay=null;
+  progress();const pb=$("#sBody .play[data-main]");if(pb){replayPrompts.set(pb,{text:it.w,rate:.9});const run=()=>speak(it.w,{btn:pb,rate:.9});pb.onclick=run;KB.replay=run;if(s==="L")setTimeout(()=>{if(pb.isConnected&&SES?.subj==="L")run();},250);}else KB.replay=null;
   $("#sBody [data-prev]").onclick=prev;$("#sBody [data-nx]").onclick=next;const kb=$("#sBody [data-know]");if(kb)kb.onclick=know;const ub=$("#sBody [data-unsure]");if(ub)ub.onclick=unsure;
   setKeys(`${K("←","→")} 切换 · ${K("Enter")} ${last?"开始练习":"下一个"}${canKnow?" · "+K("K")+" "+knowWord+" · "+K("U")+" 有点眼熟":""}${s==="L"?" · "+K("空格")+" 发音":""}`);persist();};
  const next=()=>{sfx("card");if(t.i<ids.length-1){t.i++;draw("r");}else deckDone(t);};
@@ -3506,7 +3511,9 @@ function fine2HTML(t){const d=fineReviewCard(DATA.L.fine2[t.di]);const cat=FINE_
 </div><div class="actions"><button type="button" class="btn primary" data-fine-submit>提交答案</button></div>`;}
 function bindFine2(t){const d=fineReviewCard(DATA.L.fine2[t.di]);const pb=$("#sBody [data-main]");
  const isLyndaGold=tk=>d.record==="JJ-T12-P1-Q01"&&tk.gold&&tk.w==="L-Y-N-D-A";
- const play=bindListeningPlayback(pb,()=>speak(d.lines.length>1?d.lines:d.lines[0][1],{btn:pb,rate:0.95*fspd()}));
+ const text=d.lines.length>1?d.lines:d.lines[0][1];
+ replayPrompts.set(pb,{text,rate:0.95*fspd()});
+ const play=bindListeningPlayback(pb,()=>speak(text,{btn:pb,rate:0.95*fspd()}));
  const setSpd=v=>{S.set.fspd=v;save();$$("#sBody [data-spd]").forEach(b=>{const on=+b.dataset.spd===v;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});sfx("flip");play();};
  $$("#sBody [data-spd]").forEach(b=>b.onclick=()=>setSpd(+b.dataset.spd));
  const step=dir=>{const i=FSPD.indexOf(fspd());const n=FSPD[Math.max(0,Math.min(FSPD.length-1,(i<0?2:i)+dir))];if(n!==fspd())setSpd(n);};
@@ -4247,6 +4254,8 @@ function wordDecor(t,vt){if(SES.subj!=="L"||(vt.st===3&&item("L",t.id)?.sk&&vt.v
 let lastAction=null;
 document.addEventListener("click",e=>{
  const btn=e.target.closest("#sBody button,#spSess button");if(!btn||!e.isTrusted||!e.detail)return;
+ // Replays in a read-only recap can never answer the next question.
+ if(btn.closest(".past-task"))return;
  const last=lastAction;
  if(last&&last.session===(SES||SP)&&!last.btn.isConnected&&e.timeStamp-last.time<300&&Math.hypot(last.x-e.clientX,last.y-e.clientY)<12){
   e.preventDefault();e.stopImmediatePropagation();return;
@@ -4315,18 +4324,31 @@ function showSolution(t){
  for(const el of stage.querySelectorAll(".actions,#pbar,.scactions,.gact"))if(!el.querySelector("[data-fine-pause]"))el.hidden=true;
  $("#fb")?.scrollIntoView({block:"nearest"});
 }
+// A cloned stage loses its handlers. Keep every non-audio branch read-only.
+function freezePastStage(node,allowed){
+ if(!allowed||!node.querySelector(allowed)){node.inert=true;return;}
+ node.inert=false;
+ for(const child of node.children){
+  if(child.matches(allowed)){
+   child.inert=false;child.disabled=false;child.tabIndex=0;
+   child.classList.remove("on","pv");
+  }else freezePastStage(child,allowed);
+ }
+}
 function rememberAttempt(){
  const t=SES.queue[SES.pos],stage=$("#sBody .stage");
  if(!t||!stage)return;
  const shot=stage.cloneNode(true);
  for(const b of shot.querySelectorAll(".qacts,.actions,.pbar,.deck-nav,.fb-fix,.timer,[data-submit],[data-next],.under,.scactions,.gact,.pvc"))b.remove();
- for(const el of shot.querySelectorAll("button,input,select,textarea,summary,[tabindex]"))el.tabIndex=-1;
- shot.inert=true;
+ const audio=SES.subj==="L"?replayPrompts.get(stage.querySelector("[data-main]")):null;
+ const controls="button[data-say],button[data-question-audio],button[data-vocab-example]";
+ freezePastStage(shot,SES.subj==="L"?controls+(audio?",button[data-main],button[data-slow]":""):null);
  const isDeck=t.kind==="deck"||(t.kind==="learn"&&t.st===1);
  const answer=isDeck?"":answerFor(SES.cur);
  const status=isDeck?"认识新词":t.knownSkip?"我认识":SES.graded?SES.res.at(-1)?.ok?"答对了":"答错了":"未作答";
  const meta={answer,status,title:$("#sCount").textContent};
- // Keep plain text for resumed sets. DOM and event handlers never enter storage.
+ if(audio)meta.audio=audio;
+ // Keep text and playback settings for resumed sets. No DOM or event handlers enter storage.
  if(!isDeck)t.past={...meta,prompt:stage.querySelector(".gapline,.qstate,.fineq,.word,.sentence,.s-title,.pstep")?.textContent||SES.title};
  (SES.snapshots??=[])[SES.pos]={...meta,shot};
 }
@@ -4335,6 +4357,7 @@ function browseTask(delta){
  const target=(ses.browse?.at??ses.pos)+delta;
  if(target<0||target>ses.pos)return;
  clearTimeout(ses.fbT);cancelListeningPreview();synth?.cancel();
+ if(ses.subj==="L")stopRecording();
  if(!ses.browse){
   ses.browse={live:body.firstElementChild,top:body.scrollTop,keys:KB,help:$("#sKeys .op-keys")?.innerHTML,at:ses.pos};
  }
@@ -4350,13 +4373,25 @@ function browseTask(delta){
  const recap=entry||{status:"已练习",prompt:item(ses.subj,deckId)?.w||ses.title,answer:prior?.resp?"上次作答　"+prior.resp:""};
  const pane=document.createElement("section");pane.className="past-task";
  pane.innerHTML=`<div class="past-title"><b>回看 · ${esc(recap.status)}</b><span>本题已结束，回看不重复计分</span></div>`;
- if(recap.shot)pane.append(recap.shot);else pane.insertAdjacentHTML("beforeend",'<h3>'+esc(recap.prompt)+'</h3>');
+ if(recap.shot)pane.append(recap.shot);
+ else pane.insertAdjacentHTML("beforeend",'<h3>'+esc(recap.prompt)+'</h3>'+(recap.audio?mainPlay("重听",true):""));
+ const replay=recap.audio&&pane.querySelector("button[data-main]");
+ if(replay){
+  const {text,rate}=recap.audio;
+  replay.onclick=()=>speak(text,{btn:replay,rate:task.dk==="fine2"?0.95*fspd():rate});
+  const slow=pane.querySelector("button[data-slow]");
+  if(slow)slow.onclick=()=>speak(text,{btn:slow,rate:.72});
+ }
  if(recap.answer&&!pane.querySelector(".fb"))pane.insertAdjacentHTML("beforeend",'<div class="bigcard solution">'+esc(recap.answer)+'</div>');
  body.replaceChildren(pane);body.scrollTop=0;
  shortProgress(target,ses.queue.length);$("#sCount").textContent=recap.title||ses.title+" · "+(target+1)+" / "+ses.queue.length;
  $("#sBar").style.width=(100*target/ses.queue.length)+"%";
  KB={enter:()=>browseTask(1),keys:{ArrowLeft:()=>browseTask(-1),ArrowRight:()=>browseTask(1)}};
- setKeys("回看练习 · 使用左右方向键切换");taskNav.hidden=false;syncNav();
+ if(replay){
+  KB.replay=()=>replay.click();
+  pane.tabIndex=-1;pane.focus({preventScroll:true});
+ }
+ setKeys("回看练习 · 使用左右方向键切换"+(replay?" · 空格重听":""));taskNav.hidden=false;syncNav();
 }
 function syncNav(){
  const at=SES.browse?.at??SES.pos;
