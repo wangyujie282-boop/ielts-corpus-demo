@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/home-map.css?v=town1214">
 <link rel="stylesheet" href="styles/practice.css?v=write1214b">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
-<link rel="stylesheet" href="styles/motion.css?v=town1214">
+<link rel="stylesheet" href="styles/motion.css?v=garden1215">
 
 </head>
 <body>
@@ -2807,7 +2807,8 @@ function nextPiece(b){if(b.mile){
  if(b.c>=b.N)return null;
  let done=b.p.d+1;
  while(done<b.p.n&&campusCount(b.s,done,b.p.n)<=b.c)done++;
- return {label:campusPrizes[b.s][b.c],sets:done-b.p.d};
+ const labels=campusPrizes[b.s].slice(b.c,campusCount(b.s,done,b.p.n));
+ return {label:labels.join("、"),sets:done-b.p.d};
 }
  if(b.c>=b.N)return null;let k=b.p.d+1;while(k<=b.p.n&&builtOf(b.N,k,b.p.n)<=b.c)k++;return{label:DIO.labels(b.k,b.c,b.c+1)[0],sets:k-b.p.d};}
 function nextChip(b){const nx=nextPiece(b);return nx?`<span class="nxchip">再练 ${nx.sets} 组 · <b>${esc(nx.label)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`;}
@@ -4923,7 +4924,9 @@ const campusProjects=(()=>{
  const pair=(x,f)=>f(-x)+f(x);
  const glow=(x,y,r)=>g(x,y,move("pulse",c(0,0,r,"#ffe37547")+c(0,0,r*.55,"#ffea8e9e")+c(0,0,r*.26,"#fffece")));
  const pages=(x,y,col)=>g(x,y,p("M-33-22Q-12-28 0-16Q12-28 33-22V17Q12 14 0 22Q-12 14-33 17Z",col)+t("M0-16V20",wood,2.5));
- const handle=(x,y,col)=>g(x,y,t("M-7-21V-31H7V-21",dark,4)+rect(-16,-23,32,24,col,4)+t("M-9-22V0M9-22V0",cream,3));
+ // Local pivots keep movement inside the object, independent of the placement animation.
+ const eyes=(x,y,r)=>g(x,y,move("blink",c(0,0,r,"#273848")+c(-r*.28,-r*.31,r*.31,"#fff")));
+ const blossom=(x,y,r,color)=>g(x,y,loop(5,i=>turn(i*72,o(0,-r*.59,r*.48,r*.57,color)))+c(0,0,r*.43,gold));
  const result={};
  let list;
  function begin(key,base,main){list=result[key]=[[base,""],[main,""]]}
@@ -4943,18 +4946,41 @@ const campusProjects=(()=>{
  light("朱红航标带",p("M-44-72L-40-116Q0-103 40-116L44-72Q0-57-44-72M-36-154L-32-193Q0-182 32-193L36-154Q0-141-36-154",red));
  light("守塔人壁灯",g(11,-51,t("M0-8h6v7",dark,3)+o(6,2,5,8,gold)+glow(6,2,15)));
  light("瞭望环廊",o(0,-222,47,12,dark)+rect(-47,-230,94,11,dark)+o(0,-231,47,11,"#7198a3")+loop(7,i=>t(`M${i*15-45} ${-231+9*Math.sin(i*Math.PI/6)}v-24`,dark,3))+t("M-46-255Q0-235 46-255",dark,3));
- light("塔顶风向旗",t("M0-309V-347",wood,4)+g(0,-347,move("wave",p("M1 1Q25 12 48 4L34 16 48 22Q27 30 1 17Z",red)+t("M9 4V20",cream,5))));
- light("岩岸海鸥",g(-63,-29,t("M-5 0V-8M2 0V-8",wood,2.4)+o(0,-12,13,7,cream)+c(10,-19,6,cream)+p("M14-20L25-17 14-16",gold)+c(11,-20,1.5,dark)+p("M4-12Q-8-20-19-10L-3-8Z","#7a97a7")));
+ light("礁石小海豹",g(-55,-10,
+  p("M-45 0L-32-10 24-11 51 9Q-27 20-45 8Z","#9f998f")+o(-1,7,43,6,"#5357674f")+p("M-11 0Q-43 1-53-20Q-60-37-43-27Q-44-52-32-37L-20-14Z","#6a859c")
+  +p("M-42-15Q-32-27-12-27Q-7-51 18-49Q46-47 42-19Q36 9 2 7Q-26 6-42-15","#94b0be")
+  +o(8,-8,25,13,"#e1ece7")+pair(1,k=>turn(k*15,o(4+20*k,-3,13,6,"#718fa5")))
+  +g(13,-41,move("peek",c(0,-10,32,"#b8cfd5")+o(0,-5,29,23,"#e3eeeb")
+   +pair(14,x=>eyes(x,-10,4.8)+o(x*1.39,-2,6,3,"#eeaba0"))
+   +o(0,-4,6,4,"#32475a")+t("M0 0q-3 7-8 3M0 0q3 7 8 3","#496479",2)
+   +pair(1,k=>loop(3,i=>t(`M${k*12} ${1+i*3}l${k*23} ${i*4-4}`,"#566e81",1.6)))))));
+ light("黄铜领航铃",g(-37,-155,
+  t("M4-8V-25H-36V-10M0-7L-18-25",dark,6)+g(-36,-12,move("wave",
+   c(0,25,6,wood)+p("M-21 21Q-13 17-13 4A13 14 0 0 1 13 4Q14 18 21 21Q0 28-21 21","#dd852b")
+   +p("M-17 20Q-11 16-11 4Q-8-9 3-8L8 21Z",gold)+t("M-7 4L-8 12M-19 21Q0 26 19 21",cream,3)))));
  light("引航灯芯",glow(0,-251,45));
  light("雾笛",g(39,-232,rect(-5,-30,10,30,dark)+p("M0-32L33-45V-15L0-22Z","#d9983a")+o(32,-30,5,15,wood)));
  const port=at(0,0);
- port("候船厅海事旗",t("M329 416Q444 464 558 440",wood,3)+loop(9,i=>g(343+24*i,422+8*i-.78*i*i,p("M-10 0H10L1 21Z",[teal,red,cream,gold][i%4]))));
+ port("露台三角梅",g(194,482,turn(6,
+  rect(-90,-12,180,16,"#b55a39",5)+t("M-88-10H86","#e59361",5)
+  +loop(10,i=>g(i*18-82,-15,turn(i%2?16:-16,o(0,0,14,10,"#44774e")+o(5,-5,11,7,"#7b9e42"))
+   +blossom(-5,-9-i%3*3,8,i%2?"#ff9279":"#d44667")+blossom(6,-1,6,"#ffceac"))))));
  port("港钟金色刻度",g(728,289,loop(12,i=>turn(i*30,t("M0-30V-36",gold,4)))));
  port("东廊舷窗灯",loop(4,i=>glow(899+56*i,472+7*i,19)));
  port("登船方向灯",g(999,673,rect(-33,-8,66,16,dark)+t("M-24 0H23L12-5M23 0L12 5",gold,4)));
- port("托运皮箱",handle(1037,843,"#d86744")+handle(1076,848,"#348d9b"));
+ port("丰收蟹篓",g(128,750,
+  o(0,2,54,10,"#78594a44")+p("M-42-32H42L33 0Q1 10-34 0Z","#bc723a")
+  +loop(8,i=>t(`M${-35+10*i}-30l${7-i*2} 27`,"#edb15a",5))+o(0,-32,43,11,"#f2b85e")+o(0,-31,37,7,"#75412a")
+  +g(0,-32,o(0,-6,24,14,"#e85938")+pair(1,k=>g(k*10,-21,c(0,0,6,cream)+eyes(0,0,4)))
+   +pair(1,k=>g(20*k,-6,move("wave",t(`M0 0l${12*k}-11`,red,6)+g(13*k,-16,p("M-2-3L5-13Q22-2 6 7Q-12 13-13-12Z","#fb733d"))))))));
  port("船头缆绳",t("M202 886Q101 898 85 739","#e8bf7e",6)+t("M202 882Q104 894 86 736",cream,2));
- port("左舷救生浮圈",g(206,791,c(0,0,20,red)+c(0,0,13,"#996947")+loop(4,i=>turn(i*90,rect(-4,-21,8,9,cream)))));
+ port("跃浪海豚",g(50,1006,
+  o(6,3,88,9,"#368aaa66")+t("M-93 4q22 9 49 2m63-2q34 10 70-3","#dbffff",4)
+  +move("leap",p("M-63-36Q-25-89 38-50Q57-37 60-7Q69-15 80-9L62-2L51 8Q44 3 49-9Q22-52-37-26L-68-24Q-86-30-63-36","#4487a7")
+   +p("M-22-55Q-10-78 12-77L5-55M-9-39Q12-36 12-18L-16-32","#337397")
+   +p("M-66-25Q-34-34-20-38L-15-31Q-24-23-66-25M-7-38Q34-42 49-9Q24-35 2-30Z","#c9f1f1")
+   +c(-44,-41,4,dark)+c(-45,-42,1.4,cream))
+  +g(56,-5,move("mist",t("M0 0q9-21 17-18M7 3q13-9 25-7","#fff",5)+c(26,-24,4,cream)))));
  port("系泊浮标",g(43,901,move("hover",o(0,0,31,7,cream)+p("M-20 0L-4-49H4L20 0Q0 7-20 0Z",red)+t("M-13-18H13",cream,8)+glow(0,-51,12))));
  const tug=(title,svg)=>add(title,g(918,1022,`<g class="harbour-tug">${svg}</g>`));
  tug("蓝白港务拖轮",o(4,8,123,17,"#38879578")+p("M-121-53L114-35 86 0Q-16 8-91-12Z","#235c82")+t("M-110-38L107-22",red,8)+t("M-120-54L114-35",cream,9)
@@ -4966,7 +4992,8 @@ const campusProjects=(()=>{
  tug("船舷名牌",g(-2,-21,turn(4,rect(-19,-5,38,12,cream)+t("M-12 1H12",teal,3))));
  tug("拖轮探照灯",g(30,-116,rect(-4,-11,8,16,dark)+rect(-10,-22,19,14,wood)+o(9,-15,5,8,gold)+glow(9,-15,12)));
  tug("舷侧防撞轮",loop(3,i=>g(-65+57*i,-45+i*5,c(0,0,15,"#304653")+c(0,0,8,"#6d908d"))));
- tug("海事呼号旗",t("M-10-116V-163",wood,4)+g(-8,-159,move("wave",p("M0 0L44 4 34 14 42 24 0 19",gold)+rect(11,1,8,19,red))));
+ tug("桅杆风速仪",t("M-10-116V-163",dark,5)+g(-10,-143,move("gauge",
+  loop(3,i=>turn(i*120,t("M0 0V-23",dark,4)+p("M-10-26H10Q8-8-10-26",gold)+t("M-10-26H10",cream,3)))+c(0,0,6,red))));
  tug("烟囱蒸汽",g(69,-107,move("mist",c(0,0,9,"#fffcea")+c(9,-17,12,"#ffffffcd")+c(24,-35,15,"#ffffff8c"))));
  tug("离港浪花",move("hover",t("M-143-9q20 10 38 0m161 21q29 16 58 0m11-12q12 4 29-5",cream,6)));
  tug("桅顶航灯",glow(-10,-163,20));
@@ -4977,24 +5004,52 @@ const campusProjects=(()=>{
   +p("M-81-142A81 84 0 0 1 81-142Q0-106-81-142","#477ca2")+p("M-80-142Q-57-237 9-224Q-45-186-34-130Z","#74acd0")+t("M-82-141Q0-101 82-141",cream,8)
   +p("M-32-129Q-25-215 34-218Q69-196 72-138Q28-120-32-129",dark)+t("M-32-129Q-25-215 34-218",sky,4),
   o(-17,0,140,39,"#b3cd75")+o(-8,-8,97,27,"#89a763"));
- skyLab("长焦望远镜",g(25,-165,turn(-27,rect(-24,-13,107,26,cream,8)+rect(54,-16,28,32,"#9dcbe2")+o(80,0,10,16,dark)+o(81,0,6,12,"#548aaa"))));
- skyLab("观星台环栏",loop(10,i=>t(`M${-82+i*18} ${-136+22*Math.sin(i*.35)}v-17`,dark,2.7))+t("M-82-153Q-4-111 82-153",dark,3));
+ skyLab("观星猫头鹰",g(19,-134,
+  o(0,8,42,7,"#17395788")+o(0,-19,34,32,"#8d5033")+o(0,-15,24,25,"#ffe8af")
+  +pair(1,k=>g(29*k,-22,turn(-k*19,o(0,0,11,20,"#b66c41")+o(-k*4,-3,4,10,"#e39551"))))
+  +loop(3,i=>t(`M${i*11-14}-12l4 3 4-3`,"#cd8944",3))
+  +g(0,-30,move("peek",p("M-39-30L-46-61L-19-47Q0-54 20-47L46-61L40-28Q48 7 0 9Q-47 7-39-30","#ad643a")
+   +p("M-32-32Q-2-48 34-32L0-15Z","#dc8951")
+   +pair(19,x=>c(x,-16,22,"#fff3cf")+c(x,-16,16,"#e99b3c")+eyes(x,-16,12))
+   +p("M-8-6Q0-13 8-6L0 5Z","#f89d2d")+t("M-10-42l10 8 10-8","#efb662",4)))
+  +pair(1,k=>g(k*14,6,loop(3,i=>o(7*i-6,0,3.6,6,gold))))));
+ skyLab("观星台环栏",loop(10,i=>t(`M${-81+i*18} ${-122+20*Math.sin(i*.35)}v-15`,dark,3))
+  +t("M-81-137Q0-97 81-137",dark,4));
  skyLab("星图告示牌",g(-79,9,rect(-5,-35,10,34,wood)+rect(-26,-61,52,40,cream)+rect(-23,-58,46,34,dark)+t("M-17-48L-4-36 9-50 16-35",sky,2)+pair(11,x=>c(x,-45,3,gold))));
- skyLab("屋顶接收碟",g(53,-187,t("M0 3L14-35",dark,5)+turn(27,g(3,-38,p("M-25 0Q0 44 25 0Z",cream)+o(0,0,25,6,"#85adc4")+t("M0 0V-15",dark,3)+c(0,-16,4,gold)))));
+ skyLab("土星风标",g(-56,-193,t("M0 17V-24",dark,5)+g(0,-29,turn(-21,
+  c(0,0,17,"#ec984e")+p("M-16-4A17 17 0 0 1 16-4Z","#ffe098")
+  +t("M-19-6C-78-2-8 15 29 5Q46 0 18-6",cream,4)+c(-7,-6,4,"#fff4b4")))));
  skyLab("分馆星徽",g(2,-38,p("M0-20L6-6 20 0 6 6 0 20-6 6-20 0-6-6Z",gold)));
- skyLab("双子星座",t("M-49-238Q-28-254 31-248T99-275",cream,3)
-  +glow(-47,-238,19)+glow(98,-275,16));
- skyLab("穹顶观测灯",glow(25,-122,13)+glow(-22,-122,13)+glow(-65,-133,13)+glow(65,-133,13));
+ skyLab("双子星座",t("M-65-291L-22-282 9-304 50-271 86-302 101-262",cream,3)
+  +c(-22,-282,4,cream)+c(9,-304,5,cream)+c(50,-271,5,cream)+c(86,-302,5,cream)
+  +glow(-65,-291,19)+glow(101,-262,16));
+ skyLab("分馆月牙灯",g(-42,-52,glow(0,0,31)
+  +p("M0-20A20 20 0 1 0 17 11Q-10 14 0-20","#ffdb64")));
  const hall=at(0,0);
- hall("阅览室藤蔓",t("M127 476Q201 523 380 491","#538143",5)+loop(18,i=>g(137+14*i,483+21*Math.sin(i*.174),turn(i%2?28:-20,o(0,0,6,13,i%3?"#71a64d":"#437650")))));
- hall("玻璃房白蔷薇",loop(9,i=>g(141+28*i,486+18*Math.sin(.35*i),c(0,0,9,cream)+c(0,0,4,gold))));
+ hall("玻璃房花槽",t("M128 479Q219 519 379 490","#98562d",12)+t("M128 475Q219 515 379 486","#d69251",5)
+  +loop(17,i=>g(134+15*i,472+20*Math.sin(i*.17),turn(i%2?38:-21,o(0,0,11,13,i%3?"#62904b":"#447d56")))));
+ hall("玻璃房白蔷薇",loop(9,i=>blossom(141+28*i,469+19*Math.sin(.35*i),11,cream)));
  hall("古籍阅览灯",glow(223,581,36)+glow(313,586,30));
- hall("三层典藏书橱",g(1017,808,rect(-38,2,75,71,wood)+loop(3,j=>loop(8,i=>rect(-32+8*i,7+j*21+i%4,7,16-i%4,["#41918d",cream,red,gold][(i+j)%4])))));
+ hall("推车彩色绘本",g(1018,851,
+  rect(-37,-12,71,19,wood)+loop(7,i=>g(-31+i*9,-12,turn(i===6?13:0,
+   rect(0,-34+i%3*3,9,35-i%3*3,[red,teal,gold,"#4179a0"][i%4])+rect(1,-23,7,3,cream))))
+  +t("M-34-10H31","#e8ab68",4)));
  hall("屋顶日晷",g(383,254,o(0,0,44,14,"#cf904a")+o(0,-6,41,13,cream)+p("M-3-6L15-43 14-4Z",gold)));
- hall("阶前诗句牌",g(378,800,rect(-9,-59,15,59,wood)+rect(-37,-81,74,55,teal)+pages(0,-54,cream)));
- hall("学院金穗",g(599,391,pair(1,k=>loop(5,i=>g(k*(40+i*6),12-i*8,turn(k*40,o(0,0,4,9,gold)))))));
+ hall("林间鸟屋",g(311,816,
+  o(0,3,28,7,"#44592847")+rect(-5,-64,10,65,wood)+rect(-28,-78,55,42,"#dc8e48")
+  +p("M-27-79L0-103 26-79",gold)+t("M-34-75L0-103 34-75","#954027",9)
+  +c(0,-70,12,dark)+t("M-15-48H16",cream,5)+g(3,-55,move("peek",o(0,-7,9,8,"#79b2bd")+c(3,-11,5,"#3c7386")+c(5,-12,1.6,cream)+p("M7-12l8 3-8 1",gold)))));
+ hall("草坪垂耳兔",g(1093,923,
+  o(2,1,43,9,"#44653554")+c(27,-19,14,cream)+o(5,-22,31,25,"#edcaa0")+o(3,-6,23,9,"#fff3e0")
+  +g(-9,-28,move("nuzzle",o(0,-17,31,26,"#fff6e4")+o(-16,-6,18,13,"#fff8e6")
+   +turn(-14,o(19,-4,12,30,"#cf936a")+o(18,-2,6,23,"#efb09a"))
+   +p("M-26-30Q-50-12-32 3L-16-17","#e7af7e")+eyes(-10,-19,4.8)+o(-28,-10,5,3,"#af675d")
+   +o(-6,-10,6,3,"#ffc3ad")))
+  +g(-38,-6,turn(15,p("M-29 1Q-7-16 4-5Q9 9-29 1","#eb832e")+t("M3 0L19-8M3 1L23 4","#598a33",6)))));
  hall("林荫还书箱",g(1262,867,p("M-29 0V-61L8-55V7Z",teal)+p("M8 7V-55L29-66V-6Z","#21685c")+p("M-32-61L-11-74 32-66 8-53Z","#71b997")+t("M-22-42L2-39",cream,6)));
- const nook=at(156,950);
+ const pavilion=at(115,999);
+ const small=svg=>`<g transform="scale(.82)">${svg}</g>`;
+ const nook=(title,art,base="")=>pavilion(title,small(art),base&&small(base));
  nook("水畔书院露台",o(0,-7,126,40,"#ebe2bd"),
   o(8,34,157,49,"#83cdd6")+o(21,59,109,12,"#b3e8e9")+o(0,7,163,54,"#98b467")+o(0,-4,167,57,"#bad77d"));
  nook("青瓦读书亭",p("M-110-14V-121H101V-14L80-8V-103H-88V-9Z",wood)+t("M-95-102L-55-113M87-102L43-113","#d59852",10)
@@ -5002,35 +5057,66 @@ const campusProjects=(()=>{
  nook("亭前木阶",g(-44,21,rect(-33,0,65,10,wood)+rect(-29,-9,58,10,"#d69459")+t("M-31 0H30M-27-9H26",cream,3)));
  nook("共享书架",rect(-80,-86,56,79,wood)+loop(3,j=>loop(6,i=>rect(-76+i*8,-79+j*23+i%2*4,7,17-i%2*4,[red,cream,teal,gold][(i+j)%4]))));
  nook("松木长桌",t("M-3 5V-32M55 2V-35",wood,8)+o(25,-37,60,14,"#ca8a48")+o(25,-42,60,14,"#efc27f"));
- nook("摊开的诗集",g(21,-49,turn(4,p("M-30-8L0-3 22-9 30 5 1 10-31 5Z",cream)+t("M0-4V8",gold,3))));
+ nook("亭中围棋盘",g(19,-46,
+  p("M-37 0L0-12 39-3 2 10Z","#fcd083")+loop(5,i=>t(`M${-30+i*7} ${1-i*2.3}l33 8M${-28+i*7} ${1+i*1.55}l33-10`,"#995c31",1))
+  +loop(6,i=>c(-18+i*6,-3+i%3*3,3.5,i%2?cream:"#343532"))));
  nook("书亭吊灯",t("M10-99V-81",dark,3)+o(10,-75,12,14,gold)+glow(10,-75,27));
  nook("紫藤花架",loop(6,i=>g(-108+i*38,-99+5*Math.sin(i*.57),p("M0 0q-22 1-17 19q16-2 17-19","#539352")+loop(4,j=>c(j%2*5,6+j*6,7-j*.45,"#ae91c9")))));
  nook("池畔白鹭",g(111,11,t("M0 1v-25M8 0v-25",wood,3)+o(3,-29,20,10,cream)+t("M-8-30Q-23-58-3-57",cream,8)+p("M-5-60L20-56-6-53Z",gold)+c(-6,-58,2,dark)));
  nook("阅读萤火",move("pulse",loop(8,i=>glow(i*32-110,-23+37*Math.sin(i*1.74),9))));
 
  begin("W","城堡河岸","藏书城堡");
- const paper=annex(49,654);
+ const paper=annex(55,573);
  paper("西侧抄写院",p("M-90-8V-156L0-235 94-156V-8L0 19Z","#f5d8ab")+p("M0 19V-142L94-156V-8Z","#d9b47f")+p("M-106-152L-20-247 91-216 117-135 3-121Z","#3e6a89")+p("M-96-151L-22-222 4-123Z",cream)+t("M-109-154L-21-241 10-126 115-136",wood,8)
   +p("M-73-10V-79Q-50-111-25-76V10Z",wood)+t("M-66-63L-33-53M-65-26L-33-16",gold,5)+c(-41,-39,4,gold)
   +loop(3,i=>g(25+i*24,-83-4*i,rect(-11,-22,22,47,cream)+rect(-8,-18,16,39,"#76a4a6")+t("M-7 0H7",cream,3))),
   o(4,-2,150,43,"#a6bc74"));
+ paper("抄写院蜀葵",g(-96,16,
+  o(-4,2,47,8,"#68833d66")+loop(4,i=>g(i*14-24,3-i%2*4,move("stem",
+   t(`M0 0q-7-35 ${-12+i*7} ${-52-i%2*26}`,"#54803a",4)
+   +loop(3,j=>g(0,-j*11,turn(j%2?35:-33,o(0,-6,13,6,j%2?"#89a949":"#517e4c"))))
+   +loop(3,j=>blossom((i*6-10)*(1-.25*j),-51-i%2*26+12*j,9+j,["#e05a67","#ffa194","#fff4ba"][j])))))));
  paper("纸坊天窗",g(-29,-166,c(0,0,18,wood)+c(0,0,15,sky)+t("M-15 0H15M0-15V15",cream,3)));
- paper("窗台纸花",g(50,-50,turn(-9,rect(-33,-9,70,14,wood)+loop(8,i=>g(i*8-27,-11-i%2*4,o(1,0,8,6,teal)+c(0,-3,4,i%2?cream:gold))))));
- paper("墨条晾架",g(-35,18,t("M-26 0V-35H24V0M-26-16H24",wood,5)+loop(5,i=>rect(-21+9*i,-33,6,15,dark))));
+ paper("窗台纸花",g(50,-50,turn(-9,rect(-33,-9,70,14,wood)
+  +loop(6,i=>g(i*11-27,-11-i%2*4,o(1,0,9,7,teal)+turn(i*41,rect(-6,-9,12,12,i%2?"#fbd86a":cream)))))));
+ const garden=at(0,0);
+ garden("溪畔薰衣草",g(195,866,turn(6,
+  o(0,0,105,13,"#62833a66")+loop(18,i=>g(i*11-92,5*Math.sin(i*2),turn(14*Math.sin(i*8),move("stem",
+   p("M0 0Q-16-12-9-24L1-6Q3-23 13-26L4 0","#598342")
+   +t(`M0 0v${-31-i%4*6}`,"#547b48",3)+g(0,-31-i%4*6,
+    o(0,1,6,15,i%2?"#7761aa":"#9578c4")+loop(3,j=>c(-3,-10+j*6,3,"#d7c6fb"))))))))));
  paper("陶土烟道",p("M29-198V-273L49-269V-196Z","#c36945")+p("M49-196V-269L62-275V-203Z","#a04d31")+rect(24,-283,43,13,red));
  paper("蒸纸炊烟",g(44,-292,move("mist",t("M0 0Q-27-17-3-39T-8-80","#fffdf3c2",11))));
- paper("铜字招幌",g(-75,-101,t("M0 8V-28H-47",wood,6)+rect(-49,-26,40,42,"#365c72")+t("M-39 5L-28-16-20 5M-35-2H-22",gold,4)));
- paper("青瓦压脊",t("M-22-245L89-218","#5c829a",8)+loop(4,i=>t(`M${i*21}-235l31 ${106-i*6}`,"#75a1b5",3)));
+ paper("铜字招幌",g(-72,-107,t("M0 8V-37H-46",wood,6)+rect(-50,-34,42,44,"#365c72")
+  +t("M-41-2L-30-24-18-2M-36-10H-22",gold,4)));
+ paper("陶瓦屋脊",t("M-21-245L90-215","#c17445",10)+t("M-20-248L91-218","#f5cb8a",4)
+  +loop(5,i=>t(`M${-12+i*22} ${-237+i*6}l24 ${109-i*7}`,"#75a1b5",3)));
  const fort=at(0,0);
  fort("城门铜铆钉",loop(8,i=>c(571+i*14,675+i*1.3,3.1,gold)));
- fort("藏书楼尖窗",g(838,496,p("M-12 28V-15L0-34 12-15V21Z","#fdd583")+t("M0-28V24M-12 0L11-6",wood,3)));
- fort("塔楼火光",glow(498,637,36)+glow(725,657,36));
- fort("手稿纹章",g(624,553,pages(0,0,cream)+pair(1,k=>loop(4,i=>t(`M${7*k} ${-7+i*6}l${18*k}-4`,"#c88942",2)))));
+ fort("水边睡莲",g(738,948,loop(5,i=>g(i*38-65,8*Math.sin(i*2),
+  o(1,2,22,8,"#31807f")+o(0,-2,20,8,"#619c52")+p("M0-3L17-7 20-3Z","#89cbbf")
+  +(i%2?move("hover",loop(5,j=>turn((j-2)*29,o(0,-9,5,12,["#ef7b97","#ffc4c7",cream,"#ffc4c7","#ef7b97"][j])))+o(0,-4,6,3,gold)):"")))));
+
+ fort("护城河白天鹅",g(744,924,
+  t("M-68 1q36 11 64 6m18 0q22 3 55-8","#edfffc",4)
+  +move("hover",p("M-47-13Q-10-30 20-23Q43-19 57-35Q54 2 4 1Q-37 3-47-13","#fffcee")
+   +p("M-18-21Q2-46 41-39Q24-32 46-35Q33-14 0-12Z","#e1ebf3")
+   +t("M-24-12C-58-23-10-58-43-62","#fffdf5",14)+o(-44,-61,13,10,cream)
+   +p("M-55-64L-72-54-53-56Z","#ed8a25")+eyes(-49,-62,3.1))));
  fort("长廊卷宗",loop(4,i=>g(1087+14*i,507-i*4,rect(0,-32,13,38,[teal,red,cream,dark][i])+rect(2,-20,10,3,gold))));
- fort("水轮飞沫",loop(6,i=>g(1180+19*i,770,move("mist",c(0,-8-15*(i%3),6+i%2*3,"#ffffffeb")))));
+ fort("溪边芦苇",g(1118,828,
+  loop(6,i=>g(12*i,6*Math.cos(i),turn(i*8-23,move("stem",
+   p("M1 0Q-17-13-15-35Q0-21 0-4Q2-34 14-42L5 0Z","#5d933d")+t(`M0 0v${-33-i%3*8}`,"#759039",4)
+   +o(0,-36-i%3*8,5,12,i%2?"#9e5838":"#c68145")))))));
  fort("御用蓝墨水",g(243,768,o(0,0,14,6,dark)+rect(-12,-19,24,20,"#285175")+rect(-7,-26,14,10,gold)+rect(-7,-12,13,6,cream)));
- fort("信鸽捎信",g(1138,224,turn(-10,rect(-15,-8,30,18,cream)+t("M-14-8L0 3 14-8",wood,2)+c(0,4,3.5,red))));
- const print=at(1242,969);
+ fort("邮差松鼠",g(149,767,
+  o(1,3,43,8,"#72543d35")+g(-9,-2,move("tail",p("M0 0C-63 3-69-83-31-76Q-6-74-14-52Q-19-42-30-50Q-38-27 0-30Z","#c25c2e")
+   +p("M-24-68Q-53-68-37-27Q-47-57-22-60Z","#ffad54")))
+  +o(3,-20,22,26,"#df7839")+o(12,-17,12,18,"#ffe3b2")+o(6,-3,14,6,wood)
+  +g(9,-43,move("peek",p("M-14-13Q-16-40 2-16L10-25 11-11Z",wood)
+   +o(2,-5,22,18,"#e67d37")+o(14,1,15,9,"#fff0c7")+eyes(7,-9,4.4)+c(26,-2,3.8,dark)))
+  +g(26,-18,turn(-14,rect(-16,-11,32,22,cream)+t("M-15-10L0 2 15-10",wood,2)+c(0,1,4,red)+o(-14,4,6,4,wood)))));
+ const print=at(1313,981);
  print("蓝顶印刷工坊",p("M-93-20V-136L-19-169 94-148V-55L12-8Z","#c58a54")+p("M10-9V-139L94-165V-55Z","#8f5b37")+rect(-78,-128,78,98,"#744b35")
   +p("M-111-130L-49-203 53-226 112-158 10-119Z","#365f83")+p("M-111-130L-49-203 10-119Z",cream)+t("M-114-132L-48-204 9-120 115-159",wood,8)+loop(5,i=>t(`M${-37+i*18} ${-201-i*4}l57 ${77-i*2}`,"#64869a",3))
   +p("M28-46V-94Q52-138 78-115V-71Z","#fde0a3")+t("M53-114V-61M29-73L76-96",wood,5),
@@ -5041,38 +5127,78 @@ const campusProjects=(()=>{
  print("木刻工作台",p("M-78-40L-11-61 27-40-28-22Z","#dda465")+t("M-70-35V-7M-28-25V5M19-40V-18",wood,9));
  print("新印书叠",loop(3,i=>g(-39,-46-i*7,turn(-10,rect(-24,-6,48,9,i%2?red:teal)+rect(-20,-4,43,5,cream)))));
  print("鎏金书招",g(-49,-153,pages(0,0,gold)));
- print("邮封柜",g(98,-18,rect(-25,-48,50,52,"#32618b")+rect(-29,-51,58,9,dark)+rect(-17,-35,34,7,cream)));
- print("红蜡信笺",g(104,-62,turn(9,rect(-22,-11,44,27,cream)+t("M-21-11L0 4 22-11",wood,2)+c(0,4,5,red))));
+ print("装订木架",g(102,-23,
+  o(0,4,47,9,"#47302444")+rect(-37,-8,74,13,wood)+rect(-30,-55,9,51,wood)+rect(21,-55,9,51,wood)
+  +rect(-35,-64,70,12,"#c9864a")+t("M0-75V-34M-15-75H15",dark,7)+rect(-22,-36,44,10,"#db9456")));
+ print("彩线装订本",g(102,-30,loop(3,i=>g(0,-7*i,rect(-21,-7,42,8,[red,teal,dark][i])
+  +rect(-13,-6,33,5,cream)+t("M-18-5h5",gold,2)))));
  print("卷轴风铃",g(94,-157,move("wave",t("M0 0V35",wood,3)+p("M-12 50L-9 27H9L12 50Z",gold)+c(0,55,5,red))));
  begin("S","演出广场","弧顶剧场");
- const wheel=annex(1450,466);
+ const wheel=annex(1440,431);
  wheel("湖蓝摩天轮",t("M-90 177L0 0 77 181",dark,15)+t("M-83 172L0 0 85 171","#4691ad",8)
   +c(0,0,125,"none")+loop(2,i=>`<circle r="${120-i*10}" fill="none" stroke="#428eaf" stroke-width="${i?4:8}"/>`)
   +move("wheel",loop(8,i=>turn(45*i,t("M0 0V-118","#429bc3",7))))
   +c(0,0,19,teal)+c(0,0,12,gold)+c(-3,-4,5,cream)
   +cabins(0,red)
   +cabins(45,gold),
-  o(-12,188,155,36,"#c49a74")+o(-12,180,155,36,"#efcca3"));
- wheel("摩天轮星徽",g(0,0,c(0,0,21,dark)+p("M0-18L5-6 18-5 9 4 11 16 0 10-11 16-9 4-18-5-5-6Z",gold)));
+  o(-1,215,165,61,"#c49a74")+o(-1,206,165,61,"#efcca3"));
+ wheel("摩天轮星徽",g(0,0,c(0,0,32,"#f8c865")+c(0,0,27,"#215771")
+  +p("M0-23L7-8 23-7 12 5 14 21 0 14-14 21-12 5-23-7-7-8Z",gold)+p("M0-23V0L-23-7-7-8Z","#ffed96")));
  wheel("橙顶售票亭",g(48,178,rect(-34,-63,68,58,cream)+rect(-28,-53,56,25,sky)+rect(-34,-29,68,7,red)+p("M-41-59L-26-78H21L42-59Z",red)+loop(7,i=>rect(-40+11*i,-61,11.4,11,i%2?cream:red,3))));
  wheel("游园价目牌",g(-33,195,t("M-24-1L-9-40H8L21-1",wood,4)+rect(-21,-48,38,40,cream)+rect(-17,-44,30,31,teal)+t("M-10-34H7M-10-26H3",gold,3)));
  function cabins(odd,col){
   return move("wheel",loop(4,i=>turn(i*90+odd,g(0,-119,turn(-i*90-odd,move("upright",
    t("M0-1L-19 21M0-1L19 21",dark,3)+rect(-26,4,52,44,col,17)+rect(-20,9,40,16,cream,7)+rect(-15,12,30,12,sky,3)+t("M0 10V24",cream,3)+t("M-17 31H-4",cream,3)))))));
  }
- wheel("排队红绳",loop(3,i=>g(5+48*i,211-i*7,t("M0 0V-29",dark,4)+o(0,0,7,3,dark)+c(0,-30,5,gold)+(i<2?t("M0-26Q20-5 48-33",red,4):""))));
- wheel("游园彩旗",g(111,143,t("M0 0V-110",dark,4)+g(0,-110,move("wave",p("M0 0L47 14 0 29Z",red)+c(13,14,6,gold)))));
+ wheel("售票亭气球束",g(116,244,t("M0-8V3",dark,5)+o(0,3,10,4,wood)+move("ribbon",
+  loop(3,i=>g((i-1)*20,-69-i%2*23,
+   t(`M0 15Q-6 63 ${(1-i)*20} ${69+i%2*23}`,"#74584d",2)
+   +p("M-4 25l4-9 5 9Z",wood)+o(0,-5,21,27,["#d75457","#4ca898",gold][i])
+   +t("M-13-12Q-12-19-5-22","#ffffffb0",5))))));
+ wheel("游园冰淇淋车",g(1,251,
+  o(0,3,54,8,"#8e663c4f")+rect(-43,-45,82,36,"#c9564a",6)+rect(-44,-44,84,17,cream)
+  +pair(27,x=>c(x,-6,10,dark)+c(x,-6,5,gold))+t("M-37-42V-66H33V-42",wood,4)
+  +p("M-47-61Q-2-105 44-61Z",teal)+loop(6,i=>rect(-47+15*i,-63,15,10,i%2?cream:teal,4))
+  +loop(3,i=>g(i*19-21,-39,p("M-7 0H7L0 16Z","#cb7a32")+c(0,-4,9,["#ec8d97",gold,"#79c5ae"][i])))));
  wheel("轮缘彩灯",move("wheel",loop(24,i=>turn(15*i,c(0,-116,3.6,cream)))));
- wheel("旋转星光",move("wheel",loop(8,i=>turn(45*i,glow(0,-75,12)))));
+ const park=at(1404,940);
+ const pony=(x,offset,color)=>g(x,-42,move(offset?"trot-alt":"trot",
+  t("M-19-3Q-27-17-32-4L-37 4","#974532",6)+p("M-20-12Q-9-7 2-11L12-31 13-39 21-30 34-22Q35-14 27-14L19-16 19 0 29 7 25 12 13 6 5 1-9 3-21 15-26 12-17-3Z",color)
+  +p("M3-12L-2-26 12-33 11-25Z","#98452e")+p("M-13-11L2-12 3-3-10-2Z","#d54545")
+  +t("M-10-5H0M21-22L28-18",gold,3)+c(19,-25,2.6,dark)));
+ park("旋转木马",
+  o(3,7,149,33,"#70453b38")+o(0,-3,135,29,"#a84434")+o(0,-11,135,29,"#efb14d")
+  +o(0,-17,126,25,"#fff3c8")+rect(-16,-143,32,132,"#df9042")+rect(-9,-143,9,132,"#ffe298")
+  +loop(3,i=>t(`M${i*78-78}-12V-113`,"#bd7527",6)+t(`M${i*78-79}-12V-113`,gold,3))
+  +pony(-78,false,"#59b7b2")+pony(78,false,"#e78855")+pony(0,true,"#6b93c8")
+  +p("M-138-110Q-88-110 0-190Q89-110 138-110Q10-66-138-110","#cc473c")
+  +pair(1,k=>p(`M0-181Q${54*k}-122 ${107*k}-101L${65*k}-91Z`,"#fff1c9"))
+  +p("M0-185L23-87H-23Z","#fff9df")+c(0,-184,10,gold)+c(-3,-188,4,cream)
+  +t("M-135-109Q0-70 135-109","#ffca68",10)
+  +loop(9,i=>g(i*30-120,-104+16*Math.sin(i*Math.PI/8),
+   p("M-15 1Q0 26 15 1Z",i%2?teal:"#c13838")+c(0,4,3.5,cream))));
  const hallS=at(0,0);
  hallS("舞台红幕金穗",pair(1,k=>loop(4,i=>g(274+k*(118+3*i),691+i*4,t("M0 0V23",gold,3)))));
  hallS("剧院海报",g(469,514,rect(-19,-48,38,96,teal)+t("M-9 15V-15L10-22V9",gold,4)+c(-12,15,7,gold)+c(6,9,7,gold)));
  hallS("票房开演牌",g(1187,632,rect(-29,-26,58,47,"#245666")+t("M-18-12V11L-5-1ZM5-12V11L20-1Z",gold,3)));
- hallS("入口红绒绳",t("M567 741Q599 778 632 741",red,5)+pair(32,x=>g(600+x,784,t("M0 0V-42",wood,5)+c(0,-45,6,gold))));
- hallS("演奏厅金音符",g(1088,260,move("hover",t("M-14 3V-32L15-40V-5",gold,5)+o(-20,5,10,8,gold)+o(10,-4,10,8,gold))));
- hallS("圆顶话筒灯",glow(720,277,59));
+ park("木马八音盒",g(-142,17,o(0,0,38,8,"#874f3f44")
+  +rect(-32,-54,63,53,"#944830",7)+rect(-27,-48,53,41,"#d58a45")
+  +g(0,-28,c(0,0,18,"#315473")+c(0,0,11,gold)+move("spin",c(8,-6,6,cream)))
+  +p("M-33-48Q-2-88 32-48Z","#ad372d")+t("M-30-49H29",gold,5)
+  +move("hover",t("M-17-71V-95L10-101V-77",dark,5)+o(-22,-71,9,6,dark)+o(6,-77,9,6,dark))));
+ hallS("咖啡座向日葵",g(355,476,
+  p("M-19 1H17L12 27H-13Z","#bc6039")+rect(-21,-2,40,9,"#f39759")
+  +move("stem",t("M-2 1L-7-44M0-6L15-25","#638643",5)+o(-10,-13,12,6,"#87ae4f")
+   +g(-7,-43,loop(11,i=>turn(i*360/11,o(0,-13,4,11,gold)))+c(0,0,10,"#8a4225"))
+   +blossom(17,-27,13,"#ffe073")+c(17,-27,6,wood))));
+ hallS("演出纪念相机",g(945,927,
+  o(0,2,53,10,"#66402e36")+t("M-34 0L0-57 32 0M0-57V-1",dark,6)
+  +rect(-31,-96,62,43,"#344c5c",6)+rect(-25,-80,51,19,"#49677f")
+  +p("M21-82L47-94V-62L21-73Z",dark)+t("M45-92V-64",gold,4)
+  +pair(17,x=>g(x,-106,c(0,0,18,dark)+move("spin",loop(5,i=>turn(72*i,c(0,10,4,"#acc5c9"))))))));
  hallS("西廊唱片",g(246,528,turn(-8,c(0,0,25,dark)+c(0,0,9,red)+c(0,0,3,cream))));
- hallS("红毯金边",t("M675 742L766 844M806 732L910 819",gold,4));
+ park("木马花环",loop(9,i=>g(i*29-116,3+13*Math.sin(i*Math.PI/8),
+  o(0,0,18,9,"#497550")+o(8,3,11,5,"#90aa45")+blossom(-4,0,10,i%2?cream:"#f77162"))));
  const jazz=at(120,980);
  jazz("弧顶爵士台",o(0,8,181,62,"#ce9568")+o(0,-5,182,61,"#fff1d9")+o(0,-15,161,53,"#eab97a")+o(0,-21,150,48,"#ffdb9b")
   +t("M-123-20V-174Q0-250 123-174V-25",dark,10)+t("M-121-147Q0-222 121-147",dark,5)
@@ -5101,6 +5227,11 @@ function campusGrowth(s,count,behind,fresh,{island=false}={}){
 const every=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 function theatreSky(s,atm,id){
  const [,sky,base,hill]=campus[s],colors=atm?.sky||[sky,base],water=s==="L";
+ // Leave the footprints of the west scriptorium and fairground clear.
+ const treeX=s==="S"?[39,128,231,1330,1370,1400]:[39,128,231,1451,1600,1665];
+ const treeY=[601,680,759,601,680,759];
+ if(s==="W"){treeY[0]=480;treeY[1]=507;}
+ if(s==="S")treeY[5]=591;
  const cloud=(x,y,k,i)=>MapArt.group(x,y,k,`<g class="cloudbank" style="--dt:${27+i*8}s;animation-delay:-${7*i}s"><path d="M-135 3Q-135-24-84-22Q-62-74-10-47Q38-113 89-31Q137-27 139 4C131 28-122 30-135 3" fill="${atm?.cloud||"#fffef8"}" opacity=".89"/></g>`);
  const birds=(x,y,k,t)=>MapArt.group(x,y,k,`<g class="passage" style="animation-delay:-${t}s">${[0,1,2].map(j=>MapArt.group(j*63,j===1?-37:12,1-j*.14,`<path class="wing" style="animation-delay:-${.3*j}s" d="M-20-7Q-8-12 0 0Q8-12 21-9Q7-6 0 6Q-9-5-20-7" fill="#577780" opacity=".7"/>`)).join("")}</g>`);
  return `<defs><linearGradient id="sky${id}" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient>
@@ -5112,7 +5243,7 @@ function theatreSky(s,atm,id){
   <path d="M-330 784Q92 708 448 802T1183 764T2090 775V1142H-330Z" fill="${water?"#7ccfd6":hill}" opacity="${water?.58:.12}"/>
   <path d="M-300 962Q156 845 480 926T1094 955T2050 914V1140H-300Z" fill="${water?"#75cbd3":"#fff7d7"}" opacity=".38"/>
   ${birds(1107,249,.9,2)}${birds(154,383,.65,7)}
-  ${water?`<g class="distant-sail">${MapArt.sailboat(97,776,2.26,"#e4754d")}</g><g class="distant-sail" style="animation-delay:-14s">${MapArt.sailboat(1574,709,1.55,"#6490ab")}</g>`:every(6,i=>MapArt.group([39,128,231,1451,1600,1665][i],601+i%3*79,2.5+i%2*.9,`<g class="shore-breeze" style="--sway:${4+i*.7}s;animation-delay:-${i}s">${MapArt.oak(0,0,1,s==="R"?"#91bd76":"#c1ba79")}</g>`))}
+  ${water?`<g class="distant-sail">${MapArt.sailboat(97,776,2.26,"#e4754d")}</g><g class="distant-sail" style="animation-delay:-14s">${MapArt.sailboat(1574,709,1.55,"#6490ab")}</g>`:every(6,i=>MapArt.group(treeX[i],treeY[i],2.5+i%2*.9,`<g class="shore-breeze" style="--sway:${4+i*.7}s;animation-delay:-${i}s">${MapArt.oak(0,0,1,s==="R"?"#91bd76":"#c1ba79")}</g>`))}
   ${every(12,i=>`<g transform="translate(${(i*457+72)%1690} ${285+i%5*143})"><ellipse class="pollen" rx="7" ry="4" fill="#fffde4" style="animation-delay:-${i*.94}s"/></g>`)}`;
 }
 // Slow details occupy the open corners of the card. No additional UI layer.
@@ -5121,7 +5252,7 @@ function campusLife(s){
  if(s==="L")return group(1145,205,.94,`<g class="coastal-bird"><g class="wing"><path d="M-42-15Q-16-21-4 3Q2-22 33-24Q9-17 3 8L-7 9Q-18-11-42-15" fill="#fffcf6"/><path d="M-42-15Q-36-21-20-13L-31-12ZM16-22Q29-29 34-24L21-19" fill="#667e89"/></g><path d="M-17 7L-6 1 9 1Q15 1 17 6L6 7Q-1 14-17 7" fill="white"/><path fill="#f8b441" d="M16 3l8 4-8-1Z"/></g>`)+
   [374,461,544,894,979,1064].map((x,i)=>group(x,i<3?476+8*i:527+8*(i-3),1,`<path class="window-dawn" style="animation-delay:-${i*1.7}s" d="M-19 25V-5A19 23 0 0 1 19-5V29Z" fill="#ffd566" opacity="0"/>`)).join("");
  if(s==="R")return group(136,706,1,`<g class="garden-flight"><path class="wing" d="M0 0Q-18-31-27-20Q-30-7-15-3Q-20 22 0 3Q24 17 15-5Q30-7 27-25Q18-36 0 0" fill="#ffaf3b" stroke="#fff2a5" stroke-width="3"/><ellipse rx="3" ry="10" fill="#8d6135"/></g>`);
- if(s==="W")return group(-78,389,1,`<g class="paper-flight"><path d="M0-8L86-32 31 14 25 0Z" fill="#fffcf5" stroke="#caa578" stroke-width="2"/><path d="M25 0L86-32 30 4 24 22Z" fill="#6692ad"/><path d="M24 22L30 4 46 8Z" fill="#3e6e8d"/></g>`);
+ if(s==="W")return group(-78,288,1,`<g class="paper-flight"><path d="M0-8L86-32 31 14 25 0Z" fill="#fffcf5" stroke="#caa578" stroke-width="2"/><path d="M25 0L86-32 30 4 24 22Z" fill="#6692ad"/><path d="M24 22L30 4 46 8Z" fill="#3e6e8d"/></g>`);
  return [[264,595],[316,588],[358,581],[979,336],[1094,301],[1212,275]].map(([x,y],j)=>group(x,y,1,`<ellipse class="stage-glow" rx="32" ry="21" fill="#ffed86" opacity="0" style="animation-delay:-${j*.63}s"/>`)).join("");
 }
 function scenicMotion(s,id,{island=false}={}){
@@ -5258,9 +5389,10 @@ function campusProgress(s,{c,N}){
  return [Math.max(0,c-base),N-base];
 }
 function campusCap(s){
- const {c,N}=GRAND.built(s),next=GRAND.labels(s)[c],dist=nextPiece(heroBuild(s))?.sets||1;
+ const build=GRAND.built(s),{c,N}=build,upcoming=nextPiece(build);
+ const next=upcoming?.label,dist=upcoming?.sets;
  const [earned,total]=campusProgress(s,{c,N});
- return `<span class="hxcap" title="${next?'下一件解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*earned/total}%"></i></span><em>${earned} / ${total}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span>${next}`:"已全部建成 ★"}</span></span>`;
+ return `<span class="hxcap" title="${next?'下次解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*earned/total}%"></i></span><em>${earned} / ${total}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span><span class="reward-prefix">待解锁 </span>${next}`:"已全部建成 ★"}</span></span>`;
 }
 function studyPanel(s,f,empty){
  const speak=s==="S",tot=DATA[s].items.length,due=speak?spRecTotal():dueItems(s).length;

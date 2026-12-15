@@ -732,3 +732,38 @@ svg[data-landing] .prize-light g{opacity:1}
 
 .splicense a{color:#366373;text-underline-offset:.18em;text-decoration-color:#83a8ad}
 .splicense a:hover{color:#194761;text-decoration-color:currentColor}
+
+/* Campus rewards. Leave fixed placement and landing transforms on their parent groups. */
+@media(prefers-reduced-motion:no-preference){
+ .craft-blink,.craft-peek,.craft-nuzzle,.craft-tail,.craft-stem,.craft-gauge,.craft-ribbon{transform-origin:0 0}
+ .craft-blink{animation:reward-blink 5.7s ease infinite}
+ .craft-peek{animation:reward-peek 8.3s ease-in-out infinite}
+ .craft-nuzzle{animation:reward-nibble 4.8s ease-in-out infinite}
+ .craft-tail{animation:reward-tail 4.4s ease-in-out infinite}
+ .craft-gauge{animation:craft-turn 6s linear infinite}
+ .craft-ribbon{animation:reward-sway 4.8s ease-in-out infinite alternate}
+ .craft-stem{animation:reward-sway 3.6s ease-in-out infinite alternate}
+ :nth-child(3n)>.craft-stem{animation-delay:-2s}
+ .craft-leap{animation:reward-leap 6.6s ease-in-out infinite;transform-origin:54px 0}
+ .craft-trot,.craft-trot-alt{animation:reward-canter 2.7s ease-in-out infinite alternate}
+ .craft-trot-alt{animation-delay:-2.7s}
+}
+@keyframes reward-blink{0%,64%,68%,100%{transform:scaleY(1)}66%{transform:scaleY(.12)}}
+@keyframes reward-peek{0%,20%,74%,100%{transform:rotate(0)}32%,43%{transform:rotate(-9deg)}55%,60%{transform:rotate(6deg)}}
+@keyframes reward-nibble{0%,20%,60%,100%{transform:rotate(0)}31%,49%{transform:translateY(5px) rotate(-12deg)}41%{transform:rotate(-5deg)}}
+@keyframes reward-tail{0%,15%,55%,100%{transform:rotate(0)}28%,44%{transform:rotate(10deg)}36%{transform:rotate(-3deg)}}
+@keyframes reward-sway{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes reward-leap{0%,25%,68%,100%{transform:translateY(2px) rotate(-5deg)}43%{transform:translateY(-15px) rotate(9deg)}57%{transform:translateY(-7px) rotate(-3deg)}}
+@keyframes reward-canter{from{transform:translateY(6px)}to{transform:translateY(-12px)}}
+
+/* When the group count is hidden, distinguish a future reward from a placed one. */
+.hxcap .reward-prefix{display:none}
+@container(max-width:380px){
+ #view .hx.study-hub .hxcap .reward-prefix{display:inline}
+}
+@container(max-width:310px){
+ #view .hx.study-hub .hxcap{flex-wrap:wrap}
+ #view .hx.study-hub .hxcap .next-build{display:block;width:100%;text-align:right}
+ #view .hx.study-hub .hxcap .next-build .distance{display:inline}
+ #view .hx.study-hub .hxcap .next-build .reward-prefix{display:none}
+}
