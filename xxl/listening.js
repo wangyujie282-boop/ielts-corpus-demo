@@ -2276,8 +2276,59 @@ function roundsOf(b,k){const ck=MODE+b+'-'+k;if(roundCache[ck])return roundCache
 /* ---- saved record (this browser only) ---- */
 const blank=()=>({rec:{},wrong:{},boss:{},srs:{},prog:{}});
 let save={L:blank(),R:blank(),tut:false,tutR:false,snd:true,slow:false,mode:'L'};
-try{Object.assign(save,JSON.parse(localStorage.getItem('synpop4')||'{}'));['L','R'].forEach(m=>save[m]=Object.assign(blank(),save[m]))}catch(e){}
-const persist=()=>{try{localStorage.setItem('synpop4',JSON.stringify(save))}catch(e){}};
+let storedTrail=null;
+try{
+ storedTrail=localStorage.getItem('synpop4');
+ Object.assign(save,JSON.parse(storedTrail||'{}'));
+ for(const m of ['L','R'])save[m]=Object.assign(blank(),save[m]);
+}catch{}
+// The two trails use one key. Apply only this tab's changes to the latest book and level records.
+function mergeTrail(previous,latest){
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ for(const k of Object.keys(latest)){
+  if(k!=='L'&&k!=='R'&&same(previous[k],save[k])&&k!=='__proto__')save[k]=latest[k];
+ }
+ for(const m of ['L','R']){
+  for(const field of Object.keys(blank())){
+   const table=save[m][field],old=previous[m]?.[field]||{},other=latest[m]?.[field]||{};
+   for(const id of new Set([...Object.keys(old),...Object.keys(other)])){
+    if(id==='__proto__'||same(old[id],other[id]))continue;
+    if(same(table[id],old[id])){
+     if(Object.hasOwn(other,id))table[id]=other[id];else delete table[id];
+    }else if(field==='rec'&&table[id]&&other[id]){
+     const a=table[id],b=other[id];
+     a.s=Math.max(a.s,b.s);a.best=Math.max(a.best,b.best);
+     if(a.scoreVersion===b.scoreVersion)a.score=Math.max(a.score,b.score);
+     a.n+=(b.n||0)-(old[id]?.n||0);
+    }else if(field==='prog'&&table[id]){
+     if(!other[id])delete table[id];
+     else if(other[id].r>table[id].r)table[id]=other[id];
+    }
+   }
+  }
+ }
+}
+function persist(){
+ try{
+  const current=localStorage.getItem('synpop4');
+  if(current!==storedTrail){
+   mergeTrail(JSON.parse(storedTrail||'{}'),JSON.parse(current||'{}'));
+   storedTrail=current;
+  }
+  const next=JSON.stringify(save);
+  if(next!==current)localStorage.setItem('synpop4',next);
+  storedTrail=next;
+ }catch{
+  const alert=gameRoot.getElementById('trail-save-warning')||document.createElement('div');
+  if(!alert.isConnected){
+   alert.id='trail-save-warning';alert.setAttribute('role','alert');
+   alert.textContent='关卡进度未保存，请检查浏览器存储空间。';
+   gameBody.prepend(alert);
+  }
+  return;
+ }
+ gameRoot.getElementById('trail-save-warning')?.remove();
+}
 if(save.contentVersion!==CONTENT_QA.version){save.archivedProgress={version:save.contentVersion||'original',L:save.L.prog,R:save.R.prog};save.L.prog={};save.R.prog={};save.contentVersion=CONTENT_QA.version;persist()}
 if(save.listeningWordingEdition!=='20261208b'){
  const archive={};

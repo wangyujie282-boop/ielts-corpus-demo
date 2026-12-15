@@ -4,7 +4,6 @@
 .tw{animation:tw 2.4s ease-in-out infinite alternate;}
 .fl{animation:bobm 3.6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.8s);}
 .birds{animation:fly 46s linear infinite;}
-.water-surface{animation:water-light 5s ease-in-out infinite alternate;}
 .kit-foliage{animation:kit-breeze 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%;}
 .drop{animation:dropin .7s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:50% 100%;}
 #landscape{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;filter:saturate(.7);}
@@ -468,8 +467,6 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .dcard:hover,.dcard.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--tc),0 14px 26px #52594122;}
 .dcard.done{border-color:#f3cf7a;}
 .crays{animation:dspin 40s linear infinite;}
-.csway{transform-box:fill-box;transform-origin:50% 100%;animation:csway 4s ease-in-out infinite alternate;}
-.ctree:nth-child(odd) .csway{animation-duration:5s;animation-delay:-2s;}
 .cglow{animation:cglow 2.6s ease-in-out infinite alternate;}
 .cripple{transform-box:fill-box;transform-origin:center;animation:cripple 2.4s ease-out infinite;}
 .cripple.d2{animation-delay:1.2s;}
