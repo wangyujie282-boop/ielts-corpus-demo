@@ -1386,7 +1386,8 @@ function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"
 function taskGuide(t){
  if(!t)return "";
  if(SES.browse)return "用上一个、下一个回看，回到当前题后继续作答。";
- if($("#fb .fix"))return "照着正确拼写输入，再点「订正并继续」。";
+ const fix=$("#fb .fix");
+ if(fix)return `${fix.placeholder}，再点「订正并继续」。`;
  if(SES.graded)return "核对答案和解析，点「下一个」继续。";
  if(t.kind==="deck"||t.st===1)return "先熟悉卡片，点「下一个」翻页，最后一张进入练习。";
  if(t.dk==="pred")return $("#sBody .sgwhy")?"听录音，把答案填入空格，再点「提交答案」。":"先选空格所需的信息类型，选好后自动播放录音。";
@@ -1778,7 +1779,11 @@ function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPrevi
   }
  }
  const auto=ok&&!o.hold;
- $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><div class="fb-row"><span class="fb-ic">${ok?ICON.ok:ICON.bad}</span><b class="fb-h">${esc(head)}</b>${o.show||""}${o.replay?miniPlay(o.replay,o.rate):""}<span class="spacer"></span></div>${o.note?`<div class="fb-note">${o.note}</div>`:""}${o.correct?`<div class="fb-fix"><input class="fix" ${IN} placeholder="只输入这${/\s/.test(o.correct.trim())?"几个词":"个词"}，不用写整句" aria-label="订正"><span class="fixlab">重新拼写：<b>${esc(o.correct)}</b></span><button type="button" class="btn go" data-fix-next>订正并继续</button></div>`:""}</div>`;
+ const spelling=t.st===3;
+ const fixPrompt=o.correct&&(spelling
+  ? (/\s/.test(o.correct.trim())?"请重新输入完整短语":"请重新输入整个单词")
+  : "请只输入空格处的答案");
+ $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}"><div class="fb-row"><span class="fb-ic">${ok?ICON.ok:ICON.bad}</span><b class="fb-h">${esc(head)}</b>${o.show||""}${o.replay?miniPlay(o.replay,o.rate):""}<span class="spacer"></span></div>${o.note?`<div class="fb-note">${o.note}</div>`:""}${o.correct?`<div class="fb-fix"><span class="fixlab" id="fixTarget">${spelling?"正确拼写":"填空答案"}　<b>${esc(o.correct)}</b></span><input class="fix" ${IN} placeholder="${fixPrompt}" aria-label="${fixPrompt}" aria-describedby="fixTarget"><button type="button" class="btn go" data-fix-next>订正并继续</button></div>`:""}</div>`;
  if(t.dk==="mapq"){
   const panel=$("#sBody .mq");
   panel.prepend($("#fb"));panel.classList.add("with-feedback");
@@ -1795,7 +1800,7 @@ function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPrevi
  const rp=o.replay?()=>speak(o.replay,{rate:o.rate||0.92}):null;
  if(o.correct){const fx=$("#fb .fix");setTimeout(()=>fx.focus(),40);
   const check=()=>{if((o.correctionMatches||ieq)(fx.value,o.correct)){sfx("flip");next();}else{fx.classList.remove("shake");void fx.offsetWidth;fx.classList.add("shake");}};
-  $("#fb [data-fix-next]").onclick=check;KB={enter:check,replay:rp};setKeys(`照着写一遍 · ${K("Enter")} 继续${rp?" · "+K("Shift","空格")+" 重播":""}`);}
+  $("#fb [data-fix-next]").onclick=check;KB={enter:check,replay:rp};setKeys(`${K("Enter")} 订正并继续${rp?" · "+K("Shift","空格")+" 重播":""}`);}
  else if(auto){KB={enter:next};SES.fbT=setTimeout(next,850);setKeys(`${K("Enter")} 立即下一题`);}
  else{KB={enter:next,replay:rp};setKeys(`${K("Enter")} 继续${rp?" · "+K("空格")+" 重播":""}`);}}
 let pendingListeningAudio=null;
