@@ -12112,12 +12112,13 @@ bindTask.drill=function(t){
 const previousSpellingSummary=renderSummary;
 renderSummary=function(){
   if(SES.mode!=="challenge")return previousSpellingSummary.apply(this,arguments);
+  const backLabel=esc("返回"+(modOf(SES.subj,SES.challengeModule)?.name||"选组页"));
   const score=SES.res.filter(r=>r.ok).length;
   const rows=SES.res.map((r,i)=>`<div class="sctr ${r.ok?"ok":"bad"}"><span class="scn">${i+1}</span>
     <b>${esc(item("L",r.item).w)}</b>${r.ok?'<span class="scok">✓</span>':`<s class="scyou">${esc(r.resp)}</s>`}</div>`).join("");
   $("#sBody").innerHTML=`<div class="stage"><div class="s-title">拼写挑战完成</div><div class="bigcard"><h2>${score} / ${SES.res.length} 拼对</h2>
-    <div class="sctbl">${rows}</div><div class="scactions"><button class="btn primary" data-challenge-done>返回场景词汇</button></div></div></div>`;
-  $("#sBody [data-challenge-done]").onclick=closeSession;KB={enter:closeSession};setKeys(`${K("Enter")} 返回`);
+    <div class="sctbl">${rows}</div><div class="scactions"><button class="btn primary" data-challenge-done>${backLabel}</button></div></div></div>`;
+  $("#sBody [data-challenge-done]").onclick=closeSession;KB={enter:closeSession};setKeys(`${K("Enter")} ${backLabel}`);
 };
 
 /* 每轮的练习顺序打乱：同一个词仍按原来的先后步骤，不同词的题交错出现，同一个词不连着出 */
