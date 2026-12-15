@@ -254,6 +254,82 @@ function moveSceneCheckpoint(key,ids,part){
 
   S.part[key]={...part,queue,pos,res,rounds:rounds.length>1?rounds.length:0};
 }
+// Preserve the existing word order, including the seeded shuffle. Only group boundaries move.
+function basicListeningSets(ordered){
+  const cache=new Map();
+  return ()=>{
+    const order=lordOf("basic");
+    if(cache.has(order))return cache.get(order);
+    const previous=ordered(),ids=previous.flatMap(set=>set.ids).filter(id=>!item("L",id)?.sourceReferenceOnly),sets=[];
+    for(let start=0;start<ids.length;start+=15)
+      sets.push({kind:"path",path:"L4e",rs:5,ids:ids.slice(start,start+15),basicRounds:true});
+    if(!S.basic15?.[order])migrateBasicSets(order,previous,sets);
+    cache.set(order,sets);
+    return sets;
+  };
+}
+
+// setLord swaps the active records before rebuilding the path. Migrate each order once,
+// using the old decks and answered word IDs rather than copying a set number.
+function migrateBasicSets(order,previous,sets){
+  const prefix="L:basic:",completed=new Map(),seen=new Set(),answers=new Map();
+  const history={n:previous.length,d:0,records:{}};
+  previous.forEach(({ids},i)=>{
+    const rec=S.sets[prefix+i];
+    if(rec)history.records[i]=rec;
+    if(!rec?.done)return;
+    history.d++;
+    ids.forEach(id=>completed.set(id,rec));
+  });
+  for(const [key,part] of Object.entries(S.part)){
+    if(!key.startsWith(prefix)||!Array.isArray(part?.queue))continue;
+    const pos=Math.max(0,part.pos||0);
+    part.queue.forEach((task,i)=>{
+      if(task.kind!=="deck"||i>pos)return;
+      const ids=task.ids||[];
+      ids.slice(0,i<pos?ids.length:task.i||0).forEach(id=>seen.add(id));
+    });
+    for(const r of part.res||[]){
+      if(!r.first||r.kind!=="practice"||![2,3].includes(r.stage)||completed.has(r.item))continue;
+      seen.add(r.item);
+      answers.set(r.item+":"+r.stage,r);
+    }
+  }
+  const results=[...answers.values()];
+  const nextDone={},nextPart={};
+  sets.forEach((spec,i)=>{
+    const key=prefix+i,ids=spec.ids;
+    if(ids.every(id=>completed.has(id))){
+      const records=ids.map(id=>completed.get(id));
+      // A combined set inherits only the level achieved in all of its component sets.
+      const min=field=>Math.min(...records.map(r=>r[field]||0));
+      nextDone[key]={done:true,n:min("n"),best:min("best"),last:min("last"),day:Math.max(...records.map(r=>r.day||0))};
+      return;
+    }
+    if(!ids.some(id=>completed.has(id)||seen.has(id)))return;
+    const {queue,rounds}=setQueue("L",spec),past=[],pending=[];
+    for(const task of queue){
+      if(task.kind==="deck"){
+        const read=id=>completed.has(id)||seen.has(id);
+        const before=task.ids.filter(read),after=task.ids.filter(id=>!read(id));
+        if(after.length){task.ids=before.concat(after);task.i=before.length;pending.push(task);}
+        else past.push(task);
+      }else if(completed.has(task.id)||answers.has(task.id+":"+task.st))past.push(task);
+      else pending.push(task);
+    }
+    nextPart[key]={queue:past.concat(pending),pos:past.length,rounds,carried:ids.filter(id=>completed.has(id)),
+      res:results.filter(r=>ids.includes(r.item)),submitted:!pending.length,day:S.day};
+  });
+  for(const store of [S.sets,S.part])
+    for(const key of Object.keys(store))if(key.startsWith(prefix))delete store[key];
+  Object.assign(S.sets,nextDone);
+  Object.assign(S.part,nextPart);
+  S.basic15 ||= {};
+  S.basic15[order]=history;
+  save();
+}
+
+
 const previousListeningMods = buildMods;
 const originalListeningDrill=drillHTML;
 drillHTML=function(t){
@@ -282,7 +358,8 @@ buildMods = function() {
       const skills=[...new Set(ids.map(id=>item("L",id).challenge.skill))];
       sets.push({...spec(ids),short:"冲 7 分听写",sub:skills.join(" · ")});
     }
-    get(tier).sets=orderedListeningSets(tier,sets);
+    const ordered=orderedListeningSets(tier,sets);
+    get(tier).sets=tier==="basic"?basicListeningSets(ordered):ordered;
   }
   for(const k of ["num","date","letter"]){
     const mix=mixedStations.get(k);
@@ -1099,7 +1176,7 @@ renderSummary=function(){
   }
   setQueue=function(s,spec){
     const res=base.apply(this,arguments);
-    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.path==="Lsc"||spec.path==="Rtopic")return res;
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.basicRounds||spec.path==="Lsc"||spec.path==="Rtopic")return res;
     const out=[];let seg=[];
     const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
     for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}

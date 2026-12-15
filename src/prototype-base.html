@@ -1280,7 +1280,19 @@ function builtOf(N,d,n){
 }
 /* 2 next piece and how many more sets it takes */
 
-function modBuild(s,m){const[k,v]=modDesign(s,m),N=DIO.total(k),p=modProg(s,m);return{k,v,N,c:builtOf(N,p.d,p.n),p};}
+// The café opens on set one and finishes on the last set. Use the same
+// progression for the model, its preview and the time to the next piece.
+function basicBuilt(N,d,n){
+ if(!d||d>=n||N<=START+1)return builtOf(N,d,n);
+ return START+1+Math.floor((N-START-1)*(d-1)/(n-1));
+}
+function modBuild(s,m){
+ const [k,v]=modDesign(s,m),N=DIO.total(k),p=modProg(s,m);
+ if(s!=="L"||m.id!=="basic")return{k,v,N,c:builtOf(N,p.d,p.n),p};
+ const old=S.basic15?.[lordOf("basic")];
+ const floor=old?builtOf(N,old.d,old.n):START;
+ return{k,v,N,c:Math.max(floor,basicBuilt(N,p.d,p.n)),p,basic:true};
+}
 
 function dioIn(svg,x,y,w){return svg.replace('<svg class="dio',`<svg x="${x}" y="${y}" width="${w}" height="${(w*25/23).toFixed(1)}" class="dio`);}
 const MTAB={};
@@ -2737,6 +2749,8 @@ function setSteps(s,m,spec){if(spec.kind==="para")return["精准选句：6 句�
   if(p==="L4"){const nd=spec.ids.filter(id=>(item("L",id).dis||[]).length).length,ns=spec.ids.filter(id=>hasListeningContext(item("L",id))).length,N=spec.ids.length;st=st.map(x=>x==="辨音"&&nd&&nd<N?`辨音（${nd} 词）`:x==="语境"&&ns&&ns<N?`语境（${ns} 词）`:x==="听写"&&N-ns&&ns?`听写（${N-ns} 词）`:x).filter(x=>!(x==="辨音"&&!nd)&&!(x==="语境"&&!ns)&&!(x==="听写"&&ns===N));}
   if(p==="L4e"&&!spec.ids.some(id=>item("L",id).dis?.length))st=st.filter(step=>step!=="辨音");
   if(p==="Rtopic"){const its=spec.ids.map(id=>item("R",id)).filter(rHas3);const np=its.filter(x=>x.poly).length;st=st.filter(x=>!x.startsWith("单句语境选义"));if(its.length)st.push(np===its.length?"单句语境选义":np?"句内选义":"句内同义替换");}if(p==="Wcol"&&!spec.ids.some(id=>item("W",id).bad))st=st.filter(x=>x!=="搭配排雷");
+  if(spec.basicRounds&&rr.some(r=>r.length!==rr[0].length))
+   return [`${rr.length} 轮小循环，共 ${spec.ids.length} 词（${rr.map(r=>r.length).join(" + ")}）：`+st.join(" → ")];
   if(p==="Wtopic"&&rr.length>1&&rr.some(r=>r.length!==rr[0].length))
    return [`${rr.length} 轮，共 ${spec.ids.length} 词（${rr.map(r=>r.length).join(" + ")}）：`+st.join(" → ")];
   if(rr.length>1&&p!=="Rtopic")st=[`${rr.length} 轮小循环，每轮 ${rr[0].length} ${p==="Rsyn"||p==="Wcol"||p==="Wt1"?"组":"词"}：`+st.filter(x=>x!=="段落定位").join(" → "),...(p==="Rsyn"?["最后：段落定位"]:[])];return st;}
@@ -2766,11 +2780,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("#setPanel [data-
 function startSet(s,mid,i){const m=modOf(s,mid);if(!m)return;const spec=m.sets()[i];if(!spec)return;const key=s+":"+mid+":"+i;
  SES=newSes(s,spec.kind==="drill"?"drill":"set",`${m.name} · Set ${i+1}`);SES.setRef={s,mid,i};if(spec.kind==="drill")SES.drill=spec.drill;
  const sv=S.part[key];
- if(sv&&Array.isArray(sv.queue)&&Number.isInteger(sv.pos)&&sv.pos>=0&&(sv.pos<sv.queue.length || sv.submitted&&sv.pos===sv.queue.length || s==="L" && mid==="ref" && sv.refSubmitted && sv.pos===sv.queue.length)){Object.assign(SES,{queue:sv.queue,st:sv.st||{},res:sv.res||[],combo:sv.combo||0,best:sv.best||0,rounds:sv.rounds||0});SES.start=Date.now()-(sv.el||0);SES.pos=sv.pos-1;openSession();advance();toast("从上次的断点继续");return;}
+ if(sv&&Array.isArray(sv.queue)&&Number.isInteger(sv.pos)&&sv.pos>=0&&(sv.pos<sv.queue.length || sv.submitted&&sv.pos===sv.queue.length || s==="L" && mid==="ref" && sv.refSubmitted && sv.pos===sv.queue.length)){Object.assign(SES,{queue:sv.queue,st:sv.st||{},res:sv.res||[],combo:sv.combo||0,best:sv.best||0,rounds:sv.rounds||0,carried:sv.carried});SES.start=Date.now()-(sv.el||0);SES.pos=sv.pos-1;openSession();advance();toast("从上次的断点继续");return;}
  delete S.part[key];const q=setQueue(s,spec);SES.queue=q.queue;SES.rounds=q.rounds;openSession();advance();}
 function persist(){if(!SES)return;
  const pos=SES.pos+(SES.graded?1:0);
- if(SES.setRef){if(SES.pos<0||SES.pos>=SES.queue.length)return;const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;S.part[k]={sceneOrder:2,queue:SES.queue.map(stripT),pos,submitted:!!SES.graded,st:SES.st,res:SES.res,el:Date.now()-SES.start,combo:SES.combo,best:SES.best,rounds:SES.rounds||0,day:S.day};save();return;}
+ if(SES.setRef){if(SES.pos<0||SES.pos>=SES.queue.length)return;const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;S.part[k]={sceneOrder:2,carried:SES.carried,queue:SES.queue.map(stripT),pos,submitted:!!SES.graded,st:SES.st,res:SES.res,el:Date.now()-SES.start,combo:SES.combo,best:SES.best,rounds:SES.rounds||0,day:S.day};save();return;}
  if(SES.mode!=="session")return;S.saved={subj:SES.subj,mode:SES.mode,title:SES.title,queue:SES.queue,pos,st:SES.st,res:SES.res,start:SES.start,draft:SES.graded?"":SES.draft,id:SES.id,combo:SES.combo,best:SES.best,built0:SES.built0};save();}
 function stripT(t){const o={};for(const k in t)if(k[0]!=="_")o[k]=t[k];return o;}
 $("#sExit").onclick=()=>{if(!SES)return closeSession();if(SES.setRef){const k=SES.setRef.s+":"+SES.setRef.mid+":"+SES.setRef.i;const moved=SES.graded||SES.pos>0||(SES.queue[0]&&SES.queue[0].i>0);if(moved&&SES.pos<SES.queue.length){persist();toast("已保存进度，下次点进这一组会从断点继续");}else{delete S.part[k];save();}}else if(SES.mode==="session"){persist();toast("进度已保存，可在首页或科目页继续");}closeSession();};
@@ -2787,6 +2801,7 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
  delete S.part[key];
  /* per-word: each word's own first attempts decide its level */
  if(m&&m.path)m.sets()[i].ids.forEach(id=>{
+  if(SES.carried?.includes(id))return;
   if(s==="L"&&item(s,id)?.holdIsolatedSpelling&&!g.some(x=>x.item===id))return;
   const p=P(s,id);const miss=SES.res.some(x=>x.kind!=="deck"&&x.first&&!x.ok&&(x.grp?(x.grp.includes(id)&&(!x.bad||x.bad.includes(id))):x.item===id));
   if(p.level===0){p.level=1;p.firstDay=S.day;}
@@ -2814,7 +2829,14 @@ function campusCount(s,d,n){
 }
 function heroBuild(s){
  const [k,v]=HERO[s]||[],N=campusPrizes[s].length,p=s==="S"?spProg():skillSets(s);
- const E=campusCount(s,p.d,p.n)-START;
+ const old=s==="L"&&S.basic15?.[lordOf("basic")];
+ // Do not take back a harbour reward when old sets are combined.
+ if(old?.d&&old.harbour==null){
+  const basic=modProg("L",modOf("L","basic"));
+  old.harbour=campusCount(s,p.d-basic.d+old.d,p.n-basic.n+old.n);
+ }
+ const floor=old?.harbour||START;
+ const E=Math.max(floor,campusCount(s,p.d,p.n))-START;
  return {k,v,N,c:START+E,p,mile:true,s,E};
 }
 function nextPiece(b){if(b.mile){
@@ -2824,7 +2846,7 @@ function nextPiece(b){if(b.mile){
  const labels=campusPrizes[b.s].slice(b.c,campusCount(b.s,done,b.p.n));
  return {label:labels.join("、"),sets:done-b.p.d};
 }
- if(b.c>=b.N)return null;let k=b.p.d+1;while(k<=b.p.n&&builtOf(b.N,k,b.p.n)<=b.c)k++;return{label:DIO.labels(b.k,b.c,b.c+1)[0],sets:k-b.p.d};}
+ if(b.c>=b.N)return null;let k=b.p.d+1;while(k<=b.p.n&&(b.basic?basicBuilt:builtOf)(b.N,k,b.p.n)<=b.c)k++;return{label:DIO.labels(b.k,b.c,b.c+1)[0],sets:k-b.p.d};}
 function nextChip(b){const nx=nextPiece(b);return nx?`<span class="nxchip">再练 ${nx.sets} 组 · <b>${esc(nx.label)}</b></span>`:`<span class="nxchip done">全部建成 ★</span>`;}
 
 /* ---------- reviews per item kind ---------- */
@@ -4596,6 +4618,7 @@ function setLord(mid, order) {
     archive[mid+"|"+current]=saved;
     Object.assign(active,archive[mid+"|"+order]||{});
   }
+  if(mid==="basic")delete MSEL["L:basic"];
   S.set.lord[mid]=order;save();route();
 }
 function ordSwitch(){const m=/^#m-L-([\w-]+)$/.exec(location.hash);if(!m)return"";const md=ordMods().find(x=>x.id===m[1]);if(!md)return"";const v=lordOf(md.id);
