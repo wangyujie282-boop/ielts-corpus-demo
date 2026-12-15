@@ -2824,7 +2824,7 @@ function viewResult(b,t,G,recordOnly=false){
   stopSpeech();
   setScene("result");
   const all=testPairs(b,t),missed=all.filter(p=>G.miss.has(p.b+'|'+p.idx)),rate=missed.length/all.length,s=rate<=.1?3:rate<=.3?2:1;
-  if(MODE==="R"&&missed.length===all.length){
+  if(missed.length===all.length){
     missed.forEach(p=>srsMiss(p.b+'|'+p.idx));
     delete S.prog[b+'-'+t];persist();
     if(recordOnly)return;

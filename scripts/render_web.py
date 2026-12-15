@@ -51,8 +51,22 @@ def review_reading(corpus, src):
         key = row['id']
         if key in edits['headwords']:
             row['meaning_question']['prompt'] = entries[key]['w']
+        if key in edits['meaningChoices']:
+            question = row['meaning_question']
+            ids = iter(edits['meaningChoices'][key])
+            for choice in question['options']:
+                if choice['id'] != question['correct_id']:
+                    other = entries[next(ids)]
+                    if other['pos'] != entries[key]['pos']:
+                        raise ValueError(f'Check distractor part of speech: {key}')
+                    choice.update(id=other['id'], text=other['zh'])
+            if len({o['text'] for o in question['options']}) != 4:
+                raise ValueError(f'Overlapping reading choices: {key}')
+        if key == 'R-T0631':
+            # Reuse the recorded contrast example and its existing translation.
+            row['context_questions'][0]['prompt'] = entries[key]['ex']
         for option in row['meaning_question']['options']:
-            if option['id'] == 'R-T1087':
+            if option['id'] in ('R-T1087', 'R-T0037'):
                 option['text'] = entries[option['id']]['zh']
         for q in row['context_questions']:
             if key in edits['notes']:
@@ -67,6 +81,10 @@ def review_reading(corpus, src):
     for key, entry in entries.items():
         if not key.startswith('R-T'):
             continue
+        if key == 'R-T0037':
+            entry.update(zh='有意识的；意识到的', en='有意识的；意识到的')
+        if key == 'R-T0631':
+            entry['ctx'][0]['s'] = entry['ex']
         update(entry['questions'])
         if key in edits['notes']:
             entry['synNote'] = edits['notes'][key]
@@ -111,6 +129,31 @@ def review_reading(corpus, src):
             q['q'] = q['q'].replace('选 2 个词。', '选 1 或 2 个词，开头的冠词可一并选入。')
 
 
+
+
+def review_verbs(corpus, src):
+    """Keep sentence context visible and test lexical choice, not can + infinitive."""
+    prompts = json.loads((src / 'topic-verbs.json').read_text())
+    items = {row['id']: row for row in corpus['W'] if row.get('k') == 'topic'}
+    for key, (phrase, cue, *choices) in prompts.items():
+        row = items[key]
+        verb, _, rest = phrase.partition(' ')
+        if len(choices) != 3 or len({verb, *choices}) != 4 or verb in cue.lower().split():
+            raise ValueError(f'Check verb options for {key}')
+        if key == 'W-H0512':
+            if row['cs'] not in ('Shared meals can [give relatives quality time] together.',
+                                  'Even on busy days, parents can [spend] quality time with their children over dinner.'):
+                raise ValueError('Check the revised quality time example')
+            row['cs'] = 'Even on busy days, parents can [spend] quality time with their children over dinner.'
+            row['col'] = 'spend quality time'
+        target = f'[{verb}]' + (' ' + rest if rest else '')
+        sentence = row['cs'].replace(f'[{phrase}]', target)
+        if target not in sentence or sentence.count('[') != 1:
+            raise ValueError(f'Check revised collocation for {key}')
+        if key == 'W-H0505':
+            sentence = sentence.replace('Quiet students can', 'A quiet student can')
+        row.update(cs=sentence, verbCue=cue, cd=choices,
+                   cw=f'这里用 {phrase}。句中的 {verb} 对应提示“{cue}”。')
 
 
 def review_writing(corpus):
@@ -272,7 +315,13 @@ def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
     review_reading(corpus, src)
     review_writing(corpus)
+    review_verbs(corpus, src)
     review_speaking(corpus)
+    # The workbook still has pre-revision prompts. Bind only after the final copy is applied.
+    refs = src.parent / 'data/speaking/reference-1214.json'
+    if refs.exists():
+        from speaking_refs import apply as apply_speaking_refs
+        apply_speaking_refs(corpus, json.loads(refs.read_text()))
     # Public exports carry the same reviewed drills inline without the source directory.
     mixed = src.parent / 'data/listening/mixed1214.json'
     if mixed.exists():

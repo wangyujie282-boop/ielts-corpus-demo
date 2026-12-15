@@ -1,0 +1,4321 @@
+{
+  "W-H0408": [
+    "choose a kindergarten",
+    "select",
+    "attend",
+    "build",
+    "operate"
+  ],
+  "W-H0410": [
+    "stay in high school",
+    "remain",
+    "enter",
+    "leave",
+    "attend"
+  ],
+  "W-H0411": [
+    "earn a certificate",
+    "receive in return for work or effort",
+    "spend",
+    "lend",
+    "donate"
+  ],
+  "W-H0412": [
+    "complete a diploma",
+    "finish",
+    "begin",
+    "plan",
+    "postpone"
+  ],
+  "W-H0414": [
+    "recruit a graduate",
+    "bring in new members",
+    "train",
+    "dismiss",
+    "supervise"
+  ],
+  "W-H0416": [
+    "earn a doctorate",
+    "receive in return for work or effort",
+    "spend",
+    "lend",
+    "donate"
+  ],
+  "W-H0417": [
+    "enrol a child in a public school",
+    "register for a course",
+    "graduate",
+    "specialise",
+    "teach"
+  ],
+  "W-H0423": [
+    "obtain an academic qualification",
+    "get",
+    "offer",
+    "request",
+    "return"
+  ],
+  "W-H0424": [
+    "choose a boarding school",
+    "select",
+    "attend",
+    "build",
+    "operate"
+  ],
+  "W-H0426": [
+    "open access to an independent school",
+    "make access possible",
+    "restrict",
+    "block",
+    "measure"
+  ],
+  "W-H0427": [
+    "seek a place at a special school",
+    "try to obtain",
+    "provide",
+    "refuse",
+    "offer"
+  ],
+  "W-H0428": [
+    "homeschool",
+    "teach at home",
+    "enrol",
+    "test",
+    "support"
+  ],
+  "W-H0429": [
+    "maintain a comprehensive school",
+    "keep at the same level or in good condition",
+    "change",
+    "create",
+    "lose"
+  ],
+  "W-H0430": [
+    "support a research-based school",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0431": [
+    "recruit well-educated people",
+    "bring in new members",
+    "train",
+    "dismiss",
+    "supervise"
+  ],
+  "W-H0433": [
+    "help create a qualified workforce",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0434": [
+    "foster innovation",
+    "help to develop",
+    "assess",
+    "threaten",
+    "prevent"
+  ],
+  "W-H0435": [
+    "help pupils discover new interests",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0436": [
+    "develop logical thinking",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0437": [
+    "develop expertise",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0438": [
+    "raise literacy levels",
+    "increase",
+    "lower",
+    "maintain",
+    "measure"
+  ],
+  "W-H0439": [
+    "strengthen analytical skills",
+    "make stronger",
+    "test",
+    "weaken",
+    "measure"
+  ],
+  "W-H0440": [
+    "build cooperation skills",
+    "construct or develop",
+    "evaluate",
+    "use",
+    "damage"
+  ],
+  "W-H0442": [
+    "shape personalities",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H0443": [
+    "master cutting-edge technology",
+    "become highly skilled in",
+    "use",
+    "design",
+    "teach"
+  ],
+  "W-H0445": [
+    "prepare graduates for a rapidly changing world",
+    "get ready",
+    "delay",
+    "examine",
+    "complete"
+  ],
+  "W-H0446": [
+    "broaden students' experience",
+    "make wider",
+    "limit",
+    "express",
+    "ignore"
+  ],
+  "W-H0447": [
+    "expand students' knowledge",
+    "increase the size or range of",
+    "maintain",
+    "limit",
+    "measure"
+  ],
+  "W-H0448": [
+    "stimulate brain activity",
+    "encourage activity or growth",
+    "measure",
+    "restrict",
+    "predict"
+  ],
+  "W-H0449": [
+    "support cognitive development",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0450": [
+    "give pupils a sense of accomplishment",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0451": [
+    "help employees become competitive in the workplace",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0452": [
+    "help children distinguish right from wrong",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0453": [
+    "help pupils develop their worldview",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0454": [
+    "help pupils be more open-minded",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0456": [
+    "widen access to prestigious universities",
+    "make broader",
+    "reduce",
+    "measure",
+    "record"
+  ],
+  "W-H0457": [
+    "broaden students' horizons",
+    "make wider",
+    "limit",
+    "express",
+    "ignore"
+  ],
+  "W-H0458": [
+    "give teenagers a broader view of life",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0459": [
+    "allow students to experience the world",
+    "make possible or permit",
+    "ask",
+    "require",
+    "expect"
+  ],
+  "W-H0461": [
+    "be tailored to students' needs",
+    "form the passive voice",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0462": [
+    "create a learning environment",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0463": [
+    "provide immediate feedback",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0464": [
+    "explore a new discipline",
+    "investigate or try out",
+    "avoid",
+    "reject",
+    "master"
+  ],
+  "W-H0467": [
+    "offer a wide range of practical courses",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0469": [
+    "give children time to pursue a hobby",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0470": [
+    "provide space for leisure activities",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0471": [
+    "enrich campus life",
+    "add value or variety to",
+    "limit",
+    "measure",
+    "describe"
+  ],
+  "W-H0472": [
+    "join a club",
+    "become part of",
+    "lead",
+    "found",
+    "leave"
+  ],
+  "W-H0473": [
+    "use a local sports centre",
+    "employ for a purpose",
+    "build",
+    "fund",
+    "manage"
+  ],
+  "W-H0475": [
+    "spark interest in engineering",
+    "trigger",
+    "prevent",
+    "record",
+    "settle"
+  ],
+  "W-H0476": [
+    "support the arts",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0477": [
+    "fund extra-curricular activities",
+    "provide money for",
+    "manage",
+    "assess",
+    "cancel"
+  ],
+  "W-H0478": [
+    "elect representatives to the students' union",
+    "choose by voting",
+    "invite",
+    "employ",
+    "advise"
+  ],
+  "W-H0479": [
+    "organise a volunteering activity",
+    "arrange systematically",
+    "attend",
+    "review",
+    "cancel"
+  ],
+  "W-H0480": [
+    "help adults access online courses",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0482": [
+    "develop computer skills",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0483": [
+    "communicate online",
+    "convey information",
+    "conceal",
+    "collect",
+    "revise"
+  ],
+  "W-H0484": [
+    "improve hand-eye coordination",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0486": [
+    "meet a learner's specific needs",
+    "satisfy",
+    "identify",
+    "express",
+    "overlook"
+  ],
+  "W-H0487": [
+    "improve problem-solving abilities",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0488": [
+    "provide easy access to information",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0489": [
+    "offer diverse learning options",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0490": [
+    "use adaptive learning techniques",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H0491": [
+    "reduce excessive screen time",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0499": [
+    "strain an interpersonal relationship",
+    "put excessive pressure on",
+    "increase",
+    "support",
+    "protect"
+  ],
+  "W-H0501": [
+    "interpret body language",
+    "explain the meaning of",
+    "record",
+    "reproduce",
+    "collect"
+  ],
+  "W-H0502": [
+    "prevent a misunderstanding",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H0503": [
+    "listen to others",
+    "pay attention to sound",
+    "reply",
+    "speak",
+    "refer"
+  ],
+  "W-H0505": [
+    "become a good communicator",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0506": [
+    "help neighbours form strong relationships",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0507": [
+    "disrupt family life",
+    "interfere with normal operation",
+    "maintain",
+    "organise",
+    "support"
+  ],
+  "W-H0510": [
+    "leave a good impression",
+    "cause a lasting result",
+    "take",
+    "gain",
+    "prevent"
+  ],
+  "W-H0511": [
+    "become a regular family activity",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0512": [
+    "spend quality time",
+    "devote time to an activity",
+    "pay",
+    "cost",
+    "charge"
+  ],
+  "W-H0089": [
+    "show their commitment",
+    "make evident",
+    "measure",
+    "lose",
+    "develop"
+  ],
+  "W-H0513": [
+    "deepen a sense of isolation",
+    "make more profound",
+    "express",
+    "ignore",
+    "assess"
+  ],
+  "W-H0514": [
+    "help adults expand their circle of friends",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0515": [
+    "deepen marginalisation",
+    "make more profound",
+    "express",
+    "ignore",
+    "assess"
+  ],
+  "W-H0517": [
+    "help newcomers integrate into the community",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0523": [
+    "help children question a superstition",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0526": [
+    "inspire new forms of artistic expression",
+    "spark ideas or motivation",
+    "limit",
+    "copy",
+    "prevent"
+  ],
+  "W-H0528": [
+    "keep traditional art",
+    "maintain",
+    "lose",
+    "break",
+    "change"
+  ],
+  "W-H0529": [
+    "shape a viewer's interpretation of art",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H0530": [
+    "learn about the dominant culture",
+    "acquire knowledge",
+    "teach",
+    "explain",
+    "repeat"
+  ],
+  "W-H0531": [
+    "spread mass culture",
+    "cause to reach more people or places",
+    "contain",
+    "prevent",
+    "observe"
+  ],
+  "W-H0532": [
+    "accelerate a pop culture trend",
+    "speed up",
+    "measure",
+    "delay",
+    "reverse"
+  ],
+  "W-H0534": [
+    "be a site of historical interest",
+    "describe a possible state or role",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0535": [
+    "support a multilingual society",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0536": [
+    "contribute to language preservation",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H0537": [
+    "influence language evolution",
+    "shape or affect",
+    "reflect",
+    "ignore",
+    "depend"
+  ],
+  "W-H0538": [
+    "fund linguistic research",
+    "provide money for",
+    "manage",
+    "assess",
+    "cancel"
+  ],
+  "W-H0540": [
+    "protect a linguistic right",
+    "keep safe",
+    "expose",
+    "threaten",
+    "exploit"
+  ],
+  "W-H0542": [
+    "serve as a medium for art",
+    "function in a particular role",
+    "start",
+    "remain",
+    "train"
+  ],
+  "W-H0544": [
+    "learn to read in their mother tongue",
+    "acquire knowledge",
+    "teach",
+    "explain",
+    "repeat"
+  ],
+  "W-H0545": [
+    "support language acquisition",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0546": [
+    "encourage language revitalisation",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0547": [
+    "attract official support",
+    "draw in",
+    "retain",
+    "lose",
+    "exclude"
+  ],
+  "W-H0550": [
+    "support language documentation",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0551": [
+    "enter the job market",
+    "go into",
+    "leave",
+    "create",
+    "avoid"
+  ],
+  "W-H0552": [
+    "help people re-enter the labour market",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0553": [
+    "lead to a job opportunity",
+    "result in",
+    "depend",
+    "originate",
+    "stem"
+  ],
+  "W-H0554": [
+    "raise the employment rate",
+    "increase",
+    "lower",
+    "maintain",
+    "measure"
+  ],
+  "W-H0555": [
+    "help apprentices improve job skills",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0556": [
+    "develop a managerial skill",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0557": [
+    "measure competency",
+    "determine the amount of",
+    "cause",
+    "reduce",
+    "predict"
+  ],
+  "W-H0558": [
+    "learn from a business leader",
+    "acquire knowledge",
+    "teach",
+    "explain",
+    "repeat"
+  ],
+  "W-H0559": [
+    "provide a decent income",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0560": [
+    "open the door to a well-paid job",
+    "make a new opportunity possible",
+    "close",
+    "find",
+    "lock"
+  ],
+  "W-H0561": [
+    "offer a steady career",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0562": [
+    "improve graduates' job prospects",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0563": [
+    "outline a realistic career path",
+    "describe the main points of",
+    "implement",
+    "question",
+    "approve"
+  ],
+  "W-H0564": [
+    "achieve career success",
+    "succeed in reaching",
+    "attempt",
+    "announce",
+    "abandon"
+  ],
+  "W-H0565": [
+    "work at home",
+    "perform a job or cooperate",
+    "compete",
+    "study",
+    "retire"
+  ],
+  "W-H0566": [
+    "find themselves out of work",
+    "end up in a particular situation",
+    "keep",
+    "help",
+    "support"
+  ],
+  "W-H0567": [
+    "create a sense of belonging",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0568": [
+    "involve both mental and physical work",
+    "include as a necessary part",
+    "prevent",
+    "simplify",
+    "measure"
+  ],
+  "W-H0569": [
+    "help students apply their skills at work",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0570": [
+    "increase productivity",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H0571": [
+    "tackle problems creatively",
+    "deal with actively",
+    "identify",
+    "cause",
+    "ignore"
+  ],
+  "W-H0572": [
+    "make profits",
+    "earn more than is spent",
+    "share",
+    "lose",
+    "reinvest"
+  ],
+  "W-H0573": [
+    "reduce the amount of work",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0574": [
+    "negotiate better working conditions",
+    "discuss to reach agreement",
+    "reject",
+    "impose",
+    "announce"
+  ],
+  "W-H0575": [
+    "build staff loyalty",
+    "construct or develop",
+    "evaluate",
+    "use",
+    "damage"
+  ],
+  "W-H0577": [
+    "support flexible patterns of work",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0578": [
+    "strengthen a working relationship",
+    "make stronger",
+    "test",
+    "weaken",
+    "measure"
+  ],
+  "W-H0579": [
+    "gain work experience",
+    "obtain",
+    "lose",
+    "offer",
+    "share"
+  ],
+  "W-H0580": [
+    "sustain employees' enthusiasm for their chosen career",
+    "keep going over time",
+    "measure",
+    "create",
+    "weaken"
+  ],
+  "W-H0581": [
+    "get a pay rise",
+    "receive",
+    "offer",
+    "refuse",
+    "request"
+  ],
+  "W-H0582": [
+    "reduce the need for repetitive work",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0583": [
+    "encourage job switching",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0584": [
+    "recruit experienced workers",
+    "bring in new members",
+    "train",
+    "dismiss",
+    "supervise"
+  ],
+  "W-H0585": [
+    "provide staff training",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0586": [
+    "specialise in one specific area",
+    "focus on a particular field",
+    "enrol",
+    "invest",
+    "participate"
+  ],
+  "W-H0587": [
+    "reshape the tourism industry",
+    "change the form of",
+    "preserve",
+    "describe",
+    "measure"
+  ],
+  "W-H0588": [
+    "help a tourist",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0589": [
+    "become a popular tourist destination",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0591": [
+    "be a major travel expense",
+    "describe a possible state or role",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0592": [
+    "make a trip",
+    "undertake a journey",
+    "postpone",
+    "cancel",
+    "plan"
+  ],
+  "W-H0593": [
+    "be worth a visit",
+    "describe a possible state or role",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0594": [
+    "improve the travel experience",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0595": [
+    "be a practical mode of transport",
+    "describe a possible state or role",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0596": [
+    "stretch a visitor's travel budget",
+    "test the limits of",
+    "set",
+    "prepare",
+    "calculate"
+  ],
+  "W-H0597": [
+    "compare the cost of a travel package",
+    "look for similarities and differences",
+    "repeat",
+    "record",
+    "select"
+  ],
+  "W-H0599": [
+    "sell a locally made souvenir",
+    "exchange for money",
+    "buy",
+    "donate",
+    "advertise"
+  ],
+  "W-H0600": [
+    "lead a wildlife safari",
+    "guide a group on an outing",
+    "join",
+    "book",
+    "cancel"
+  ],
+  "W-H0601": [
+    "go sightseeing",
+    "visit places of interest",
+    "take",
+    "do",
+    "bring"
+  ],
+  "W-H0602": [
+    "offer an outdoor adventure",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0604": [
+    "increase tourism revenue",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H0605": [
+    "provide jobs",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0606": [
+    "support investment in infrastructure",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0607": [
+    "raise a safety concern",
+    "draw attention to a possible problem",
+    "ignore",
+    "dismiss",
+    "resolve"
+  ],
+  "W-H0608": [
+    "cause a transportation delay",
+    "bring about",
+    "prevent",
+    "report",
+    "limit"
+  ],
+  "W-H0610": [
+    "book through a travel agency",
+    "reserve in advance",
+    "visit",
+    "review",
+    "cancel"
+  ],
+  "W-H0611": [
+    "reduce a traveller's carbon footprint",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0612": [
+    "reduce greenhouse gas emissions",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0614": [
+    "offend their hosts",
+    "cause someone to feel upset",
+    "inform",
+    "amuse",
+    "attract"
+  ],
+  "W-H0616": [
+    "make public transportation",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0617": [
+    "rely on private transportation",
+    "depend",
+    "focus",
+    "insist",
+    "report"
+  ],
+  "W-H0123": [
+    "shorten the daily commute",
+    "make briefer",
+    "extend",
+    "estimate",
+    "record"
+  ],
+  "W-H0618": [
+    "maintain transportation infrastructure",
+    "keep at the same level or in good condition",
+    "change",
+    "create",
+    "lose"
+  ],
+  "W-H0619": [
+    "introduce a congestion tax",
+    "bring into use for the first time",
+    "evaluate",
+    "abolish",
+    "maintain"
+  ],
+  "W-H0620": [
+    "encourage green transportation",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0621": [
+    "widen roads",
+    "make broader",
+    "reduce",
+    "measure",
+    "record"
+  ],
+  "W-H0622": [
+    "offer drivers access to a clean-energy vehicle",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0623": [
+    "commission a variety show",
+    "formally request the production of",
+    "review",
+    "broadcast",
+    "reject"
+  ],
+  "W-H0624": [
+    "gain recognition through a reality show",
+    "obtain",
+    "lose",
+    "offer",
+    "share"
+  ],
+  "W-H0625": [
+    "organise a music concert",
+    "arrange systematically",
+    "attend",
+    "review",
+    "cancel"
+  ],
+  "W-H0626": [
+    "support the local film industry",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0627": [
+    "screen a domestically produced film",
+    "show to an audience",
+    "record",
+    "finance",
+    "review"
+  ],
+  "W-H0628": [
+    "help finance a locally produced film",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0629": [
+    "make video streaming",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0630": [
+    "introduce local venues to e-commerce",
+    "bring into use for the first time",
+    "evaluate",
+    "abolish",
+    "maintain"
+  ],
+  "W-H0631": [
+    "enrich the culture",
+    "add value or variety to",
+    "limit",
+    "measure",
+    "describe"
+  ],
+  "W-H0632": [
+    "keep up with the trend",
+    "move at the same pace",
+    "take",
+    "set",
+    "bring"
+  ],
+  "W-H0633": [
+    "offer viewers a form of escapism",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0635": [
+    "encourage imagination",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0636": [
+    "create a striking special effect",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0637": [
+    "do well at the box office",
+    "perform",
+    "take",
+    "have",
+    "bring"
+  ],
+  "W-H0638": [
+    "offer a young filmmaker",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0639": [
+    "produce high-quality films",
+    "make or generate",
+    "use",
+    "consume",
+    "inspect"
+  ],
+  "W-H0640": [
+    "foster creativity",
+    "help to develop",
+    "assess",
+    "threaten",
+    "prevent"
+  ],
+  "W-H0641": [
+    "make audiences laugh",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0642": [
+    "reinforce a materialistic culture",
+    "make stronger",
+    "challenge",
+    "weaken",
+    "reflect"
+  ],
+  "W-H0643": [
+    "examine the pressures of a consumer society",
+    "look at closely",
+    "ignore",
+    "alter",
+    "remove"
+  ],
+  "W-H0645": [
+    "become a status symbol",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0646": [
+    "reinforce the habits of a throwaway society",
+    "make stronger",
+    "challenge",
+    "weaken",
+    "reflect"
+  ],
+  "W-H0647": [
+    "discourage impulsive buying",
+    "make less likely",
+    "encourage",
+    "permit",
+    "report"
+  ],
+  "W-H0649": [
+    "contribute to the commercialisation of society",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H0650": [
+    "teach useful life skills",
+    "help someone learn",
+    "test",
+    "hire",
+    "assess"
+  ],
+  "W-H0651": [
+    "affect a family's lifestyle",
+    "have an impact on",
+    "depend",
+    "refer",
+    "result"
+  ],
+  "W-H0653": [
+    "give residents access to fresh ingredients",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0654": [
+    "drive up food prices",
+    "push upwards or stimulate",
+    "measure",
+    "limit",
+    "record"
+  ],
+  "W-H0655": [
+    "stock organic food",
+    "keep available for sale",
+    "order",
+    "consume",
+    "advertise"
+  ],
+  "W-H0656": [
+    "support a vegetarian lifestyle",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0657": [
+    "become an eco-friendly habit",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0659": [
+    "provide an affordable option in a high-protein diet",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0660": [
+    "help shoppers following a sugar-free diet",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0661": [
+    "serve locally sourced food",
+    "provide a meal",
+    "grow",
+    "transport",
+    "store"
+  ],
+  "W-H0662": [
+    "stock imported food",
+    "keep available for sale",
+    "order",
+    "consume",
+    "advertise"
+  ],
+  "W-H0664": [
+    "give a familiar dish an exotic flavour",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0665": [
+    "expand food choices",
+    "increase the size or range of",
+    "maintain",
+    "limit",
+    "measure"
+  ],
+  "W-H0666": [
+    "take account of seasonal availability",
+    "consider something when deciding",
+    "make",
+    "give",
+    "pay"
+  ],
+  "W-H0667": [
+    "offer a unique food experience",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0669": [
+    "encourage creativity in the kitchen",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0670": [
+    "support a balanced lifestyle",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0671": [
+    "make fast food",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0672": [
+    "replace a sugary soft drink",
+    "take the place of",
+    "keep",
+    "repair",
+    "reduce"
+  ],
+  "W-H0673": [
+    "give cooks access to rare ingredients",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0674": [
+    "support farmers abroad",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0676": [
+    "reduce the environmental impact of transportation",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0680": [
+    "come at a higher cost",
+    "involve greater expense",
+    "give",
+    "hold",
+    "take"
+  ],
+  "W-H0681": [
+    "create a lack of transparency",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0685": [
+    "achieve fame",
+    "succeed in reaching",
+    "attempt",
+    "announce",
+    "abandon"
+  ],
+  "W-H0686": [
+    "start from scratch",
+    "begin",
+    "finish",
+    "delay",
+    "abandon"
+  ],
+  "W-H0687": [
+    "become an iconic figure",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0688": [
+    "become a pop culture icon",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0689": [
+    "attract movie stars",
+    "draw in",
+    "retain",
+    "lose",
+    "exclude"
+  ],
+  "W-H0690": [
+    "promote new pop singers",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H0691": [
+    "invite sports stars",
+    "ask someone to participate",
+    "force",
+    "pay",
+    "exclude"
+  ],
+  "W-H0692": [
+    "lead a luxurious lifestyle",
+    "live in a particular way",
+    "afford",
+    "admire",
+    "reject"
+  ],
+  "W-H0693": [
+    "cultivate a public image",
+    "encourage to grow",
+    "measure",
+    "restrict",
+    "display"
+  ],
+  "W-H0694": [
+    "become world famous",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0695": [
+    "become a public figure",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0697": [
+    "promote environmental conservation",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H0698": [
+    "use fame for good causes",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H0699": [
+    "support underprivileged communities",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0701": [
+    "promote arts and culture",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H0702": [
+    "encourage materialism",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0703": [
+    "intensify body image concerns",
+    "make stronger",
+    "reduce",
+    "measure",
+    "prevent"
+  ],
+  "W-H0704": [
+    "emulate idols",
+    "try to match by copying",
+    "avoid",
+    "admire",
+    "criticise"
+  ],
+  "W-H0705": [
+    "help a devoted fan",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0706": [
+    "help a performer face a scandal",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0707": [
+    "promote charitable causes",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H0708": [
+    "raise awareness",
+    "increase",
+    "lower",
+    "maintain",
+    "measure"
+  ],
+  "W-H0709": [
+    "set positive examples",
+    "establish",
+    "follow",
+    "find",
+    "ignore"
+  ],
+  "W-H0710": [
+    "raise funds for charity",
+    "collect donations",
+    "spend",
+    "manage",
+    "distribute"
+  ],
+  "W-H0711": [
+    "inspire acts of generosity",
+    "spark ideas or motivation",
+    "limit",
+    "copy",
+    "prevent"
+  ],
+  "W-H0712": [
+    "encourage self-confidence",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0713": [
+    "discourage reckless behaviour",
+    "make less likely",
+    "encourage",
+    "permit",
+    "report"
+  ],
+  "W-H0714": [
+    "discourage extravagant spending",
+    "make less likely",
+    "encourage",
+    "permit",
+    "report"
+  ],
+  "W-H0715": [
+    "help children question celebrity worship",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0717": [
+    "reinforce fame-seeking behaviour",
+    "make stronger",
+    "challenge",
+    "weaken",
+    "reflect"
+  ],
+  "W-H0718": [
+    "prepare for an ageing population",
+    "get ready",
+    "delay",
+    "examine",
+    "complete"
+  ],
+  "W-H0719": [
+    "support welfare provision for older people",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0721": [
+    "support an ageing workforce",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0722": [
+    "contribute to a pension fund",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H0723": [
+    "ask a senior employee",
+    "request",
+    "tell",
+    "force",
+    "expect"
+  ],
+  "W-H0724": [
+    "retain an experienced workforce",
+    "keep",
+    "gain",
+    "release",
+    "share"
+  ],
+  "W-H0725": [
+    "demonstrate a strong work ethic",
+    "show clearly",
+    "hide",
+    "develop",
+    "require"
+  ],
+  "W-H0726": [
+    "be reliable and dependable",
+    "describe a possible state or role",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0728": [
+    "develop effective problem-solving skills",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0729": [
+    "nurture a leadership quality",
+    "help to grow",
+    "assess",
+    "display",
+    "weaken"
+  ],
+  "W-H0730": [
+    "reduce turnover rates",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0731": [
+    "lower training costs",
+    "bring down",
+    "raise",
+    "record",
+    "compare"
+  ],
+  "W-H0732": [
+    "enhance productivity",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H0733": [
+    "assess an applicant's ability to handle complex tasks",
+    "judge the quality or extent of",
+    "alter",
+    "record",
+    "prevent"
+  ],
+  "W-H0734": [
+    "benefit an ageing society",
+    "be good for",
+    "limit",
+    "harm",
+    "depend"
+  ],
+  "W-H0735": [
+    "help staff manage health issues",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0736": [
+    "develop effective communication skills",
+    "build up over time",
+    "use",
+    "assess",
+    "lack"
+  ],
+  "W-H0737": [
+    "reduce resistance to change",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0738": [
+    "help close a technology skills gap",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0739": [
+    "lack flexibility",
+    "be without",
+    "need",
+    "offer",
+    "develop"
+  ],
+  "W-H0740": [
+    "face higher healthcare costs",
+    "have to deal with",
+    "create",
+    "ignore",
+    "prevent"
+  ],
+  "W-H0741": [
+    "leave trainees facing difficulty in learning new skills",
+    "cause a lasting result",
+    "take",
+    "gain",
+    "prevent"
+  ],
+  "W-H0742": [
+    "prevent conflict with younger workers",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H0743": [
+    "have higher salary expectations",
+    "hold a particular expectation",
+    "lower",
+    "express",
+    "meet"
+  ],
+  "W-H0748": [
+    "contact the Department of Health",
+    "get in touch with",
+    "avoid",
+    "represent",
+    "train"
+  ],
+  "W-H0750": [
+    "impose a tax on sugary drinks",
+    "officially require",
+    "remove",
+    "reduce",
+    "suggest"
+  ],
+  "W-H0751": [
+    "recommend stronger safety measures",
+    "suggest as a good choice",
+    "reject",
+    "implement",
+    "require"
+  ],
+  "W-H0753": [
+    "report pollution to the US Environmental Protection Agency",
+    "give an account of",
+    "cause",
+    "hide",
+    "prevent"
+  ],
+  "W-H0754": [
+    "submit evidence to the US Food and Drug Administration",
+    "hand in for consideration",
+    "review",
+    "edit",
+    "approve"
+  ],
+  "W-H0755": [
+    "refer a case to the Department of Justice",
+    "send to another authority",
+    "hear",
+    "settle",
+    "investigate"
+  ],
+  "W-H0757": [
+    "lead to government action",
+    "result in",
+    "depend",
+    "originate",
+    "stem"
+  ],
+  "W-H0758": [
+    "attract official support",
+    "draw in",
+    "retain",
+    "lose",
+    "exclude"
+  ],
+  "W-H0759": [
+    "benefit from a government initiative",
+    "gain an advantage",
+    "suffer",
+    "recover",
+    "withdraw"
+  ],
+  "W-H0760": [
+    "introduce laws",
+    "bring into use for the first time",
+    "evaluate",
+    "abolish",
+    "maintain"
+  ],
+  "W-H0761": [
+    "make policies",
+    "formulate rules or plans",
+    "ignore",
+    "follow",
+    "criticise"
+  ],
+  "W-H0762": [
+    "strengthen regulations on industrial emissions",
+    "make stronger",
+    "test",
+    "weaken",
+    "measure"
+  ],
+  "W-H0763": [
+    "intensify surveillance",
+    "make stronger",
+    "reduce",
+    "measure",
+    "prevent"
+  ],
+  "W-H0764": [
+    "help officials avoid abusing power",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0765": [
+    "implement regulations",
+    "put into practice",
+    "discuss",
+    "propose",
+    "withdraw"
+  ],
+  "W-H0766": [
+    "address domestic issues",
+    "deal with",
+    "ignore",
+    "express",
+    "cause"
+  ],
+  "W-H0767": [
+    "enforce regulations",
+    "make people obey",
+    "introduce",
+    "discuss",
+    "abolish"
+  ],
+  "W-H0768": [
+    "allocate resources",
+    "assign for a particular purpose",
+    "save",
+    "collect",
+    "borrow"
+  ],
+  "W-H0769": [
+    "regulate industries and businesses",
+    "control through rules",
+    "promote",
+    "finance",
+    "observe"
+  ],
+  "W-H0770": [
+    "improve government services",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0771": [
+    "monitor progress",
+    "keep track of",
+    "change",
+    "control",
+    "increase"
+  ],
+  "W-H0772": [
+    "enhance public security",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H0774": [
+    "help combat corruption",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0775": [
+    "allocate funding",
+    "assign for a particular purpose",
+    "save",
+    "collect",
+    "borrow"
+  ],
+  "W-H0776": [
+    "examine a government budget",
+    "look at closely",
+    "ignore",
+    "alter",
+    "remove"
+  ],
+  "W-H0777": [
+    "attract official investment",
+    "draw in",
+    "retain",
+    "lose",
+    "exclude"
+  ],
+  "W-H0778": [
+    "seek government sponsorship",
+    "try to obtain",
+    "provide",
+    "refuse",
+    "offer"
+  ],
+  "W-H0779": [
+    "benefit from government support",
+    "gain an advantage",
+    "suffer",
+    "recover",
+    "withdraw"
+  ],
+  "W-H0780": [
+    "apply to a government subsidy programme",
+    "formally ask to join",
+    "belong",
+    "contribute",
+    "refer"
+  ],
+  "W-H0782": [
+    "launch a funding initiative",
+    "start publicly",
+    "fund",
+    "evaluate",
+    "cancel"
+  ],
+  "W-H0783": [
+    "work with aid agencies",
+    "perform a job or cooperate",
+    "compete",
+    "study",
+    "retire"
+  ],
+  "W-H0784": [
+    "help aid workers",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0785": [
+    "receive emergency aid",
+    "be given",
+    "offer",
+    "request",
+    "distribute"
+  ],
+  "W-H0787": [
+    "offer bilateral aid",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0788": [
+    "coordinate multilateral aid",
+    "organise so things work together",
+    "evaluate",
+    "delay",
+    "fund"
+  ],
+  "W-H0790": [
+    "foster peace and stability",
+    "help to develop",
+    "assess",
+    "threaten",
+    "prevent"
+  ],
+  "W-H0794": [
+    "expose corruption and mismanagement",
+    "bring into contact or reveal",
+    "protect",
+    "hide",
+    "remove"
+  ],
+  "W-H0796": [
+    "contribute to aid fatigue",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H0802": [
+    "improve aid transparency",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0803": [
+    "alleviate poverty",
+    "make less severe",
+    "worsen",
+    "measure",
+    "report"
+  ],
+  "W-H0804": [
+    "build infrastructure",
+    "construct or develop",
+    "evaluate",
+    "use",
+    "damage"
+  ],
+  "W-H0805": [
+    "pass legislation",
+    "approve by a formal vote",
+    "draft",
+    "debate",
+    "repeal"
+  ],
+  "W-H0806": [
+    "support a sound legal system",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0808": [
+    "adopt a policy",
+    "start using",
+    "criticise",
+    "design",
+    "reject"
+  ],
+  "W-H0809": [
+    "enforce the law",
+    "make people obey",
+    "introduce",
+    "discuss",
+    "abolish"
+  ],
+  "W-H0810": [
+    "take effect",
+    "begin to operate",
+    "give",
+    "bring",
+    "hold"
+  ],
+  "W-H0811": [
+    "help businesses abide by the law",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0812": [
+    "violate laws",
+    "break a rule or right",
+    "protect",
+    "recognise",
+    "respect"
+  ],
+  "W-H0813": [
+    "commit a crime",
+    "carry out an offence",
+    "report",
+    "prevent",
+    "investigate"
+  ],
+  "W-H0814": [
+    "help lower the crime rate",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0816": [
+    "help an offender",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0817": [
+    "disrupt organised crime",
+    "interfere with normal operation",
+    "maintain",
+    "organise",
+    "support"
+  ],
+  "W-H0818": [
+    "help a former inmate",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0819": [
+    "give a first-time offender",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0820": [
+    "order a recidivist",
+    "officially direct someone to act",
+    "invite",
+    "allow",
+    "encourage"
+  ],
+  "W-H0821": [
+    "offer courses in a detention centre",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H0824": [
+    "discourage theft",
+    "make less likely",
+    "encourage",
+    "permit",
+    "report"
+  ],
+  "W-H0825": [
+    "be brought to justice",
+    "form the passive voice",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0826": [
+    "help curb crime",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0827": [
+    "help prevent crime",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0828": [
+    "combat crime",
+    "fight against",
+    "study",
+    "identify",
+    "spread"
+  ],
+  "W-H0829": [
+    "have a deterrent effect",
+    "possess or produce an effect",
+    "lack",
+    "prevent",
+    "avoid"
+  ],
+  "W-H0830": [
+    "help investigators catch criminals",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0831": [
+    "escape punishment",
+    "get away from",
+    "face",
+    "report",
+    "cause"
+  ],
+  "W-H0832": [
+    "request armed police",
+    "ask for",
+    "provide",
+    "reject",
+    "receive"
+  ],
+  "W-H0833": [
+    "carry weapons",
+    "bear or convey",
+    "block",
+    "remove",
+    "design"
+  ],
+  "W-H0834": [
+    "pay a fine",
+    "settle a financial penalty",
+    "impose",
+    "receive",
+    "avoid"
+  ],
+  "W-H0835": [
+    "serve a prison term",
+    "spend time in prison",
+    "impose",
+    "shorten",
+    "avoid"
+  ],
+  "W-H0836": [
+    "benefit from vocational training",
+    "gain an advantage",
+    "suffer",
+    "recover",
+    "withdraw"
+  ],
+  "W-H0837": [
+    "install surveillance cameras",
+    "put equipment in place",
+    "design",
+    "operate",
+    "repair"
+  ],
+  "W-H0838": [
+    "threaten public safety",
+    "put at risk",
+    "improve",
+    "protect",
+    "maintain"
+  ],
+  "W-H0839": [
+    "violate privacy",
+    "break a rule or right",
+    "protect",
+    "recognise",
+    "respect"
+  ],
+  "W-H0840": [
+    "reduce violence",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0841": [
+    "be imprisoned",
+    "form the passive voice",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0842": [
+    "be deprived of certain freedoms",
+    "form the passive voice",
+    "have",
+    "do",
+    "take"
+  ],
+  "W-H0843": [
+    "release",
+    "set free",
+    "detain",
+    "arrest",
+    "question"
+  ],
+  "W-H0846": [
+    "influence city planning",
+    "shape or affect",
+    "reflect",
+    "ignore",
+    "depend"
+  ],
+  "W-H0847": [
+    "improve urban design",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0848": [
+    "protect architectural heritage",
+    "keep safe",
+    "expose",
+    "threaten",
+    "exploit"
+  ],
+  "W-H0849": [
+    "provide public space",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0850": [
+    "bring a city square",
+    "cause a change or result",
+    "take",
+    "hold",
+    "remove"
+  ],
+  "W-H0852": [
+    "serve a busy shopping district",
+    "provide a transport link for",
+    "bypass",
+    "divide",
+    "leave"
+  ],
+  "W-H0853": [
+    "serve as an entertainment venue",
+    "function in a particular role",
+    "start",
+    "remain",
+    "train"
+  ],
+  "W-H0854": [
+    "disrupt a residential neighbourhood",
+    "interfere with normal operation",
+    "maintain",
+    "organise",
+    "support"
+  ],
+  "W-H0855": [
+    "connect a business district",
+    "link",
+    "divide",
+    "build",
+    "measure"
+  ],
+  "W-H0856": [
+    "preserve a green belt",
+    "keep intact",
+    "develop",
+    "replace",
+    "divide"
+  ],
+  "W-H0857": [
+    "put pressure on transportation infrastructure",
+    "place a burden on",
+    "take",
+    "reduce",
+    "face"
+  ],
+  "W-H0858": [
+    "encourage historic preservation",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H0860": [
+    "improve conditions in high-density housing",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0861": [
+    "create a pedestrian-friendly environment",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0862": [
+    "explore landmarks and monuments",
+    "investigate or try out",
+    "avoid",
+    "reject",
+    "master"
+  ],
+  "W-H0863": [
+    "enjoy parks and gardens",
+    "experience something positive",
+    "provide",
+    "offer",
+    "limit"
+  ],
+  "W-H0864": [
+    "revitalise a waterfront area",
+    "bring new life to",
+    "preserve",
+    "restrict",
+    "study"
+  ],
+  "W-H0865": [
+    "protect a historic district",
+    "keep safe",
+    "expose",
+    "threaten",
+    "exploit"
+  ],
+  "W-H0866": [
+    "respect the rules at a religious site",
+    "show regard for",
+    "ignore",
+    "challenge",
+    "break"
+  ],
+  "W-H0867": [
+    "share a sports facility",
+    "use together or pass on to others",
+    "keep",
+    "withhold",
+    "collect"
+  ],
+  "W-H0868": [
+    "serve as a transportation hub",
+    "function in a particular role",
+    "start",
+    "remain",
+    "train"
+  ],
+  "W-H0870": [
+    "transform a boulevard",
+    "change completely",
+    "preserve",
+    "describe",
+    "examine"
+  ],
+  "W-H0872": [
+    "connect a port to an expressway",
+    "link",
+    "divide",
+    "build",
+    "measure"
+  ],
+  "W-H0873": [
+    "convert a congested road into a pedestrian street",
+    "change from one form to another",
+    "preserve",
+    "remove",
+    "divide"
+  ],
+  "W-H0876": [
+    "improve access to healthcare services",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0880": [
+    "improve transportation infrastructure",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0881": [
+    "give workers access to better housing options",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H0882": [
+    "measure the availability of public services",
+    "determine the amount of",
+    "cause",
+    "reduce",
+    "predict"
+  ],
+  "W-H0883": [
+    "create a vibrant urban space",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0885": [
+    "create opportunities for entrepreneurship",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0888": [
+    "design efficient public transportation systems",
+    "plan how something will work",
+    "test",
+    "purchase",
+    "repair"
+  ],
+  "W-H0890": [
+    "accelerate the loss of green spaces",
+    "speed up",
+    "measure",
+    "delay",
+    "reverse"
+  ],
+  "W-H0891": [
+    "increase traffic congestion and pollution",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H0894": [
+    "become a mental health issue",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0896": [
+    "experience a climate change impact",
+    "go through personally",
+    "cause",
+    "avoid",
+    "prevent"
+  ],
+  "W-H0898": [
+    "reduce the overconsumption of resources",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0902": [
+    "raise the standard of living",
+    "increase",
+    "lower",
+    "maintain",
+    "measure"
+  ],
+  "W-H0905": [
+    "improve access to goods and services",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0906": [
+    "create employment opportunities",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0908": [
+    "enhance communication and connectivity",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H0909": [
+    "improve healthcare and education",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0914": [
+    "face job displacement and outsourcing",
+    "have to deal with",
+    "create",
+    "ignore",
+    "prevent"
+  ],
+  "W-H0916": [
+    "help countries address health risks and pandemics",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H0919": [
+    "widen a trade deficit",
+    "make broader",
+    "reduce",
+    "measure",
+    "record"
+  ],
+  "W-H0920": [
+    "produce a trade surplus",
+    "make or generate",
+    "use",
+    "consume",
+    "inspect"
+  ],
+  "W-H0921": [
+    "bring trade partners",
+    "cause a change or result",
+    "take",
+    "hold",
+    "remove"
+  ],
+  "W-H0922": [
+    "disrupt a major trade route",
+    "interfere with normal operation",
+    "maintain",
+    "organise",
+    "support"
+  ],
+  "W-H0923": [
+    "reshape national trade policy",
+    "change the form of",
+    "preserve",
+    "describe",
+    "measure"
+  ],
+  "W-H0924": [
+    "become a tourist attraction",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0925": [
+    "make a village an accessible tourist destination",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0926": [
+    "provide tourist accommodation",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0927": [
+    "become a popular tourist activity",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H0928": [
+    "find jobs in the tourism industry",
+    "discover or locate",
+    "lose",
+    "provide",
+    "offer"
+  ],
+  "W-H0930": [
+    "benefit from carefully managed ecotourism",
+    "gain an advantage",
+    "suffer",
+    "recover",
+    "withdraw"
+  ],
+  "W-H0932": [
+    "support technology and knowledge transfer",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0935": [
+    "contribute to improved standards of living",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H0940": [
+    "raise a safety concern",
+    "draw attention to a possible problem",
+    "ignore",
+    "dismiss",
+    "resolve"
+  ],
+  "W-H0943": [
+    "put strain on infrastructure and public services",
+    "place a burden on",
+    "feel",
+    "ease",
+    "reduce"
+  ],
+  "W-H0946": [
+    "provide job opportunities",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0947": [
+    "investigate an environmental issue",
+    "look into systematically",
+    "report",
+    "cause",
+    "settle"
+  ],
+  "W-H0948": [
+    "assess the environmental impact",
+    "judge the quality or extent of",
+    "alter",
+    "record",
+    "prevent"
+  ],
+  "W-H0949": [
+    "make packaging more environmentally friendly",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0950": [
+    "bring an environmental benefit",
+    "cause a change or result",
+    "take",
+    "hold",
+    "remove"
+  ],
+  "W-H0952": [
+    "raise environmental awareness",
+    "increase",
+    "lower",
+    "maintain",
+    "measure"
+  ],
+  "W-H0954": [
+    "reveal early signs of environmental deterioration",
+    "make visible or known",
+    "conceal",
+    "examine",
+    "cause"
+  ],
+  "W-H0956": [
+    "adapt to climate change",
+    "adjust to new conditions",
+    "resist",
+    "compare",
+    "maintain"
+  ],
+  "W-H0958": [
+    "support a complex ecosystem",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0959": [
+    "disturb the ecological balance",
+    "interrupt the peace of",
+    "observe",
+    "protect",
+    "follow"
+  ],
+  "W-H0960": [
+    "provide space for wild animals and plants",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H0961": [
+    "record local flora and fauna",
+    "document",
+    "observe",
+    "change",
+    "protect"
+  ],
+  "W-H0963": [
+    "reduce deforestation",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0964": [
+    "support reforestation",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H0965": [
+    "build up along a food chain",
+    "accumulate gradually",
+    "break",
+    "turn",
+    "pick"
+  ],
+  "W-H0966": [
+    "protect an endangered species",
+    "keep safe",
+    "expose",
+    "threaten",
+    "exploit"
+  ],
+  "W-H0967": [
+    "die out",
+    "disappear completely",
+    "spread",
+    "move",
+    "grow"
+  ],
+  "W-H0968": [
+    "protect residents during an extreme weather condition",
+    "keep safe",
+    "expose",
+    "threaten",
+    "exploit"
+  ],
+  "W-H0969": [
+    "increase biodiversity",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H0970": [
+    "fragment a species' habitat",
+    "break into separate parts",
+    "unite",
+    "strengthen",
+    "protect"
+  ],
+  "W-H0972": [
+    "absorb carbon dioxide",
+    "take in",
+    "reflect",
+    "release",
+    "transmit"
+  ],
+  "W-H0973": [
+    "act as a potent greenhouse gas",
+    "function in a role",
+    "change",
+    "depend",
+    "lead"
+  ],
+  "W-H0976": [
+    "invest in sewage treatment",
+    "put money or resources into",
+    "withdraw",
+    "borrow",
+    "trade"
+  ],
+  "W-H0977": [
+    "reuse treated waste water",
+    "use again without reprocessing",
+    "discard",
+    "manufacture",
+    "replace"
+  ],
+  "W-H0978": [
+    "recycle waste",
+    "process into usable material again",
+    "collect",
+    "discard",
+    "sell"
+  ],
+  "W-H0979": [
+    "reduce the volume of household waste",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0980": [
+    "measure pollutants from car exhaust",
+    "determine the amount of",
+    "cause",
+    "reduce",
+    "predict"
+  ],
+  "W-H0981": [
+    "create exhaust fumes",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H0982": [
+    "make a water supply poisonous",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H0983": [
+    "identify a chemical substance",
+    "recognise and name",
+    "ignore",
+    "create",
+    "alter"
+  ],
+  "W-H0985": [
+    "limit exposure to radiation",
+    "put a cap on",
+    "increase",
+    "measure",
+    "predict"
+  ],
+  "W-H0986": [
+    "reduce air pollution",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H0987": [
+    "improve air quality",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H0988": [
+    "face extinction",
+    "have to deal with",
+    "create",
+    "ignore",
+    "prevent"
+  ],
+  "W-H0989": [
+    "prevent animal abuse",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H0990": [
+    "seek support from animal welfare groups",
+    "try to obtain",
+    "provide",
+    "refuse",
+    "offer"
+  ],
+  "W-H0991": [
+    "adopt an alternative energy source",
+    "start using",
+    "criticise",
+    "design",
+    "reject"
+  ],
+  "W-H0992": [
+    "expand access to clean energy",
+    "increase the size or range of",
+    "maintain",
+    "limit",
+    "measure"
+  ],
+  "W-H0993": [
+    "manage renewable resources",
+    "take responsibility for",
+    "own",
+    "finance",
+    "inspect"
+  ],
+  "W-H0002": [
+    "recycle",
+    "process into usable material again",
+    "collect",
+    "discard",
+    "sell"
+  ],
+  "W-H0995": [
+    "serve as a raw material",
+    "function in a particular role",
+    "start",
+    "remain",
+    "train"
+  ],
+  "W-H0997": [
+    "purify",
+    "remove impurities from",
+    "store",
+    "collect",
+    "pollute"
+  ],
+  "W-H0998": [
+    "use recycled water",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H0999": [
+    "provide an energy storage solution",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1001": [
+    "generate electricity",
+    "produce",
+    "measure",
+    "consume",
+    "reduce"
+  ],
+  "W-H1004": [
+    "choose a hybrid car",
+    "select",
+    "attend",
+    "build",
+    "operate"
+  ],
+  "W-H1005": [
+    "burn a fossil fuel",
+    "use as fuel",
+    "store",
+    "transport",
+    "collect"
+  ],
+  "W-H1006": [
+    "select environmentally friendly materials",
+    "choose",
+    "compare",
+    "describe",
+    "reject"
+  ],
+  "W-H1007": [
+    "adopt energy-saving technology",
+    "start using",
+    "criticise",
+    "design",
+    "reject"
+  ],
+  "W-H1010": [
+    "use desalination",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1011": [
+    "provide hydropower",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1012": [
+    "capture solar energy",
+    "collect and retain",
+    "release",
+    "consume",
+    "transmit"
+  ],
+  "W-H1013": [
+    "provide biomass energy",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1014": [
+    "supply geothermal energy",
+    "provide",
+    "receive",
+    "demand",
+    "consume"
+  ],
+  "W-H1015": [
+    "harness tidal energy",
+    "bring into productive use",
+    "measure",
+    "waste",
+    "release"
+  ],
+  "W-H1016": [
+    "encourage green buildings",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H1018": [
+    "reduce a person's carbon footprint",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1019": [
+    "help workers enter the green economy",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1020": [
+    "represent a technological advance",
+    "stand for or amount to",
+    "require",
+    "cause",
+    "prevent"
+  ],
+  "W-H1022": [
+    "produce a technological breakthrough",
+    "make or generate",
+    "use",
+    "consume",
+    "inspect"
+  ],
+  "W-H1023": [
+    "introduce a new technology",
+    "bring into use for the first time",
+    "evaluate",
+    "abolish",
+    "maintain"
+  ],
+  "W-H1024": [
+    "gain access to cutting-edge technology",
+    "obtain",
+    "lose",
+    "offer",
+    "share"
+  ],
+  "W-H1025": [
+    "find work in the hi-tech industry",
+    "discover or locate",
+    "lose",
+    "provide",
+    "offer"
+  ],
+  "W-H1026": [
+    "use robotic technology",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1027": [
+    "use machine learning",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1028": [
+    "encourage autonomous learning",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H1029": [
+    "use a mobile device",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1030": [
+    "help visitors connect to the Internet",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1031": [
+    "download software",
+    "transfer to a local device",
+    "upload",
+    "delete",
+    "create"
+  ],
+  "W-H1033": [
+    "store information",
+    "keep for future use",
+    "generate",
+    "transmit",
+    "waste"
+  ],
+  "W-H1034": [
+    "process documents",
+    "handle in a series of steps",
+    "produce",
+    "send",
+    "delete"
+  ],
+  "W-H1035": [
+    "produce videos",
+    "make or generate",
+    "use",
+    "consume",
+    "inspect"
+  ],
+  "W-H1038": [
+    "arrange a video chat",
+    "plan in advance",
+    "attend",
+    "describe",
+    "delay"
+  ],
+  "W-H1042": [
+    "use a domestic robot",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1043": [
+    "provide updated information",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1044": [
+    "transfer data",
+    "move from one place to another",
+    "retain",
+    "create",
+    "deny"
+  ],
+  "W-H1045": [
+    "test a self-driving automobile",
+    "check how well something works",
+    "design",
+    "purchase",
+    "improve"
+  ],
+  "W-H1046": [
+    "maintain a database",
+    "keep at the same level or in good condition",
+    "change",
+    "create",
+    "lose"
+  ],
+  "W-H1047": [
+    "analyse big data",
+    "study in detail",
+    "collect",
+    "publish",
+    "transmit"
+  ],
+  "W-H1049": [
+    "improve quality of life",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H1050": [
+    "increase convenience",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1051": [
+    "enhance communication",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H1052": [
+    "increase efficiency",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1053": [
+    "provide greater access to information",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1054": [
+    "enhance productivity",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H1055": [
+    "produce streamlined processes",
+    "make or generate",
+    "use",
+    "consume",
+    "inspect"
+  ],
+  "W-H1056": [
+    "gain access to advanced medical treatments",
+    "obtain",
+    "lose",
+    "offer",
+    "share"
+  ],
+  "W-H1057": [
+    "improve transportation systems",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H1059": [
+    "enhance creativity and innovation",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H1061": [
+    "help create more connected world",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1062": [
+    "enhance disaster response",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H1064": [
+    "facilitate remote work",
+    "make easier",
+    "delay",
+    "assess",
+    "complicate"
+  ],
+  "W-H1065": [
+    "give graduates expanded job opportunities",
+    "provide someone with something",
+    "ask",
+    "take",
+    "keep"
+  ],
+  "W-H1066": [
+    "enhance public safety",
+    "make better",
+    "assess",
+    "maintain",
+    "reduce"
+  ],
+  "W-H1067": [
+    "improve urban planning",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H1068": [
+    "offer diversified entertainment options",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H1069": [
+    "advance research capabilities",
+    "move forward",
+    "delay",
+    "prevent",
+    "assess"
+  ],
+  "W-H1070": [
+    "contribute to an increased lifespan",
+    "play a part in",
+    "depend",
+    "result",
+    "focus"
+  ],
+  "W-H1071": [
+    "increase energy consumption",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1072": [
+    "increase job displacement",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1073": [
+    "address cyberbullying and online harassment",
+    "deal with",
+    "ignore",
+    "express",
+    "cause"
+  ],
+  "W-H1074": [
+    "raise a privacy concern",
+    "draw attention to a possible problem",
+    "dismiss",
+    "ignore",
+    "resolve"
+  ],
+  "W-H1075": [
+    "reduce overdependence on technology",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1077": [
+    "prevent the loss of traditional skills",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H1079": [
+    "reduce prolonged screen time",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1080": [
+    "reveal a security vulnerability",
+    "make visible or known",
+    "conceal",
+    "examine",
+    "cause"
+  ],
+  "W-H1081": [
+    "support advancements in rocket technology",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H1084": [
+    "use satellite communication systems",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1085": [
+    "invest in space tourism",
+    "put money or resources into",
+    "withdraw",
+    "borrow",
+    "trade"
+  ],
+  "W-H1086": [
+    "evaluate the feasibility of asteroid mining",
+    "judge the value of",
+    "fund",
+    "propose",
+    "change"
+  ],
+  "W-H1088": [
+    "use space telescopes",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1090": [
+    "generate technological innovations",
+    "produce",
+    "measure",
+    "consume",
+    "reduce"
+  ],
+  "W-H1091": [
+    "improve environmental monitoring",
+    "make better",
+    "measure",
+    "maintain",
+    "weaken"
+  ],
+  "W-H1092": [
+    "assess the potential for new resources",
+    "judge the quality or extent of",
+    "alter",
+    "record",
+    "prevent"
+  ],
+  "W-H1095": [
+    "inform debates about human expansion into space",
+    "give information to",
+    "ask",
+    "persuade",
+    "recruit"
+  ],
+  "W-H1096": [
+    "reduce the high cost",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1097": [
+    "measure the environmental impact",
+    "determine the amount of",
+    "cause",
+    "reduce",
+    "predict"
+  ],
+  "W-H1098": [
+    "reduce a technological risk",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1101": [
+    "provide inspiration for future generations",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1104": [
+    "benefit from space-based technology",
+    "gain an advantage",
+    "suffer",
+    "recover",
+    "withdraw"
+  ],
+  "W-H1105": [
+    "limit the militarisation of space",
+    "put a cap on",
+    "increase",
+    "measure",
+    "predict"
+  ],
+  "W-H1107": [
+    "create a safety hazard",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H1108": [
+    "cause a diversion of resources",
+    "bring about",
+    "prevent",
+    "report",
+    "limit"
+  ],
+  "W-H1109": [
+    "attract media coverage",
+    "draw in",
+    "retain",
+    "lose",
+    "exclude"
+  ],
+  "W-H1112": [
+    "ask a reporter",
+    "request",
+    "tell",
+    "force",
+    "expect"
+  ],
+  "W-H1113": [
+    "appoint a foreign correspondent",
+    "officially choose for a position",
+    "consult",
+    "advise",
+    "dismiss"
+  ],
+  "W-H1114": [
+    "constitute copyright infringement",
+    "amount to",
+    "prevent",
+    "create",
+    "reduce"
+  ],
+  "W-H1115": [
+    "offer insight into media coverage",
+    "make available",
+    "receive",
+    "request",
+    "accept"
+  ],
+  "W-H1116": [
+    "interrupt a programme for breaking news",
+    "break the continuity of",
+    "observe",
+    "maintain",
+    "begin"
+  ],
+  "W-H1117": [
+    "publish an exclusive report",
+    "make available in print or online",
+    "edit",
+    "translate",
+    "read"
+  ],
+  "W-H1118": [
+    "fund investigative journalism",
+    "provide money for",
+    "manage",
+    "assess",
+    "cancel"
+  ],
+  "W-H1119": [
+    "become a front-page story",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H1120": [
+    "provide live coverage",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1121": [
+    "issue a news flash",
+    "officially give out",
+    "receive",
+    "apply",
+    "collect"
+  ],
+  "W-H1122": [
+    "publish a press release",
+    "make available in print or online",
+    "edit",
+    "translate",
+    "read"
+  ],
+  "W-H1123": [
+    "commission a feature story",
+    "formally request the production of",
+    "review",
+    "broadcast",
+    "reject"
+  ],
+  "W-H1124": [
+    "write an editorial piece",
+    "compose in words",
+    "edit",
+    "publish",
+    "translate"
+  ],
+  "W-H1125": [
+    "use an opinion column",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1126": [
+    "make a report more informative",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H1127": [
+    "go viral on the internet",
+    "become widely shared online",
+    "get",
+    "make",
+    "send"
+  ],
+  "W-H1128": [
+    "watch a live TV broadcast",
+    "look at for a period of time",
+    "produce",
+    "broadcast",
+    "record"
+  ],
+  "W-H1129": [
+    "use live streaming",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1130": [
+    "choose between several cable television channels",
+    "select",
+    "attend",
+    "build",
+    "operate"
+  ],
+  "W-H1131": [
+    "use propaganda",
+    "employ for a purpose",
+    "create",
+    "store",
+    "sell"
+  ],
+  "W-H1132": [
+    "campaign for",
+    "organise public action",
+    "invest",
+    "rely",
+    "vote"
+  ],
+  "W-H1133": [
+    "publicise",
+    "make widely known",
+    "hide",
+    "analyse",
+    "obtain"
+  ],
+  "W-H1134": [
+    "prevent outlets from sharing misleading information",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H1135": [
+    "make an otherwise accurate claim deceptive",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H1136": [
+    "restrict children's exposure to violence and pornography",
+    "set limits on",
+    "extend",
+    "allow",
+    "evaluate"
+  ],
+  "W-H1137": [
+    "make a source more trustworthy",
+    "cause a change or reaction",
+    "let",
+    "allow",
+    "turn"
+  ],
+  "W-H1138": [
+    "examine procurement records in detail",
+    "look at closely",
+    "ignore",
+    "alter",
+    "remove"
+  ],
+  "W-H1139": [
+    "challenge a stereotype",
+    "call into question",
+    "accept",
+    "repeat",
+    "follow"
+  ],
+  "W-H1140": [
+    "commission an objective report",
+    "formally request the production of",
+    "review",
+    "broadcast",
+    "reject"
+  ],
+  "W-H1141": [
+    "shape a subjective report",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H1142": [
+    "help reporters remain unbiased and impartial",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1143": [
+    "generate media hype",
+    "produce",
+    "measure",
+    "consume",
+    "reduce"
+  ],
+  "W-H1144": [
+    "adopt a code of ethics",
+    "start using",
+    "criticise",
+    "design",
+    "reject"
+  ],
+  "W-H1145": [
+    "expand internet censorship",
+    "increase the size or range of",
+    "maintain",
+    "limit",
+    "measure"
+  ],
+  "W-H1146": [
+    "increase censorship",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1148": [
+    "prevent the spread of misinformation and fake news",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H1151": [
+    "operate under government supervision",
+    "function or run",
+    "fail",
+    "depend",
+    "compete"
+  ],
+  "W-H1152": [
+    "increase censorship of the press",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1153": [
+    "limit government control of media",
+    "put a cap on",
+    "increase",
+    "measure",
+    "predict"
+  ],
+  "W-H1155": [
+    "become a propaganda machine",
+    "begin to be",
+    "remain",
+    "seem",
+    "prove"
+  ],
+  "W-H1156": [
+    "support state-run media",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H1157": [
+    "question the scope of media censorship laws",
+    "express doubt about",
+    "accept",
+    "prove",
+    "support"
+  ],
+  "W-H1158": [
+    "centralise control of information",
+    "bring under one authority",
+    "divide",
+    "monitor",
+    "simplify"
+  ],
+  "W-H1160": [
+    "lead to restriction of media freedom",
+    "result in",
+    "depend",
+    "originate",
+    "stem"
+  ],
+  "W-H1161": [
+    "ensure the dissemination of accurate information",
+    "make certain",
+    "predict",
+    "request",
+    "risk"
+  ],
+  "W-H1162": [
+    "help platforms control harmful content",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1163": [
+    "prevent media monopolies",
+    "stop from happening",
+    "cause",
+    "predict",
+    "explain"
+  ],
+  "W-H1164": [
+    "support government policies and initiatives",
+    "give assistance to",
+    "criticise",
+    "assess",
+    "oppose"
+  ],
+  "W-H1165": [
+    "regulate the media to serve the public interest",
+    "control through rules",
+    "promote",
+    "finance",
+    "observe"
+  ],
+  "W-H1166": [
+    "suppress freedom of speech and expression",
+    "hold back or prevent expression",
+    "encourage",
+    "record",
+    "reveal"
+  ],
+  "W-H1167": [
+    "lead to biased and one-sided reporting",
+    "result in",
+    "depend",
+    "originate",
+    "stem"
+  ],
+  "W-H1168": [
+    "undermine public trust in the media",
+    "weaken gradually",
+    "support",
+    "restore",
+    "assess"
+  ],
+  "W-H1169": [
+    "limit media creativity",
+    "put a cap on",
+    "increase",
+    "measure",
+    "predict"
+  ],
+  "W-H1170": [
+    "create information silos",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H1171": [
+    "shape public opinion",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H1172": [
+    "influence consumer behaviour",
+    "shape or affect",
+    "reflect",
+    "ignore",
+    "depend"
+  ],
+  "W-H1174": [
+    "increase awareness",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1175": [
+    "foster debate",
+    "help to develop",
+    "assess",
+    "threaten",
+    "prevent"
+  ],
+  "W-H1176": [
+    "generate public interest",
+    "produce",
+    "measure",
+    "consume",
+    "reduce"
+  ],
+  "W-H1178": [
+    "shape public perception",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H1180": [
+    "guide public behaviour",
+    "show the way",
+    "follow",
+    "ignore",
+    "observe"
+  ],
+  "W-H1182": [
+    "direct public attention",
+    "guide towards a target",
+    "lose",
+    "hold",
+    "measure"
+  ],
+  "W-H1184": [
+    "shape attitudes and beliefs",
+    "have a formative effect on",
+    "reflect",
+    "express",
+    "measure"
+  ],
+  "W-H1185": [
+    "spread misinformation",
+    "cause to reach more people or places",
+    "contain",
+    "prevent",
+    "observe"
+  ],
+  "W-H1186": [
+    "promote stereotypes",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H1187": [
+    "reduce the spread of sensationalised news",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ],
+  "W-H1188": [
+    "create fear and panic",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H1189": [
+    "promote materialism",
+    "actively encourage",
+    "observe",
+    "hinder",
+    "limit"
+  ],
+  "W-H1192": [
+    "invade privacy",
+    "enter without permission",
+    "respect",
+    "protect",
+    "restore"
+  ],
+  "W-H1193": [
+    "hire an advertising agency",
+    "pay someone to work",
+    "train",
+    "dismiss",
+    "advise"
+  ],
+  "W-H1194": [
+    "carry a print advertisement",
+    "display an advert",
+    "reject",
+    "design",
+    "block"
+  ],
+  "W-H1195": [
+    "screen a television advertisement",
+    "show to an audience",
+    "record",
+    "finance",
+    "review"
+  ],
+  "W-H1196": [
+    "place an online advertisement",
+    "put in a particular position",
+    "watch",
+    "remove",
+    "design"
+  ],
+  "W-H1197": [
+    "increase brand awareness",
+    "make greater",
+    "reduce",
+    "assess",
+    "maintain"
+  ],
+  "W-H1198": [
+    "drive sales and revenue",
+    "push upwards or stimulate",
+    "measure",
+    "limit",
+    "record"
+  ],
+  "W-H1199": [
+    "educate consumers about products",
+    "teach",
+    "hire",
+    "consult",
+    "test"
+  ],
+  "W-H1202": [
+    "display an outdoor advertisement",
+    "put on view",
+    "store",
+    "produce",
+    "remove"
+  ],
+  "W-H1203": [
+    "carry a mobile advertisement",
+    "display an advert",
+    "reject",
+    "design",
+    "block"
+  ],
+  "W-H1204": [
+    "send a direct-mail advertisement",
+    "cause to be delivered",
+    "receive",
+    "keep",
+    "store"
+  ],
+  "W-H1205": [
+    "feature product placement",
+    "include prominently",
+    "ban",
+    "remove",
+    "criticise"
+  ],
+  "W-H1208": [
+    "measure advertising effectiveness",
+    "determine the amount of",
+    "cause",
+    "reduce",
+    "predict"
+  ],
+  "W-H1209": [
+    "provide entertainment and enjoyment",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1210": [
+    "encourage materialism and consumerism",
+    "make more likely",
+    "prevent",
+    "observe",
+    "restrict"
+  ],
+  "W-H1211": [
+    "exploit children's vulnerability",
+    "use to one's advantage",
+    "protect",
+    "discover",
+    "ignore"
+  ],
+  "W-H1213": [
+    "create peer pressure",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H1214": [
+    "provide information to consumers",
+    "supply",
+    "receive",
+    "request",
+    "lack"
+  ],
+  "W-H1215": [
+    "generate employment",
+    "produce",
+    "measure",
+    "consume",
+    "reduce"
+  ],
+  "W-H1216": [
+    "introduce children to different perspectives",
+    "bring into use for the first time",
+    "evaluate",
+    "abolish",
+    "maintain"
+  ],
+  "W-H1217": [
+    "teach valuable life skills and lessons",
+    "help someone learn",
+    "test",
+    "hire",
+    "assess"
+  ],
+  "W-H1219": [
+    "help children develop decision-making skills",
+    "make something easier",
+    "force",
+    "require",
+    "prevent"
+  ],
+  "W-H1220": [
+    "lead to excessive consumption and waste",
+    "result in",
+    "depend",
+    "originate",
+    "stem"
+  ],
+  "W-H1222": [
+    "create an unrealistic expectation",
+    "bring into existence",
+    "join",
+    "maintain",
+    "lose"
+  ],
+  "W-H1224": [
+    "reduce conflicts between children and parents over purchases",
+    "make smaller",
+    "increase",
+    "observe",
+    "predict"
+  ]
+}

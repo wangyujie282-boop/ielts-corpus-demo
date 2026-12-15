@@ -1919,6 +1919,19 @@ function isolatedWordMatches(it,value){
  const key=x=>String(x??"").normalize("NFC").toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[‐‑]/g,"-").replace(/\s+/g," ");
  return (it.isolatedSpellingForms||[it.w,...(it.acc||[])]).some(a=>key(a)===key(value));
 }
+// Use the same single-word policy in lessons, corrections and spelling challenges.
+// A context-specific answer or an isolated form takes precedence over regional aliases.
+function listeningSpellingMatches(it,value,free=true){
+ if(it.sk&&free)return sceneSpellingMatches(it,value);
+ if(it.isolatedSpellingForms||it.spellingCue)return isolatedWordMatches(it,value);
+ return accepts(it,value);
+}
+function listeningSpellingForms(it,free){
+ const forms=it.isolatedSpellingForms||[it.w,...(it.acc||[])];
+ const extra=[...(listeningSenseForms.get(it.id)||[]),it.w.split(" ").map(usw).join(" "),
+  ...Object.keys(USW).filter(w=>USW[w]===it.w)];
+ return [...new Set([...forms,...extra.filter(x=>listeningSpellingMatches(it,x,free))])];
+}
 function sceneMeaningHint(it){return it?.sceneMeaningCue?'<div class="zh" data-scene-meaning>'+esc(it.sceneMeaningCue)+'</div>':"";}
 function L3(t,it){
  if(it.sk&&t.v==="free")return `<div class="s-title">听音拼写单词</div><div class="bigcard">${mainPlay("重听单词",true)}${sceneMeaningHint(it)}${answerRow()}</div>`;
@@ -1927,7 +1940,7 @@ function L3(t,it){
 function L4(t,it){return dictation(t,it,false);}
 function bindDict(t){const it=item("L",t.id);let usedHint=false;const t0=Date.now();const hint=t.v!=="free"&&!it.isolatedSpellingForms;
  const scoped=!!(it.isolatedSpellingForms||it.spellingCue);
- const matches=v=>it.sk&&t.v==="free"?sceneSpellingMatches(it,v):scoped?isolatedWordMatches(it,v):accepts(it,v);
+ const matches=v=>listeningSpellingMatches(it,v,t.v==="free");
  wireAudio(it.w,0.9);
  if(hint)KB.hint=()=>{usedHint=true;$("#hintP").hidden=false;};
  const hintHtml=homoHint(it);
@@ -2805,7 +2818,7 @@ function finishSet(){const {s,mid,i}=SES.setRef,m=modOf(s,mid);const pm=m&&m.par
  const g=SES.res.filter(x=>x.first&&x.kind!=="retry"&&x.kind!=="deck");const acc=g.length?Math.round(g.filter(x=>x.ok).length/g.length*100):100;
  const key=s+":"+mid+":"+i,old=S.sets[key]||{n:0,best:0};
  // A failed replay never revokes an earlier completion or earns a new reward.
- SES.needsPractice=(s==="L"||s==="R")&&(!g.length||!starsOf(acc));
+ SES.needsPractice=!g.length||!starsOf(acc);
  const score=SES.needsPractice?0:acc;
  S.sets[key]={done:!!old.done||!SES.needsPractice,n:old.n+1,best:Math.max(old.best,score),last:score,day:SES.needsPractice?old.day:S.day};
  delete S.part[key];
@@ -4041,7 +4054,7 @@ bindTask.W8=t=>chooseBind(t,{err:"词义混淆",show:it=>`${esc(it.zh)} = <b>${e
 function W9(t,it){if(!it.cs){const pool=wPool(it,x=>x.tp===it.tp&&x.pos===it.pos);t._opts=shuffle([it,...shuffle(pool).slice(0,3)]).map(x=>({ok:x.id===it.id,txt:x.w}));
   return `<div class="s-title">短句选词 · 选出最合适的词</div><div class="bigcard"><div class="sentence">${esc(it.ex).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
  const m=it.cs.match(/\[(.+?)\]/);const right=m?m[1]:it.w;t._opts=shuffle([{ok:true,txt:right},...it.cd.slice(0,3).map(x=>({ok:false,txt:x}))]);
- return `<div class="s-title">搭配选词 · ${right==="cultural"?"选出适合修饰后面名词的形容词。":"哪个词放进去是地道的搭配？"}</div><div class="bigcard"><div class="sentence">${esc(it.cs).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
+ return `<div class="s-title">搭配选词 · ${it.verbCue?"按英文提示选择最合适的动词":right==="cultural"?"选出适合修饰后面名词的形容词。":"选择合适的词形或搭配"}</div><div class="bigcard"><div class="sentence">${it.verbCue?`<div class="choice-hint">提示：${esc(it.verbCue)}</div>`:""}${esc(it.cs).replace(/\[(.+?)\]/,'<span class="blank">______</span>')}</div></div>${optHTML(t._opts.map(o=>o.txt),"en")}`;}
 bindTask.W9=t=>chooseBind(t,{err:item("W",t.id).cs?"搭配错误":"用词错误",show:it=>it.col?`<b>${esc(it.col)}</b>`:`<b>${esc(it.w)}</b>`,note:it=>it.cw?esc(it.cw):""});
 SUBJ.R.stages[3][0]="句内选义";SUBJ.W.stages[6][0]="同义轮换填空";SUBJ.W.stages[8][0]="语境选词";SUBJ.W.stages[9][0]="搭配选词";
 /* ============ Task 1 · 同义轮换填空: same-meaning sentences on one page, every blank must use a different word ============ */
@@ -5581,13 +5594,21 @@ function spState(){S.sp=S.sp||{cnt:{},done:{}};return S.sp;}
 const spVersions=new Map();
 const spKey=(id,st)=>id+"|"+st+(spVersions.has(id)?"|"+spVersions.get(id):"");
 function spCnt(id,st){const c=spState().cnt;if(st)return c[spKey(id,st)]||0;const it=DATA.S.items.find(x=>x.id===id);return spStepsOf(it).reduce((a,[k])=>a+(c[spKey(id,k)]||0),0);}
-function spSetDone(k,i){return !!spState().done[k+":"+i]&&!!spSets(k)[i]?.some(id=>spCnt(id)>0);}
+function spWordRecorded(it){
+ return !!it&&spStepsOf(it).every(([st])=>spSkip(it,st)||spCnt(it.id,st)>0);
+}
+function spSetDone(k,i){
+ return !!spState().done[k+":"+i]&&!!spSets(k)[i]?.every(id=>spWordRecorded(spIt(id)));
+}
+// Saved takes count across visits. Open speaking tasks require a take, not a model score.
+function spMissing(q){return !q.lastBlob&&(SP.list||!spCnt(q.id,q.st));}
+function spReady(){return !SP.list&&SP.queue.length>0&&!SP.queue.some(spMissing);}
 function spTopicProg(k){const ss=spSets(k);return{n:ss.length,d:ss.filter((_,i)=>spSetDone(k,i)).length};}
 function spAllTopics(){return[SPK_CORE,SPK_GEN,...SPK_TOPICS];}
 const spSingle=k=>k==="core"||k==="gen";
 function spProg(list){let n=0,d=0;(list||spAllTopics()).forEach(t=>{const p=spTopicProg(t[0]);n+=p.n;d+=p.d;});return{n,d};}
 function spRecTotal(){return Object.values(spState().cnt).reduce((a,b)=>a+b,0);}
-function spWordsDone(){return DATA.S.items.filter(it=>spStepsOf(it).every(([st])=>spSkip(it,st)||spCnt(it.id,st))).length;}
+function spWordsDone(){return DATA.S.items.filter(spWordRecorded).length;}
 function spNext(){for(const t of spAllTopics()){const ss=spSets(t[0]);for(let i=0;i<ss.length;i++)if(!spSetDone(t[0],i))return{k:t[0],i,name:t[1]};}return null;}
 /* 口语剧场建造进度 */
 const _gBuilt=GRAND.built;GRAND.built=s=>{if(s!=="S")return _gBuilt(s);const N=GRAND.total("S"),p=spProg();return{N,c:p.n?Math.round(p.d/p.n*N):0};};
@@ -5814,7 +5835,7 @@ function spMove(direction){
   session.busy=true;card.classList.remove("wmin");card.classList.add("wmout");setTimeout(move,115);
  }else move();
 }
-function spFinish(){SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(SP.queue.some(q=>q.lastBlob))spState().done[SP.k+":"+SP.i]=true;save();const el=$("#spSess");victorySound(3,false);
+function spFinish(){SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(spReady())spState().done[SP.k+":"+SP.i]=true;save();const el=$("#spSess");victorySound(3,false);
  const its=[...new Set(SP.queue.map(q=>q.id))].map(id=>DATA.S.items.find(x=>x.id===id));
  el.innerHTML=`<div class="spbg"></div><div class="spwrap fin"><div class="spdone"><div class="spstar">★</div><h2>${esc(SP.name)} · Set ${SP.i+1} 完成</h2><p>本组录了 <b>${SP.recs}</b> 次</p>
   <div class="spfw">${its.map(it=>`<span>${esc(it.w)}<em>${spCnt(it.id)}</em></span>`).join("")}</div>
@@ -6992,7 +7013,7 @@ function saveGameResult(d){
  if(d.xxl!=="done"||!Number.isInteger(d.n)||d.n<1||!Number.isInteger(d.miss)||d.miss<0||d.miss>d.n)return;
  const levels=d.mode==="L"?XPSETS:readingGameSets;
  const i=levels.findIndex(v=>v.b===d.b&&String(v.t)===String(d.t));if(i<0)return;
- if(d.mode==="R"&&d.miss===d.n)return;
+ if(d.miss===d.n)return;
  festCheck();festPop();
  const key=d.mode+":"+(d.mode==="L"?"para":"rxxl")+":"+i,old=S.sets[key]||{n:0,best:0};
  const accuracy=Math.round(100*(d.n-d.miss)/d.n);
@@ -7080,7 +7101,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=town1214";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=pass1215";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
@@ -7200,7 +7221,7 @@ spDraw=function(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
  if(!SP.autoPlayed){SP.autoPlayed=true;withPracticeGuide(SP,()=>{if(hasRecording&&!isRef)setTimeout(()=>{if(spCur()===q&&!practiceDialog.open&&!SP.recState&&!SP.requesting)spOrig();},250);});}};
 
 /* ---------- 每组结尾：评分汇总 ---------- */
-spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&!SP.list&&SP.queue.some(q=>q.lastBlob)){
+spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.stream?.getTracks().forEach(track=>track.stop());SP.stream=null;if(!refresh&&spReady()&&!spSetDone(SP.k,SP.i)){
  const h0=heroBuild("S"),n=MapArt.pieceCount,before=spTopicProg(SP.k);
  spState().done[SP.k+":"+SP.i]=true;
  const h1=heroBuild("S"),after=spTopicProg(SP.k);
@@ -7210,12 +7231,12 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
  SP.heroGain=campusGain("S",h0.c,h1.c);
 }save();
  const qs=SP.queue,scored=qs.filter(q=>q.assessment&&q.assessment.score!=null&&!SP_OPEN.includes(q.st)),stars=scored.reduce((a,q)=>a+spStars(q.assessment.score),0);
- const missed=qs.filter(q=>!q.lastBlob).length,possible=scored.length+qs.filter(q=>!q.lastBlob&&!SP_OPEN.includes(q.st)).length;
+ const missed=qs.filter(spMissing).length,possible=scored.length+qs.filter(q=>spMissing(q)&&!SP_OPEN.includes(q.st)).length;
  const avgS=scored.length?stars/possible:0,five=scored.filter(q=>spStars(q.assessment.score)===5).length;
  const ids=[...new Set(qs.map(q=>q.id))];
  const per=ids.map(id=>{const xs=scored.filter(q=>q.id===id).map(q=>q.assessment.score);return{it:spIt(id),sc:xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length):null};});
  const low=per.filter(x=>x.sc!=null&&spStars(x.sc)<=3).map(x=>x.it.id);
- const title=missed===qs.length?"本组尚未录音":!scored.length?"本组完成！":avgS>=4.5?"发音大师！":avgS>=3.5?"读得真棒！":avgS>=2.5?"稳步进步！":"再接再厉！";
+ const title=missed===qs.length?"本组尚未录音":missed?"还有 "+missed+" 项待补录":!scored.length?"本组已录完":avgS>=4.5?"发音大师！":avgS>=3.5?"读得真棒！":avgS>=2.5?"稳步进步！":"再接再厉！";
  const fill=i=>Math.max(0,Math.min(1,avgS-i));
  SP.lowIds=low;
  const updating=refresh&&el.querySelector(".spfin2"),target=updating?document.createElement("div"):el;
@@ -7229,9 +7250,9 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
     <div class="spf-tile gold"><span>收集星星</span><b>${spStar(true)} <span class="spf-roll">${stars}</span></b><em>满星 ${possible*5}</em></div>
     <div class="spf-tile"><span>五星</span><b class="spf-roll">${five}</b><em>次</em></div>
     <div class="spf-tile"><span>录音</span><b class="spf-roll">${SP.recs}</b><em>次</em></div></div>
-   ${missed?`<div class="spinc-btn"><b>未录 ${missed} 项，按未答计</b><button class="btn S" type="button" data-spfill>补录</button></div>`:""}
+   ${missed?`<div class="spinc-btn"><b>已录 ${qs.length-missed} / ${qs.length} 项，补齐后完成</b><button class="btn S" type="button" data-spfill>补录</button></div>`:""}
    <div class="spf-words">${per.map((x,i)=>`<div class="spf-w ${x.sc==null?"na":spStars(x.sc)<=3?"low":""}" style="--i:${i}"><b>${esc(x.it.w)}</b><small>${esc(x.it.zh)}</small>${x.sc==null?`<span class="spf-na">未评分</span>`:`${spStarRow(spStars(x.sc),"mini")}`}</div>`).join("")}</div>
-   <div class="spfb">${low.length?`<button class="btn big" data-splow type="button">再练没读好的词 · ${low.length}</button>`:""}<button class="btn big" data-spagain type="button">再练一遍</button><button class="btn go big" data-spx type="button">${missed===qs.length?"返回":"完成 →"}</button></div>
+   <div class="spfb">${low.length?`<button class="btn big" data-splow type="button">再练没读好的词 · ${low.length}</button>`:""}<button class="btn big" data-spagain type="button">再练一遍</button><button class="btn go big" data-spx type="button">${missed?"返回":"完成 →"}</button></div>
   </section></div></div>`;
  if(updating){
   // Keep both the replay button and its running SVG in place when late
@@ -7245,7 +7266,7 @@ spFinish=function(refresh=false){const el=$("#spSess");if(!SP||!el)return;SP.str
  if(refresh)return;
  if(missed<qs.length)studySounds?.play("speaking",avgS,avgS>=4.5,!!(SP.placement||SP.heroGain));
  if(!refresh&&!RM&&typeof fxRoll==="function")$$("#spSess .spf-roll").forEach(b=>fxRoll(b,680));
- if(!refresh&&avgS>=4&&!RM&&typeof fxCannon==="function"){const owner=SP;setTimeout(()=>{if(SP===owner)fxCannon();},900);}};
+ if(!refresh&&!missed&&avgS>=4&&!RM&&typeof fxCannon==="function"){const owner=SP;setTimeout(()=>{if(SP===owner)fxCannon();},900);}};
 function spStartList(ids,name){ids=ids.filter(id=>spIt(id));if(!ids.length)return;const its=ids.map(spIt),q=[];
  [0,1,2].forEach(j=>its.forEach(it=>{const p=spStepsOf(it)[j];if(p&&!spSkip(it,p[0]))q.push({id:it.id,st:p[0]});}));
  if(SP)spClose();SP={k:"__list",i:0,list:ids,name,queue:q,pos:0,recs:0,shown:false};let el=$("#spSess");if(!el){el=document.createElement("div");el.id="spSess";document.body.appendChild(el);}
@@ -7376,7 +7397,7 @@ spItemScore=function(id){const it=spIt(id);if(!it)return null;const v=spStepsOf(
 {const _d=spDraw;spDraw=function(){const r=_d.apply(this,arguments);const q=SP&&spCur(),b=$("#spSess [data-spnext]");if(q&&b&&!q.lastBlob){b.textContent="下一个 →";b.title="未录音按未答计";b.className="btn ghost spskip";}return r;};}
 document.addEventListener("click",e=>{if(!SP)return;const t=e.target.closest&&e.target.closest("[data-spfill],[data-spquit]");if(!t)return;
  if(t.matches("[data-spquit]")){spClose();return;}
- const i=SP.queue.findIndex(q=>!q.lastBlob);SP.pos=Math.max(0,i);SP.shown=false;SP.autoPlayed=false;SP.err=null;SP.anim="in";spDraw();});
+ const i=SP.queue.findIndex(spMissing);SP.pos=Math.max(0,i);SP.shown=false;SP.autoPlayed=false;SP.err=null;SP.anim="in";spDraw();});
 
 /* ============ 语料库检索栏：搜索框 + 筛选胶囊 + 条数 + 清除 ============ */
 function libToolbar(subject,count,dimensions,filters,valuesFor,attribute){
@@ -7846,7 +7867,7 @@ bindTask.L5=t=>{const it=item("L",t.id);let done=false,t0=null;wireAudio(it.w,0.
  const word=item("L",t.id);
  const baseForm=word.spellingTarget||word.w;
  // Allow explicitly accepted variants with different punctuation or spelling.
- const forms=word.isolatedSpellingForms||[word.w,...(word.acc||[])];
+ const forms=listeningSpellingForms(word,t.v==="free");
  const compactLength=s=>s.replace(/\s/g,"").length;
  input.maxLength=Math.max(...forms.map(s=>s.length));
  const limit=Math.max(...forms.map(compactLength));
@@ -8387,7 +8408,7 @@ function festPop(){if(!FEST_NEW)return;const k=FEST_NEW;FEST_NEW=null;const f=FK
  setTimeout(()=>{overlay(`<div class="scrim" data-close></div><div class="modal fpop" role="dialog" aria-label="获得节日邮票"><div class="fpopst">${festStamp(k,"fpopimg")}</div><h3>获得「${f.n}」邮票</h3><div class="fpopbtn"><button class="btn sm" data-close>好的</button><a class="btn sm go" href="#report" data-close data-falbum>去收藏册</a></div></div>`);},600);}
 {const _f=finishSet;finishSet=function(){const r=_f.apply(this,arguments);if(!SES.needsPractice)festCheck();return r;};}
 {const _r=renderSummary;renderSummary=function(){const r=_r.apply(this,arguments);festPop();return r;};}
-{const _s=spFinish;spFinish=function(){const r=_s.apply(this,arguments);if(SP&&!SP.list&&SP.queue.some(q=>q.lastBlob)&&!$("#spSess .spinc")){festCheck();festPop();}return r;};}
+{const _s=spFinish;spFinish=function(){const r=_s.apply(this,arguments);if(SP&&spReady()&&!arguments[0]){festCheck();festPop();}return r;};}
 /* 收藏册（学习报告页） */
 function festAlbum(){const st=fSt(),cur=festNow(),got=FESTS.filter(f=>st.got[f.k]).length;const curK=(FESTS.find(f=>f.d===cur)||{}).k||"none";
  const sb=(typeof repSubj!=="undefined"&&"LRWS".includes(repSubj)?repSubj:"L");

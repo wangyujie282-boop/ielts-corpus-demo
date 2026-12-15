@@ -1121,12 +1121,12 @@ bindTask.drill=function(t){
   if(t.dk!=="spchal")return previousSpellingBind(t);
   const word=item("L",t.id), input=$("#sBody .scin"), box=input.parentElement;
   const button=$("#sBody [data-spelling-next]"), result=$("#sBody .scans");
-  let checked=false;
+  let checked=false,accepted="";
   function draw(animateInput=false){
-    const canonical=word.w.split(/\s+/);
+    const canonical=(word.spellingTarget||word.w).split(/\s+/);
     const entered=spellingGroups(input.value,canonical);
     const submission=entered.filter(Boolean).join(" ");
-    const target=(checked&&[word.w,...(word.acc||[])].find(a=>strictContextMatch(a,submission)||strictContextMatch(a,input.value)))||word.w;
+    const target=accepted||word.spellingTarget||word.w;
     const expected=target.split(/\s+/), groups=spellingGroups(input.value,expected);
     const activeGroup=expected.findIndex((part,i)=>(groups[i]||"").length<part.length);
     let letterIndex=0;
@@ -1153,7 +1153,10 @@ bindTask.drill=function(t){
   function submit(){
     if(checked){advance();return;}
     if(!input.value.trim()){result.textContent="请先输入拼写";input.focus();return;}
-    const resp=draw(),ok=sceneSpellingMatches(word,input.value)||sceneSpellingMatches(word,resp);
+    const grouped=draw(),raw=input.value.trim();
+    const resp=listeningSpellingMatches(word,raw)?raw:grouped;
+    const ok=listeningSpellingMatches(word,resp);
+    if(ok)accepted=resp;
     if(!ok&&homoCatch(word,input.value,result)){input.select();return;}
     checked=true;input.readOnly=true;
     record({...t,kind:"practice"},{ok,resp,err:ok?null:"拼写错误"});
