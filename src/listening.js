@@ -255,15 +255,26 @@ function moveSceneCheckpoint(key,ids,part){
   S.part[key]={...part,queue,pos,res,rounds:rounds.length>1?rounds.length:0};
 }
 // Preserve the existing word order, including the seeded shuffle. Only group boundaries move.
-function basicListeningSets(ordered){
+function listeningLevelSets(mid,ordered){
   const cache=new Map();
   return ()=>{
-    const order=lordOf("basic");
+    const order=lordOf(mid);
     if(cache.has(order))return cache.get(order);
-    const previous=ordered(),ids=previous.flatMap(set=>set.ids).filter(id=>!item("L",id)?.sourceReferenceOnly),sets=[];
-    for(let start=0;start<ids.length;start+=15)
-      sets.push({kind:"path",path:"L4e",rs:5,ids:ids.slice(start,start+15),basicRounds:true});
-    if(!S.basic15?.[order])migrateBasicSets(order,previous,sets);
+    const previous=ordered(),pool=previous.flatMap(set=>set.ids).filter(id=>!item("L",id)?.sourceReferenceOnly);
+    const sets=[];
+    for(let start=0;start<pool.length;start+=15){
+      const ids=pool.slice(start,start+15),rr=[];
+      // Keep the last set in three balanced rounds, without adding review words.
+      for(let offset=0,left=3;offset<ids.length;left--){
+        const end=offset+Math.ceil((ids.length-offset)/left);
+        rr.push(ids.slice(offset,end));offset=end;
+      }
+      const skills=ids.map(id=>item("L",id).challenge?.skill),challenge=skills.every(Boolean);
+      sets.push({kind:"path",path:mid==="adv"?"L4":"L4e",rs:5,ids,rr,levelRounds:true,
+        short:challenge?"冲 7 分听写":"",sub:challenge?[...new Set(skills)].join(" · "):""});
+    }
+    // The 20 core sets already contain exactly 15 words each.
+    if(mid!=="core"&&!levelHistory(mid))migrateLevelSets(mid,order,previous,sets);
     cache.set(order,sets);
     return sets;
   };
@@ -271,8 +282,8 @@ function basicListeningSets(ordered){
 
 // setLord swaps the active records before rebuilding the path. Migrate each order once,
 // using the old decks and answered word IDs rather than copying a set number.
-function migrateBasicSets(order,previous,sets){
-  const prefix="L:basic:",completed=new Map(),seen=new Set(),answers=new Map();
+function migrateLevelSets(mid,order,previous,sets){
+  const prefix="L:"+mid+":",completed=new Map(),seen=new Set(),answers=new Map();
   const history={n:previous.length,d:0,records:{}};
   previous.forEach(({ids},i)=>{
     const rec=S.sets[prefix+i];
@@ -290,7 +301,7 @@ function migrateBasicSets(order,previous,sets){
       ids.slice(0,i<pos?ids.length:task.i||0).forEach(id=>seen.add(id));
     });
     for(const r of part.res||[]){
-      if(!r.first||r.kind!=="practice"||![2,3].includes(r.stage)||completed.has(r.item))continue;
+      if(!r.first||r.kind!=="practice"||![2,3,4].includes(r.stage)||completed.has(r.item))continue;
       seen.add(r.item);
       answers.set(r.item+":"+r.stage,r);
     }
@@ -299,6 +310,13 @@ function migrateBasicSets(order,previous,sets){
   const nextDone={},nextPart={};
   sets.forEach((spec,i)=>{
     const key=prefix+i,ids=spec.ids;
+    // Keep exact scores and checkpoints when the boundary did not move.
+    const old=previous[i]?.ids;
+    if(old?.length===ids.length&&ids.every((id,j)=>id===old[j])){
+      if(S.sets[key])nextDone[key]=S.sets[key];
+      if(S.part[key])nextPart[key]=S.part[key];
+      return;
+    }
     if(ids.every(id=>completed.has(id))){
       const records=ids.map(id=>completed.get(id));
       // A combined set inherits only the level achieved in all of its component sets.
@@ -324,8 +342,8 @@ function migrateBasicSets(order,previous,sets){
     for(const key of Object.keys(store))if(key.startsWith(prefix))delete store[key];
   Object.assign(S.sets,nextDone);
   Object.assign(S.part,nextPart);
-  S.basic15 ||= {};
-  S.basic15[order]=history;
+  if(mid==="basic")(S.basic15 ||= {})[order]=history;
+  else (S.level15 ||= {})[mid+"|"+order]=history;
   save();
 }
 
@@ -359,7 +377,7 @@ buildMods = function() {
       sets.push({...spec(ids),short:"冲 7 分听写",sub:skills.join(" · ")});
     }
     const ordered=orderedListeningSets(tier,sets);
-    get(tier).sets=tier==="basic"?basicListeningSets(ordered):ordered;
+    get(tier).sets=listeningLevelSets(tier,ordered);
   }
   for(const k of ["num","date","letter"]){
     const mix=mixedStations.get(k);
@@ -1177,7 +1195,7 @@ renderSummary=function(){
   }
   setQueue=function(s,spec){
     const res=base.apply(this,arguments);
-    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.basicRounds||spec.path==="Lsc"||spec.path==="Rtopic")return res;
+    if(!res||!Array.isArray(res.queue)||spec.kind!=="path"||spec.levelRounds||spec.path==="Lsc"||spec.path==="Rtopic")return res;
     const out=[];let seg=[];
     const flush=()=>{const single=seg.every(t=>t.kind==="practice"&&!t.grp&&t.id);out.push(...(single&&seg.length>2?mix(seg):seg));seg=[];};
     for(const t of res.queue){if(t.kind==="deck"){flush();out.push(t);}else seg.push(t);}

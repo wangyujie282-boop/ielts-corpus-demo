@@ -1286,10 +1286,15 @@ function basicBuilt(N,d,n){
  if(!d||d>=n||N<=START+1)return builtOf(N,d,n);
  return START+1+Math.floor((N-START-1)*(d-1)/(n-1));
 }
+function levelHistory(mid){
+ const order=lordOf(mid);
+ return mid==="basic"?S.basic15?.[order]:S.level15?.[mid+"|"+order];
+}
 function modBuild(s,m){
  const [k,v]=modDesign(s,m),N=DIO.total(k),p=modProg(s,m);
- if(s!=="L"||m.id!=="basic")return{k,v,N,c:builtOf(N,p.d,p.n),p};
- const old=S.basic15?.[lordOf("basic")];
+ if(s!=="L"||!["basic","hf","adv"].includes(m.id))return{k,v,N,c:builtOf(N,p.d,p.n),p};
+ const old=levelHistory(m.id);
+ if(m.id!=="basic")return{k,v,N,c:builtOf(N,Math.max(p.d,old?.d||0),p.n),p};
  const floor=old?builtOf(N,old.d,old.n):START;
  return{k,v,N,c:Math.max(floor,basicBuilt(N,p.d,p.n)),p,basic:true};
 }
@@ -2749,7 +2754,7 @@ function setSteps(s,m,spec){if(spec.kind==="para")return["精准选句：6 句�
   if(p==="L4"){const nd=spec.ids.filter(id=>(item("L",id).dis||[]).length).length,ns=spec.ids.filter(id=>hasListeningContext(item("L",id))).length,N=spec.ids.length;st=st.map(x=>x==="辨音"&&nd&&nd<N?`辨音（${nd} 词）`:x==="语境"&&ns&&ns<N?`语境（${ns} 词）`:x==="听写"&&N-ns&&ns?`听写（${N-ns} 词）`:x).filter(x=>!(x==="辨音"&&!nd)&&!(x==="语境"&&!ns)&&!(x==="听写"&&ns===N));}
   if(p==="L4e"&&!spec.ids.some(id=>item("L",id).dis?.length))st=st.filter(step=>step!=="辨音");
   if(p==="Rtopic"){const its=spec.ids.map(id=>item("R",id)).filter(rHas3);const np=its.filter(x=>x.poly).length;st=st.filter(x=>!x.startsWith("单句语境选义"));if(its.length)st.push(np===its.length?"单句语境选义":np?"句内选义":"句内同义替换");}if(p==="Wcol"&&!spec.ids.some(id=>item("W",id).bad))st=st.filter(x=>x!=="搭配排雷");
-  if(spec.basicRounds&&rr.some(r=>r.length!==rr[0].length))
+  if(spec.levelRounds&&rr.some(r=>r.length!==rr[0].length))
    return [`${rr.length} 轮小循环，共 ${spec.ids.length} 词（${rr.map(r=>r.length).join(" + ")}）：`+st.join(" → ")];
   if(p==="Wtopic"&&rr.length>1&&rr.some(r=>r.length!==rr[0].length))
    return [`${rr.length} 轮，共 ${spec.ids.length} 词（${rr.map(r=>r.length).join(" + ")}）：`+st.join(" → ")];
@@ -2829,13 +2834,25 @@ function campusCount(s,d,n){
 }
 function heroBuild(s){
  const [k,v]=HERO[s]||[],N=campusPrizes[s].length,p=s==="S"?spProg():skillSets(s);
- const old=s==="L"&&S.basic15?.[lordOf("basic")];
- // Do not take back a harbour reward when old sets are combined.
- if(old?.d&&old.harbour==null){
-  const basic=modProg("L",modOf("L","basic"));
-  old.harbour=campusCount(s,p.d-basic.d+old.d,p.n-basic.n+old.n);
+ // The three paths migrate independently, including when their order changes.
+ let floor=START;
+ if(s==="L"){
+  let d=p.d,n=p.n;
+  const fresh=[];
+  for(const mid of ["basic","hf","adv"]){
+   const old=levelHistory(mid);
+   if(!old?.d)continue;
+   if(old.harbour!=null){floor=Math.max(floor,old.harbour);continue;}
+   const now=modProg("L",modOf("L",mid));
+   d+=old.d-now.d;n+=old.n-now.n;fresh.push(old);
+  }
+  if(fresh.length){
+   const previous=campusCount(s,d,n);
+   for(const old of fresh)old.harbour=previous;
+   floor=Math.max(floor,previous);
+   save();
+  }
  }
- const floor=old?.harbour||START;
  const E=Math.max(floor,campusCount(s,p.d,p.n))-START;
  return {k,v,N,c:START+E,p,mile:true,s,E};
 }
@@ -4618,7 +4635,7 @@ function setLord(mid, order) {
     archive[mid+"|"+current]=saved;
     Object.assign(active,archive[mid+"|"+order]||{});
   }
-  if(mid==="basic")delete MSEL["L:basic"];
+  delete MSEL["L:"+mid];
   S.set.lord[mid]=order;save();route();
 }
 function ordSwitch(){const m=/^#m-L-([\w-]+)$/.exec(location.hash);if(!m)return"";const md=ordMods().find(x=>x.id===m[1]);if(!md)return"";const v=lordOf(md.id);
