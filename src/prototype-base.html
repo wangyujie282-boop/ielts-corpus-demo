@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
-<link rel="stylesheet" href="styles/base.css?v=write1214b">
-<link rel="stylesheet" href="styles/home-map.css?v=town1214">
-<link rel="stylesheet" href="styles/practice.css?v=write1214b">
+<link rel="stylesheet" href="styles/base.css?v=ui1215">
+<link rel="stylesheet" href="styles/home-map.css?v=ui1215">
+<link rel="stylesheet" href="styles/practice.css?v=ui1215">
 <link rel="stylesheet" href="styles/speaking.css?v=harbour1213">
 <link rel="stylesheet" href="styles/motion.css?v=garden1215">
 
@@ -485,7 +485,7 @@ function align(u,c){const n=u.length,m=c.length,d=[];for(let i=0;i<=n;i++){d[i]=
  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(u[i-1]===c[j-1]?0:1));
  const ops=[];let i=n,j=m;while(i>0||j>0){if(i>0&&j>0&&d[i][j]===d[i-1][j-1]+(u[i-1]===c[j-1]?0:1)){ops.unshift({t:u[i-1]===c[j-1]?"k":"x",u:u[i-1],c:c[j-1]});i--;j--;}else if(j>0&&d[i][j]===d[i][j-1]+1){ops.unshift({t:"m",c:c[j-1]});j--;}else{ops.unshift({t:"e",u:u[i-1]});i--;}}return ops;}
 
-let toastT;function toast(msg){const o=$("#toast");if(o)o.remove();const t=document.createElement("div");t.className="toast";t.id="toast";t.textContent=msg;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600);}
+let toastT;function toast(msg){const o=$("#toast");if(o)o.remove();const t=document.createElement("div");t.className="toast";t.id="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600);}
 const ICON={
  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>',
  L:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
@@ -4395,7 +4395,14 @@ function browseTask(delta){
   const slow=pane.querySelector("button[data-slow]");
   if(slow)slow.onclick=()=>speak(text,{btn:slow,rate:.72});
  }
- if(recap.answer&&!pane.querySelector(".fb"))pane.insertAdjacentHTML("beforeend",'<div class="bigcard solution">'+esc(recap.answer)+'</div>');
+ // A spelling snapshot already contains the marked answer. Reuse its feedback area for skipped words too.
+ if(task.dk==="spchal"){
+  const hint=pane.querySelector(".s-title + .small");
+  if(hint)hint.textContent=replay?"点击「重听本词」或按空格重听。":"查看本词的正确拼写。";
+  const feedback=pane.querySelector(".scans");
+  if(feedback&&!feedback.textContent.trim()&&recap.answer)feedback.textContent="正确拼写 · "+recap.answer;
+ }
+ if(recap.answer&&!pane.querySelector(".fb,.scans"))pane.insertAdjacentHTML("beforeend",'<div class="bigcard solution">'+esc(recap.answer)+'</div>');
  body.replaceChildren(pane);body.scrollTop=0;
  shortProgress(target,ses.queue.length);$("#sCount").textContent=recap.title||ses.title+" · "+(target+1)+" / "+ses.queue.length;
  $("#sBar").style.width=(100*target/ses.queue.length)+"%";
@@ -7101,7 +7108,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=pass1215";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=ui1215";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);

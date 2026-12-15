@@ -809,6 +809,33 @@ button,button :is(b,span,.sub),[role=button],summary{font-weight:800!important}
  .native.listening .tgrid{grid-template-columns:minmax(0,1fr)}
  .native.listening .tcard>.row{flex-direction:row;align-items:center}
 }
+/* Keep the listening columns side by side and leave room for the full answer list. */
+@media(max-width:760px){
+ .native.listening .play{gap:5px}
+ .native.listening .gscene{min-height:0;padding:3px 10px}
+ .native.listening .gs-l{gap:3px}
+ .native.listening .gscene h2{font-size:16px}
+ .native.listening :is(.rdots,.toast .face){display:none}
+ .native.listening .score{font-size:16px}
+ .native.listening .gs-l .row:last-child{flex-wrap:nowrap;font-size:13px}
+ .native.listening .toast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px;padding:4px 8px}
+ .native.listening .toast .grow{grid-column:1/-1;line-height:1.3}
+ .native.listening .toast .btn,.native.listening #back{font-size:14px;min-height:34px;white-space:nowrap;padding:4px 8px;justify-self:start}
+ .native.listening .streak-rail{min-height:34px;padding:3px 10px;gap:8px;line-height:1.15}
+ .native.listening .streak-count strong{font-size:20px}
+ .native.listening .streak-rail .combo-fx{left:68px}
+ .native.listening .streak-rail .combo-fx strong{font-size:20px}
+ .native.listening .duo .col{padding:5px 6px;gap:4px}
+ .native.listening .duo .board{min-height:0;grid-auto-rows:auto;gap:5px}
+ .native.listening .duo .tile{min-height:44px;line-height:1.2;padding:4px;font-size:calc(15px * var(--fsz,1));border-radius:12px}
+ .native.listening .duo .tile.au{flex-direction:row;align-items:center;justify-content:center;gap:5px}
+ .native.listening .duo .tile.au svg{width:22px;height:22px}
+}
+@media(min-width:360px) and (max-width:760px){
+ .native.listening .gs-l{display:grid;grid-template-columns:auto minmax(65px,1fr);gap:3px 10px}
+ .native.listening .gs-l .row:first-child{grid-column:1/-1}
+ .native.listening .gs-l .rlab+.grow{display:none}
+}
 /* Responsive trail maps. The SVG viewBox changes with the number of columns. */
 body[data-screen="map"] .world-scroll{width:100%;overflow:hidden}
 body[data-screen="map"] .world.sky,body.rd[data-screen="map"] .world.sky{min-width:0;border:1px solid #fdf8e9;box-shadow:0 8px 24px #2e576d1a;background:#c7e6e4}

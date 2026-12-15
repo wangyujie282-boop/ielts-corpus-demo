@@ -34,7 +34,7 @@
 kbd{font-family:var(--display);font-size:0.875rem;font-weight:800;line-height:1.5;padding:0 7px;border-radius:7px;border:1px solid #dcd8c4;border-bottom-width:3px;background:#fffefa;color:var(--fg);white-space:nowrap;margin:0 1px;}
 .btn kbd{background:#ffffff80;border-color:#00000020;}
 .bigcard{position:relative;background:var(--paper);border:1px solid #ece6cf;border-radius:26px;padding:30px 32px;box-shadow:inset 0 2px 0 #fff,0 8px 0 #e9e2cc,0 18px 30px #46566e1a;}
-.word{font-family:var(--display);font-weight:900;font-size:clamp(2.375rem,6vw,56px);line-height:1.05;letter-spacing:-.01em;color:var(--fg);}
+.word{overflow-wrap:anywhere;font-family:var(--display);font-weight:900;font-size:clamp(2.375rem,6vw,56px);line-height:1.05;letter-spacing:-.01em;color:var(--fg);}
 .word mark{background:none;color:var(--W);text-decoration:underline 4px;text-underline-offset:7px;text-decoration-color:#f3a7b7;}
 .ipa{font-family:var(--serif);font-size:1.1875rem;color:var(--soft);margin-top:6px;}
 .zh{font-size:1.1875rem;font-weight:800;margin-top:8px;}
@@ -523,7 +523,8 @@ svg.dio g.ghost{opacity:.42;filter:grayscale(.55) brightness(1.18);}
 .dscene .dthumb{margin-top:0;transform:translateY(-3%);}
 .opt .ow{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;}
 .opt .ozh{display:block;margin-top:5px;font:500 0.875rem var(--font-body);color:#6b7a86;letter-spacing:0;}
-.pbar{bottom:-60px;}
+.pbar{bottom:0;}
+#sBody:has(.pbar:not(:empty)){scroll-padding-bottom:6rem;}
 .pairs .pitem{justify-content:flex-start;gap:14px;text-align:left;}
 .pairs .pitem .okey{flex:none;}
 .bigcard:has(.t1v2){padding:30px 36px 32px;}
@@ -651,7 +652,7 @@ mark.sgrf{background:none;color:#4a3a9a;border-bottom:2.5px solid #8b78e6;font-w
 .xpzh{color:#6b7580;font-size:0.875rem;}
 .sp-chal{width:100%;margin-top:10px;justify-content:center;font-weight:800;}
 .scn{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#f1ebdd;font:800 0.875rem var(--num);color:#8a7a5c;}
-.sctbl{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 16px;background:#fff;border-radius:12px;padding:10px 14px;}
+.sctbl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere;gap:4px 16px;background:#fff;border-radius:12px;padding:10px 14px;}
 .sctr{display:flex;align-items:center;gap:8px;font-size:0.9375rem;}
 .sctr b{font-family:var(--font-word,inherit);}
 .sctr .muted{font-size:0.875rem;}
@@ -682,7 +683,7 @@ mark.sgrf{background:none;color:#4a3a9a;border-bottom:2.5px solid #8b78e6;font-w
 .scl.miss{border-bottom-color:#a8323f;}
 .scword{display:flex;gap:6px;}
 .scslots{column-gap:26px;}
-.scans{min-height:30px;text-align:center;font:700 1.375rem var(--font-word,inherit);color:#2f9e7a;letter-spacing:.04em;}
+.scans{overflow-wrap:anywhere;min-height:30px;text-align:center;font:700 1.375rem var(--font-word,inherit);color:#2f9e7a;letter-spacing:.04em;}
 .scword{max-width:100%;flex-wrap:wrap;justify-content:center;}
 .scl{width:clamp(16px,4vw,28px);}
 .scactions{display:flex;justify-content:center;margin-top:12px;}
@@ -768,7 +769,9 @@ main{max-width:min(1640px,95vw);}
  .para-guide{grid-template-columns:1fr;gap:8px}
  .session.W .pairs .pitem{font-size:1.1875rem}
  .session.W .pairs .pcol{padding:8px}
- .session.W .pbar{flex-wrap:wrap;bottom:0}
+ .session.W .pbar{flex-wrap:wrap;gap:6px;padding:8px 10px}
+ .session.W .pbar .btn{padding:7px 12px;min-height:42px}
+ .session.W .pbar kbd{display:none}
  .read-example{font-size:1.25rem}
 }
 
@@ -956,4 +959,13 @@ svg.dio g.ghost{opacity:.49;filter:saturate(.65) brightness(1.12)}
  #spSess .sp2 .spbtn .ic{display:none}
  #spSess .sp2 .spbtn{padding-inline:13px}
  #session #taskNav .btn,#spSess .session.sp2>nav.deck-nav .btn{font-size:clamp(14px,.88rem,15px)}
+}
+
+/* Keep recognition controls paired, even with large text and no keyboard. */
+@media(max-width:600px){
+ #session .s-count:not([data-short]){white-space:normal;line-height:1.25;text-wrap:balance}
+ #session .stage>.deck-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+ #session .stage>.deck-nav :is(.spacer,kbd){display:none}
+ #session .stage>.deck-nav .btn{min-width:0;min-height:44px;line-height:1.35;padding:8px 4px;white-space:normal}
+ #session .stage .word,#spSess .sp2 .spcard .word{font-size:clamp(1.375rem,8.6vw,2.375rem);line-height:1.2}
 }
