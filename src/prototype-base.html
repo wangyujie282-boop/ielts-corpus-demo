@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles/home-map.css?v=progress1215">
 <link rel="stylesheet" href="styles/practice.css?v=ui1215">
 <link rel="stylesheet" href="styles/speaking.css?v=progress1215">
-<link rel="stylesheet" href="styles/motion.css?v=progress1215">
+<link rel="stylesheet" href="styles/motion.css?v=bay1215">
 
 </head>
 <body>
@@ -4954,11 +4954,12 @@ const campusProjects=(()=>{
  // A model's optional footing belongs to its standalone view. The same
  // reward keeps its contents when placed directly on the island terrain.
  const add=(title,art,behind=false,onIsland)=>list.push([title,art,behind,onIsland]);
- const place=behind=>(x,y)=>(title,art,footing="")=>
-  add(title,g(x,y,footing+art),behind,footing&&g(x,y,art));
+ // Each complete annex, including its moving parts, shares one anchor per view.
+ const place=behind=>(x,y,bayX=x,bayY=y)=>(title,art,footing="")=>
+  add(title,g(x,y,footing+art),behind,(footing||x!==bayX||y!==bayY)?g(bayX,bayY,art):null);
  const annex=place(true),at=place(false);
  begin("L","港湾石岸","蓝顶候船厅");
- const light=annex(9,609);
+ const light=annex(9,609,-85,594);
  light("西堤灯塔",o(0,0,93,22,"#639c9f")+p("M-90-8L-73-36-31-44 50-45 96-6Q76 11 4 13Z","#aaaaa1")+p("M-89-8L-73-36-55-40-44-12-62 1Z","#d2cac0")+
   p("M-49-29L-29-222H29L49-29Q0-9-49-29",cream)+p("M8-220H29L49-29Q35-22 10-21Z","#dfcdb6")+o(0,-221,31,8,cream)
   +p("M-19-22V-51Q-12-76 4-51V-20Z",dark)+c(-1,-38,2.8,gold)
@@ -4994,16 +4995,16 @@ const campusProjects=(()=>{
   +loop(8,i=>t(`M${-35+10*i}-30l${7-i*2} 27`,"#edb15a",5))+o(0,-32,43,11,"#f2b85e")+o(0,-31,37,7,"#75412a")
   +g(0,-32,o(0,-6,24,14,"#e85938")+pair(1,k=>g(k*10,-21,c(0,0,6,cream)+eyes(0,0,4)))
    +pair(1,k=>g(20*k,-6,move("wave",t(`M0 0l${12*k}-11`,red,6)+g(13*k,-16,p("M-2-3L5-13Q22-2 6 7Q-12 13-13-12Z","#fb733d"))))))));
- port("船头缆绳",t("M202 886Q101 898 85 739","#e8bf7e",6)+t("M202 882Q104 894 86 736",cream,2));
- port("跃浪海豚",g(50,1006,
+ at(0,0,-56,99)("船头缆绳",t("M202 886Q101 898 85 739","#e8bf7e",6)+t("M202 882Q104 894 86 736",cream,2));
+ at(0,0,-199,104)("跃浪海豚",g(50,1006,
   o(6,3,88,9,"#368aaa66")+t("M-93 4q22 9 49 2m63-2q34 10 70-3","#dbffff",4)
   +move("leap",p("M-63-36Q-25-89 38-50Q57-37 60-7Q69-15 80-9L62-2L51 8Q44 3 49-9Q22-52-37-26L-68-24Q-86-30-63-36","#4487a7")
    +p("M-22-55Q-10-78 12-77L5-55M-9-39Q12-36 12-18L-16-32","#337397")
    +p("M-66-25Q-34-34-20-38L-15-31Q-24-23-66-25M-7-38Q34-42 49-9Q24-35 2-30Z","#c9f1f1")
    +c(-44,-41,4,dark)+c(-45,-42,1.4,cream))
   +g(56,-5,move("mist",t("M0 0q9-21 17-18M7 3q13-9 25-7","#fff",5)+c(26,-24,4,cream)))));
- port("系泊浮标",g(43,901,move("hover",o(0,0,31,7,cream)+p("M-20 0L-4-49H4L20 0Q0 7-20 0Z",red)+t("M-13-18H13",cream,8)+glow(0,-51,12))));
- const tug=(title,svg)=>add(title,g(918,1022,`<g class="harbour-tug">${svg}</g>`));
+ at(0,0,-74,262)("系泊浮标",g(43,901,move("hover",o(0,0,31,7,cream)+p("M-20 0L-4-49H4L20 0Q0 7-20 0Z",red)+t("M-13-18H13",cream,8)+glow(0,-51,12))));
+ const tug=at(918,1022,1062,1366);
  tug("蓝白港务拖轮",o(4,8,123,17,"#38879578")+p("M-121-53L114-35 86 0Q-16 8-91-12Z","#235c82")+t("M-110-38L107-22",red,8)+t("M-120-54L114-35",cream,9)
   +p("M-60-52V-105L19-99V-42Z",cream)+p("M19-99L51-112V-55L19-42Z","#dfc3a5")
   +loop(3,i=>rect(-54+24*i,-97+2*i,18,24,"#418d9f"))+p("M24-92L45-101V-78L24-69Z",dark)
@@ -5087,7 +5088,7 @@ const campusProjects=(()=>{
  nook("阅读萤火",move("pulse",loop(8,i=>glow(i*32-110,-23+37*Math.sin(i*1.74),9))));
 
  begin("W","城堡河岸","藏书城堡");
- const paper=annex(55,573);
+ const paper=annex(55,573,94,731);
  paper("西侧抄写院",p("M-90-8V-156L0-235 94-156V-8L0 19Z","#f5d8ab")+p("M0 19V-142L94-156V-8Z","#d9b47f")+p("M-106-152L-20-247 91-216 117-135 3-121Z","#3e6a89")+p("M-96-151L-22-222 4-123Z",cream)+t("M-109-154L-21-241 10-126 115-136",wood,8)
   +p("M-73-10V-79Q-50-111-25-76V10Z",wood)+t("M-66-63L-33-53M-65-26L-33-16",gold,5)+c(-41,-39,4,gold)
   +loop(3,i=>g(25+i*24,-83-4*i,rect(-11,-22,22,47,cream)+rect(-8,-18,16,39,"#76a4a6")+t("M-7 0H7",cream,3))),
@@ -5112,20 +5113,20 @@ const campusProjects=(()=>{
   +t("M-41-2L-30-24-18-2M-36-10H-22",gold,4)));
  paper("陶瓦屋脊",t("M-21-245L90-215","#c17445",10)+t("M-20-248L91-218","#f5cb8a",4)
   +loop(5,i=>t(`M${-12+i*22} ${-237+i*6}l24 ${109-i*7}`,"#75a1b5",3)));
- const fort=at(0,0);
+ const fort=at(0,0),pond=at(0,0,418,161);
  fort("城门铜铆钉",loop(8,i=>c(571+i*14,675+i*1.3,3.1,gold)));
- fort("水边睡莲",g(738,948,loop(5,i=>g(i*38-65,8*Math.sin(i*2),
+ pond("水边睡莲",g(738,948,loop(5,i=>g(i*38-65,8*Math.sin(i*2),
   o(1,2,22,8,"#31807f")+o(0,-2,20,8,"#619c52")+p("M0-3L17-7 20-3Z","#89cbbf")
   +(i%2?move("hover",loop(5,j=>turn((j-2)*29,o(0,-9,5,12,["#ef7b97","#ffc4c7",cream,"#ffc4c7","#ef7b97"][j])))+o(0,-4,6,3,gold)):"")))));
 
- fort("护城河白天鹅",g(744,924,
+ pond("护城河白天鹅",g(744,924,
   t("M-68 1q36 11 64 6m18 0q22 3 55-8","#edfffc",4)
   +move("hover",p("M-47-13Q-10-30 20-23Q43-19 57-35Q54 2 4 1Q-37 3-47-13","#fffcee")
    +p("M-18-21Q2-46 41-39Q24-32 46-35Q33-14 0-12Z","#e1ebf3")
    +t("M-24-12C-58-23-10-58-43-62","#fffdf5",14)+o(-44,-61,13,10,cream)
    +p("M-55-64L-72-54-53-56Z","#ed8a25")+eyes(-49,-62,3.1))));
  fort("长廊卷宗",loop(4,i=>g(1087+14*i,507-i*4,rect(0,-32,13,38,[teal,red,cream,dark][i])+rect(2,-20,10,3,gold))));
- fort("溪边芦苇",g(1118,828,
+ at(0,0,80,92)("溪边芦苇",g(1118,828,
   loop(6,i=>g(12*i,6*Math.cos(i),turn(i*8-23,move("stem",
    p("M1 0Q-17-13-15-35Q0-21 0-4Q2-34 14-42L5 0Z","#5d933d")+t(`M0 0v${-33-i%3*8}`,"#759039",4)
    +o(0,-36-i%3*8,5,12,i%2?"#9e5838":"#c68145")))))));
@@ -5137,7 +5138,7 @@ const campusProjects=(()=>{
   +g(9,-43,move("peek",p("M-14-13Q-16-40 2-16L10-25 11-11Z",wood)
    +o(2,-5,22,18,"#e67d37")+o(14,1,15,9,"#fff0c7")+eyes(7,-9,4.4)+c(26,-2,3.8,dark)))
   +g(26,-18,turn(-14,rect(-16,-11,32,22,cream)+t("M-15-10L0 2 15-10",wood,2)+c(0,1,4,red)+o(-14,4,6,4,wood)))));
- const print=at(1313,981);
+ const print=at(1313,981,1526,1119);
  print("蓝顶印刷工坊",p("M-93-20V-136L-19-169 94-148V-55L12-8Z","#c58a54")+p("M10-9V-139L94-165V-55Z","#8f5b37")+rect(-78,-128,78,98,"#744b35")
   +p("M-111-130L-49-203 53-226 112-158 10-119Z","#365f83")+p("M-111-130L-49-203 10-119Z",cream)+t("M-114-132L-48-204 9-120 115-159",wood,8)+loop(5,i=>t(`M${-37+i*18} ${-201-i*4}l57 ${77-i*2}`,"#64869a",3))
   +p("M28-46V-94Q52-138 78-115V-71Z","#fde0a3")+t("M53-114V-61M29-73L76-96",wood,5),
@@ -5155,7 +5156,7 @@ const campusProjects=(()=>{
   +rect(-13,-6,33,5,cream)+t("M-18-5h5",gold,2)))));
  print("卷轴风铃",g(94,-157,move("wave",t("M0 0V35",wood,3)+p("M-12 50L-9 27H9L12 50Z",gold)+c(0,55,5,red))));
  begin("S","演出广场","弧顶剧场");
- const wheel=annex(1440,431);
+ const wheel=annex(1440,431,1555,417);
  wheel("湖蓝摩天轮",t("M-90 177L0 0 77 181",dark,15)+t("M-83 172L0 0 85 171","#4691ad",8)
   +c(0,0,125,"none")+loop(2,i=>`<circle r="${120-i*10}" fill="none" stroke="#428eaf" stroke-width="${i?4:8}"/>`)
   +move("wheel",loop(8,i=>turn(45*i,t("M0 0V-118","#429bc3",7))))
@@ -5182,7 +5183,7 @@ const campusProjects=(()=>{
   +p("M-47-61Q-2-105 44-61Z",teal)+loop(6,i=>rect(-47+15*i,-63,15,10,i%2?cream:teal,4))
   +loop(3,i=>g(i*19-21,-39,p("M-7 0H7L0 16Z","#cb7a32")+c(0,-4,9,["#ec8d97",gold,"#79c5ae"][i])))));
  wheel("轮缘彩灯",move("wheel",loop(24,i=>turn(15*i,c(0,-116,3.6,cream)))));
- const park=at(1404,940);
+ const park=at(1404,940,1512,978);
  const pony=(x,offset,color)=>g(x,-42,move(offset?"trot-alt":"trot",
   t("M-19-3Q-27-17-32-4L-37 4","#974532",6)+p("M-20-12Q-9-7 2-11L12-31 13-39 21-30 34-22Q35-14 27-14L19-16 19 0 29 7 25 12 13 6 5 1-9 3-21 15-26 12-17-3Z",color)
   +p("M3-12L-2-26 12-33 11-25Z","#98452e")+p("M-13-11L2-12 3-3-10-2Z","#d54545")
@@ -5220,7 +5221,7 @@ const campusProjects=(()=>{
  hallS("西廊唱片",g(246,528,turn(-8,c(0,0,25,dark)+c(0,0,9,red)+c(0,0,3,cream))));
  park("木马花环",loop(9,i=>g(i*29-116,3+13*Math.sin(i*Math.PI/8),
   o(0,0,18,9,"#497550")+o(8,3,11,5,"#90aa45")+blossom(-4,0,10,i%2?cream:"#f77162"))));
- const jazz=at(120,980);
+ const jazz=at(120,980,-61,1040);
  jazz("弧顶爵士台",o(0,8,181,62,"#ce9568")+o(0,-5,182,61,"#fff1d9")+o(0,-15,161,53,"#eab97a")+o(0,-21,150,48,"#ffdb9b")
   +t("M-123-20V-174Q0-250 123-174V-25",dark,10)+t("M-121-147Q0-222 121-147",dark,5)
   +p("M-134-170Q0-307 134-172Q0-243-134-170",red)+p("M-60-200Q0-272 62-199Q0-215-60-200",gold));
@@ -5241,6 +5242,7 @@ function campusGrowth(s,count,behind,fresh,{island=false}={}){
  return campusProjects[s].slice(0,count).map(([label,model,back,onIsland],i)=>{
   const svg=island&&onIsland?onIsland:model;
   if(!svg||!!back!==behind)return "";
+  if(island)return `<g data-campus-detail="${label}">${svg}</g>`;
   const enter=i>=count-fresh?' class="new-part"':"";
   return `<g data-reward="${i+1}" data-item="${label}"${enter}>${svg}</g>`;
  }).join("");
@@ -5876,10 +5878,10 @@ const waterfront=(()=>{
  function site(s,k){
   const view={island:true},id=++sceneSerial;
   const [rear,plaza]=shoreDetails(s,true);
-  // Island visitors see a finished landmark. Earned annexes and the next
-  // placement are shown on the subject page and never change this footprint.
-  const main=rear+MapArt.architecture.campus(s,view)+village.openings(s,id)+plaza+
-   scenicMotion(s,id,view)+(s==="L"?"":campusLife(s));
+  // Draw the complete collection on both sides of the landmark without touching lesson progress.
+  const details=behind=>campusGrowth(s,campusProjects[s].length,behind,0,view);
+  const main=rear+details(true)+MapArt.architecture.campus(s,view)+village.openings(s,id)+plaza+
+   scenicMotion(s,id,view)+(s==="L"?"":campusLife(s))+details(false);
   return `<g transform="matrix(${frame[s].join(" ")})">${main}</g>`+
    (s==="L"?gangway():s==="R"?gardenTree(k):"")+fittings(s)+promenade(s,k);
  }
@@ -6051,19 +6053,23 @@ const waterfront=(()=>{
   </g>`;
  }
  function grounds(k){
-  const garden=p("M644 421L703 395 739 365 870 381 942 408 871 421 833 417 777 449 722 451 768 414 739 407 666 433Z","#f5e5c6")+
+  const garden=sh(1014,351,24,6)+sh(648,468,32,7)+p("M644 421L703 395 739 365 870 381 942 408 871 421 833 417 777 449 722 451 768 414 739 407 666 433Z","#f5e5c6")+
    sh(802,382,143,24)+sh(683,355,43,7)+sh(720,436,26,6);
   const river="M1435 352C1486 352 1483 346 1463 326C1504 348 1522 363 1461 370C1389 379 1516 437 1334 425";
-  const keep=oval(1291,345,181,43,k==="xmas"?"#e8ddda":"#e7d9c4")+
+  const keep=sh(1106,324,36,7)+sh(1506,414,45,8)+oval(1291,345,181,43,k==="xmas"?"#e8ddda":"#e7d9c4")+
    p("M1164 362L1234 370 1308 356 1412 372 1373 399 1311 405 1194 381Z","#ebdbc4")+
    stroke(river,"#80bd96",20)+stroke(river,"#7bd4e5",15)+stroke(river,"#99eaf1",9)+
+   oval(1405,408,32,13,"#80bd96")+oval(1405,407,31,12,"#7bd4e5")+
+   stroke("M1381 409q21 9 42-2","#99eaf1",3)+
    oval(1330,424,26,11,"#82b790")+oval(1330,423,24.5,10,"#84d8e9")+
    stroke("M1316 423q8 5 17 1M1330 417l9 1","#d3ffff",1.7)+
    p("M1390 343Q1436 333 1477 349Q1481 368 1398 354Z","#89dfeb")+
    `<path class="mill-current" d="${river}" fill="none" stroke="#f2ffff" stroke-width="2.5" stroke-linecap="round"/>`+
    stroke("M1420 350Q1447 347 1468 350M1454 374q-13 4-10 14M1389 429Q1410 428 1429 420","#defdff",1.7);
   const square="M1178 631C1184 594 1303 560 1403 565C1544 563 1612 628 1547 666C1483 705 1316 727 1239 692Q1161 657 1178 631Z";
-  const theatre=p(square,"#ffebd6")+g(1376,632,.94,g(-1376,-632,1,p(square,"url(#shore-tiles)")))+sh(1347,637,144,20);
+  const plaza=k==="xmas"?"#f0f1ff":"#f3dfc9";
+  const theatre=stroke("M1202 658Q1153 654 1149 700M1520 676Q1596 690 1582 602",plaza,14)+
+   oval(1149,705,44,12,plaza)+oval(1570,692,52,14,plaza)+oval(1580,607,46,12,plaza)+p(square,"#ffebd6")+g(1376,632,.94,g(-1376,-632,1,p(square,"url(#shore-tiles)")))+sh(1347,637,144,20);
   const quay="M636 712C639 681 705 651 757 645L972 661Q1083 675 1064 720L1005 765Q988 781 936 772L665 735Q633 731 636 712Z";
   const harbor=g(0,9,1,p(quay,"#a38b79"))+g(0,4,1,p(quay,"#ddc8ad"))+p(quay,"url(#shore-tiles)")+
    stroke("M637 713Q636 730 671 733L947 773Q995 778 1005 761L1065 716","#fff3de",3)+
@@ -6132,9 +6138,9 @@ const waterfront=(()=>{
   ${k==="halloween"?every(53,i=>g(530+i*477%1115,335+(i*i*77+93*i)%468,.5+i%4*.08,rot(i*47,p("M0 9L-2 4-12 3-8 0-13-6-4-4-5-12 0-10 4-18 7-6 12-7 9 0 14 5 3 4Z",["#c65b30","#ffa74d","#fed06b"][i%3])))):""}
   ${stroke(road,sand,20)}
   </g>
-  ${[[586,484,.93],[1061,350,.86],[1106,525,1.04],[1574,394,.96],[1576,763,1.16]].map(([x,y,z],j)=>tree(x,y,z,k,j)).join("")}
-  ${spots([[616,701,1.02],[632,425,.82],[1044,597,1],[1103,385,.79],[1504,452,.87],[1595,610,1.05],[1077,749,1]],lamp)}
-  ${spots([[576,696,0,.86],[1085,592,0,.84],[1217,738,6,1],[1544,438,1,.76]],(x,y,a,z)=>seat(x,y,a,z,snow))}
+  ${[[586,484,.93],[1051,378,.78],[1106,525,1.04],[1574,394,.96],[1592,778,.92]].map(([x,y,z],j)=>tree(x,y,z,k,j)).join("")}
+  ${spots([[588,691,.91],[632,425,.82],[1044,597,1],[1096,393,.79],[1468,458,.75],[1630,637,.82],[1077,749,1]],lamp)}
+  ${spots([[554,699,0,.8],[1085,592,0,.84],[1217,738,6,1],[1568,448,1,.76]],(x,y,a,z)=>seat(x,y,a,z,snow))}
   ${spots([[559,755,.76],[591,530,.73],[1105,838,.86],[1495,822,1.05]],rock)}${grounds(k)}`;
  }
  function weather(k,palette){
