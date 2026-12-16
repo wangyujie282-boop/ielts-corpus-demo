@@ -1110,7 +1110,7 @@ const mm=v.startsWith("m-")?v.split("-"):null,wm=v.startsWith("map-")?v.split("-
 }
 window.addEventListener("hashchange",()=>{
  // Exit through the same handlers as the button, including recording cleanup and checkpoints.
- if(SES||SP)$("#overlay").replaceChildren();
+ if(SES||SP||$("#overlay .drawer"))$("#overlay").replaceChildren();
  if(SES)return $("#sExit").onclick();
  if(SP)return spClose();
  route();
@@ -4457,8 +4457,14 @@ function rememberAttempt(){
  const shot=stage.cloneNode(true);
  for(const b of shot.querySelectorAll(".qacts,.actions,.pbar,.deck-nav,.fb-fix,.timer,[data-submit],[data-next],.under,.scactions,.gact,.pvc"))b.remove();
  const audio=SES.subj==="L"?replayPrompts.get(stage.querySelector("[data-main]")):null;
- const controls="button[data-say],button[data-question-audio],button[data-vocab-example]";
- freezePastStage(shot,SES.subj==="L"?controls+(audio?",button[data-main],button[data-slow]":""):null);
+ let controls=null;
+ if(SES.subj==="L"){
+  controls="button[data-say],button[data-question-audio],button[data-vocab-example]";
+  if(audio)controls+=",button[data-main],button[data-slow]";
+ }else if(SES.subj==="R"){
+  controls="button[data-reading][data-say]";
+ }
+ freezePastStage(shot,controls);
  const isDeck=t.kind==="deck"||(t.kind==="learn"&&t.st===1);
  const answer=isDeck?"":answerFor(SES.cur);
  const status=isDeck?"认识新词":t.knownSkip?"我认识":SES.graded?SES.res.at(-1)?.ok?"答对了":"答错了":"未作答";
@@ -4473,7 +4479,7 @@ function browseTask(delta){
  const target=(ses.browse?.at??ses.pos)+delta;
  if(target<0||target>ses.pos)return;
  clearTimeout(ses.fbT);cancelListeningPreview();synth?.cancel();
- if(ses.subj==="L")stopRecording();
+ if(ses.subj==="L"||ses.subj==="R")stopRecording();
  if(!ses.browse){
   ses.browse={live:body.firstElementChild,top:body.scrollTop,keys:KB,help:$("#sKeys .op-keys")?.innerHTML,at:ses.pos};
  }
