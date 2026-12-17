@@ -728,19 +728,6 @@ for(const row of listening.newFine){
       }
     }
   }
-  if(row.audio?.startsWith("fine1212/")){
-    // Quote marks around the answer are typography, not extra words to type.
-    const words=[];let left="";
-    for(const tk of d.toks){
-      if(/^[^a-zA-Z0-9]+$/.test(tk.w)&&!tk.gold){
-        if(words.at(-1)?.gold||tk.w===",")words.at(-1).right=tk.w;
-        else left=tk.w;
-      }else{words.push({...tk,left});left="";}
-    }
-    d.toks=words;
-    const line=d.lines[d.k][1];
-    d.chunk=line.slice(d.pre.length,line.length-d.post.length);
-  }
   const i=DATA.L.fine2.push(d)-1;
   if(!addedFineGroups.has(mid))addedFineGroups.set(mid,new Map());
   const byGroup=addedFineGroups.get(mid);
@@ -1118,7 +1105,7 @@ drillHTML=function(t){
     <div class="schead"><b class="scpos">${SES.pos+1} / ${SES.queue.length}</b><div class="scbar"><i style="width:${start}%"></i></div></div>
     <div class="scstat"><div><b data-filled></b><span>已填</span></div><div><b data-correct></b><span>拼对</span></div><div><b data-rate></b><span>正确率</span></div></div>
     <div class="row" style="justify-content:center">${mainPlay("重听本词",true)}</div>
-    ${sceneMeaningHint(item("L",t.id))||homoHint(item("L",t.id))}
+    ${listeningSenseHint(item("L",t.id))||sceneMeaningHint(item("L",t.id))||homoHint(item("L",t.id))}
     <label class="scbox"><input class="scin" ${IN} aria-label="拼写" lang="en" enterkeyhint="go"><span class="scslots" aria-hidden="true"></span></label>
     <div class="scans" role="status"></div><div class="scactions"><button class="btn primary" type="button" data-spelling-next>提交</button></div></div>`;
 };

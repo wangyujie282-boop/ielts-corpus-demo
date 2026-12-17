@@ -1366,7 +1366,7 @@ const MAPW=1000,MAPH=540,ISC=9.5;
 const HERO={L:["stilt",0],R:["study",0],W:["castle",0]};
 const DSEQ={L:["stilt","lighthouse","cafe","castle","study"],R:["study","cafe","castle","lighthouse","stilt"],W:["castle","cafe","study","stilt","lighthouse"]};
 
-const START=2;
+const START=2; // Initial scenery, matching AtlasArt.starters in the shared trail artwork.
 function builtOf(N,d,n){
  if(n<=0||d<=0)return START;
  if(d>=n)return N;
@@ -1411,7 +1411,7 @@ function moduleView(s,mid,T){let m=modOf(s,mid);if(!m)return hub(s);
  if(m.children)return catView(s,m);const sets=m.sets(),n=sets.length,pr=modProg(s,m),nextI=nextSetIdx(s,m);
  const key=s+":"+mid;if(MSEL[key]==null||MSEL[key]>=n){const pi=sets.findIndex((_,j)=>S.part[s+":"+mid+":"+j]);MSEL[key]=pi>=0?pi:nextI<0?0:nextI;}const sel=MSEL[key];
  const g=GROUPS[s].find(x=>x[0]===m.group)||GROUPS.sub[m.group];const par=!T&&m.parent&&modOf(s,m.parent);const H=T||m,hp=modProg(s,H);
- const b=modBuild(s,H);const fresh=JUST_DONE&&JUST_DONE.key===key?JUST_DONE.fresh||0:0;JUST_DONE=null;
+ const b=modBuild(s,H),progress=MapArt.unlockProgress(b.c,b.N);const fresh=JUST_DONE&&JUST_DONE.key===key?JUST_DONE.fresh||0:0;JUST_DONE=null;
  const stops=sets.map((spec,i)=>{const r=setRec(s,mid,i)||{};const st=r.done?starsOf(r.best):0;
   return `<button class="stop ${r.done?"done":""} ${i===nextI?"cur":""} ${i===sel?"sel":""}" data-si="${i}" type="button"><span class="rn">${r.done&&st?"✓":i+1}</span><b>${s==="L" && mid==="ref" && spec.level?"级别 "+spec.level+" · ":""}Set ${i+1}</b><span class="rs">${S.part[s+":"+mid+":"+i]?"进行中":r.done&&!st?"待巩固":r.done?"★".repeat(st)+"☆".repeat(3-st):esc(spec.short||(i===nextI?"下一站":"未开始"))}</span></button>`;}).join('<i class="rl"></i>');
  return `<div class="mpage" style="--c:var(--${s})">
@@ -1420,7 +1420,7 @@ function moduleView(s,mid,T){let m=modOf(s,mid);if(!m)return hub(s);
    <div class="mprog"><div class="bar thick"><i style="width:${hp.n?hp.d/hp.n*100:0}%"></i></div><b>${hp.d}/${hp.n} 组</b></div></div>
   <div class="mlayout"><div class="mmap mstage ${s}" id="mmap">${T?`<div class="srctabs" role="tablist">${openTabs(s,T).map(c=>{const cm=modOf(s,c),p=modProg(s,cm);return `<button role="tab" data-tab="${T.id}:${c}" class="${c===mid?"on":""}" aria-selected="${c===mid}"><b>${sourceName(cm)}</b><em>${p.d}/${p.n} 组</em></button>`;}).join("")}</div>`:""}
     <div class="mdio">${lessonView(s,H.id)}<div class="bob">${DIO.svg(b.k,b.v,b.c,fresh,"",true)}</div></div>
-    <div class="mcap"><b>${DIO.NAME[b.k]}</b><span>已建成 ${b.c}/${b.N}</span><span class="bar"><i style="width:${b.c/b.N*100}%"></i></span>${nextChip(b)}</div>
+    <div class="mcap"><b>${DIO.NAME[b.k]}</b><span>模块已解锁 ${progress.earned}/${progress.available}</span><span class="bar"><i style="width:${progress.percent}%"></i></span>${nextChip(b)}</div>
     <div class="route">${stops}</div></div>
    <aside class="setpanel" id="setPanel">${setPanel(s,m,sel)}</aside></div></div>`;}
 /* what the next set adds to the miniature */
@@ -1811,7 +1811,7 @@ const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join("");
 
 /* ============ RENDER ============ */
 const KINDLAB={learn:"新学",review:"复习",check:"间隔后检测",verify:"无提示验证",retry:"补练（不计结果）","verify-know":"“我认识”验证",diag:"诊断",sandbox:"体验 · 不计进度",drill:"专项练习",practice:"专项练习",upgrade:"表达升级"};
-function meta(t,vt){const s=SES.subj;const nm=s==="L"&&vt.st===3&&item(s,t.id)?.spellingCue?"单词拼写":vt.st&&SUBJ[s].stages[vt.st]?`${SUBJ[s].stages[vt.st][0]}${vt.v&&VNAME[vt.v]?" · "+VNAME[vt.v]:""}`:"";const kd={review:"复习",check:"检测",retry:"补练","verify-know":"验证",diag:"诊断"}[t.kind];
+function meta(t,vt){const s=SES.subj;const nm=s==="L"&&vt.st===3&&item(s,t.id)?.spellingCue?"单词拼写":vt.st&&SUBJ[s].stages[vt.st]?`${SUBJ[s].stages[vt.st][0]}${vt.v==="free"&&s==="L"&&item(s,t.id)?.senseHint?" · 词义提示":vt.v&&VNAME[vt.v]?" · "+VNAME[vt.v]:""}`:"";const kd={review:"复习",check:"检测",retry:"补练","verify-know":"验证",diag:"诊断"}[t.kind];
  return `<div class="s-meta">${nm?`<span class="chip">${nm}</span>`:""}${kd?`<span class="chip warn">${kd}</span>`:""}</div>`;}
 const RENDER={L:{2:L2,3:L3,4:L5},R:{2:R2,3:R3,4:R4,5:R5},W:{2:W2,3:W3,4:W4,5:W5}};
 function render(t){
@@ -2022,8 +2022,11 @@ function deckDone(t){const s=SES.subj;
  SES.queue.splice(SES.pos+1,0,...tasks);advance();}
 
 /* ----- Listening ----- */
+function listeningSenseHint(it){
+ return it.senseHint?`<div class="homohint" data-sense-hint>${esc(it.senseHint)}</div>`:"";
+}
 function L2(t,it){t._o=shuffle([it.w,...it.dis.slice(0,3)]);return `<div class="s-title">你听到的是哪个词？</div>
- <div class="bigcard" style="text-align:center">${mainPlay("重播",true)}${scriptPeek(it.w)}</div>${optHTML(t._o,"en")}`;}
+ <div class="bigcard" style="text-align:center">${mainPlay("重播",true)}${scriptPeek(it.w)}${listeningSenseHint(it)}</div>${optHTML(t._o,"en")}`;}
 bindTask.L2=t=>{const it=item("L",t.id);let t0=null,replays=0,done=false;
  wireAudio(it.w,0.9,n=>{replays=n;if(n===1&&!t0&&!done)t0=Date.now();});
  bindOptions(4,i=>{if(done)return;done=true;const o=t._o[i],ok=norm(o)===norm(it.w);const ms=t0?Date.now()-t0:0;const fast=ok&&t0&&ms<=3000&&replays<=1;
@@ -2107,7 +2110,7 @@ function L5(t,it){const p=P("L",t.id);const para=t.v==="para"||(t.kind==="review
   :`<div class="nline">${listeningNoteLine(s)}</div>`).join("");
  const limit=listeningWordLimit(it);
  return `<div class="row"><div class="s-title">${conv?"听对话":"听独白"}，完成笔记</div><span class="spacer"></span>${partChip(it)}</div>
- <div class="bigcard">${mainPlay(conv?"播放对话":"播放独白",true)}<span class="cxwho">${esc((it.contextDisplayRoles||uniq(it.cx.map(x=>x[0]))).join(" · "))}</span>
+ <div class="bigcard">${mainPlay(conv?"播放对话":"播放独白",true)}<span class="cxwho">${esc((it.contextDisplayRoles||uniq(it.cx.map(x=>x[0]))).join(" · "))}</span>${listeningSenseHint(it)}
  <div class="formcard ctx2"><div class="fh">${esc(it.ft)}${limit?`<span class="flim">${esc(limit)}</span>`:""}</div><div class="fbody">${notes(it.before)}<div class="gapline">${listeningNoteLine(label).replace("___",`<input class="ans" ${IN} aria-label="填空">`)}</div>${notes(it.after)}</div></div>
  <div class="under"><button class="linkbtn" type="button" data-blank>暂时想不起</button><span class="nudge" id="nudge" hidden>还没输入。再按一次 ${K("Enter")} 表示“暂时想不起”。</span></div></div>`;}
 bindTask.L4=t=>{const it=item("L",t.id);const t0=Date.now();wireAudio(it.cx,1);
@@ -3589,9 +3592,39 @@ const FINE_RAW={
  research:{jy:[[D("Tutor","Tell me about your method.","Student","{In the first [experiment]}, we kept the plants in complete darkness.")],[D("Student","Can we say the results are reliable?","Tutor","Not yet. {Your [sample size]} is too small to draw firm conclusions.")],[D("Tutor","How did you collect your information?","Student","We interviewed residents to {collect [data] about traffic}.")]],
   jj:[[D("Tutor","Why were the results so uneven?","Student","They were affected by {changes in [temperature]}.")],[D("Student","What should I do in the discussion section?","Tutor","You should {compare your [findings]} with earlier studies.")],[D("Tutor","How often did you take readings?","Student","We recorded the measurements {every [two hours]}.")]]}};
 const PNAME={1:"Part 1 · 对话",2:"Part 2 · 独白",3:"Part 3 · 学术对话",4:"Part 4 · 讲座"};
+function fineWords(marked,post){
+ const tokens=[],parts=marked.match(/\[[^\]]+\]|[^\s\[\]]+/g);
+ let open="";
+ for(const part of parts){
+  const gold=part.startsWith("[");
+  if(!gold && /^["'“”‘’]$/.test(part)){
+   if(/[“‘]/.test(part)||!tokens.length||(!/[”’]/.test(part)&&!tokens.at(-1).gold))open=part;
+   else tokens.at(-1).right=part;
+   continue;
+  }
+  for(let w of gold?part.slice(1,-1).split(/\s+/):[part]){
+   const token={gold};
+   // Keep apostrophes within contractions and possessives. Only move paired quotation marks.
+   if(!gold&&/^['"“‘]./.test(w)){open=w[0];w=w.slice(1);}
+   if(open){token.left=open;open="";}
+   if(!gold&&/['"”’]$/.test(w)&&tokens.some(t=>t.left)){
+    token.right=w.slice(-1);w=w.slice(0,-1);
+   }
+   if(token.right==="'"&&tokens.some(t=>t.left==="‘"))token.right="’";
+   token.w=w;
+   tokens.push(token);
+  }
+ }
+ if(tokens.some(t=>t.left)&&!tokens.at(-1).right&&/^[”’"']/.test(post)){
+  tokens.at(-1).right=post[0]==="'"&&tokens.some(t=>t.left==="‘")?"’":post[0];
+  post=post.slice(1);
+ }
+ return {toks:tokens,post};
+}
 function parseFine(cat,src,r){const lines=r[0],k=lines.findIndex(l=>l[1].includes("{"));const txt=lines[k][1];const m=txt.match(/^(.*)\{(.+?)\}(.*)$/);
- const toks=m[2].match(/\[[^\]]+\]|[^\s\[\]]+/g).flatMap(x=>x[0]==="["?x.slice(1,-1).split(/\s+/).map(w=>({w,gold:true})):[{w:x,gold:false}]);const plain=x=>x.replace(/[{}\[\]]/g,"");const mk=r[3]||{};
- return{cat,src,part:r[2]||FPART[cat],lines:lines.map(l=>[l[0],plain(l[1])]),k,who:lines[k][0],s:lines.map(l=>plain(l[1])).join(" "),pre:plain(m[1]),post:plain(m[3]),toks,chunk:toks.map(t=>t.w).join(" "),a:toks.filter(t=>t.gold).map(t=>t.w).join(" "),q:r[1]||"",x:[],lk:mk.lk||null,wk:mk.wk||null,ord:mk.ord==null?null:mk.ord};}
+ const {toks,post}=fineWords(m[2],m[3]);
+ const plain=x=>x.replace(/[{}\[\]]/g,"");const mk=r[3]||{};
+ return{cat,src,part:r[2]||FPART[cat],lines:lines.map(l=>[l[0],plain(l[1])]),k,who:lines[k][0],s:lines.map(l=>plain(l[1])).join(" "),pre:plain(m[1]),post:plain(post),toks,chunk:plain(txt.slice(m[1].length,txt.length-post.length)).replace(/‘([^‘’']+)'/g,"‘$1’"),a:toks.filter(t=>t.gold).map(t=>t.w).join(" "),q:r[1]||"",x:[],lk:mk.lk||null,wk:mk.wk||null,ord:mk.ord==null?null:mk.ord};}
 function fineOrd(d){return d.ord!=null?d.ord:d.toks.length;}
 DATA.L.fine2.length=0;Object.entries(FINE_RAW).forEach(([c,o])=>Object.entries(o).forEach(([sk,rows])=>rows.forEach(r=>DATA.L.fine2.push(parseFine(c,sk,r)))));
 const FNW=new Set("a an the of to and for at in on by from with as but or than that this these those there their them it its is are was were be been has have had can could will would should must some any your our my his her we you i he she they not no".split(" "));
@@ -3619,41 +3652,37 @@ function fineReviewCard(d){
   }
  }
  if(!review)return d;
- const view={...d,review,q:(d.q&&review.question)||d.q};
- if(review.punct){
-  const words=[];let open="";
-  for(const t of d.toks){
-   if(!t.gold&&[",","“","‘",'"'].includes(t.w)){
-    const prev=words.at(-1);
-    if(t.w===","||(t.w==='"'&&prev?.gold))prev.right=t.w;
-    else open=t.w;
-   }else{words.push({...t,left:open});open="";}
-  }
-  // A quotation may close immediately outside the marked sense group.
-  const last=words.at(-1);
-  if(last && /^[”’"']/.test(view.post) && words.some(t=>t.left)){
-   last.right=(last.right||"")+view.post[0];
-   view.post=view.post.slice(1);
-  }
-  view.toks=words;
-  const line=d.lines[d.k][1];
-  view.chunk=line.slice(view.pre.length,line.length-view.post.length);
- }
- return view;
+ return {...d,review,q:(d.q&&review.question)||d.q};
 }
-function fineChunkSent(d){let h=esc(d.pre)+`<span class="fch">`;d.toks.forEach((t,i)=>{if(i&&lnk(d,d.toks[i-1].w,t.w))h+=`<i class="lk" title="连读">‿</i>`;else if(i)h+=" ";
-  const weak=!t.gold&&weakOf(d,t.w);h+=esc(t.left||"")+(t.gold?`<b class="fgold">${esc(t.w)}</b>`:weak?`<span class="fweak" data-w="弱">${esc(t.w)}</span>`:esc(t.w))+esc(t.right||"");});return h+`</span>`+esc(d.post);}
+function fineChunkSent(d){let h=esc(d.pre)+`<span class="fch">`;d.toks.forEach((t,i)=>{if(i&&!t.left&&!d.toks[i-1].right&&lnk(d,d.toks[i-1].w,t.w))h+=`<i class="lk" title="连读">‿</i>`;else if(i)h+=" ";
+  const weak=!t.gold&&weakOf(d,t.w);h+=(t.left||t.right?`<span class="fine-quoted">`:"")+esc(t.left||"")+(t.gold?`<b class="fgold">${esc(t.w)}</b>`:weak?`<span class="fweak" data-w="弱">${esc(t.w)}</span>`:esc(t.w))+esc(t.right||"")+(t.left||t.right?"</span>":"");});return h+`</span>`+esc(d.post);}
 function fineLines(d,mid){return dlgHTML(d.lines,x=>esc(x),d.k,mid,true);}
 const FSPD=[0.5,0.75,1,1.25];const fspd=()=>S.set.fspd||1;
 function fine2HTML(t){const d=fineReviewCard(DATA.L.fine2[t.di]);const cat=FINE_CATS.find(x=>x[0]===d.cat)[1];t._boxes=d.toks;
- const box=(tk,i)=>`<span class="fcell ${tk.gold?"gold":""}"><input ${IN} data-g="${i}" class="fbox ${tk.gold?"gold":""}" aria-label="${tk.gold?"答案":"第"+(i+1)+"个词"}" data-mw="${tk.w.length<=3?3.4:5.4}" style="width:${tk.w.length<=3?3.4:5.4}em"></span>`;
- let cells="";d.toks.forEach((tk,i)=>{const first=tk.gold&&!(i&&d.toks[i-1].gold),last=tk.gold&&!(d.toks[i+1]&&d.toks[i+1].gold);cells+=(first?`<span class="fgoldgrp">`:"")+esc(tk.left||"")+box(tk,i)+esc(tk.right||"")+(last?`</span>`:"");});
+ const mark=(char,side)=>char?`<span class="quote-${side}">${esc(char)}</span>`:"";
+ const box=(tk,i)=>`<span class="fcell ${tk.gold?"gold":""}${tk.left||tk.right?" quoted":""}">${mark(tk.left,"left")}<input ${IN} data-g="${i}" class="fbox ${tk.gold?"gold":""}" placeholder=" " aria-label="${tk.gold?"答案":"第"+(i+1)+"个词"}" data-mw="${tk.w.length<=3?3.4:5.4}" style="width:${tk.w.length<=3?3.4:5.4}em">${mark(tk.right,"right")}</span>`;
+ let cells="";
+ d.toks.forEach((tk,i)=>{
+  const first=tk.gold&&!d.toks[i-1]?.gold,last=tk.gold&&!d.toks[i+1]?.gold;
+  // A quoted title and its quotation marks move to the next line as a unit.
+  const pair=tk.left&&d.toks[i+1]?.right&&tk.gold===d.toks[i+1].gold;
+  if(first)cells+='<span class="fgoldgrp">';
+  if(pair)cells+='<span class="quote-pair">';
+  cells+=box(tk,i);
+  if(tk.right&&d.toks[i-1]?.left&&tk.gold===d.toks[i-1].gold)cells+='</span>';
+  if(last)cells+='</span>';
+ });
  const echo=d.review?.echo;
  // Echoes in the reviewed list are literal English words/phrases, never HTML.
  const hide=echo?s=>s.replace(new RegExp("\\b"+echo+"\\b","gi"),"…"):s=>s;
  const masked=d.review?.row?.learner_dictation_lines;
  const [before,after]=masked?masked[d.k][1].split("＿＿＿＿"):[d.pre,d.post];
- const mid=esc(hide(before))+`<span class="fchunk">${cells}</span>`+esc(hide(after));
+ const blanks=`<span class="fchunk">${cells}</span>`;
+ const tail=after.match(/^[).,!?;:]+/)?.[0];
+ const bracket=before.endsWith("(")&&tail?.startsWith(")");
+ const mid=tail&&d.toks.some(t=>t.left)
+  ? esc(hide(bracket?before.slice(0,-1):before))+`<span class="fine-tail">${bracket?"(":""}${blanks}<span>${esc(tail)}</span></span>`+esc(hide(after.slice(tail.length)))
+  : esc(hide(before))+blanks+esc(hide(after));
  return `<div class="row"><div class="s-title">精听训练</div><span class="spacer"></span><span class="chip partc p${d.part}">${PNAME[d.part]}</span><span class="chip">${esc(cat)} · ${fineCardSource(d)}</span></div>
  <div class="bigcard"><div class="row fplay"><button class="play big fmain" data-main type="button" aria-label="播放"><span class="ic">${ICON.play}</span>播放<span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button>
   <div class="fspd" role="radiogroup" aria-label="语速"><span>语速</span>${FSPD.map(v=>`<button type="button" role="radio" data-spd="${v}" class="${v===fspd()?"on":""}" aria-checked="${v===fspd()}">${v}×</button>`).join("")}</div></div>${d.review?"":scriptPeek(d.s)}
@@ -5458,14 +5487,14 @@ function campusScene(s,k,hub,cover=false,gain=null){
 }
 function campusProgress(s,{c,N}){
  // Starter pieces are scenery on all four maps.
- const base=START;
- return [Math.max(0,c-base),N-base];
+ const {earned,available}=MapArt.unlockProgress(c,N);
+ return [earned,available];
 }
 function campusCap(s){
  const build=GRAND.built(s),{c,N}=build,upcoming=nextPiece(build);
  const next=upcoming?.label,dist=upcoming?.sets;
  const [earned,total]=campusProgress(s,{c,N});
- return `<span class="hxcap" title="${next?'下次解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*earned/total}%"></i></span><em>${earned} / ${total}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span><span class="reward-prefix">待解锁 </span>${next}`:"已全部建成 ★"}</span></span>`;
+ return `<span class="hxcap" title="${next?'下次解锁 · '+next:'已全部建成'}"><b>${GRAND.NAME[s]}</b><span class="hxbar"><i style="width:${100*earned/total}%"></i></span><em aria-label="科目已解锁 ${earned} / ${total}">${earned} / ${total}</em><span class="next-build">${next?`<span class="distance">再练 ${dist} 组 · </span><span class="reward-prefix">待解锁 </span>${next}`:"已全部建成 ★"}</span></span>`;
 }
 function studyPanel(s,f,empty){
  const speak=s==="S",tot=DATA[s].items.length,due=speak?spRecTotal():dueItems(s).length;
@@ -5841,8 +5870,8 @@ function spModule(k){const t=spAllTopics().find(x=>x[0]===k),ss=spSets(k),pr=spT
  return `<div class="mpage spmod" style="--c:var(--S)"><div class="mtop"><a class="mback" href="#speaking">← 口语</a><div class="mt"><span class="eyebrow">${k==="core"?"一区 · 核心词":"二区 · 必备通用词"}</span><h1>${esc(t[1])}</h1></div>
   <div class="mprog"><div class="bar thick"><i style="width:${b*100}%"></i></div><b>${pr.d}/${pr.n} 组</b></div></div>
   <div class="mlayout"><div class="mmap mstage S spstage" style="--tc:${t[3]}"><div class="mdio">${lessonView("S")}${voiceModel(t)}</div>
-   ${(()=>{const N=MapArt.pieceCount,c=builtOf(N,pr.d,pr.n),k="town_"+voicePlaces[t[0]];
-    return `<div class="mcap"><b>${MapArt.catalogue[voicePlaces[t[0]]]}</b><span>已建成 ${c}/${N}</span><span class="bar"><i style="width:${100*c/N}%"></i></span>${nextChip({N,c,k,p:pr})}</div>`})()}
+   ${(()=>{const N=MapArt.pieceCount,c=builtOf(N,pr.d,pr.n),progress=MapArt.unlockProgress(c,N),k="town_"+voicePlaces[t[0]];
+    return `<div class="mcap"><b>${MapArt.catalogue[voicePlaces[t[0]]]}</b><span>模块已解锁 ${progress.earned}/${progress.available}</span><span class="bar"><i style="width:${progress.percent}%"></i></span>${nextChip({N,c,k,p:pr})}</div>`})()}
    <div class="route">${ss.map((_,i)=>`<button class="stop ${spSetDone(k,i)?"done":""} ${i===si?"cur sel":""}" data-spsel="${k}:${i}" type="button"><span class="rn">${i+1}</span><b>Set ${i+1}</b></button>`).join("")}</div></div>
   <aside class="setpanel"><span class="eyebrow">第 ${si+1} 组 · 共 ${ss.length} 组</span>
    <div class="row sp-h"><h2>Set ${si+1}</h2><span class="spacer"></span><button class="btn rd" data-spsel="${k}:${si-1}" ${si?"":"disabled"} aria-label="上一组">‹</button><button class="btn rd" data-spsel="${k}:${si+1}" ${si<ss.length-1?"":"disabled"} aria-label="下一组">›</button></div>
@@ -6491,7 +6520,7 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
  const LVC=["#d9d4c8","#f2b54a","#3f8fc6","#4fae74","#8467d0"];
  const zrow=(z,c)=>`<div class="rz"><span class="rzn" style="background:${c}">${z.n}</span><b>${esc(z.name)}</b><span class="rbar"><i style="width:${z.t?z.d/z.t*100:0}%;background:${c}"></i></span><em>${z.d}/${z.t} 组</em></div>`;
  const card=x=>{const c=REPCOL[x.s];return `<section class="rsub" style="--c:${c}">
-  <header><span class="rdot" style="background:${c}"></span><h3>${x.name}</h3><span class="rbuild">${GRAND.NAME[x.s]} · 已建成 ${campusProgress(x.s,x.build).join("/")}</span></header>
+  <header><span class="rdot" style="background:${c}"></span><h3>${x.name}</h3><span class="rbuild">${GRAND.NAME[x.s]} · 已解锁 ${campusProgress(x.s,x.build).join("/")}</span></header>
   <div class="rtop">${repRing(x.pct,c)}<div class="rnums"><div><b>${x.known}</b><span>/ ${x.t} 词熟悉以上</span></div><div><b>${x.acc==null?"—":x.acc+"%"}</b><span>首次作答正确率（${x.answered} 题）</span></div><div><b>${x.due}</b><span>待复习</span></div></div></div>
   <div class="rlv">${x.c.map((n,i)=>`<i style="flex:${n||0.0001};background:${LVC[i]}"></i>`).join("")}</div>
   <div class="rleg">${x.c.map((n,i)=>`<span><i style="background:${LVC[i]}"></i>${LEVELS[i]} ${n}</span>`).join("")}</div>
@@ -6502,7 +6531,7 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
   <header class="rhead"><div><div class="rbrand"><span class="rbm"><i style="background:${REPCOL.L}"></i><i style="background:${REPCOL.R}"></i><i style="background:${REPCOL.W}"></i><i style="background:${REPCOL.S}"></i></span>IELTS语料练习</div><h1>学习报告</h1></div><div class="rdate">${ds}<br><span>生成于学习第 ${D.days} 天</span></div></header>
   <div class="rkpi"><div><span>学习天数</span><b>${D.days}</b></div><div><span>累计作答</span><b>${D.answered}</b><em>题</em></div><div><span>首次正确率</span><b>${D.acc==null?"—":D.acc}</b><em>${D.acc==null?"":"%"}</em></div><div><span>熟悉以上</span><b>${D.known}</b><em>/ ${D.total} 词</em></div><div><span>口语录音</span><b>${sp.rec}</b><em>次</em></div></div>
   <div class="rgrid">${D.subs.map(card).join("")}
-   <section class="rsub" style="--c:${c}"><header><span class="rdot" style="background:${c}"></span><h3>口语</h3><span class="rbuild">${GRAND.NAME.S} · 已建成 ${campusProgress("S",sp.build).join("/")}</span></header>
+   <section class="rsub" style="--c:${c}"><header><span class="rdot" style="background:${c}"></span><h3>口语</h3><span class="rbuild">${GRAND.NAME.S} · 已解锁 ${campusProgress("S",sp.build).join("/")}</span></header>
     <div class="rtop">${repRing(sp.t?Math.round(sp.done/sp.t*100):0,c)}<div class="rnums"><div><b>${sp.done}</b><span>/ ${sp.t} 词完成全部跟读</span></div><div><b>${sp.rec}</b><span>累计录音次数</span></div></div></div>
     <div class="rzs">${sp.zones.map(z=>zrow(z,c)).join("")}</div>
     <div class="rerr"><span>说明</span><em class="none">朗读星级在练习时显示，报告统计录音次数与完成进度</em></div></section></div>

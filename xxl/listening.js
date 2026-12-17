@@ -2043,11 +2043,16 @@ function rewardList(labels){
   return caption;
  }).join("、")+(visible.length<labels.length?` 等 ${labels.length} 件`:"");
 }
-const pieceCount=26;
+const pieceCount=26, starters=2;
+// Counts used to draw models include their base scenery. Learners only earn the remaining pieces.
+function unlockProgress(count,total=pieceCount){
+ const available=total-starters,earned=Math.max(0,Math.min(count-starters,available));
+ return {earned,available,percent:available?100*earned/available:0};
+}
 const partNames=name=>districtArt.streetPlan(name).map(([title])=>title);
 function model(name,count=pieceCount,fresh=0,guide=false){
- const plan=districtArt.streetPlan(name),done=Math.max(2,Math.min(plan.length,count));
- const first=Math.max(2,done-fresh);
+ const plan=districtArt.streetPlan(name),done=Math.max(starters,Math.min(plan.length,count));
+ const first=Math.max(starters,done-fresh);
  return `<g data-model="${name}" data-built="${done}" style="--town-shift:-${(name.charCodeAt(0)*13+name.length*7)%59/10}s">`+plan.map(([label,depth,x,y,z,paint],i)=>{
   if(i>done||i===done&&!guide)return null;
   const pending=i===done,added=!pending&&i>=first;
@@ -2060,6 +2065,7 @@ function model(name,count=pieceCount,fresh=0,guide=false){
 // Render only the items earned in this round. Geometry and stacking order come
 // from the same SVG layers used in the module and on the subject page.
 function prize(art,name,labels,count,total) {
+ const {earned,available}=unlockProgress(count,total);
  const first=labels[0].split("·").at(-1),list=rewardList(labels);
  const caption=labels.length>2 ? first+"等 "+labels.length+" 件" : list;
  const full=name+" · "+labels.join("、"), complete=count>=total;
@@ -2067,7 +2073,7 @@ function prize(art,name,labels,count,total) {
    <div class="prize-model">${art}</div>
    <button class="prize-replay" type="button" title="点击重播摆放 · ${full}" aria-label="重播摆放 · ${full}">
     <span class="prize-token" aria-hidden="true"><svg viewBox="0 0 1 1"></svg><i>✓</i></span>
-    <span class="prize-info"><small>${name} <b>${complete?"全部建成":count+" / "+total}</b></small><strong>${caption}</strong></span>
+    <span class="prize-info"><small>${name} <b>${complete?"全部建成":earned+" / "+available}</b></small><strong>${caption}</strong></span>
     <svg class="prize-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg>
    </button>
  </div>`;
@@ -2158,12 +2164,12 @@ function present(root,onContact){
   };
  }
 }
-return {prize,present,rewardList,oak,fir,sailboat,repeat,group,model,pieceCount,partNames,catalogue,architecture,dockyard,flag,warm,star,flowers,booksBySubject};
+return {starters,unlockProgress,prize,present,rewardList,oak,fir,sailboat,repeat,group,model,pieceCount,partNames,catalogue,architecture,dockyard,flag,warm,star,flowers,booksBySubject};
 })();
 
 const BUILDS=AtlasArt.booksBySubject;
 let BUILD=BUILDS.L;
-const builtCount=(i,done,n)=>2+Math.floor((AtlasArt.pieceCount-2)*done/Math.max(n,1));
+const builtCount=(i,done,n)=>AtlasArt.starters+Math.floor((AtlasArt.pieceCount-AtlasArt.starters)*done/Math.max(n,1));
 function isleG(i,cnt,fresh=0,guide=false){return AtlasArt.model(BUILD[i],cnt,fresh,guide)}
 const isleSvg=(i,cnt,fresh,guide=false)=>`<svg viewBox="-94 -124 188 178" aria-hidden="true">${isleG(i,cnt,fresh,guide)}</svg>`;
 const cloud=(x,y,sc,op,d,dx)=>`<g class="cl" style="--d:${d}s;--x:${dx}px"><g transform="translate(${x},${y}) scale(${sc})" opacity="${Math.min(.95,op*4.5).toFixed(2)}"><path d="M-5 8L1-4L11-8L22-5L27-12L40-15L53-9L57-1L68 3L73 15L65 21H-2L-7 15Z" fill="#F8F5DF"/><path d="M-5 8L12 10L24 6L40 11L58 6L73 15L65 21H-2L-7 15Z" fill="#D8E8E7"/><path d="M1-4L11-8L22-5L13 3L-5 8Z M27-12L40-15L53-9L36-5L24 6L22-5Z" fill="#fffef3"/></g></g>`;
@@ -2686,6 +2692,7 @@ function viewCity(b,how,fresh){
   stopSpeech();
   setScene("city");
   const i=BOOKS.indexOf(b),o=order(b),d=doneIn(b),wr=wrongIn(b).length,bw=S.boss[b]||0,dn=reviewCount(MODE,b),RD=MODE==='R';
+  const progress=AtlasArt.unlockProgress(builtCount(i,d,o.length));
   const cards=['1','2','3','4'].map((t,n)=>{const N=testAll(b,t).length;
     if(!N)return `<div class="tcard off"><div class="row"><h3 class="grow">Test ${t}</h3><span class="sub">待开放</span></div></div>`;
     if(RD){const lvl=(k,name,unit)=>{const n2=testPairs(b,k).length;if(!n2)return '<span class="sublv mini none2">–</span>';const r=recOf(b,k),pg=S.prog[b+'-'+k];
@@ -2698,7 +2705,7 @@ function viewCity(b,how,fresh){
   <div class="two city-layout"><div class="sky stage" id="stage"><svg viewBox="0 0 456 470" preserveAspectRatio="none" aria-hidden="true">${atlasLandscape(RD,456,470,true)}</svg>
       <div class="top"><div class="grow"><p class="eyebrow">第 ${i+1} 站</p><h2 style="font-size:34px">剑${b}</h2></div><button class="btn rd" id="prev" aria-label="上一站" ${i?'':'disabled'}>‹</button><button class="btn rd" id="next" aria-label="下一站" ${i<11?'':'disabled'}>›</button></div>
       <div class="tilt ${how||''}" id="tilt">${isleSvg(i,builtCount(i,d,o.length),fresh||0,true)}</div>
-      <div class="foot"><div class="bar grow"><i style="width:${100*builtCount(i,d,o.length)/AtlasArt.pieceCount}%"></i></div><b>已建成 ${builtCount(i,d,o.length)}/${AtlasArt.pieceCount} 件</b></div></div>
+      <div class="foot"><div class="bar grow"><i style="width:${progress.percent}%"></i></div><b>已解锁 ${progress.earned}/${progress.available} 件</b></div></div>
     <div class="cside"><div class="tgrid">${cards}</div>
       <button class="bosscard" id="boss" ${d?'':'disabled'}><span class="bmini">${monsterSvg(i)}</span><span class="grow"><b>复习关 · 雪球挑战</b><span class="sub">${d?(dn?`今天有 ${dn} 组这一站的错词该复习了`:wr?`这一站 ${wr} 组错词都还没到复习时间，也可以提前练`:'随时复习已学词组，用雪球击退妖怪'):'先通过任意一关才能挑战'}</span></span>${bw?`<span class="chip">已击败 ×${bw}</span>`:''}</button></div></div>`;
   app.querySelectorAll('.tgrid [data-t]').forEach(e=>e.onclick=()=>{whoosh();viewGame(b,e.dataset.t)});

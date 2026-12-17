@@ -1,0 +1,157 @@
+{
+  "W-H0455": {
+    "original": "increase cross-cultural awareness",
+    "zh": "增强学生的跨文化意识",
+    "ex": "Exchange visits can [increase students' cross-cultural awareness] by exposing them to different customs.",
+    "col": "increase students' cross-cultural awareness",
+    "cs": "Learning another language can increase students' cross-[cultural] awareness.",
+    "cw": "空格需要形容词 cultural。increase students' cross-cultural awareness 表示“增强学生的跨文化意识”。"
+  },
+  "W-H0567": {
+    "original": "a sense of belonging",
+    "zh": "营造归属感",
+    "ex": "Weekly lunches can [create a sense of belonging] for new employees."
+  },
+  "W-H1139": {
+    "original": "stereotype",
+    "zh": "质疑刻板印象",
+    "ex": "A documentary showing older people developing software can [challenge a stereotype] about age."
+  },
+  "W-H0758": {
+    "original": "official support",
+    "zh": "争取官方支持",
+    "ex": "Local campaigns can [attract official support] by showing how many residents would benefit."
+  },
+  "W-H0928": {
+    "original": "tourism industry",
+    "zh": "在旅游业找到工作",
+    "ex": "Residents who speak several languages can [find jobs in the tourism industry]."
+  },
+  "W-H0925": {
+    "original": "tourist destination",
+    "zh": "交通便利的旅游目的地",
+    "ex": "The new ferry has made the island [an accessible tourist destination]."
+  },
+  "W-H0924": {
+    "original": "tourist attraction",
+    "zh": "成为旅游景点",
+    "ex": "A restored railway station can [become a tourist attraction] in its own right."
+  },
+  "W-H0940": {
+    "original": "safety concern",
+    "zh": "引发安全方面的担忧",
+    "ex": "Loose stones on a popular hiking trail can [raise a safety concern] for guides."
+  },
+  "W-H1018": {
+    "original": "carbon footprint",
+    "zh": "减少城市的碳足迹",
+    "ex": "Switching buses to clean electricity can [reduce a city's carbon footprint]."
+  },
+  "W-H0857": {
+    "original": "transportation infrastructure",
+    "zh": "给交通基础设施带来压力",
+    "ex": "Rapid population growth can [put pressure on transportation infrastructure] in a city.",
+    "miss": [
+      "put pressure on transportation infastructure"
+    ]
+  },
+  "W-H1054": {
+    "original": "enhance productivity",
+    "zh": "提高工作场所的生产效率",
+    "ex": "Simple software tools can [enhance productivity in the workplace] by automating routine tasks."
+  },
+  "W-H0892": {
+    "original": "environmental degradation",
+    "zh": "导致环境恶化",
+    "ex": "Clearing wetlands for new housing can [cause environmental degradation].",
+    "col": "cause environmental degradation",
+    "cs": "Wetland drainage can cause environmental [degradation].",
+    "cw": "空格需要名词 degradation。cause environmental degradation 表示“导致环境恶化”。",
+    "miss": [
+      "cause enviromental degradation"
+    ]
+  },
+  "W-H1076": {
+    "original": "environmental degradation",
+    "zh": "加剧环境恶化",
+    "ex": "Discarded batteries can [contribute to environmental degradation] when chemicals leak into soil.",
+    "col": "contribute to environmental degradation",
+    "cs": "Frequent device replacement can contribute to environmental [degradation].",
+    "cw": "空格需要名词 degradation。contribute to environmental degradation 表示“加剧环境恶化”。",
+    "miss": [
+      "contribute to enviromental degradation"
+    ]
+  },
+  "W-H0893": {
+    "original": "cultural homogenisation",
+    "zh": "促使文化趋同",
+    "ex": "Identical shopping streets in different cities can [contribute to cultural homogenisation].",
+    "col": "contribute to cultural homogenisation",
+    "cs": "Uniform shopping districts can contribute to [cultural] homogenisation.",
+    "cw": "空格需要形容词 cultural。contribute to cultural homogenisation 表示“促使文化趋同”。"
+  },
+  "W-H0931": {
+    "original": "infrastructure development",
+    "zh": "为基础设施建设提供资金",
+    "ex": "A tax on hotel stays can [finance infrastructure development] in coastal towns.",
+    "col": "finance infrastructure development",
+    "cs": "Port fees can finance infrastructure [development].",
+    "cw": "空格需要名词 development。finance infrastructure development 表示“为基础设施建设提供资金”。",
+    "miss": [
+      "finance infastructure development"
+    ]
+  },
+  "W-H0901": {
+    "original": "technological advancements and innovation",
+    "zh": "推动技术创新",
+    "ex": "International research partnerships can [drive technological innovation] in medicine.",
+    "col": "drive technological innovation",
+    "cs": "International cooperation can drive technological [innovation].",
+    "cw": "空格需要名词 innovation。drive technological innovation 表示“推动技术创新”。"
+  },
+  "W-H0944": {
+    "original": "economic growth and development",
+    "zh": "促进当地经济增长",
+    "ex": "Money spent in family-run hotels can [support local economic growth].",
+    "col": "support local economic growth",
+    "cs": "Spending at local markets can support local economic [growth].",
+    "cw": "空格需要名词 growth。support local economic growth 表示“促进当地经济增长”。"
+  },
+  "W-H0939": {
+    "original": "environmental degradation and pollution",
+    "zh": "防止沿海地区受到污染",
+    "ex": "Treating wastewater from seaside resorts can [prevent pollution in coastal areas].",
+    "col": "prevent pollution in coastal areas",
+    "cs": "Better sewage treatment can prevent [pollution] in coastal areas.",
+    "cw": "空格需要名词 pollution。prevent pollution in coastal areas 表示“防止沿海地区受到污染”。",
+    "cd": [
+      "pollute",
+      "pollutes",
+      "polluted"
+    ]
+  },
+  "W-H1097": {
+    "original": "environmental impact",
+    "zh": "衡量对环境的影响",
+    "ex": "Scientists can [measure the environmental impact] of a rocket launch by monitoring air quality.",
+    "miss": [
+      "measure the enviromental impact"
+    ]
+  },
+  "W-H1008": {
+    "original": "energy conservation",
+    "zh": "提倡节约能源",
+    "ex": "Schools can [promote energy conservation] by rewarding classes that use less electricity.",
+    "col": "promote energy conservation",
+    "cs": "Smart meters can promote energy [conservation] in homes.",
+    "cw": "空格需要名词 conservation。promote energy conservation 表示“提倡节约能源”。"
+  },
+  "W-H1078": {
+    "original": "isolation and social withdrawal",
+    "zh": "减少社交孤立",
+    "ex": "Video calls can [reduce social isolation] among people who live alone.",
+    "col": "reduce social isolation",
+    "cs": "Community websites can reduce [social] isolation among older residents.",
+    "cw": "空格需要形容词 social。reduce social isolation 表示“减少社交孤立”。"
+  }
+}

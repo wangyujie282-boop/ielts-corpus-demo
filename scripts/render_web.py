@@ -156,7 +156,7 @@ def review_verbs(corpus, src):
                    cw=f'这里用 {phrase}。句中的 {verb} 对应提示“{cue}”。')
 
 
-def review_writing(corpus):
+def review_writing(corpus, src):
     """Keep student-facing text in sync across lessons and reviews without changing source records."""
     entries = {x['id']: x for x in corpus['W']}
     british = {
@@ -192,6 +192,26 @@ def review_writing(corpus):
             entry[field] = [display(s) for s in entry[field]]
         if '[cultural]' in entry['cs'] and 'cultivate' in entry['cd']:
             entry['cd'] = ['culture', 'culturally', 'cultures']
+
+    # Keep source forms, IDs, spelling slots and completed sets intact. Repeated
+    # topics teach a distinct collocation at the second and subsequent occurrences.
+    variants = json.loads((src / 'writing-topic-variants.json').read_text())
+    contexts = json.loads((src / 'writing-contexts.json').read_text())
+    for key, fields in variants.items():
+        original = fields.pop('original')
+        target = contexts[key][0]
+        row = entries[key]
+        if row['w'] not in (original, target) or f'[{target}]' not in fields['ex']:
+            raise ValueError(f'Unexpected topic expression for {key}')
+        row.update(w=target, pos='phr.', **fields)
+    topics = [row['w'].casefold() for row in entries.values() if row['k'] == 'topic']
+    if len(topics) != len(set(topics)):
+        raise ValueError('Repeated writing topic headword')
+
+    entries['W-H0781']['zh'] = '经济援助'
+    entries['W-P010-COL1']['zh'] = '更为突出'
+    paragraph = next(p for p in corpus['wp'] if p['id'] == 'W-P010')
+    paragraph['cols']['was more prominent'][0] = entries['W-P010-COL1']['zh']
 
     # These two non-spelling slots share a subtopic. Keep both example sentences and stable IDs.
     rounds = {r['round_id']: r for group in corpus['wh'] for r in group['rounds']}
@@ -339,7 +359,13 @@ def review_speaking(corpus):
 def render(template, corpus, src, key_points=None):
     assert template.count(INSERT) == 1
     review_reading(corpus, src)
-    review_writing(corpus)
+    review_writing(corpus, src)
+    # Isolated cheque retains both regional spellings. Beech is a surname
+    # in a reference form and remains excluded from isolated spelling.
+    listening = {row['id']: row for row in corpus['listening']['words']}
+    listening['core-L-W1238'].update(spellingCue='支票', isolatedSpellingForms=['cheque', 'check'],
+                                    senseHint='词义提示 · 用于付款的支票')
+    listening['adv-L-W5005'].update(spellingCue='比奇（姓氏）', senseHint='词义提示 · 推荐人的姓氏，比奇')
     review_verbs(corpus, src)
     review_speaking(corpus)
     # Two spellings of cosy converged in core set 8. Keep both examples and recording IDs.
