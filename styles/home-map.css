@@ -508,7 +508,7 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .wcard.tall .mp .bar{flex:1;display:block;}
 .wcard.tall .mp em{font:800 0.875rem var(--num);font-style:normal;color:var(--muted);}
 @media(max-width:1000px){.z1grid{grid-template-columns:1fr}.wcard.tall .wprev{min-height:200px}}
-.winfo .keyline{white-space:nowrap;font-size:0.875rem;}
+.winfo .keyline{white-space:normal;text-wrap:balance;line-height:1.8;font-size:0.875rem;}
 .cover.cv2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:0;padding:44px 48px 44px 56px;min-height:460px;}
 .cover.cv2>svg.cvbg{position:absolute;inset:0;width:100%;height:100%;}
 .cv2 .ctxt{max-width:none;gap:26px;align-self:center;padding-bottom:36px;}
@@ -1552,3 +1552,27 @@ body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
  .lvcards .pcard.mcard{padding:10px}
  .lvcards .pcard.mcard .pt b{font-size:clamp(15px,5vw,1.0625rem)}
 }
+
+/* Keep keyboard focus below the pinned navigation. */
+#view .dpage :is(.dpin,.dcard),#view .route .stop{scroll-margin-block:calc(var(--map-header,80px) + 10px) 14px}
+#view .dpage :is(.dpin,.dcard):focus-visible{outline-offset:5px}
+#view .route{scroll-padding-inline:12px;overscroll-behavior-x:contain}
+#view .route .stop:active:not(:disabled){box-shadow:inset 0 1px 3px #8f602523,0 1px 2px #785a3b24}
+#view .winfo .keyline kbd{white-space:nowrap}
+#view .trail-wait{
+ --tone:var(--R);
+ min-height:clamp(175px,45dvh,380px);display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;gap:14px;
+ border:1px solid #fffefa;border-radius:26px;color:var(--fg);font-weight:800;
+ background:linear-gradient(155deg,#ffffffab,#fffaf0ec);
+ box-shadow:inset 0 1px #fff,0 2px 2px #78613b14,0 12px 28px -15px #3453643a
+}
+#view .trail-wait.listening{--tone:var(--L)}
+.trail-wave{display:flex;gap:7px}
+.trail-wave i{width:10px;height:10px;border-radius:50%;background:var(--tone)}
+@media(prefers-reduced-motion:no-preference){
+ .trail-wave i{animation:trail-bob 1.2s ease-in-out infinite}
+ .trail-wave i:nth-child(2){animation-delay:.13s}
+ .trail-wave i:last-child{animation-delay:.26s}
+}
+@keyframes trail-bob{0%,60%,100%{translate:0 0;opacity:.55}30%{translate:0 -6px;opacity:1}}

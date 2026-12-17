@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="stylesheet" href="styles/base.css?v=progress1215">
-<link rel="stylesheet" href="styles/home-map.css?v=progress1215">
+<link rel="stylesheet" href="styles/home-map.css?v=ui1217">
 <link rel="stylesheet" href="styles/practice.css?v=ui1215">
 <link rel="stylesheet" href="styles/speaking.css?v=reference1217">
 <link rel="stylesheet" href="styles/motion.css?v=bay1215">
@@ -1429,6 +1429,7 @@ function gnList(a){return esc(MapArt.rewardList(a));}
 
 function modSel(s,mid,i){setTimeout(()=>{const rs=document.querySelector("#mmap .route .stop.sel");if(rs){const r=rs.parentNode;r.scrollTo({left:rs.offsetLeft-r.clientWidth/2+rs.offsetWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});}},0);const m=modOf(s,mid);const n=m.sets().length;i=Math.max(0,Math.min(n-1,i));MSEL[s+":"+mid]=i;
  $$("#mmap .stop").forEach(g=>g.classList.toggle("sel",+g.dataset.si===i));const panel=$("#setPanel"),step=document.activeElement?.dataset.sp;
+ if(document.activeElement?.matches("#mmap .stop"))$("#mmap .stop.sel")?.focus({preventScroll:true});
  panel.innerHTML=setPanel(s,m,i);panelArrival(panel);
  if(step)panel.querySelector('[data-sp="'+step+'"]:enabled')?.focus({preventScroll:true});
  sfx("flip");}
@@ -1443,15 +1444,40 @@ function goSet(s,mid,i){
   if(mm.isConnected&&location.hash===page&&!SES&&!SP)startSet(s,mid,i);
  },235);
 }
+// Keep native activation on the focused control, including header links and dialogs.
+function pageShortcut(e){
+ if(!(e.target instanceof Element)||SES||SP||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||
+    e.target.closest("input,textarea,select,[contenteditable=true],dialog,[role=dialog]")||
+    $("#overlay").childElementCount||$("#aimockDlg"))return false;
+ return e.key!=="Enter"||!e.target.closest("button,a[href],summary");
+}
+function topicColumns(){
+ const row=$(".dgrid");
+ if(!row?.children.length)return 1;
+ const y=row.firstElementChild.offsetTop;
+ return Math.max(1,[...row.children].filter(el=>el.offsetTop===y).length);
+}
+function revealTopic(el){
+ if(!el)return;
+ el.focus({preventScroll:true});
+ el.scrollIntoView({block:"nearest",inline:"nearest",behavior:FXRM()?"instant":"smooth"});
+}
 function curMod(){const h=location.hash.slice(1);if(!h.startsWith("m-"))return null;const[,s,mid]=h.split("-");const m=modOf(s,mid);if(!m)return null;if(m.tabbed)return{s,mid:activeTab(s,m),tab:m};if(m.parent&&!m.sets().length){const tab=modOf(s,m.parent);if(tab?.tabbed)return{s,mid:activeTab(s,tab),tab};}return{s,mid};}
 function switchTab(s,pid,cid){if(MTAB[pid]===cid)return;MTAB[pid]=cid;sfx("flip");const y=window.scrollY;route();window.scrollTo(0,y);const r=$("#mmap .route");if(r){r.classList.add("swap");}}
 document.addEventListener("click",e=>{const c=curMod();if(!c||SES)return;const{s,mid}=c;const tb=e.target.closest("[data-tab]");if(tb){const[p,ch]=tb.dataset.tab.split(":");switchTab(s,p,ch);return;}if(modOf(s,mid).children)return;
  const st=e.target.closest("#mmap .stop");if(st){const i=+st.dataset.si;if(MSEL[s+":"+mid]===i)goSet(s,mid,i);else modSel(s,mid,i);return;}
  const sp=e.target.closest("[data-sp]");if(sp){modSel(s,mid,MSEL[s+":"+mid]+(+sp.dataset.sp));return;}
  if(e.target.closest("#setPanel [data-go]"))goSet(s,mid,MSEL[s+":"+mid]);});
-document.addEventListener("keydown",e=>{if(SES||$("#overlay").innerHTML)return;const c=curMod();if(!c)return;if((c.s==="R"&&["rxxl","rsyn"].includes(c.mid))||(c.s==="L"&&c.mid==="para"))return;const cm=modOf(c.s,c.mid);if(cm.children){if(cm.id==="fine")return;if(/^[1-9]$/.test(e.key)&&cm.children[+e.key-1]&&!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){location.hash=`m-${c.s}-${cm.children[+e.key-1]}`;}return;}
+document.addEventListener("keydown",e=>{if(!pageShortcut(e))return;const c=curMod();if(!c)return;if((c.s==="R"&&["rxxl","rsyn"].includes(c.mid))||(c.s==="L"&&c.mid==="para"))return;const cm=modOf(c.s,c.mid);if(cm.children){if(cm.id==="fine")return;if(/^[1-9]$/.test(e.key)&&cm.children[+e.key-1]&&!["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){location.hash=`m-${c.s}-${cm.children[+e.key-1]}`;}return;}
  if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;const{s,mid}=c,key=s+":"+mid,n=modOf(s,mid).sets().length;
- if(c.tab&&(e.key==="ArrowUp"||e.key==="ArrowDown"||e.key==="Tab")){e.preventDefault();const ch=c.tab.children,i=ch.indexOf(mid);switchTab(s,c.tab.id,ch[(i+1)%ch.length]);return;}
+ const onTab=e.target.closest(".srctabs [data-tab]");
+ if(c.tab&&(e.key==="ArrowUp"||e.key==="ArrowDown"||(onTab&&["ArrowLeft","ArrowRight"].includes(e.key)))){
+  e.preventDefault();
+  const tabs=openTabs(s,c.tab),step=["ArrowUp","ArrowLeft"].includes(e.key)?-1:1;
+  if(tabs.length>1)switchTab(s,c.tab.id,tabs[(tabs.indexOf(mid)+step+tabs.length)%tabs.length]);
+  if(onTab)$("#mmap [data-tab].on")?.focus({preventScroll:true});
+  return;
+ }
  if(e.key==="Enter"){e.preventDefault();goSet(s,mid,MSEL[key]||0);return;}
  if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();modSel(s,mid,(MSEL[key]||0)+1);return;}
  if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();modSel(s,mid,(MSEL[key]||0)-1);return;}
@@ -1490,11 +1516,14 @@ function discardSaved(){const sv=S.saved;if(!sv)return;
  const ids=new Set(Object.keys(sv.st));sv.queue.forEach(t=>{if(t.kind==="deck")t.ids.forEach(i=>ids.add(i));});
  ids.forEach(id=>{const st=sv.st[id]||{isNew:true};if(st.isNew&&!st.done){const p=P(sv.subj,id);if(p.r==null&&!p.pendingCheck){p.level=0;p.firstDay=null;}}});S.saved=null;save();}
 
-function openSession(){$("#session [data-practice-help]").hidden=false;const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
-function closeSession(){clearCelebration();if(practiceDialog.open)practiceDialog.close();cancelListeningPreview();$("#session").hidden=true;document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
+function practiceBackground(active){
+ for(const el of $$(".topbar,#view,#modelBar,.splicense"))el.inert=active;
+}
+function openSession(){practiceBackground(true);$("#session [data-practice-help]").hidden=false;const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
+function closeSession(){clearCelebration();if(practiceDialog.open)practiceDialog.close();cancelListeningPreview();$("#session").hidden=true;practiceBackground(false);document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
 
 $("#sSfx").onclick=()=>{S.set.sfx=!S.set.sfx;save();paintSfx();mixFx();if(S.set.sfx)sfx("tap");};
-function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"true":"false");b.innerHTML=S.set.sfx?ICON.sndOn+'<span class="sr">关闭音效</span>':ICON.sndOff+'<span class="sr">打开音效</span>';b.title=S.set.sfx?"音效：开":"音效：关";}
+function paintSfx(){const b=$("#sSfx");b.setAttribute("aria-pressed",S.set.sfx?"true":"false");b.innerHTML=S.set.sfx?ICON.sndOn+'<span class="sr">关闭音效</span>':ICON.sndOff+'<span class="sr">打开音效</span>';b.title=S.set.sfx?"关闭答题音效（保留题目音频）":"开启答题音效";}
 // Contextual instructions shown in practice help.
 function taskGuide(t){
  if(!t)return "";
@@ -3151,10 +3180,11 @@ VIEWS.dict=function(){const pin=modOf("L","fc_loc"),list=dictList();if(DSEL>list
     <span class="dscene"><span class="dglow"></span><span class="dthumb">${dFull(m)}</span>${done?`<span class="dstar">★</span>`:p.d?`<span class="dbadge">进行中</span>`:""}</span>
     <span class="dbody"><b>${esc(m.name)}</b><span class="dtgs">${FINE_TAG[c].map(t=>`<span style="--tc:${DTCOL[t]}">${DTAGS.find(x=>x[0]===t)[1]}</span>`).join("")}</span><span class="dsrc">${dSrc(m)}</span></span></a>`;}).join(""):`<p class="muted">还没有进行中的话题。</p>`}</div>
   <p class="keyline">${K("←","→","↑","↓")} 选择 · ${K("Enter")} 进入 · ${K("1")}–${K("5")} 切换标签 · ${K("Esc")} 返回</p></div>`;};
-function dSel(i){const n=dictList().length;DSEL=Math.max(0,Math.min(n,i));$$(".dpage [data-di]").forEach(a=>a.classList.toggle("sel",+a.dataset.di===DSEL));const el=$(`.dpage [data-di="${DSEL}"]`);if(el)el.scrollIntoView({block:"nearest"});sfx("flip");}
+function dSel(i){const n=dictList().length;DSEL=Math.max(0,Math.min(n,i));$$(".dpage [data-di]").forEach(a=>a.classList.toggle("sel",+a.dataset.di===DSEL));const el=$(`.dpage [data-di="${DSEL}"]`);revealTopic(el);sfx("flip");}
 document.addEventListener("click",e=>{if(location.hash!=="#dict")return;const b=e.target.closest("[data-dtag]");if(b){DTAG=b.dataset.dtag;DSEL=1;sfx("flip");route();}});
-document.addEventListener("keydown",e=>{if(SES||$("#overlay").innerHTML||location.hash!=="#dict"||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
- const cols=Math.max(1,Math.round(($(".dgrid")||{clientWidth:900}).clientWidth/236));const list=dictList();
+document.addEventListener("keydown",e=>{if(!pageShortcut(e)||location.hash!=="#dict"||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
+ const cols=topicColumns();const list=dictList();
+ if(e.key.startsWith("Arrow")&&e.target.matches("[data-di]"))DSEL=+e.target.dataset.di;
  if(/^[1-5]$/.test(e.key)){DTAG=DTAGS[+e.key-1][0];DSEL=1;sfx("flip");route();return;}
  if(e.key==="ArrowRight"){e.preventDefault();dSel(DSEL+1);}else if(e.key==="ArrowLeft"){e.preventDefault();dSel(DSEL-1);}
  else if(e.key==="ArrowDown"){e.preventDefault();dSel(DSEL===0?1:DSEL+cols);}else if(e.key==="ArrowUp"){e.preventDefault();dSel(DSEL<=cols?0:DSEL-cols);}
@@ -4347,9 +4377,10 @@ function topicWall(s){const U=TOPIC_UI[s],list=tMods(s),pr=tProg(s);if(TSEL[s]>=
     <span class="dbody"><b>${esc(m.name)}</b><span class="dsrc"><span class="dsp ${done?"ok":""}"><em>${n} 词</em><span class="ring" style="--f:${p.n?p.d/p.n:0}"></span><b>${p.d}/${p.n} 组</b></span></span></span></a>`;}).join("")}</div>
   <p class="keyline">${K("←","→","↑","↓")} 选择 · ${K("Enter")} 进入 · ${K("Esc")} 返回</p></div>`;}
 VIEWS.rtopics=()=>topicWall("R");VIEWS.wtopics=()=>topicWall("W");HUBS.rtopics="R";HUBS.wtopics="W";
-document.addEventListener("keydown",e=>{const h=location.hash.slice(1);if(h!=="rtopics"&&h!=="wtopics")return;if(SES||$("#overlay").innerHTML||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
- const s=h==="rtopics"?"R":"W",list=tMods(s),cols=Math.max(1,Math.round(($(".dgrid")||{clientWidth:900}).clientWidth/236));
- const go=i=>{TSEL[s]=Math.max(0,Math.min(list.length-1,i));$$(".twall [data-ti]").forEach(a=>a.classList.toggle("sel",+a.dataset.ti===TSEL[s]));sfx("flip");};
+document.addEventListener("keydown",e=>{const h=location.hash.slice(1);if(h!=="rtopics"&&h!=="wtopics")return;if(!pageShortcut(e)||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;
+ const s=h==="rtopics"?"R":"W",list=tMods(s),cols=topicColumns();
+ if(e.key.startsWith("Arrow")&&e.target.matches("[data-ti]"))TSEL[s]=+e.target.dataset.ti;
+ const go=i=>{TSEL[s]=Math.max(0,Math.min(list.length-1,i));$$(".twall [data-ti]").forEach(a=>a.classList.toggle("sel",+a.dataset.ti===TSEL[s]));revealTopic($(".twall [data-ti].sel"));sfx("flip");};
  if(e.key==="ArrowRight"){e.preventDefault();go(TSEL[s]+1);}else if(e.key==="ArrowLeft"){e.preventDefault();go(TSEL[s]-1);}else if(e.key==="ArrowDown"){e.preventDefault();go(TSEL[s]+cols);}else if(e.key==="ArrowUp"){e.preventDefault();go(TSEL[s]-cols);}
  else if(e.key==="Enter"){e.preventDefault();location.hash=`m-${s}-${list[TSEL[s]].id}`;}else if(e.key==="Escape")location.hash=SUBJ[s].hash;});
 /* ============ reading / writing zones 1 & 3: wide scene cards ============ */
@@ -5556,10 +5587,24 @@ let SPDB=null;
 function spDB(){if(SPDB)return SPDB;SPDB=new Promise((ok,no)=>{try{const r=indexedDB.open("ielts-speak",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});return SPDB;}
 async function spPut(key,blob){const db=await spDB();await new Promise((ok,no)=>{const tx=db.transaction("rec","readwrite");tx.objectStore("rec").put(blob,key);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error);});SPKEYS=null;}
 async function spGet(key){try{const db=await spDB();return await new Promise(ok=>{const tx=db.transaction("rec","readonly");const q=tx.objectStore("rec").get(key);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null;}}
-let SPAUDIO=null;
+let SPAUDIO=null,comparisonId=0;
+function spPlaybackLocked(){
+ return !!(SP?.requesting||SP?.recState);
+}
+function stopPersonalPlayback(){
+ comparisonId++;
+ SPAUDIO?.pause();
+ SPAUDIO=null;
+}
+window.addEventListener("pagehide",stopPersonalPlayback);
+window.addEventListener("hashchange",stopPersonalPlayback);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPersonalPlayback();});
+new MutationObserver(()=>{
+ if(SPAUDIO?.sourceButton&&!SPAUDIO.sourceButton.isConnected)stopPersonalPlayback();
+}).observe($("#overlay"),{childList:true,subtree:true});
 function spStopAudio(){
  if(typeof stopRecording==="function")stopRecording();
- if(SPAUDIO)SPAUDIO.pause();
+ stopPersonalPlayback();
  synth?.cancel();
 }
 function spTrack(it,text,feedbackWord=false,sourceText=""){
@@ -5572,8 +5617,9 @@ function spTrack(it,text,feedbackWord=false,sourceText=""){
  return track && CORPUS.listening.tracks[track] ? track : null;
 }
 function spReference(it,text,opts={},feedbackWord=false,sourceText=""){
+ if(spPlaybackLocked())return;
+ if(!opts.comparison)stopPersonalPlayback();
  const track=spTrack(it,text,feedbackWord,sourceText);
- if(SPAUDIO)SPAUDIO.pause();
  // A missing recording must never fall through to browser speech synthesis.
  if(!track){
    if(typeof stopRecording==="function")stopRecording();
@@ -5595,8 +5641,8 @@ function openSpeaking(options){
  SP={...options,pos:0,recs:0,shown:false};
  prepareSpeakingModel();
  let el=$("#spSess");if(!el){el=document.createElement("div");el.id="spSess";document.body.appendChild(el);}
- el.hidden=false;document.body.style.overflow="hidden";sfx("whoosh");spDraw();}
-function spClose(){clearCelebration();if(practiceDialog.open)practiceDialog.close();clearTimeout(SP?.recT);if(SP&&SP.mr&&SP.mr.state==="recording")try{SP.mr.stop();}catch(e){}if(SP&&SP.stream)SP.stream.getTracks().forEach(t=>t.stop());spStopAudio();SP=null;const el=$("#spSess");if(el){el.hidden=true;el.innerHTML="";}document.body.style.overflow="";route();}
+ practiceBackground(true);el.hidden=false;document.body.style.overflow="hidden";sfx("whoosh");spDraw();}
+function spClose(){clearCelebration();if(practiceDialog.open)practiceDialog.close();clearTimeout(SP?.recT);if(SP&&SP.mr&&SP.mr.state==="recording")try{SP.mr.stop();}catch(e){}if(SP&&SP.stream)SP.stream.getTracks().forEach(t=>t.stop());spStopAudio();SP=null;practiceBackground(false);const el=$("#spSess");if(el){el.hidden=true;el.innerHTML="";}document.body.style.overflow="";route();}
 function spCur(){return SP&&SP.queue[SP.pos];}
 /* 朗读评测 · AGPL-3.0-or-later */
 let spModelState={phase:"idle",percent:0};
@@ -5635,6 +5681,9 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-model-retry]"))
 
 const spScoreDisclaimer='<small class="sp-score-note">评分仅供参考哦～</small>';
 function spScorePanel(q){
+ if(SP?.requesting)return '<small class="muted">正在连接麦克风…</small>';
+ if(SP?.recState==="on")return '<small class="muted">录音中，停止后可播放原音和回听。</small>';
+ if(SP?.recState==="saving")return '<small class="muted">正在保存录音…</small>';
  const a=q.assessment,optional=[7,8].includes(q.st);
  if(!a){
   if(optional&&q.lastBlob)return '<button class="spbtn spscorebtn" type="button" data-spscore>评一下发音</button>';
@@ -5701,7 +5750,7 @@ document.addEventListener("click",e=>{
  const q=spCur();
  if(q?.lastBlob)spScore(SP,q,q.lastBlob);
 });
-function spOrig(){const q=spCur();if(!q)return;if(SPK_REF.includes(q.st)&&!SP.shown){SP.shown=true;SP.autoPlayed=true;spDraw();}const it=DATA.S.items.find(x=>x.id===q.id);const b=$("#spSess [data-sporig]");spReference(it,spText(it,q.st),{btn:b});}
+function spOrig(){const q=spCur();if(!q||spPlaybackLocked())return;if(SPK_REF.includes(q.st)&&!SP.shown){SP.shown=true;SP.autoPlayed=true;spDraw();}const it=DATA.S.items.find(x=>x.id===q.id);const b=$("#spSess [data-sporig]");spReference(it,spText(it,q.st),{btn:b});}
 async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recState==="on"){try{if(SP.mr.state==="recording")SP.mr.stop();}catch(e){}return;}
  spStopAudio();
  studySounds?.stop();
@@ -5710,15 +5759,16 @@ async function spRec(){if(!SP||SP.busy||SP.recState==="saving")return;if(SP.recS
  try{
   if(!session.stream){
    session.requesting=true;
+   spDraw();
    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
    if(SP!==session || spCur()!==question){stream.getTracks().forEach(track=>track.stop());return;}
    session.stream=stream;
   }
- }catch(e){if(SP!==session)return;SP.err="没有拿到麦克风权限：请在浏览器地址栏允许使用麦克风后再试。";spDraw();return;}finally{session.requesting=false;}
+ }catch(e){if(SP!==session)return;session.requesting=false;SP.err="没有拿到麦克风权限：请在浏览器地址栏允许使用麦克风后再试。";spDraw();return;}finally{session.requesting=false;}
  SP.err=null;const chunks=[];let mr;try{mr=new MediaRecorder(SP.stream);}catch(e){SP.err="这个浏览器不支持录音，请换用最新版 Chrome、Edge 或 Safari。";spDraw();return;}
  SP.mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
  const q=spCur(),key=spKey(q.id,q.st);
- mr.onstop=async()=>{clearTimeout(session.recT);if(SP!==session)return;session.recState="saving";const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
+ mr.onstop=async()=>{clearTimeout(session.recT);if(SP!==session)return;session.recState="saving";spDraw();const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
   if(blob.size>800){try{await spPut(key,blob);}catch(e){if(SP===session){SP.recState="";SP.moveAfterSave=0;SP.err="录音未能保存，请重试。";spDraw();}return;}const c=spState().cnt;c[key]=(c[key]||0)+1;session.recs++;save();if(SP!==session)return;if(spCur()===q&&SPK_HIDE.includes(q.st))SP.shown=true;}
   session.recState="";
   if(blob.size>800&&spCur()===q&&!session.busy){
@@ -5812,12 +5862,13 @@ function spFlipTo(k,i){
  for(const stop of rail.querySelectorAll("[data-spsel]")){
   stop.classList.toggle("sel",stop.dataset.spsel===k+":"+i);
  }
+ if(rail.contains(document.activeElement))rail.querySelector(".sel")?.focus({preventScroll:true});
  panelArrival(panel,Math.sign(i-prev));
  if(step)panel.querySelector('[aria-label="'+step+'"]:enabled')?.focus({preventScroll:true});
 }
 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spsel]");if(!b||b.disabled)return;const[k,i]=b.dataset.spsel.split(":");spFlipTo(k,+i);});
-document.addEventListener("keydown",e=>{const m=/^#sp-(core|gen)$/.exec(location.hash);if(!m||SP||["INPUT","TEXTAREA"].includes(e.target.tagName))return;
+document.addEventListener("keydown",e=>{const m=/^#sp-(core|gen)$/.exec(location.hash);if(!m||!pageShortcut(e))return;
  if(e.key==="ArrowRight"){e.preventDefault();spFlipTo(m[1],SPSEL[m[1]]+1);}else if(e.key==="ArrowLeft"){e.preventDefault();spFlipTo(m[1],SPSEL[m[1]]-1);}
  else if(e.key==="Enter"){e.preventDefault();spStart(m[1],SPSEL[m[1]]);}});
 function spTopic(k){if(spSingle(k))return spModule(k);const t=spAllTopics().find(x=>x[0]===k);if(!t)return"";const ss=spSets(k),p=spTopicProg(k),back=spSingle(k)?["#speaking","口语"]:["#sp-topics","口语话题词汇"],PATH=SPK_PATH[spArea(k)];
@@ -7006,17 +7057,20 @@ const _renderSummary_cam=renderSummary;renderSummary=function(){_renderSummary_c
 const _moduleView_cam=moduleView;moduleView=function(s,mid,T){const h=_moduleView_cam(s,mid,T);if(s==="L"&&camFine(mid))return h+camCardFine(mid,3);if(s==="R"&&camPickR(mid,1))return h+camCardR(mid,3);if(!(CAM_ST[s]||[]).includes(mid))return h;return h+camCard(s,mid,3);};
 
 /* ============ 听力和阅读同义替换组件 ============ */
+function trailStatus(subject){
+ return `<div class="trail-wait ${subject}" role="status"><span class="trail-wave" aria-hidden="true"><i></i><i></i><i></i></span>正在加载${subject==="listening"?"浮岛航线":"书山小径"}…</div>`;
+}
 function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=review1217";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=ui1217";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);
   if(!host)return;
-  host.innerHTML='<p>路径图加载失败，请检查网络后重试。</p><button class="btn" type="button">重新加载</button>';
-  host.querySelector("button").onclick=()=>loadTrail(subject);
+  host.innerHTML='<div class="trail-wait" role="alert">地图加载失败，请检查网络后重试。<button class="btn" type="button">重新加载</button></div>';
+  host.querySelector("button").onclick=()=>{host.innerHTML=trailStatus(subject);loadTrail(subject);};
  };
  document.head.appendChild(bundle);
 }
@@ -7037,8 +7091,8 @@ moduleView=function(s,mid,T){
  const start=trailStart;trailStart=null;
  const level=start?.drill==="xxl"+s?` data-book="${start.b}" data-level="${start.t}"`:"";
  const tag=subject+"-trail";
- const label=listening?"听力同义替换":"阅读同义替换",map=listening?"浮岛航线":"书山小径";
- return `<${tag} aria-label="${label}"${level}><p role="status">正在加载${map}…</p></${tag}>`;
+ const label=listening?"听力同义替换":"阅读同义替换";
+ return `<${tag} aria-label="${label}"${level}>${trailStatus(subject)}</${tag}>`;
 };
 /* 消消乐阅读篇的通关数计入模块进度（同源 localStorage：synpop4） */
 function xxlRead(){if(location.protocol==="file:"&&S.gameCompleted)return Object.fromEntries(Object.entries(S.gameCompleted).map(([m,ids])=>[m,{rec:Object.fromEntries(ids.map(id=>[id,true]))}]));try{return JSON.parse(localStorage.getItem("synpop4")||"{}")}catch(e){return{}}}
@@ -7118,14 +7172,14 @@ function spDraw(){const el=$("#spSess");if(!SP||!el)return;const q=spCur();if(!q
    <div class="deck-top"><b>${esc(stepNm)}</b><span class="muted small">${gi+1} / ${grp.length}</span><span class="spacer"></span><div class="dots">${grp.map((x,j)=>`<i class="${j===gi?"on":""} ${j<gi?"done":""}"></i>`).join("")}</div></div>
    <div class="bigcard spcard st${st} ${anim?(back?"wmin backwards":"wmin"):""}">${card}</div>
    <div class="spctl">
-    <button class="spbtn orig" data-sporig type="button" ${!hasRecording&&!isRef?"disabled":""}>${hasRecording?'<span class="ic">▶</span>':""}${hasRecording?(isRef?"参考":"原音"):(isRef?"看参考":"待补录")}</button>
-    <button class="sprec ${SP.recState||""}" data-sprec aria-label="录音" type="button"><span class="dot"></span><span class="lab">${SP.recState==="on"?"停止":n?"重录":"录音"}</span></button>
-    <button class="spbtn mine" data-spmine type="button" ${n?"":"disabled"}><span class="ic">▶</span>我的</button></div>
+    <button class="spbtn orig" data-sporig type="button" ${spPlaybackLocked()||(!hasRecording&&!isRef)?"disabled":""}>${hasRecording?'<span class="ic">▶</span>':""}${hasRecording?(isRef?"参考":"原音"):(isRef?"看参考":"待补录")}</button>
+    <button class="sprec ${SP.recState||""}" data-sprec ${SP.requesting||SP.recState==="saving"?"disabled":""} aria-label="${SP.recState==="on"?"停止录音":n?"重新录音":"开始录音"}" type="button"><span class="dot"></span><span class="lab">${SP.requesting?"连接中":SP.recState==="saving"?"保存中":SP.recState==="on"?"停止":n?"重录":"录音"}</span></button>
+    <button class="spbtn mine" data-spmine type="button" ${n&&!spPlaybackLocked()?"":"disabled"}><span class="ic">▶</span>回听</button></div>
    <div class="spscore" role="status" aria-live="polite">${spScorePanel(q)}</div>
    ${SP.err?`<div class="sperr">${esc(SP.err)}</div>`:""}
   </div></div>
   <nav class="deck-nav" aria-label="口语练习翻页"><button class="btn ghost" data-spprev type="button" ${SP.pos?"":"disabled"}>← 上一个</button><button type="button" class="btn ghost" data-spanswer ${SP.recState||SP.requesting?"disabled":""}>不确定，看答案</button><span class="spacer"></span><button class="btn ${q.lastBlob?"S":"ghost spskip"}" ${q.lastBlob?"":'title="未录音按未答计"'} data-spnext type="button">下一个 →</button></nav>
-  <div class="s-keys" hidden><span class="op-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 我的 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</span></div></div>`;
+  <div class="s-keys" hidden><span class="op-keys">${K("空格")} 录音 / 停止 · ${K("P")} 原音 · ${K("M")} 回听 · ${K("←")} 上一个 · ${K("Enter")} 下一个 · ${K("Esc")} 退出</span></div></div>`;
  if(!SP.autoPlayed){SP.autoPlayed=true;withPracticeGuide(SP,()=>{if(hasRecording&&!isRef)setTimeout(()=>{if(spCur()===q&&!practiceDialog.open&&!SP.recState&&!SP.requesting)spOrig();},250);});}
  if(SP_SENT(q.st))spDecorateSentence(q,it);
 }
@@ -7198,7 +7252,7 @@ spAllTopics().forEach(t=>{if(!spSingle(t[0]))VIEWS["sp-"+t[0]]=()=>spModule(t[0]
  setTimeout(()=>{const r=$("#sproute"),e=r&&r.querySelector(".sel");if(r&&e)r.scrollTo({left:e.offsetLeft-r.clientWidth/2+e.offsetWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});},0);
  h=h.replace(/(<button class="btn go big sp-go"[^>]*>[^<]*<\/button>)/,`$1<p class="keyline">${K("←")}${K("→")} 切换 · ${K("Enter")} 开始</p>`);
  return h;};}
-document.addEventListener("keydown",e=>{const m=/^#sp-([a-z_0-9]+)$/.exec(location.hash);if(!m||["core","gen","topics"].includes(m[1])||SP||["INPUT","TEXTAREA"].includes(e.target.tagName))return;const k=m[1];if(!spAllTopics().some(t=>t[0]===k))return;
+document.addEventListener("keydown",e=>{const m=/^#sp-([a-z_0-9]+)$/.exec(location.hash);if(!m||["core","gen","topics"].includes(m[1])||!pageShortcut(e))return;const k=m[1];if(!spAllTopics().some(t=>t[0]===k))return;
  if(e.key==="ArrowRight"){e.preventDefault();spFlipTo(k,(SPSEL[k]||0)+1);}else if(e.key==="ArrowLeft"){e.preventDefault();spFlipTo(k,(SPSEL[k]||0)-1);}else if(e.key==="Enter"){e.preventDefault();spStart(k,SPSEL[k]||0);}});
 
 /* ---------- 复习：口语 ---------- */
@@ -7411,12 +7465,12 @@ const SP_SENT=st=>st===5||st===3;
 function spDecorateSentence(q,it){
  const reveal=SP.shown||!SPK_HIDE.includes(q.st)||!it.audio?.sentence;const card=$("#spSess .spcard"),sen=card&&card.querySelector(".spsen");
  if(reveal&&sen){const h=spAnnHTML(it);if(h){sen.outerHTML=h;card.classList.add("annot");const rd=()=>{const b=$("#spSess .sa-box");if(b)spAnnCurve(b);};requestAnimationFrame(rd);document.fonts.ready.then(rd);card.addEventListener("animationend",rd);}}
- const ctl=$("#spSess .spctl");if(ctl&&it.audio?.sentence&&!$("#spSess [data-spalt]")){const on=!!S.set.spAlt;ctl.insertAdjacentHTML("afterend",`<div class="spaltrow"><button class="spalt ${on?"on":""}" type="button" data-spalt aria-pressed="${on}"><span class="sw"><i></i></span>交替播放对比<small>${on?"示范 → 我的":"只放我的"}</small></button></div>`);}
+ const ctl=$("#spSess .spctl");if(ctl&&it.audio?.sentence&&!$("#spSess [data-spalt]")){const on=!!S.set.spAlt;ctl.insertAdjacentHTML("afterend",`<div class="spaltrow"><button class="spalt ${on?"on":""}" type="button" data-spalt ${spPlaybackLocked()?"disabled":""} aria-pressed="${on}"><span class="sw"><i></i></span>交替播放对比<small>${on?"示范 → 我的":"只放我的"}</small></button></div>`);}
  const mb=$("#spSess [data-spmine]");if(mb&&it.audio?.sentence&&S.set.spAlt)mb.innerHTML=`<span class="ic">▶</span>对比`;}
 window.addEventListener("resize",()=>{const b=$("#spSess .sa-box");if(b)spAnnCurve(b);});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-spalt]");if(!b||!SP)return;S.set.spAlt=!S.set.spAlt;save();sfx&&sfx("flip");
  b.classList.toggle("on",S.set.spAlt);b.setAttribute("aria-pressed",S.set.spAlt);b.querySelector("small").textContent=S.set.spAlt?"示范 → 我的":"只放我的";
- const mb=$("#spSess [data-spmine]");if(mb)mb.innerHTML=`<span class="ic">▶</span>${S.set.spAlt?"对比":"我的"}`;});
+ const mb=$("#spSess [data-spmine]");if(mb)mb.innerHTML=`<span class="ic">▶</span>${S.set.spAlt?"对比":"回听"}`;});
 
 /* ============ 听力拼写反馈 ============ */
 function posZh(it){return it&&it.zh?`<span class="poszh">${it.pos?`<i>${esc(it.pos)}</i>`:""}${esc(it.zh)}</span>`:"";}
@@ -7801,7 +7855,7 @@ bindTask.L5=t=>{const it=item("L",t.id);let done=false,t0=null;wireAudio(it.w,0.
 const FS_LV=[["n","正常",1],["l","大",1.12],["xl","超大",1.25]];
 function fsGet(){try{return localStorage.getItem("ielts-fs")||"n";}catch(e){return "n";}}
 function fsApply(k){const z=(FS_LV.find(x=>x[0]===k)||FS_LV[0])[2];document.documentElement.style.setProperty("--fsz",z);document.documentElement.dataset.fs=k;
- $$(".fsctl button").forEach(b=>b.classList.toggle("on",b.dataset.fs===k));}
+ $$(".fsctl button").forEach(b=>{const on=b.dataset.fs===k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});}
 function fsMount(){const tb=document.querySelector(".topbar");if(!tb||tb.querySelector(".fsctl"))return;
  tb.insertAdjacentHTML("beforeend",`<div class="fsctl" role="group" aria-label="字号">${FS_LV.map(([k,n],i)=>`<button type="button" data-fs="${k}" title="${n}字号" aria-label="${n}字号" class="fs${i}">A</button>`).join("")}</div>`);fsApply(fsGet());}
 document.addEventListener("click",e=>{const b=e.target.closest(".fsctl [data-fs]");if(!b)return;try{localStorage.setItem("ielts-fs",b.dataset.fs);}catch(x){}fsApply(b.dataset.fs);});
@@ -8419,24 +8473,29 @@ function spMarkMissing(root){
 new MutationObserver(changes=>{for(const m of changes)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches("[data-spmy],[data-spmine]")||n.querySelector("[data-spmy],[data-spmine]"))){spMarkMissing(n.parentNode||document);return;}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{if(e.target.closest?.(".spmiss")){e.preventDefault();e.stopImmediatePropagation();toast("这条录音保存在录制时的设备上，没有随备份导入");}},true);
 /* ⑦ 交替播放：先在点击当下解锁播放器，示范失败也照常接着放学生录音 */
-let comparisonId=0;
 async function spPlayMine(key,btn){
- const id=++comparisonId,session=SP,q=SP&&spCur(),alt=S.set.spAlt&&q&&SP_SENT(q.st);
- const current=()=>id===comparisonId&&SP===session&&(!q||spCur()===q)&&(!btn||btn.isConnected)&&!session?.recState;
+ if(spPlaybackLocked())return false;
  spStopAudio();
+ const id=comparisonId,session=SP,q=SP&&spCur(),alt=S.set.spAlt&&q&&SP_SENT(q.st);
+ const current=()=>id===comparisonId&&SP===session&&(!q||spCur()===q)&&(!btn||btn.isConnected)&&!spPlaybackLocked();
  const blob=await spGet(key);
  if(!current())return false;
  if(!blob){toast("这条录音保存在录制时的设备上，没有随备份导入");return false;}
  const play=()=>{if(!current())return;const url=URL.createObjectURL(blob),a=new Audio(url);
-  SPAUDIO?.pause();SPAUDIO=a;btn?.classList.add("playing");
+  SPAUDIO?.pause();SPAUDIO=a;a.sourceButton=btn;btn?.classList.add("playing");
   a.onplay=mixFx;
-  const end=()=>{URL.revokeObjectURL(url);btn?.classList.remove("playing");mixFx();};
+  const end=()=>{
+   URL.revokeObjectURL(url);
+   if(SPAUDIO===a)SPAUDIO=null;
+   if(!SPAUDIO||SPAUDIO.sourceButton!==btn)btn?.classList.remove("playing");
+   mixFx();
+  };
   a.onended=a.onpause=end;a.play().catch(()=>{end();if(current())toast("请再点一次播放录音");});
  };
  if(!alt){play();return true;}
  const it=spIt(q.id),text=spText(it,q.st),ob=$("#spSess [data-sporig]");let ended=false;
  const next=()=>{if(!ended){ended=true;setTimeout(play,350);}};
- try{spReference(it,text,{btn:ob,onend:next,onerror:next});}catch(e){next();}
+ try{spReference(it,text,{btn:ob,comparison:true,onend:next,onerror:next});}catch(e){next();}
  return true;
 };
 /* ⑨ 弹窗：背景不可聚焦，Tab 在弹窗内循环，关闭后焦点回到原处 */

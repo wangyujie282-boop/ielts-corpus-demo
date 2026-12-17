@@ -836,6 +836,26 @@ button,button :is(b,span,.sub),[role=button],summary{font-weight:800!important}
  .native.listening .gs-l .row:first-child{grid-column:1/-1}
  .native.listening .gs-l .rlab+.grow{display:none}
 }
+/* Audio pairs: keep the prompt and response groups on screen at laptop heights. */
+@media(min-width:960px) and (max-height:840px){
+ .native.listening .play:has(.duo){gap:8px}
+ .native.listening .play:has(.duo) .gs-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px}
+ .native.listening .play:has(.duo) .gs-l .row:last-child{grid-column:1/-1}
+ .native.listening .play:has(.duo) .gscene{padding-block:6px}
+ .native.listening .play:has(.duo) .gs-isle{width:68px}
+ .native.listening .play:has(.duo) .streak-rail{min-height:42px;padding-block:4px}
+ .native.listening .duo .board{grid-auto-rows:minmax(clamp(56px,8.7dvh,72px),1fr);gap:8px}
+ .native.listening .duo .tile{min-height:56px;line-height:1.25;padding:5px 8px}
+ .native.listening .duo .tile.au{flex-direction:row;gap:7px}
+ .native.listening .duo .col{padding:10px;gap:8px}
+}
+.native.listening .duo .col.locked .tile:not(.gone){opacity:.88}
+@media(min-width:960px){
+ .native.listening .duo .tile.tx{font-size:clamp(16px,calc(16px * var(--fsz,1)),20px)}
+}
+.native .play .toast .btn:focus-visible,.native .play .tile:focus-visible{
+ outline:3px solid #21759e;outline-offset:2px
+}
 /* Responsive trail maps. The SVG viewBox changes with the number of columns. */
 body[data-screen="map"] .world-scroll{width:100%;overflow:hidden}
 body[data-screen="map"] .world.sky,body.rd[data-screen="map"] .world.sky{min-width:0;border:1px solid #fdf8e9;box-shadow:0 8px 24px #2e576d1a;background:#c7e6e4}
@@ -3844,7 +3864,7 @@ const tap=()=>gameSounds?.play('tap');
 const whoosh=()=>gameSounds?.play('whoosh');
 const buzz=()=>gameSounds?.play('bad');
 const ding=n=>gameSounds?.play('ok',n);
-const sndBtn=()=>`<button class="btn sm" id="snd" aria-label="音效开关" aria-pressed="${save.snd!==false}">${save.snd===false?'🔇':'🔊'}</button>`;
+const sndBtn=()=>`<button class="btn sm" id="snd" aria-label="答题音效" title="切换答题音效，不影响题目朗读" aria-pressed="${save.snd!==false}">${save.snd===false?'🔇':'🔊'}</button>`;
 function bindSnd(){const e=gameRoot.getElementById('snd');e.onclick=()=>{save.snd=save.snd===false;persist();e.textContent=save.snd===false?'🔇':'🔊';e.setAttribute('aria-pressed',save.snd);mixFx();if(save.snd)tap()}}
 /* ---- confetti ---- */
 const fx=document.createElement('canvas');fx.id='fx';gameBody.appendChild(fx);
@@ -4183,14 +4203,14 @@ function viewGame(b,t,G){
   const extra=RD ? readingDecoys(board,board.length<=4?2:3,'basic').slice(0,pairs.length<=4?2:3) : decoys(b,board.some(p=>p.edited)?board:testPairs(b,t).filter(p=>!p.edited),pairs.length<=4?2:3);
   const tiles=[...shuffle(pairs.map((p,i)=>({k:i,type:'a',p}))),...shuffle([...pairs.map((p,i)=>({k:i,type:'t',p})),...extra.map(p=>({k:-1,type:'t',p}))])];
   const tileHtml=(x,n)=>x.type==='a'
-    ?(RD?`<button class="tile tx lq" style="--i:${n}" data-n="${n}">${esc(x.p.q)}</button>`:`<button class="tile au" style="--i:${n}" data-n="${n}" aria-label="发音块 ${n+1}">${SPK}<span>${n+1}</span></button>`)
+    ?(RD?`<button class="tile tx lq" style="--i:${n}" data-n="${n}">${esc(x.p.q)}</button>`:`<button class="tile au" style="--i:${n}" data-n="${n}" aria-label="播放第 ${n+1} 条录音">${SPK}<span>${n+1}</span></button>`)
     :`<button class="tile tx c${n%4}" style="--i:${n-pairs.length}" data-n="${n}">${esc(RD?x.p.t:x.p.q)}</button>`;
   const dots=R.map((x,j)=>`<i class="${j<G.r?'done':j===G.r?'now':''}" title="${x.lab}"></i>`).join('');
   app.innerHTML=`<div class="play"><div class="sky gscene">${fxHtml(ci,16)}<div class="gs-l"><div class="row"><button class="btn sm glass" id="back">← ${native?"退出练习":"返回"}</button><h2 class="grow">剑${b} · ${levelName(t)}</h2></div>
     <div class="row"><span class="rdots" aria-label="第 ${G.r+1}/${R.length} 轮">${dots}</span><span class="rlab">第 ${G.r+1}/${R.length} 轮 · ${rd.lab} <span class="chip d${rd.dif}">${DIFF[rd.dif]}</span></span><span class="grow"></span><b id="combo" class="combo" hidden></b><b id="score" class="score" title="答对 +1；每连对3题额外 +1；整关全对 +3">${G.score} 分</b></div>
     <div class="row"><div class="bar grow"><i id="prog"></i></div><b id="cnt">0/${pairs.length}</b></div></div><div class="gs-isle" id="gisle">${isleSvg(ci,builtCount(ci,doneIn(b),order(b).length))}</div></div>
-  <div class="toast card"><span id="face" class="face">${MASCOT}</span><div class="grow"><b>操作提示　${RD?"先选左栏的表达，再从右栏找出同义表达。":"先点左边听录音，再从右边选同义表达。"}</b><div id="toast" aria-live="polite">${rd.redo?'订正轮：刚才没一次配对的词组再来一遍，不计分。':'右边有干扰项。'}</div></div>
-    ${sndBtn()}${RD?'':`<button class="btn sm" id="slow" aria-pressed="${!!save.slow}">${save.slow?'🐢 慢速':'🐇 常速'}</button>`}<button class="btn sm" id="hint" ${G.hints?'':'disabled'}>💡 提示 ×<span id="hn">${G.hints}</span></button></div>
+  <div class="toast card"><span id="face" class="face">${MASCOT}</span><div class="grow"><b>操作提示　${RD?"先选左栏的表达，再从右栏找出同义表达。":"点左栏的编号听录音，再选右栏的同义表达。"}</b><div id="toast" aria-live="polite">${rd.redo?'订正轮：刚才没一次配对的词组再来一遍，不计分。':'右边有干扰项。'}</div></div>
+    ${sndBtn()}${RD?'':`<button class="btn sm" id="slow" title="切换录音语速" aria-pressed="${!!save.slow}">${save.slow?'🐢 慢速':'🐇 常速'}</button>`}<button class="btn sm" id="hint" ${G.hints?'':'disabled'}>💡 提示 ×<span id="hn">${G.hints}</span></button></div>
   ${streakHtml(G.best)}
   <div class="duo ${pairs.length<=4?'sparse':''} ${RD?'rd2':''}"><section class="card col act" id="colA"><h3><span class="num">1</span>${RD?'左栏':'听'}</h3><div class="board ag enter">${tiles.map((x,n)=>x.type==='a'?tileHtml(x,n):'').join('')}</div></section>
   <section class="card col locked" id="colT"><h3><span class="num">2</span>${RD?'右栏':board.some(p=>p.edited)?'选教学改写':'选'}</h3><div class="board tg enter">${tiles.map((x,n)=>x.type==='t'?tileHtml(x,n):'').join('')}</div></section>
