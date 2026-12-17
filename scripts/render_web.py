@@ -235,12 +235,37 @@ def review_writing(corpus):
         28: phrases(['moderate'], down), 29: phrases(slight, down + ('reduction',)),
         30: phrases(slight, down + ('reduction',)), 31: phrases(['consistent'], down),
         32: ['plunge'] + phrases(sharp, down),
+        16: ['steady growth', 'a steady rise', 'a steady increase'],
+        34: ['small fluctuations', 'modest fluctuations', 'slight variations', 'minor variations', 'small variations'],
+        35: ['significant fluctuations', 'marked fluctuations', 'large fluctuations', 'considerable variations', 'substantial variations'],
+        38: ['plateau', 'leveling off', 'leveling-off'],
+        47: ['no obvious trend', 'no discernible trend', 'no identifiable trend', 'no clear upward or downward trend'],
+        48: ['no net change', 'no change overall'],
     }
     for number, answers in extra.items():
         tr = entries[f'W-T{number:04d}']['tr']
         tr.setdefault('examples', tr['a'])
         tr['a'] = list(dict.fromkeys(tr['a'] + answers))
 
+
+
+def apply_contexts(corpus, src):
+    """Keep the scored cloze independent from both the study card and the word-form task."""
+    contexts = json.loads((src / 'writing-contexts.json').read_text())
+    entries = {x['id']: x for x in corpus['W'] if x['k'] == 'topic'}
+    if entries.keys() != contexts.keys():
+        raise ValueError('Writing context inventory does not match the imported topics')
+    seen = set()
+    for key, row in entries.items():
+        target, prompt, *options = contexts[key]
+        if target != row['w'] or prompt.count('___') != 1 or prompt in seen:
+            raise ValueError(f'Check cloze for {key}')
+        seen.add(prompt)
+        row['testContext'] = prompt.replace('___', '[' + target + ']')
+        if options:
+            row['meaningOptions'] = options
+        if len(row['meaningOptions']) != 3 or len({target.casefold(), *(s.casefold() for s in row['meaningOptions'])}) != 4:
+            raise ValueError(f'Check options for {key}')
 
 
 def review_speaking(corpus):
@@ -317,6 +342,11 @@ def render(template, corpus, src, key_points=None):
     review_writing(corpus)
     review_verbs(corpus, src)
     review_speaking(corpus)
+    # Two spellings of cosy converged in core set 8. Keep both examples and recording IDs.
+    spoken = {x['id']: x for x in corpus.get('speaking', [])}
+    if 'S-W1255' in spoken and spoken['S-W1255']['w'] == spoken['S-W1251']['w']:
+        spoken['S-W1255']['sharedWord'] = 'S-W1251'
+    apply_contexts(corpus, src)
     # The workbook still has pre-revision prompts. Bind only after the final copy is applied.
     refs = src.parent / 'data/speaking/reference-1214.json'
     if refs.exists():
@@ -328,6 +358,11 @@ def render(template, corpus, src, key_points=None):
         corpus['listening']['mixed1214'] = json.loads(mixed.read_text())
     elif not corpus['listening'].get('mixed1214'):
         raise ValueError('Missing original-audio listening drills')
+    for row in corpus['listening']['mixed1214']['letter']:
+        prefix = '[Teaching adaptation] '
+        if row['p'].startswith(prefix):
+            row['adapted'] = True
+            row['p'] = row['p'][len(prefix):]
     if key_points is not None:
         _, start, end = json_at(template, KEY_POINTS)
         template = template[:start] + embedded(key_points) + template[end:]

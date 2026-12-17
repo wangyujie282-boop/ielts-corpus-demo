@@ -230,6 +230,9 @@ mark.spans{background:none;color:var(--S-deep);border-bottom:4px solid var(--S);
 .sps.half{position:relative;}
 .sps.half .hf{position:absolute;inset:0;clip-path:inset(0 50% 0 0);line-height:0;}
 .sps.half .hf .b{fill:#ffc22e;stroke:#f2a310;}
+.sp-score-note{display:block;color:#596970;font-size:.875rem;line-height:1.35;font-weight:600;text-align:center}
+.sprate .sp-score-note{margin-top:-3px}
+.spf-head .sp-score-note{margin-top:6px}
 .sprate-tip{font-size:0.875rem;font-weight:700;color:#5d6b74;text-align:center;max-width:380px;line-height:1.5;}
 .sprate-row strong[lang=en]{font-family:var(--font-display,inherit);letter-spacing:.01em;}
 .sprate-fix{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;font-size:0.875rem;font-weight:800;color:#a0947a;}
