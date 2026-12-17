@@ -46,7 +46,9 @@ body[data-subj="S"] .zhead .zn{background:var(--S);}
 .sp-reward::before,.sp-reward::after{content:"✦";position:absolute;top:30%;left:7%;color:#d8a04a;font-size:1.15rem;}
 .sp-reward::after{left:auto;right:7%;top:54%;font-size:.85rem;}
 .spscore mark{background:#fff0bc;color:#563500;border-bottom:2px dotted #a3681b;}
-.splicense{text-align:center;font-size:.85rem;margin:2rem 1rem;}
+.splicense{font-size:.88rem;line-height:1.7;color:#51696f;overflow-wrap:anywhere}
+.splicense summary{cursor:pointer;font-weight:750;color:var(--guide-color);padding-block:4px}
+.splicense :is(summary,a):focus-visible{outline:2px solid #347998;outline-offset:2px}
 .splicense a{text-decoration:underline;}
 .modelbar{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;margin:.5rem auto;font-size:.86rem;color:var(--ink);}
 .modelbar progress{width:6rem;height:.45rem;accent-color:var(--S);}

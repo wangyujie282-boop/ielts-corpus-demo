@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="styles/base.css?v=progress1215">
 <link rel="stylesheet" href="styles/home-map.css?v=ui1217">
 <link rel="stylesheet" href="styles/practice.css?v=ui1215">
-<link rel="stylesheet" href="styles/speaking.css?v=reference1217">
+<link rel="stylesheet" href="styles/speaking.css?v=guide1217">
 <link rel="stylesheet" href="styles/motion.css?v=bay1215">
 
 </head>
@@ -19,7 +19,6 @@
   <button type="button" class="linkbtn" data-model-retry hidden>重试加载</button>
 </div>
 <main id="view"></main>
-<footer class="splicense">口语评分基于 <a href="https://github.com/OpenPronounce/OpenPronounce">OpenPronounce</a>（<a href="https://github.com/wangyujie282-boop/ielts-corpus-demo/blob/main/LICENSE">AGPL-3.0-or-later</a>） · <a href="https://github.com/wangyujie282-boop/ielts-corpus-demo">本站源代码</a> · <a href="https://github.com/wangyujie282-boop/ielts-corpus-demo/tree/main/pronunciation">评分组件与第三方声明</a></footer>
 <div class="session" id="session" hidden>
   <div class="scene-bg" id="sceneBg" aria-hidden="true"></div>
   <div class="s-top">
@@ -1517,7 +1516,7 @@ function discardSaved(){const sv=S.saved;if(!sv)return;
  ids.forEach(id=>{const st=sv.st[id]||{isNew:true};if(st.isNew&&!st.done){const p=P(sv.subj,id);if(p.r==null&&!p.pendingCheck){p.level=0;p.firstDay=null;}}});S.saved=null;save();}
 
 function practiceBackground(active){
- for(const el of $$(".topbar,#view,#modelBar,.splicense"))el.inert=active;
+ for(const el of $$(".topbar,#view,#modelBar"))el.inert=active;
 }
 function openSession(){practiceBackground(true);$("#session [data-practice-help]").hidden=false;const el=$("#session");el.hidden=false;el.className="session "+SES.subj;el.style.setProperty("--c",`var(--${SES.subj})`);$("#sceneBg").innerHTML=ART.landscape(SES.subj);if(SES.built0==null&&SES.mode!=="drill")SES.built0=builtCount(SES.subj);document.body.style.overflow="hidden";updateCombo();paintSfx();if(SES.pos<0)sfx("whoosh");}
 function closeSession(){clearCelebration();if(practiceDialog.open)practiceDialog.close();cancelListeningPreview();$("#session").hidden=true;practiceBackground(false);document.body.style.overflow="";synth&&synth.cancel();if(SES)clearTimeout(SES.fbT);SES=null;KB={};route();}
@@ -1651,6 +1650,10 @@ function showPracticeGuide(session,start){
   <ol class="guide-steps" aria-label="练习环节">${steps.map(step=>`<li>${esc(step)}</li>`).join("")}</ol>
   <ul class="guide-tips">${actions.filter(Boolean).map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
   ${keys?`<div class="guide-shortcuts">${keys}</div>`:""}
+  ${speaking&&!initial?`<details class="splicense">
+    <summary>评分与开源说明</summary>
+    <div>口语评分基于 <a target="_blank" rel="noopener noreferrer" href="https://github.com/OpenPronounce/OpenPronounce">OpenPronounce</a>（<a target="_blank" rel="noopener noreferrer" href="https://github.com/wangyujie282-boop/ielts-corpus-demo/blob/main/LICENSE">AGPL-3.0-or-later</a>） · <a target="_blank" rel="noopener noreferrer" href="https://github.com/wangyujie282-boop/ielts-corpus-demo">本站源代码</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/wangyujie282-boop/ielts-corpus-demo/tree/main/pronunciation">评分组件与第三方声明</a></div>
+  </details>`:""}
   <button type="button" class="btn go" autofocus data-dismiss>${initial?"开始练习":"继续练习"} →</button>`;
  const active=()=>session===(speaking?SP:SES);
  function dismiss(){

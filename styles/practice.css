@@ -778,7 +778,6 @@ main{max-width:min(1640px,95vw);}
 reading-trail,listening-trail{display:block;width:100%;min-width:0}
 html:is([data-fs="l"],[data-fs="xl"]) reading-trail{--pair-rows:auto}
 #view:has(reading-trail[data-reading-practice]){padding-bottom:6px}
-#view:has(reading-trail[data-reading-practice])+.splicense{margin:8px 1rem 10px}
 .s-body>.stage:has(.l3box){margin-top:0}
 #sBody .stage:has(.l3box) .bigcard{margin-top:8px}
 #sBody .stage:has(.l3box) .answer{margin-top:8px;gap:10px}

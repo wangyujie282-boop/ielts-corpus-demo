@@ -832,7 +832,6 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 
 /* Four island entrances, measured against the available sky and water. */
 main:has(.cover.cv2){padding-bottom:0}
-body:has(.cover.cv2) .splicense{margin:12px 14px;line-height:20px}
 .cover.cv2{height:clamp(505px,calc(100dvh - var(--map-header,77px) - 54px),880px);min-height:0;padding:14px 3% 14px 5%;grid-template-columns:35% 65%;background:linear-gradient(180deg,#8ecfff 0%,#cae8ff 16%,#ffebd9 32%,#ffdcc6 100%)}
 .cover.cv2 .ctxt{position:relative;z-index:3;padding-bottom:14%;justify-self:start}
 .cover.cv2 .ip-cv-kid{left:22%;bottom:5%;height:clamp(92px,16vh,144px)}
