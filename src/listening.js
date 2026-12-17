@@ -53,7 +53,9 @@ const heldReviewedDrill=t=>heldFineTask(t)||t&&reviewedDrillStations.has(t.dk)&&
 const recordBeforeDrillHolds=record;
 record=function(t,res){
   if(SES?.subj==="L"&&heldReviewedDrill(t))return;
-  return recordBeforeDrillHolds(t,res);
+  const result=recordBeforeDrillHolds(t,res);
+  if(t.dk==="spchal")updateSpellingStats();
+  return result;
 };
 const openScoredListeningSession=openSession;
 openSession=function(){
@@ -1091,11 +1093,29 @@ document.addEventListener("click",event=>{
   if(button)openSceneSpelling(button.dataset.sceneChallenge,Number(button.dataset.setIndex));
 });
 
+function spellingProgress(){
+  return 100*SES.res.length/SES.queue.length;
+}
+function updateSpellingStats(){
+  const filled=SES.res.length,correct=SES.res.filter(r=>r.ok).length;
+  $("#sBody [data-filled]").textContent=filled;
+  $("#sBody [data-correct]").textContent=correct;
+  $("#sBody [data-rate]").textContent=(filled?Math.round(100*correct/filled):0)+"%";
+  $("#sBody .scbar i").style.width=spellingProgress()+"%";
+}
 const previousSpellingHTML=drillHTML;
 drillHTML=function(t){
   if(t.dk!=="spchal")return previousSpellingHTML(t);
+  // A new card replaces the bar. Carry over the displayed fraction if Next
+  // interrupts a width transition, otherwise render the completed count directly.
+  const bar=SES.pos>0 ? $("#sBody .scbar i") : null;
+  let start=spellingProgress();
+  if(bar?.getAnimations().some(a=>a.transitionProperty==="width")){
+    const track=bar.parentElement.getBoundingClientRect().width;
+    if(track)start=100*bar.getBoundingClientRect().width/track;
+  }
   return `<div class="s-title">拼写挑战</div><p class="small">听读音，把 ${SES.queue.length} 个词逐个写出来，按 Enter 提交并继续。</p><div class="bigcard">
-    <div class="schead"><b class="scpos">${SES.pos+1} / ${SES.queue.length}</b><div class="scbar"><i></i></div></div>
+    <div class="schead"><b class="scpos">${SES.pos+1} / ${SES.queue.length}</b><div class="scbar"><i style="width:${start}%"></i></div></div>
     <div class="scstat"><div><b data-filled></b><span>已填</span></div><div><b data-correct></b><span>拼对</span></div><div><b data-rate></b><span>正确率</span></div></div>
     <div class="row" style="justify-content:center">${mainPlay("重听本词",true)}</div>
     ${sceneMeaningHint(item("L",t.id))||homoHint(item("L",t.id))}
@@ -1144,12 +1164,6 @@ bindTask.drill=function(t){
     }).join("");
     return submission;
   }
-  function stats(){
-    const filled=SES.res.length,correct=SES.res.filter(r=>r.ok).length;
-    $("#sBody [data-filled]").textContent=filled;$("#sBody [data-correct]").textContent=correct;
-    $("#sBody [data-rate]").textContent=(filled?Math.round(100*correct/filled):0)+"%";
-    $("#sBody .scbar i").style.width=100*filled/SES.queue.length+"%";
-  }
   function submit(){
     if(checked){advance();return;}
     if(!input.value.trim()){result.textContent="请先输入拼写";input.focus();return;}
@@ -1164,13 +1178,13 @@ bindTask.drill=function(t){
     if(ok&&typeof rewardAt==="function")rewardAt(box,SES.combo);
     result.innerHTML=(ok?"拼对了":`正确拼写 · <b>${esc(word.w)}</b>`)+posZh(word);
     button.hidden=true;
-    draw();stats();
+    draw();
   }
   input.oninput=e=>{result.textContent="";draw(e.inputType?.startsWith("insert"));};
   button.onclick=submit;KB.enter=submit;SES.submitCurrent=()=>{if(input.value.trim())submit();};
   wireAudio(word.w,.9);
   setKeys(`${K("Enter")} 提交 / 继续 · ${K("Shift","空格")} 重播`);
-  draw();stats();input.focus();
+  draw();updateSpellingStats();input.focus();
 };
 const previousSpellingSummary=renderSummary;
 renderSummary=function(){
