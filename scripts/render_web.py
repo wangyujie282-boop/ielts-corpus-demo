@@ -384,7 +384,17 @@ def render(template, corpus, src, key_points=None):
         corpus['listening']['mixed1214'] = json.loads(mixed.read_text())
     elif not corpus['listening'].get('mixed1214'):
         raise ValueError('Missing original-audio listening drills')
+    # Match only mixed quotation pairs in transcripts, never apostrophes in words
+    # or the identifiers used to look up recordings. Keep cloze markers intact.
+    def paired_quotes(text):
+        return re.sub(r"‘([^‘’'\n]+)'(?![A-Za-z])", r"‘\1’", text)
+
+    for bank in ('fine', 'newFine', 'extraFine', 'cambridge'):
+        for row in corpus['listening'].get(bank, []):
+            for line in row.get('lines', []):
+                line[1] = paired_quotes(line[1])
     for row in corpus['listening']['mixed1214']['letter']:
+        row['s'] = paired_quotes(row['s'])
         prefix = '[Teaching adaptation] '
         if row['p'].startswith(prefix):
             row['adapted'] = True
