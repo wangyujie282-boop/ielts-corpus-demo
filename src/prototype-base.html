@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183850'/%3E%3Cpath fill='%23ffcf55' d='M5 7q6-1 10 2v16q-4-3-10-2zm22 0q-6-1-10 2v16q4-3 10-2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles/base.css?v=progress1215">
 <link rel="stylesheet" href="styles/home-map.css?v=ui1217">
 <link rel="stylesheet" href="styles/practice.css?v=ui1215">
@@ -1089,10 +1090,26 @@ const mapHeader=document.querySelector('header.topbar');
 const mapSize=()=>document.documentElement.style.setProperty('--map-header',Math.ceil(mapHeader.getBoundingClientRect().height)+'px');
 new ResizeObserver(mapSize).observe(mapHeader);mapSize();
 let lastPage="";
+// Resolve stale bookmarks before rendering either the navigation or the page.
+function viewForHash(name){
+ const isPage=key=>!key.endsWith("_after")&&Object.hasOwn(VIEWS,key);
+ if(isPage(name))return name;
+ const [kind,subject,id,extra]=name.split("-");
+ if(kind==="sp")return "speaking";
+ if(!["m","map"].includes(kind)||!Object.hasOwn(SUBJ,subject))return "home";
+ const hubName=SUBJ[subject].hash;
+ if(!id||extra!==undefined)return hubName;
+ if(kind==="map")return subject==="L"&&Object.hasOwn(WMAPS,id)?name:hubName;
+ if(subject==="S")return isPage("sp-"+id)?"sp-"+id:hubName;
+ if(subject==="R"&&id==="rsyn")return name;
+ return modOf(subject,id)?name:hubName;
+}
 function route(){
- const page=location.hash||"#home",changed=lastPage!==page;
+ const requested=location.hash.slice(1)||"home",v=viewForHash(requested);
+ const page="#"+v,changed=lastPage!==page;
+ if(v!==requested)history.replaceState(history.state,"",page);
  lastPage=page;
- const v=location.hash.slice(1)||"home";renderNav();
+ renderNav();
 const mm=v.startsWith("m-")?v.split("-"):null,wm=v.startsWith("map-")?v.split("-"):null;
  const subj=(mm&&mm[1])||(wm&&wm[1])||HUBS[v]||(v==="review"?revSubj:v==="library"?libSubj:v==="report"?repSubj:null);
  if(subj)document.body.dataset.subj=subj;else delete document.body.dataset.subj;
@@ -1109,7 +1126,8 @@ const mm=v.startsWith("m-")?v.split("-"):null,wm=v.startsWith("map-")?v.split("-
 }
 window.addEventListener("hashchange",()=>{
  // Exit through the same handlers as the button, including recording cleanup and checkpoints.
- if(SES||SP||$("#overlay .drawer"))$("#overlay").replaceChildren();
+ if($("#overlay").childElementCount)$("#overlay").replaceChildren();
+ $("#aimockDlg")?.remove();
  if(SES)return $("#sExit").onclick();
  if(SP)return spClose();
  route();
@@ -1172,13 +1190,30 @@ let libSubj="L",libQ="",libF={};
 const LIBDIM={L:[["tier","等级"],["part","Part"],["scene","场景"],["freq","词频"],["diff","难度"],["form","形式"],["traps","陷阱类型"]],R:[["rk","类别"],["topic","主题"],["freq","词频"],["diff","难度"],["poly","语境义项"]],W:[["cat","词组"],["diff","难度"]]};
 
 VIEWS.library=function(){const s=libSubj;const dims=LIBDIM[s];
- const list=DATA[s].items.filter(it=>{if(libQ&&!(norm(it.w).includes(norm(libQ))||it.zh.includes(libQ)))return false;return dims.every(([k])=>{const f=libF[k];if(!f)return true;const v=dimVal(it,k);return Array.isArray(v)?v.includes(f):v===f;});});
+ const list=DATA[s].items.filter(it=>{if(libQ&&!(norm(it.w).includes(norm(libQ))||it.zh.includes(libQ.trim())))return false;return dims.every(([k])=>{const f=libF[k];if(!f)return true;const v=dimVal(it,k);return Array.isArray(v)?v.includes(f):v===f;});});
  return `<div class="pagehead"><div><h1>分科语料库</h1></div>
   <div class="seg" id="libSeg">${["L","R","W"].map(k=>`<button class="${k===s?"on":""}" data-s="${k}">${SUBJ[k].name}</button>`).join("")}</div></div>
   ${libToolbar(s,list.length,dims,libF,k=>DATA[s].items.flatMap(it=>dimVal(it,k)),"data-dim")}
   <div class="wordlist">${list.map(it=>{const p=P(s,it.id);return `<button class="wl" data-word="${s}:${it.id}"><div><span class="w">${esc(it.w)}</span><small>${esc(it.zh)}</small></div><span class="chip lv${p.level}">${LEVELS[p.level]}</span></button>`;}).join("")||'<div class="empty">没有符合条件的词条</div>'}</div>`;};
 VIEWS.library_after=function(){$$("#libSeg button").forEach(b=>b.onclick=()=>{libSubj=b.dataset.s;libF={};route();});
- const q=$("#libQ");q.oninput=()=>{libQ=q.value;const pos=q.selectionStart;route();const n=$("#libQ");n.focus();n.setSelectionRange(pos,pos);};
+ // Keep the native input, selection and mobile keyboard alive through IME composition.
+ const q=$("#libQ");
+ function refreshResults(){
+  if(!q.isConnected||q.value===libQ)return;
+  libQ=q.value;
+  const next=document.createElement("template");
+  next.innerHTML=VIEWS.library();
+  const find=selector=>next.content.querySelector(selector);
+  $(".libcount b").textContent=find(".libcount b").textContent;
+  $(".libfil [data-libclr]")?.remove();
+  const clear=find("[data-libclr]");if(clear)$(".libfil").append(clear);
+  $(".libaz")?.remove();
+  const az=find(".libaz"),list=$(".wordlist");
+  if(az)list.before(az);
+  list.replaceWith(find(".wordlist"));
+ }
+ q.oninput=e=>{if(!e.isComposing)refreshResults();};
+ q.addEventListener("compositionend",refreshResults);
  $$("[data-dim]").forEach(el=>el.onchange=()=>{libF[el.dataset.dim]=el.value;route();});};
 // Preserve useful language tips while keeping source and editorial notes in the data only.
 function studyTip(text){
@@ -1967,7 +2002,7 @@ function cancelListeningPreview(){
  pending.badge?.remove();pending.button.classList.remove("pv");
  pendingListeningAudio=null;
 }
-function bindListeningPlayback(button,play){
+function bindListeningPlayback(button,play,delay=300){
  cancelListeningPreview();
  const run=()=>{cancelListeningPreview();play();};
  button.onclick=run;KB.replay=run;
@@ -1983,7 +2018,7 @@ function bindListeningPlayback(button,play){
  pending.start=setTimeout(()=>{
   cancelListeningPreview();
   if(button.isConnected&&!button.closest("[hidden]"))play();
- },fill?2000:300);
+ },fill?2000:delay);
  return run;
 }
 function wireAudio(text,rate,onend){
@@ -2010,7 +2045,14 @@ function renderDeck(t){
    <div class="deck-nav"><button class="btn ghost" data-prev ${t.i===0&&SES.pos===0?"disabled":""} aria-label="上一个">← 上一个</button>
     ${canKnow?`<button class="btn knowbtn ${kn?"on":""}" data-know aria-pressed="${kn}">${kn?"✓ ":""}${knowWord} ${K("K")}</button><button class="btn unsurebtn ${un?"on":""}" data-unsure aria-pressed="${un}">${un?"✓ ":""}有点眼熟 ${K("U")}</button>`:""}
     <span class="spacer"></span><button class="btn ${s}" data-nx>${last?(single?"继续练习":SES.mode==="sandbox"?"完成":"开始练习"):"下一个"} →</button></div></div>`;
-  progress();const pb=$("#sBody .play[data-main]");if(pb){replayPrompts.set(pb,{text:it.w,rate:.9});const run=()=>speak(it.w,{btn:pb,rate:.9});pb.onclick=run;KB.replay=run;if(s==="L")setTimeout(()=>{if(pb.isConnected&&SES?.subj==="L")run();},250);}else KB.replay=null;
+  progress();
+  const pb=$("#sBody .play[data-main]");
+  if(pb){
+   replayPrompts.set(pb,{text:it.w,rate:.9});
+   const run=()=>speak(it.w,{btn:pb,rate:.9});
+   if(s==="L")bindListeningPlayback(pb,run,250);
+   else{pb.onclick=run;KB.replay=run;}
+  }else KB.replay=null;
   $("#sBody [data-prev]").onclick=prev;$("#sBody [data-nx]").onclick=next;const kb=$("#sBody [data-know]");if(kb)kb.onclick=know;const ub=$("#sBody [data-unsure]");if(ub)ub.onclick=unsure;
   setKeys(`${K("←","→")} 切换 · ${K("Enter")} ${last?"开始练习":"下一个"}${canKnow?" · "+K("K")+" "+knowWord+" · "+K("U")+" 有点眼熟":""}${s==="L"?" · "+K("空格")+" 发音":""}`);persist();};
  const next=()=>{sfx("card");if(t.i<ids.length-1){t.i++;draw("r");}else deckDone(t);};
@@ -2063,6 +2105,18 @@ function listeningSpellingMatches(it,value,free=true){
  if(it.sk&&free)return sceneSpellingMatches(it,value);
  if(it.isolatedSpellingForms||it.spellingCue)return isolatedWordMatches(it,value);
  return accepts(it,value);
+}
+// Allocate continuous typing to the displayed word slots. Keep any extra letters
+// so a typo at the end cannot accidentally be graded as a correct answer.
+function spellingGroups(value,parts){
+  const text=value.trim().split(/\s+/);
+  if(text.length>1 || parts.length===1)return text;
+  let rest=text[0];
+  return parts.map((part,i)=>{
+    const next=i===parts.length-1?rest:rest.slice(0,part.length);
+    rest=rest.slice(next.length);
+    return next;
+  });
 }
 function listeningSpellingForms(it,free){
  const forms=it.isolatedSpellingForms||[it.w,...(it.acc||[])];
@@ -6287,7 +6341,7 @@ const waterfront=(()=>{
   ${spots([[554,699,0,.8],[1085,592,0,.84],[1217,738,6,1],[1568,448,1,.76]],(x,y,a,z)=>seat(x,y,a,z,snow))}
   ${spots([[559,755,.76],[591,530,.73],[1105,838,.86],[1495,822,1.05]],rock)}${grounds(k)}`;
  }
- function weather(k,palette){
+ function weather(k,palette,season){
   const [sky,haze,hill,grove,sea,deep]=palette,mid=k==="midautumn",haunt=k==="halloween",snow=k==="xmas",night=mid||haunt;
   const hills="M0 228C148 150 206 249 289 234S369 202 473 231S597 249 675 227S787 200 862 217S962 240 1035 210S1158 207 1254 221S1372 228 1442 202S1553 162 1688 205V278H0Z";
   const cloud=(x,y,z)=>g(x,y,z,`<g class="bay-cloud" style="--drift:${24+x%13}s;animation-delay:-${x%4+6}s">
@@ -6295,7 +6349,8 @@ const waterfront=(()=>{
    ${oval(0,10,68,6,night?"#d2c6f247":"#e6efef7a")}</g>`);
   const glow=(x,y,r)=>c(x,y,r,"url(#shore-halo)");
   const sun=mid?glow(543,168,149)+use("moon"):haunt?glow(571,152,86)+p("M596 111A43 43 0 1 0 622 173Q594 192 573 164Q557 133 596 111","#fff3a5"):
-   k==="duanwu"?"":glow(568,209,245)+c(568,214,52,"#fff3bd");
+   k==="duanwu"?"":glow(568,209,245)+c(568,214,52,
+    ({dongzhi:"#ffe1a7",qiufen:"#ffb547",xiazhi:"#ffd54f"})[season]||"#fff3bd");
   const stars=night||snow?every(snow?73:41,i=>g(40+i*239%1597,85+i*41%130,.52+i%4*.2,
    `<g class="feast-light" style="animation-delay:-${i*.45}s">${i%5||snow?c(0,0,1.6,"#fff9e5"):p("M0-7Q1 0 6 0Q0 1 0 7Q-1 0-6 0Q0-1 0-7","#fff8bc")}</g>`)):"";
   const villageFar=(x,y)=>g(x,y,1,oval(4,1,63,3,"#8e8f7254")+spots([[-52,0,.81],[36,-1,.8],[48,0,1.1],[56,0,.9]],
@@ -6529,11 +6584,11 @@ const waterfront=(()=>{
    `<g class="bay-birds" style="animation-delay:-${i*7}s">${g(18,2,1,`<g class="bay-flight" style="animation-delay:-${i*2.3}s">${stroke("M-18-2Q-8-9 0 0Q6-7 14-4","#325975",3)}</g>`)}</g>`)).join("");
   const landmarks=["R","W","L","S"].map(s=>`<g class="shore-site shore-${s}">${site(s,k)}${glints(s)}</g>`).join("");
   const skyline=festivalFront(k);
-  const air=key&&k==="spring"?g(80,40,.91,feastArt.skyDecor(key,false)):"";
+  const air=key&&k==="spring"?g(80,40,.91,feastArt.skyDecor(key,false,true)):"";
   const wander=village.travel([818,707,47,9],"walk",village.walkDog("#a75735"),6,.215);
   const other=key&&k==="spring"?[["R",653,398],["W",1374,387],["S",1501,652],["L",1001,733]].map(([s,x,y])=>g(x,y,.38,feastArt.stand(s,festivalKits[key]))).join(""):"";
   return `<svg class="cvbg living-bay" aria-hidden="true" viewBox="20 73 1630 846" preserveAspectRatio="none">
-  ${weather(k,colors[k])}${air}${island(k,colors[k])}${landmarks}${skyline}${other}${wander}
+  ${weather(k,colors[k],key)}${air}${island(k,colors[k])}${landmarks}${skyline}${other}${wander}
   ${tide}${k==="halloween"?"":gulls}
   ${seasonal(k)}
   </svg>`;
@@ -7042,9 +7097,9 @@ document.addEventListener("trail-progress",e=>{
  const mode=e.target.matches("listening-trail")?"L":e.target.matches("reading-trail")?"R":null;
  if(!mode||e.detail?.mode!==mode)return;
  if(e.detail.xxl==="placement")trailPrize(e.target,mode);
- else saveGameResult(e.detail);
+ else saveGameResult(e.detail,e.target);
 });
-function saveGameResult(d){
+function saveGameResult(d,trail){
  if(d.xxl==="progress"&&location.protocol==="file:"&&Array.isArray(d.completed)){
    (S.gameCompleted??={})[d.mode]=d.completed;save();return;
  }
@@ -7052,7 +7107,7 @@ function saveGameResult(d){
  const levels=d.mode==="L"?XPSETS:readingGameSets;
  const i=levels.findIndex(v=>v.b===d.b&&String(v.t)===String(d.t));if(i<0)return;
  if(d.miss===d.n)return;
- festCheck();festPop();
+ festCheck();festPop(trail);
  const key=d.mode+":"+(d.mode==="L"?"para":"rxxl")+":"+i,old=S.sets[key]||{n:0,best:0};
  const accuracy=Math.round(100*(d.n-d.miss)/d.n);
  S.sets[key]={done:true,n:old.n+1,best:Math.max(old.best,accuracy),last:accuracy,day:S.day};
@@ -7355,7 +7410,7 @@ function spDim(it,k){if(k==="zone")return it.tp==="core"?"一区 · 核心词":i
 let spLibF={};
 {const _lv=VIEWS.library;VIEWS.library=function(){
  if(libSubj!=="S")return _lv.apply(this,arguments).replace(/(<div class="seg" id="libSeg">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+`<button data-s="S">口语</button>`+b);
- const list=DATA.S.items.filter(it=>{if(libQ&&!(norm(it.w).includes(norm(libQ))||it.zh.includes(libQ)))return false;return SPLIBDIM.every(([k])=>!spLibF[k]||spDim(it,k)===spLibF[k]);});
+ const list=DATA.S.items.filter(it=>{if(libQ&&!(norm(it.w).includes(norm(libQ))||it.zh.includes(libQ.trim())))return false;return SPLIBDIM.every(([k])=>!spLibF[k]||spDim(it,k)===spLibF[k]);});
  return `<div class="pagehead"><div><h1>分科语料库</h1></div>
   <div class="seg" id="libSeg">${["L","R","W"].map(k=>`<button data-s="${k}">${SUBJ[k].name}</button>`).join("")}<button class="on" data-s="S">口语</button></div></div>
   ${libToolbar("S",list.length,SPLIBDIM,spLibF,k=>DATA.S.items.map(it=>spDim(it,k)),"data-spdim")}
@@ -7447,7 +7502,7 @@ function libToolbar(subject,count,dimensions,filters,valuesFor,attribute){
    ${values.map(v=>`<option ${selected===v?"selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
  }).join("");
  return `<div class="libtool" style="--c:var(--${subject})"><div class="libtop"><label class="libsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-  <input id="libQ" value="${esc(libQ)}" ${IN} placeholder="搜索单词或中文释义" aria-label="搜索单词或中文释义"></label><span class="libcount"><b>${count}</b> 条</span></div>
+  <input id="libQ" value="${esc(libQ)}" ${IN} placeholder="搜索单词或中文释义" aria-label="搜索单词或中文释义"></label><span class="libcount" role="status"><b>${count}</b> 条</span></div>
   <div class="libfil">${pills}${libQ||Object.values(filters).some(Boolean)?'<button class="libclr" data-libclr type="button">清除筛选</button>':''}</div></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-libclr]");if(!b)return;libQ="";libF={};if(typeof spLibF!=="undefined")spLibF={};route();});
@@ -7893,33 +7948,22 @@ bindTask.L5=t=>{const it=item("L",t.id);let done=false,t0=null;wireAudio(it.w,0.
  if(!input){bind(t);return;}
  const word=item("L",t.id);
  const baseForm=word.spellingTarget||word.w;
- // Allow explicitly accepted variants with different punctuation or spelling.
+ // Grid widths are visual hints. Preserve the complete answer for grading.
  const forms=listeningSpellingForms(word,t.v==="free");
- const compactLength=s=>s.replace(/\s/g,"").length;
- input.maxLength=Math.max(...forms.map(s=>s.length));
- const limit=Math.max(...forms.map(compactLength));
  input.addEventListener("input",()=>{
-  let n=0;
-  const trimmed=input.value.replace(/\S/g,c=>++n<=limit?c:"");
-  if(trimmed!==input.value)input.value=trimmed;
   const msg=$("#sBody .homomsg");if(msg)msg.hidden=true;
  });
  const box=document.createElement("label"),slots=document.createElement("span");
  box.className="scbox l3box";slots.className="scslots";slots.setAttribute("aria-hidden","true");
  input.before(box);box.append(input,slots);input.classList.add("l3in");
  function draw(){
-  const compact=input.value.replace(/\s/g,"");let offset=0,cursor=false;
   const match=forms.find(x=>strictContextMatch(x,input.value));
   const target=(match||baseForm).trim().split(/\s+/);
-  const groups=target.map((word,index)=>{
-   const val=compact.slice(offset,index===target.length-1?undefined:offset+word.length);
-   offset+=val.length;
-   return val;
-  });
-  const formatted=groups.filter(Boolean).join(" ");
-  if(target.length>1 && !/\s/.test(input.value) && compact.toLowerCase()===target.join("").toLowerCase())input.value=formatted;
-  slots.innerHTML=target.map((word,j)=>{
-   const val=groups[j];let cells="";
+  const groups=spellingGroups(input.value,target);
+  if(target.length>1 && input.value.toLowerCase()===target.join("").toLowerCase())input.value=groups.join(" ");
+  let cursor=false;
+  slots.innerHTML=Array.from({length:Math.max(target.length,groups.length)},(_,j)=>{
+   const word=target[j]||"",val=groups[j]||"";let cells="";
    for(let i=0;i<Math.max(word.length,val.length);i++){
     const c=val[i]||"",match=c&&c.toLowerCase()===word[i]?.toLowerCase();
     const cls=c?"fill":cursor?"":"cur";if(!c)cursor=true;
@@ -8270,11 +8314,12 @@ const feastArt=(()=>{
    repeat(18,i=>`<g transform="rotate(${i*20})">`+
     shape(i%2?"M0-19V-71":"M0-30V-94","none",i%2?a:b,5)+circle(0,-103,5,ivory)+"</g>")+circle(0,0,10,ivory)+"</g>");
  }
- function skyDecor(k,cover){
+ function skyDecor(k,cover,island=false){
   const [a,b]=festivalKits[k],side=cover?1350:1510,west=cover?97:-51;
   const spray=(kit,n,size,at=side)=>repeat(n,i=>group(at-142+(i*93)%290,87+i*64,size*(.65+(i%3)*.22),
    `<g class="festival-float" style="animation-delay:-${i*1.7}s">${emblem(kit,i%2?kit[0]:kit[1])}</g>`));
-  const moon=(x,y,r,col)=>group(x,y,r,circle(0,0,1.25,col+"30")+circle(0,0,1.1,col+"50")+circle(0,0,1,col));
+  // The island already has a sun and reflection over the water.
+  const moon=(x,y,r,col)=>island?"":group(x,y,r,circle(0,0,1.25,col+"30")+circle(0,0,1.1,col+"50")+circle(0,0,1,col));
   const lantern=(x,y,z,clr)=>group(x,y,z,shape("M0-400V-10","none",gold,1)+`<g class="village-pennant">${emblem(festivalKits.cny,clr)}</g>`);
   const cloud=(x,y,clr)=>group(x,y,1,shape("M-112 4H45C102 6 101-47 65-46Q25-45 39-26Q49-14 62-24M-60 4Q-60-28-24-17Q-19-84 56-43","none",clr,9));
   const leaf=festivalKits.liqiu;
@@ -8293,7 +8338,7 @@ const feastArt=(()=>{
    case "qingming":return stream+cloud(west+111,307,"#e7f8f4");
    case "lixia":return branch(west+70,181,festivalKits[k])+spray(["#f4da55","#fff5a3","bloom"],6,2);
    case "duanwu":return cloud(west+145,337,"#fff5d9")+cloud(side-55,234,"#fff5d9")+[west+66,side-44].map(x=>group(x,160,5,shape("M0-53V27","none",gold,1.7)+emblem(festivalKits[k],"#2f805e")+group(0,26,.8,emblem(festivalKits[k],"#89b938")))).join("");
-   case "xiazhi":return group(side-42,189,1.22,`<g class="farm-spin">${ray(15,shape("M0-117V-145","none","#ffe990",13))}</g>`+circle(0,0,95,"#ffd54f"))+cloud(west+92,270,"#fffbe1");
+   case "xiazhi":return group(island?536:side-42,island?191:189,island ? .6 : 1.22,`<g class="farm-spin">${ray(15,shape("M0-117V-145","none","#ffe990",13))}</g>`+(island?"":circle(0,0,95,"#ffd54f")))+cloud(west+92,270,"#fffbe1");
    case "qixi":return comet+spray(["#e7d1ff","#ffbcef","star"],6,2.3,west+33)+group(side-46,190,4.1,emblem(festivalKits.qingrenjie,"#ffafcc"));
    case "liqiu":return branch(west+64,173,leaf)+spray(leaf,7,3.2);
    case "midautumn":return moon(side-87,212,163,"#ffe092")+prop("bunny",side-61,317,179)+cloud(side-109,326,ivory)+cloud(west+82,302,"#ffdc94")+branch(west+36,122,["#ed932f","#ffe89a","bloom"]);
@@ -8431,8 +8476,16 @@ const _fsCache={};function festStamp(k,cls){const u=_fsCache[k]||(_fsCache[k]="d
 /* 解锁：节日窗口内练完一组 */
 let FEST_NEW=null;
 function festCheck(){const a=festActive();if(!a)return;const st=fSt();if(st.got[a.f.k])return;st.got[a.f.k]=fStr(fToday());fSave(st);FEST_NEW=a.f.k;}
-function festPop(){if(!FEST_NEW)return;const k=FEST_NEW;FEST_NEW=null;const f=FKEY[k];
- setTimeout(()=>{overlay(`<div class="scrim" data-close></div><div class="modal fpop" role="dialog" aria-label="获得节日邮票"><div class="fpopst">${festStamp(k,"fpopimg")}</div><h3>获得「${f.n}」邮票</h3><div class="fpopbtn"><button class="btn sm" data-close>好的</button><a class="btn sm go" href="#report" data-close data-falbum>去收藏册</a></div></div>`);},600);}
+function festPop(trail){
+ if(!FEST_NEW)return;
+ const k=FEST_NEW,f=FKEY[k],owner=SES||SP,page=location.hash;
+ FEST_NEW=null;
+ // The stamp is already saved. Never interrupt another round or replace a newer dialog.
+ setTimeout(()=>{
+  if(owner!==(SES||SP)||location.hash!==page||practiceDialog.open||dlgNow())return;
+  if(trail&&(!trail.isConnected||!trail.shadowRoot?.querySelector(".completion-scene")))return;
+  if(SP&&!$("#spSess .spfin2"))return;
+  overlay(`<div class="scrim" data-close></div><div class="modal fpop" role="dialog" aria-label="获得节日邮票"><div class="fpopst">${festStamp(k,"fpopimg")}</div><h3>获得「${f.n}」邮票</h3><div class="fpopbtn"><button class="btn sm" data-close>好的</button><a class="btn sm go" href="#report" data-close data-falbum>去收藏册</a></div></div>`);},600);}
 {const _f=finishSet;finishSet=function(){const r=_f.apply(this,arguments);if(!SES.needsPractice)festCheck();return r;};}
 {const _r=renderSummary;renderSummary=function(){const r=_r.apply(this,arguments);festPop();return r;};}
 /* 收藏册（学习报告页） */

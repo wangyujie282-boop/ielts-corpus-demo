@@ -1110,18 +1110,6 @@ drillHTML=function(t){
     <div class="scans" role="status"></div><div class="scactions"><button class="btn primary" type="button" data-spelling-next>提交</button></div></div>`;
 };
 
-// Allocate continuous typing to the displayed word slots. Keep any extra letters
-// so a typo at the end cannot accidentally be graded as a correct answer.
-function spellingGroups(value,parts){
-  const text=value.trim().split(/\s+/);
-  if(text.length>1 || parts.length===1)return text;
-  let rest=text[0];
-  return parts.map((part,i)=>{
-    const next=i===parts.length-1?rest:rest.slice(0,part.length);
-    rest=rest.slice(next.length);
-    return next;
-  });
-}
 const previousSpellingBind=bindTask.drill;
 bindTask.drill=function(t){
   if(heldReviewedDrill(t)){KB.keys={};KB.enter=advance;setKeys("");return;}
