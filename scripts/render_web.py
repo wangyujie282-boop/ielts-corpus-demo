@@ -381,6 +381,9 @@ def render(template, corpus, src, key_points=None):
         apply_speaking_refs(corpus, json.loads(refs.read_text()))
     # Public exports carry the same reviewed drills inline without the source directory.
     mixed = src.parent / 'data/listening/mixed1214.json'
+    plural = src.parent / 'data/listening/plural-original.json'
+    if plural.exists():
+        corpus['listening']['pluralOriginal'] = json.loads(plural.read_text())
     if mixed.exists():
         corpus['listening']['mixed1214'] = json.loads(mixed.read_text())
     elif not corpus['listening'].get('mixed1214'):

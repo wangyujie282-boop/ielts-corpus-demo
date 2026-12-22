@@ -140,6 +140,26 @@ for(const [old,id] of Object.entries(listening.aliases)) ITEM["L:"+old]=ITEM["L:
 for (const [key, questions] of Object.entries(listening.drills)) DATA.L.drills[key].items = questions;
 // Append question indices for saved queues, but display the new groups first.
 const mixedStations = new Map();
+// Keep archived drill indices stable for saved histories and old review queues.
+const numberPractice=listening.pluralOriginal;
+if(numberPractice){
+  const legacy=DATA.L.drills.plural.items;
+  const retained=new Set(["单数名词","不可数名词","固定复数名词","固定词形（例外）","原形名词（例外）"]);
+  const items=legacy.map(q=>retained.has(q.reviewedType)?q:{...q,scoreHold:true});
+  DATA.L.drills.plural.items=items.concat(numberPractice);
+  mixedStations.set("plural",{base:legacy.length,groups:numberPractice.length/10});
+  if(!S.pluralOriginalV1){
+    const archived={sets:{},part:{}};
+    for(const field of ["sets","part"]){
+      for(const key of Object.keys(S[field]).filter(k=>/^L:plural:\d+$/.test(k))){
+        archived[field][key]=S[field][key];
+        delete S[field][key];
+      }
+    }
+    S.pluralOriginalV1=archived;
+    save();
+  }
+}
 if (listening.mixed1214) {
   Object.assign(listening.tracks,listening.mixed1214.tracks);
   for (const station of ["date","letter"]) {
@@ -381,10 +401,11 @@ buildMods = function() {
     const ordered=orderedListeningSets(tier,sets);
     get(tier).sets=listeningLevelSets(tier,ordered);
   }
-  for(const k of ["num","date","letter"]){
+  for(const k of ["num","date","letter","plural"]){
     const mix=mixedStations.get(k);
     const old=listening.oldDrillSizes[k], ix=listening.drills[k].map((_,i)=>i);
-    const sets=[...chunkEven(ix.slice(0,old),SET_MAX.drill),...chunkEven(ix.slice(old),SET_MAX.drill)].map(idx=>({kind:"drill",drill:k,idx}));
+    const legacy=k==="plural"?ix.filter(i=>!DATA.L.drills[k].items[i].scoreHold):ix;
+    const sets=[...chunkEven(legacy.slice(0,old),SET_MAX.drill),...chunkEven(legacy.slice(old),SET_MAX.drill)].map(idx=>({kind:"drill",drill:k,idx}));
     if(mix){
       sets.forEach((s,i)=>s.sub="自编练习 · 第 "+(i+1)+" 组");
       const first=Array.from({length:mix.groups},(_,i)=>({
