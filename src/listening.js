@@ -877,6 +877,7 @@ if(CORPUS.strategy.ref?.length) {
     const clip=listening.recordings[row.id]?.audio;
     if(!row.audio && clip && listening.tracks[clip.key] && clip.text===joined(row.s))row.audio=clip.key;
   }
+  for(const r of rows)if(r.track)listening.tracks[r.audio]=r.track;
   const indices=new Map(rows.map((r,i)=>[r.id,i]));
   function fromBank(log){
     if(indices.has(log.item))return "formal";
@@ -953,6 +954,21 @@ if(CORPUS.strategy.ref?.length) {
       }else S.previousRefWorkbook=archive;
       S.refWorkbookEdition = 1;
       S.refLevelEdition = 1;
+      save();
+    }
+
+    // The 78-item edition skipped source groups 5 and 6. Item indices stay stable.
+    if(originalRef && layout.length===16 && S.refOriginalEdition===1){
+      for(const map of [S.sets,S.part]){
+        for(let i=12;i>=4;i--){
+          const key="L:ref:"+i;
+          if(map && Object.hasOwn(map,key)){
+            map["L:ref:"+(i+2)]=map[key];
+            delete map[key];
+          }
+        }
+      }
+      S.refOriginalEdition=2;
       save();
     }
 
