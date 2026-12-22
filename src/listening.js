@@ -39,6 +39,18 @@ if(!Array.isArray(CORPUS.strategy.ref) || !CORPUS.strategy.ref.every(r=>/^L-R\d{
   CORPUS.strategy.ref=[]; // Missing workbook data must not make the embedded demos scorable.
 }
 for(const [station,rows] of Object.entries(CORPUS.strategy))DATA.L.drills[station].items=rows;
+// Old prediction indices refer to different questions, so keep their results separately.
+if(CORPUS.strategy.pred?.[0]?.originalId && !S.predOriginalV1){
+  const archived={sets:{},part:{}};
+  for(const field of ["sets","part"]){
+    for(const k of Object.keys(S[field]).filter(k=>/^L:pred:\d+$/.test(k))){
+      archived[field][k]=S[field][k];
+      delete S[field][k];
+    }
+  }
+  S.predOriginalV1=archived;
+  save();
+}
 // Keep the original indices: saved queues and historical logs refer to D0, D1, ...
 const turnHeld=t=>t.dk==="turn" && DATA.L.drills.turn.items[t.di]?.scoreHold;
 const reviewedDrillStations=new Set(["num","date","letter","plural"]);
