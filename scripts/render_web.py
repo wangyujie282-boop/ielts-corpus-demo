@@ -380,6 +380,16 @@ def render(template, corpus, src, key_points=None):
         from speaking_refs import apply as apply_speaking_refs
         apply_speaking_refs(corpus, json.loads(refs.read_text()))
     # Public exports carry the same reviewed drills inline without the source directory.
+    turn = src.parent / 'data/listening/turn-original.json'
+    if turn.exists():
+        questions = json.loads(turn.read_text())
+        if len(questions) != 96 or len({q['originalId'] for q in questions}) != 96 or len({q['audio'] for q in questions}) != 96:
+            raise ValueError('Invalid original turn bank')
+        for group in range(1, 25):
+            rows = [q for q in questions if q['group'] == group]
+            if len(rows) != 4 or sum(q['source'] == '机经' for q in rows) != 2:
+                raise ValueError(f'Invalid turn group {group}')
+        corpus['strategy']['turn'] = questions
     pred = src.parent / 'data/listening/prediction-original.json'
     if pred.exists():
         questions = json.loads(pred.read_text())

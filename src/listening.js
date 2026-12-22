@@ -52,6 +52,22 @@ if(CORPUS.strategy.pred?.[0]?.originalId && !S.predOriginalV1){
   save();
 }
 // Keep the original indices: saved queues and historical logs refer to D0, D1, ...
+// The former turn bank used the same group indices for different prompts.
+if(CORPUS.strategy.turn?.[0]?.originalId && !S.turnOriginalV1){
+  const archive={sets:{},part:{}};
+  for(const field of ["sets","part"]){
+    for(const key of Object.keys(S[field]).filter(k=>/^L:turn:\d+$/.test(k))){
+      archive[field][key]=S[field][key];
+      delete S[field][key];
+    }
+  }
+  if(S.saved?.subj==="L" && (S.saved.drill==="turn" || S.saved.setRef?.mid==="turn")){
+    archive.saved=S.saved;
+    S.saved=null;
+  }
+  S.turnOriginalV1=archive;
+  save();
+}
 const turnHeld=t=>t.dk==="turn" && DATA.L.drills.turn.items[t.di]?.scoreHold;
 const reviewedDrillStations=new Set(["num","date","letter","plural"]);
 // Fine records retain their absolute D indices and original archive tracks.
@@ -975,7 +991,10 @@ if(CORPUS.strategy.ref?.length) {
     drillHTML=function(t){
       if(t.dk!=="ref")return priorHTML(t);
       const r=rows[t.di];
-      return '<div class="s-title">听完录音，选出问题所指的那一项</div><div class="bigcard">'+
+      const cam=/^C(\d+)-T(\d+)-P(\d+)-Q(\d+)$/.exec(r.sourceRef||"");
+      const source=cam?`剑雅 ${+cam[1]} · Test ${+cam[2]} · Part ${+cam[3]} · Q${+cam[4]}`:
+        r.source==="机经"?"机经":"听完录音，选出问题所指的那一项";
+      return '<div class="s-title">'+esc(source)+'</div><div class="bigcard">'+
         mainPlay(r.s.length>1?"播放对话":"播放独白",true)+
         '<div class="formcard ctx2"><div class="fh">Question</div><div class="fbody"><div class="gapline">'+
         esc(r.q)+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en");

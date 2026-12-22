@@ -7031,9 +7031,9 @@ const _drillHTML_sg=drillHTML;drillHTML=function(t){const k=t.dk;
    <div class="sgchips all-types" role="group" aria-label="选择信息类型">${PRED_OPTIONS.map(([key,label])=>`<button type="button" class="sgchip" data-v="${key}">${esc(label)}</button>`).join("")}</div>
    <div class="under" hidden><button class="linkbtn" type="button" data-blank>暂时想不起</button><span class="nudge" id="nudge" hidden>还没输入。再按一次 ${K("Enter")} 表示“暂时想不起”。</span></div></div>`;}
  if(k==="turn"||k==="ref"){const d=DATA.L.drills[k].items[t.di];const ord=sgOrder(t,d.o.length);const conv=d.s.length>1;
-  return `<div class="row"><div class="s-title">${k==="turn"?"听完选出最终答案":"听完回答问题"}</div></div>
-  <div class="bigcard">${mainPlay(conv?"播放对话":"播放独白",true)}<span class="cxwho">${esc(uniq(d.s.map(x=>x[0])).join(" · "))}</span>${scriptPeek(d.s.map(x=>x[0]+": "+x[1]).join(" "))}
-   <div class="formcard ctx2"><div class="fh">${k==="turn"?"Notes":"Question"}</div><div class="fbody"><div class="gapline">${esc(d.q)}</div></div></div></div>${optHTML(ord.map(i=>d.o[i]),"en small-en")}`;}
+  return `<div class="row"><div class="s-title">${d.originalId?esc(d.source):k==="turn"?"听完选出最终答案":"听完回答问题"}</div></div>
+  <div class="bigcard">${mainPlay(d.originalId?"播放":conv?"播放对话":"播放独白",true)}<span class="cxwho">${esc(uniq(d.s.map(x=>x[0])).join(" · "))}</span>${scriptPeek(d.s.map(([sp,text])=>sp?sp+": "+text:text).join(" "))}
+   <div class="formcard ctx2"><div class="fh">${k==="turn"?"Notes":"Question"}</div><div class="fbody"><div class="gapline">${esc(d.q).replaceAll("\n","<br>")}</div></div></div></div>${optHTML(ord.map(i=>d.o[i]),"en small-en")}`;}
  return _drillHTML_sg(t);};
 
 const _bindDrill_sg=bindTask.drill;bindTask.drill=t=>{const k=t.dk;
@@ -7074,7 +7074,9 @@ const _bindDrill_sg=bindTask.drill;bindTask.drill=t=>{const k=t.dk;
  if(k==="turn"||k==="ref"){const d=DATA.L.drills[k].items[t.di];const ord=sgOrder(t,d.o.length);wireAudio(d.s,1);let done=false;
   bindOptions(d.o.length,i=>{if(done)return;done=true;const pickI=ord[i],ok=pickI===d.a;const btns=$$("#sBody .opt");btns[i].classList.add(ok?"right":"wrong");if(!ok)btns[ord.indexOf(d.a)].classList.add("right");
    const marks=k==="turn"?[[d.sig,"sgsig"],[d.bad,"sgbad"],[d.good,"sgok"]]:[...d.tw.map(x=>[x,"sgtw"]),...d.rf.map(x=>[x,"sgrf"])];
-   const head=k==="turn"?`<div class="sgnote"><span class="sgtag">${esc(d.tp)}</span><mark class="sgbad">${esc(d.bad)}</mark> → 被推翻 · 信号 <mark class="sgsig">${esc(d.sig)}</mark> · 最终 <mark class="sgok">${esc(d.good)}</mark></div>`
+   const head=k==="turn" && d.originalId
+    ? `<div class="sgnote"><mark class="sgsig">${esc(d.sig)}</mark> · ${esc(d.why)}</div>`
+    : k==="turn"?`<div class="sgnote"><span class="sgtag">${esc(d.tp)}</span><mark class="sgbad">${esc(d.bad)}</mark> → 被推翻 · 信号 <mark class="sgsig">${esc(d.sig)}</mark> · 最终 <mark class="sgok">${esc(d.good)}</mark></div>`
     :`<div class="sgnote"><span class="sgtag">${esc(d.tp)}</span><mark class="sgtw">${d.tw.map(esc).join(" … ")}</mark> → <mark class="sgrf">${d.rf.map(esc).join(" / ")}</mark></div>`;
    feedback(t,{ok,resp:d.o[pickI],err:ok?null:k==="turn"?"转折没听出":"指代没理清"},{hold:true,replay:d.s,rate:1,note:head+sgMark(d.s,marks)});});
   setKeys(`${K("1","2","3")} 选择 · ${K("Shift","空格")} 重播`);return;}
@@ -7891,7 +7893,7 @@ const L_INSTR={num:"听录音，在空格里写出听到的数字或金额",date
  dict:"听句子，把每个空格都填上",fine:"听录音，把空里的每个词都写出来",para:null};
 function setTitle(h,txt){return txt?h.replace(/(<div class="s-title">)([^<]*)/,(_,a)=>a+esc(txt)):h;}
 {const _d=drillHTML;drillHTML=function(t){let h=_d.apply(this,arguments);const k=t.dk;
- if(DATA.L.drills[k]?.items?.[t.di]?.mixed || (k==="pred" && DATA.L.drills.pred.items[t.di]?.originalId))return h;
+ if(DATA.L.drills[k]?.items?.[t.di]?.mixed || (["pred","turn"].includes(k) && DATA.L.drills[k].items[t.di]?.originalId))return h;
  if(k==="mapq")return setTitle(h,`听导览，跟着路线找到 ${esc(MAPS[t.di].qs[t.qi].p)}，点击地图上对应的字母。`);
  if(k==="map"){const d=DATA.L.drills.map.items[t.di];return setTitle(h,`听导览，找到 ${esc(d.p)}，点击地图上对应的字母。`);}
  if(k==="fine2"||k==="fine"){return setTitle(h,/题干/.test(h)?"对照题干听原文，把空里的每个词都写出来":L_INSTR.fine);}
