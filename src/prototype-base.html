@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IELTS语料练习</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183850'/%3E%3Cpath fill='%23ffcf55' d='M5 7q6-1 10 2v16q-4-3-10-2zm22 0q-6-1-10 2v16q4-3 10-2z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles/base.css?v=progress1215">
-<link rel="stylesheet" href="styles/home-map.css?v=ui1217">
-<link rel="stylesheet" href="styles/practice.css?v=ui1215">
+<link rel="stylesheet" href="fonts/english.css">
+<link rel="stylesheet" href="styles/base.css?v=english1222">
+<link rel="stylesheet" href="styles/home-map.css?v=english1222">
+<link rel="stylesheet" href="styles/practice.css?v=english1222">
 <link rel="stylesheet" href="styles/speaking.css?v=guide1217">
 <link rel="stylesheet" href="styles/motion.css?v=bay1215">
 
@@ -6634,8 +6635,10 @@ function repHTML(){const D=repData(),date=new Date(),ds=`${date.getFullYear()}�
     <div class="rzs">${sp.zones.map(z=>zrow(z,c)).join("")}</div>
     <div class="rerr"><span>说明</span><em class="none">朗读星级在练习时显示，报告统计录音次数与完成进度</em></div></section></div>
   <footer class="rfoot"><span>掌握度：新词 → 学习中 → 熟悉 → 已掌握 → 长期复习；正确率按每道题第一次作答统计。</span><span>IELTS语料练习 · 学习报告</span></footer></div>`;}
-const REPCSS=`@page{size:A4;margin:12mm}
-*{box-sizing:border-box}body{margin:0;font-family:"Nunito","PingFang SC","Microsoft YaHei",sans-serif;color:#2d3a46;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+// SVG images cannot load external web fonts. The builder embeds the Latin face for reports.
+const REPCSS=`@font-face{font-family:"Report Arimo";src:url("data:font/woff2;base64,__REPORT_ARIMO_WOFF2__") format("woff2");font-weight:400 700;font-display:block}
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}body{margin:0;font-family:"koolearn-en","Report Arimo","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#2d3a46;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rpage{width:186mm;margin:0 auto;background:linear-gradient(180deg,#fff8ec,#fffdf8 30%);border-radius:18px;padding:18px 20px 14px}
 .rhead{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:2px dashed #ecdcc0}
 .rbrand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:0.875rem;color:#8a7f6c}.rbm{display:inline-flex;gap:2px;align-items:flex-end;height:14px}.rbm i{width:4px;border-radius:2px}.rbm i:nth-child(1){height:9px}.rbm i:nth-child(2){height:14px}.rbm i:nth-child(3){height:11px}.rbm i:nth-child(4){height:10px}
@@ -6651,7 +6654,7 @@ const REPCSS=`@page{size:A4;margin:12mm}
 .rlv{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px}
 .rleg{display:flex;flex-wrap:wrap;gap:4px 9px;margin:5px 0 7px;font-size:0.875rem;font-weight:700;color:#7a8590}.rleg i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px}
 .rzs{display:flex;flex-direction:column;gap:5px}
-.rz{display:grid;grid-template-columns:30px 78px 1fr 46px;align-items:center;gap:6px;font-size:0.875rem}
+.rz{display:grid;grid-template-columns:32px 90px 1fr 70px;align-items:center;gap:6px;font-size:0.875rem}
 .rzn{color:#fff;font-weight:900;font-size:0.875rem;border-radius:5px;padding:2px 0;text-align:center}.rz b{font-weight:800}.rz em{font-style:normal;font-weight:800;color:#7a8590;text-align:right}
 .rbar{height:6px;border-radius:3px;background:#f2ead9;overflow:hidden}.rbar i{display:block;height:100%;border-radius:3px}
 .rerr{margin-top:8px;padding-top:7px;border-top:1px solid #f3ebdd;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:0.875rem}
@@ -7194,7 +7197,7 @@ function loadTrail(subject){
  const tag=subject+"-trail",id=subject+"Module";
  if(customElements.get(tag)||document.getElementById(id))return;
  const bundle=document.createElement("script");
- bundle.id=id;bundle.src="xxl/"+subject+".js?v=ui1217";
+ bundle.id=id;bundle.src="xxl/"+subject+".js?v=english1222";
  bundle.onerror=()=>{
   bundle.remove();
   const host=document.querySelector(tag);

@@ -228,7 +228,7 @@ svg[data-s="W"] .land-listening{display:none;}
 .stance{display:flex;gap:10px;align-items:baseline;background:#fdeef0;border-radius:12px;padding:8px 12px;font-size:0.875rem;}
 .stance b{color:var(--W);}
 .pchart{display:flex;gap:14px;align-items:center;}
-.pchart svg{width:100%;max-width:440px;font:0.875rem system-ui;fill:#6d6650;}
+.pchart svg{width:100%;max-width:440px;font:0.875rem var(--display);fill:#6d6650;}
 .park-map{scroll-margin-block:24px 140px;margin:12px 0 0;line-height:1.25;color:#263f41;font-size:1rem;text-align:center;}
 .park-map figcaption{font-weight:900;font-size:1.125rem;}
 .park-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;}

@@ -405,7 +405,7 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .hgl text{font:800 1.0625rem var(--font-ui,system-ui);fill:#5b4a20;}
 .hgl.b text{fill:#2c4f72;}
 .hotb rect{fill:#ef6f6c;stroke:#fff;stroke-width:2;}
-.hotb text{font:800 0.875rem system-ui;fill:#fff;}
+.hotb text{font:800 0.875rem var(--display);fill:#fff;}
 .go-t{font-weight:800;color:var(--c,var(--L));white-space:nowrap;}
 .dthumb{flex:none;display:block;}
 .dthumb svg{width:100%;height:auto;display:block;overflow:visible;}
@@ -682,7 +682,7 @@ body[data-subj="W"] .zhead .zn{background:var(--W);}
 .camrow{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid #edf2ee;transition:background .15s;}
 .camrow:first-child{border-top:0;}
 .camrow:hover{background:#f8fcf9;}
-.camspine{flex:none;position:relative;width:34px;height:44px;border-radius:3px 6px 6px 3px;display:grid;place-items:center;color:#fff;font:900 0.875rem var(--num,Arial);box-shadow:0 2px 5px rgba(30,20,60,.18);}
+.camspine{flex:none;position:relative;width:34px;height:44px;border-radius:3px 6px 6px 3px;display:grid;place-items:center;color:#fff;font:900 0.875rem var(--num);box-shadow:0 2px 5px rgba(30,20,60,.18);}
 .camspine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px;background:rgba(0,0,0,.25);}
 .camspine.red{background:linear-gradient(170deg,#ef3f5c,#c81d3f);}
 .camspine.navy{background:linear-gradient(170deg,#4a4378,#2a2450);}
@@ -1237,7 +1237,7 @@ main:has(.cover.cv2){padding-bottom:0}
 .coast-label .station-count{fill:#395467;font-size:15px;text-anchor:end;font-weight:800}
 .coast-stop.sel .station-count{fill:#fff}
 .coast-label .ns{fill:white;font-size:18px}
-.coast-label .nm{font-size:19px}
+.coast-label .nm{font-size:21px}
 .coast-title text{font-size:23px}
 .coast-stop .wfl{pointer-events:none}
 .coast-stop .coast-label{cursor:pointer}

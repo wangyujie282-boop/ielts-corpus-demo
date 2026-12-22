@@ -1,5 +1,6 @@
 """Render the static practice page or export its published practice data for a rebuild."""
 import argparse
+import base64
 import json
 import re
 from pathlib import Path
@@ -408,6 +409,9 @@ def render(template, corpus, src, key_points=None):
              + map_art(src) + CORPUS + embedded(corpus) + ";\n" + (src / "adapter.js").read_text()
              + "\n" + (src / "listening.js").read_text() + "\n"
              + (src / "listening_source_02599.js").read_text() + "\n")
+    if "__REPORT_ARIMO_WOFF2__" in template:
+        font = src.parent / "fonts/arimo-latin-wght-normal.woff2"
+        template = template.replace("__REPORT_ARIMO_WOFF2__", base64.b64encode(font.read_bytes()).decode("ascii"))
     return template.replace(INSERT, block + INSERT)
 
 
