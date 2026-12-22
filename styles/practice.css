@@ -294,6 +294,18 @@ u.cc.bad{border-color:var(--bad);background:#ffe1dc;}
 .stage.wide>.s-meta{display:none;}
 .pwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start;}
 .pleft{position:sticky;top:12px;}
+.pwrap>.para-guide{grid-column:1/-1;margin:0;order:-1}
+.order-cues{grid-column:1/-1;position:sticky;top:0;z-index:3;align-self:start;display:flex;gap:12px;align-items:baseline;background:#ffeff1;border:1px solid #f4cbd2;border-radius:14px;padding:10px 16px;color:var(--fg);font-size:1rem;line-height:1.55;box-shadow:0 3px 9px #74323b0d}
+.order-cues b{flex:none;white-space:nowrap;color:var(--W-deep)}
+.pwrap:has(>.order-cues){row-gap:12px}
+.order-cues~.pright :is(.psent,.ocard,.oslot){scroll-margin-top:6rem}
+@media(min-width:981px){.order-cues~.pleft{top:calc(3.1rem + 34px)}}
+@media(max-width:720px){
+ .pwrap>.para-guide{order:0}
+ .order-cues{display:block;text-wrap:balance;font-size:.875rem;padding:8px 12px}
+ .order-cues b{margin-right:.65em}
+}
+@media(max-height:490px){.order-cues{position:static}.order-cues~.pleft{top:12px}}
 .pleft .pq{margin:0;}
 .pleft .pprompt{font-size:1.125rem;}
 .pleft .pchart svg{max-width:none;font-size:0.875rem;}

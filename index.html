@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="fonts/english.css">
 <link rel="stylesheet" href="styles/base.css?v=english1222">
 <link rel="stylesheet" href="styles/home-map.css?v=english1222">
-<link rel="stylesheet" href="styles/practice.css?v=english1222">
+<link rel="stylesheet" href="styles/practice.css?v=order1222">
 <link rel="stylesheet" href="styles/speaking.css?v=guide1217">
 <link rel="stylesheet" href="styles/motion.css?v=bay1215">
 
@@ -3305,11 +3305,11 @@ function chartHTML(c){const C=["#3f86d0","#e07b5f","#4caf7d"];
   return `<div class="pchart"><svg viewBox="0 0 ${W0} ${H0}">${c.vals.map((v,i)=>{const h=(H0-B-16)*v/mx,x=L+bw*i+bw*.18;return `<rect x="${x}" y="${H0-B-h}" width="${bw*.64}" height="${h}" rx="5" fill="${C[0]}"/><text x="${x+bw*.32}" y="${H0-B-h-5}" text-anchor="middle" class="pv">${v}${esc(c.unit)}</text><text x="${x+bw*.32}" y="${H0-B+18}" text-anchor="middle">${esc(c.x[i])}</text>`;}).join("")}<line x1="${L}" x2="${W0-10}" y1="${H0-B}" y2="${H0-B}" stroke="#cfc6ad"/></svg></div>`;}
  if(c.kind==="map")return `<div class="pmap">${c.panels.map(p=>`<div><b>${esc(p[0])}</b>${p[1].map(x=>`<span>${esc(x)}</span>`).join("")}</div>`).join('<span class="parr">→</span>')}</div>`;
  return `<div class="pproc">${c.steps.map((x,i)=>`<span><em>${i+1}</em>${esc(x)}</span>`).join('<i>→</i>')}</div>`;}
-function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart,q.id)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}${q.orderCues?`<div class="stance"><b>本题指定的信息顺序</b>${q.orderCues.map(esc).join(" → ")}</div>`:""}</div>`;}
+function paraTop(q,small){return `<div class="pq ${small?"small":""}"><div class="row"><span class="chip W">${q.task===1?"Task 1 · "+PTYPE[q.type]:"Task 2 · "+esc(q.type)}</span><span class="small muted">${esc(q.topic)}</span></div><p class="pprompt">${esc(q.prompt)}</p>${q.task===1?(small?"":chartHTML(q.chart,q.id)):`<div class="stance"><b>本段立场</b>${esc(q.stance)}</div>`}</div>`;}
 /* one continuous screen per question: select 4 of 6 → (same screen) drag into order → model paragraph + explanation */
 function pLayout(q,right,guide=false){
  const intro=guide?`<section class="para-guide" aria-label="段落构建操作说明"><div><b>1　精准选句</b>读题后，从 6 句中选出 4 句准确、切题的句子。再点一次可取消，选好后点「提交选择」。</div><div><b>2　逻辑排序</b>拖动 4 张卡片排成连贯的段落，也可以按顺序点选卡片。检查衔接后点「提交排序」查看解析。</div></section>`:"";
- return `${intro}<div class="pwrap"><div class="pleft">${paraTop(q)}</div><div class="pright" id="pright">${right}</div></div><div id="preveal"></div><div class="pbar" id="pbar"></div>`;}
+ return `<div class="pwrap">${q.orderCues?.length?`<div class="order-cues"><b>指定信息顺序</b><span>${q.orderCues.map(esc).join(" → ")}</span></div>`:""}${intro}<div class="pleft">${paraTop(q)}</div><div class="pright" id="pright">${right}</div></div><div id="preveal"></div><div class="pbar" id="pbar"></div>`;}
 function W10(t,q){t._c=shuffle([...q.s.map((x,i)=>({t:plainS(x),ok:true,i})),...q.traps.map((x,i)=>({t:x[0],ok:false,tr:i}))]);
  return pLayout(q,`${t.only?`<div class="pretry">补练 · 只重做「精准选句」</div>`:""}<div class="pstep"><span class="pnum on">1</span><b>精准选句</b><span class="muted">选出 4 句准确、切题的句子</span>${t.only?"":`<span class="pnum">2</span><span class="muted">逻辑排序</span>`}</div>
  <div class="psents">${t._c.map((c,i)=>`<button class="psent" data-pi="${i}" type="button"><span class="okey">${i+1}</span><span class="ptx">${esc(c.t)}</span><span class="ptip"></span></button>`).join("")}</div>`,!t.only);}
