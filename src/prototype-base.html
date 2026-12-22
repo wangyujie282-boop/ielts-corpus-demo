@@ -1778,6 +1778,16 @@ function record(t,res){
  const s=SES.subj,it=SES.mode==="drill"?null:item(s,t.id);
  const entry={module:SES.setRef?.mid||SES.challengeModule||null,grp:t.grp||null,bad:res.bad||null,sid:SES.id,subj:s,set:SUBJ[s].set,item:t.id,stage:t.st,v:t.v,kind:t.kind,mode:SES.mode,first:t.att===1,ok:!!res.ok,resp:res.resp||"",ms:res.ms||0,hint:!!res.hint,shown:!!res.shown,err:res.ok?null:(res.err||"答错"),slow:!!res.slow,day:S.day,ts:Date.now(),rule:"v2.2",firstDay:it?P(s,t.id).firstDay:null};
  if(s==="L"&&t.dk==="pred"&&res.prediction){entry.prediction=res.prediction;entry.module=entry.module||"pred";}
+ if(s==="L"&&t.kind!=="deck"&&SES.liveTask&&SES.mode!=="challenge"){
+  // Keep only attempt-specific data. Rebuild the read-only question from the bank.
+  const view=SES.cur||t;
+  const history={result:SES.res.length,stage:view.st};
+  if(view._ord)history.order=[...view._ord];
+  if(view._o)history.options=[...view._o];
+  if(view._opts)history.options=view._opts.map(x=>x.txt);
+  if(view.dk==="pred")history.prediction=$("#sBody .sgchip.wrong")?.dataset.v;
+  SES.liveTask.history=history;
+ }
  SES.res.push(entry);
  if(SES.mode==="drill")S.drillLog.push(entry);else if(SES.mode!=="sandbox")S.log.push(entry);
  save();}
@@ -1985,6 +1995,8 @@ function feedback(t,res,o){if(SES.graded||SES.browse)return;cancelListeningPrevi
   if(rect.bottom>box.bottom-12)body.scrollTop+=Math.min(rect.top-box.top-8,rect.bottom-box.bottom+12);
  });
  onResult(t,res);
+ // Save the graded position and any queued retry together, even before Next.
+ if(SES.subj==="L"&&SES.setRef&&SES.graded)persist();
  if(ok){const an=o.anchor||$("#sBody .opt.right")||$("#sBody .pitem.right")||$("#sBody input.ans")||$("#sBody .gapline input")||$("#fb .fb");rewardAt(an,SES.combo);}
  const owner=SES,pos=SES.pos;const next=()=>{if(SES!==owner||SES.browse||SES.pos!==pos||SES.fbDone)return;SES.fbDone=true;clearTimeout(SES.fbT);advance();};
  const rp=o.replay?()=>speak(o.replay,{rate:o.rate||0.92}):null;
@@ -4642,6 +4654,65 @@ function rememberAttempt(){
  if(!isDeck)t.past={...meta,prompt:stage.querySelector(".gapline,.qstate,.fineq,.word,.sentence,.s-title,.pstep")?.textContent||SES.title};
  (SES.snapshots??=[])[SES.pos]={...meta,shot};
 }
+function listeningRecap(task,prior){
+ const h=task.history||{},k=task.dk,st=h.stage??task.st;
+ const d=DATA.L.drills[k]?.items?.[task.di],it=item("L",task.id);
+ if(!prior||task.kind==="deck"||(!k&&!it))return null;
+ const stage=document.createElement("div");
+ stage.className="stage";
+ let prompt="",answer="",note="",text,rate=.95,options=h.options;
+ const lines=x=>esc(String(x||"")).replaceAll("\n","<br>");
+ const field=(label,x)=>x?'<p><b>'+label+'</b><br>'+lines(x)+'</p>':"";
+ const question=(title,q)=>'<div class="s-title">'+esc(title)+'</div><div class="gapline">'+lines(q)+'</div>';
+ if(k==="ref"||k==="turn"){
+  const order=h.order?.length===d.o.length&&h.order.every(i=>Number.isInteger(i)&&d.o[i]!=null)?h.order:d.o.map((_,i)=>i);
+  options=order.map(i=>d.o[i]);
+  prompt=question(d.sourceLabel||d.source||"Question",d.q);
+  answer=d.o[d.a];text=d.s;rate=1;
+  const marks=k==="ref"?[...d.tw.map(x=>[x,"sgtw"]),...d.rf.map(x=>[x,"sgrf"])]:[[d.sig,"sgsig"],[d.bad,"sgbad"],[d.good,"sgok"]];
+  note=field("解析",d.why)+sgMark(d.s,marks);
+ }else if(k==="fine2"){
+  const card=fineReviewCard(DATA.L.fine2[task.di]);
+  prompt=fine2HTML({...task});answer=card.chunk;text=card.lines;
+  note='<div class="fana">'+fineLines(card,fineChunkSent(card))+'</div>';
+ }else if(k==="mapq"){
+  const map=MAPS[task.di],q=map.qs[task.qi];
+  prompt=mapqHTML({...task});answer=q.p+" → "+q.a;
+  text=(task.qi===0?map.intro+" ":"")+q.s;note=mapExplanation(q);
+ }else if(k==="mapv"){
+  const v=MAPVOC[task.di];
+  prompt=question("方位词汇",v.w);answer=v.zh;text=v.w;
+  note=field("例句",v.ex);
+ }else if(d&&Array.isArray(d.a)){
+  prompt=drillHTML({...task});answer=d.a[0];text=d.lines||d.s;
+  if(k==="pred"){
+   const choice=PRED_NAMES[h.prediction]||(prior.prediction?.broad?predLabel(d):"");
+   note=field("我的预判",choice)+field("应选类别",predLabel(d));
+  }
+  note+=field("解析",d.why)+(Array.isArray(text)?sgMark(text,[]):field("原文",text))+field("译文",d.zh);
+ }else if(!k&&[2,3,4,5].includes(st)){
+  const context=st===4;
+  prompt=context?RENDER.L[4]({...task},it):question({2:"辨音识别",3:"单词拼写",5:"听音选义"}[st],it.spellingCue);
+  answer=context?it.contextAnswers?.[0]||it.w:st===5?it.zh:st===3?it.spellingTarget||it.w:it.w;
+  text=context?it.cx:it.w;
+  note=field(it.w,it.zh)+(context?sgMark(it.cx,[]):"");
+ }else return null;
+ stage.innerHTML=prompt;
+ for(const el of stage.querySelectorAll("button,.under,.all-types,.actions,.fspd,.sgplay,.pbar,.scactions"))el.remove();
+ for(const el of stage.querySelectorAll("input"))el.replaceWith("___");
+ if(Array.isArray(options))stage.insertAdjacentHTML("beforeend",optHTML(options,"en small-en"));
+ stage.querySelectorAll(".opt").forEach((el,i)=>{
+  if(options?.[i]===answer)el.classList.add("right");
+  else if(options?.[i]===prior.resp)el.classList.add("wrong");
+ });
+ if(k==="mapq")stage.querySelector('[data-spot="'+MAPS[task.di].qs[task.qi].a+'"]')?.classList.add("right");
+ const response=prior.shown?"已查看答案":prior.resp||"未作答";
+ stage.insertAdjacentHTML("beforeend",'<div class="fb '+(prior.ok?"ok":"bad")+'"><div class="fb-note">'+
+  field("我的答案",response)+field("正确答案",answer)+note+'</div></div>');
+ if(text)stage.insertAdjacentHTML("afterbegin",mainPlay("重听",true));
+ freezePastStage(stage,"button[data-main],button[data-slow]");
+ return {shot:stage,status:prior.shown?"已查看答案":!prior.resp?"未作答":prior.ok?"答对了":"答错了",audio:text?{text,rate}:null,title:task.past?.title};
+}
 function browseTask(delta){
  const ses=SES,body=$("#sBody");
  const target=(ses.browse?.at??ses.pos)+delta;
@@ -4659,8 +4730,12 @@ function browseTask(delta){
  past.at=target;
  const task=ses.queue[target],entry=ses.snapshots?.[target]||task.past;
  const deckId=task.ids?.[task.i||0]||task.id;
- const prior=ses.res.filter(r=>r.item===task.id).at(-1);
- const recap=entry||{status:"已练习",prompt:item(ses.subj,deckId)?.w||ses.title,answer:prior?.resp?"上次作答　"+prior.resp:""};
+ const matches=r=>r?.item===task.id&&r.stage===(task.history?.stage??task.st);
+ const saved=ses.res[task.history?.result];
+ const prior=ses.subj!=="L"?ses.res.filter(r=>r.item===task.id).at(-1):
+  matches(saved)?saved:ses.res.filter(matches)[ses.queue.slice(0,target).filter(t=>t.id===task.id&&t.st===task.st).length];
+ const restored=ses.subj==="L"&&!entry?.shot?listeningRecap(task,prior):null;
+ const recap=restored||entry||{status:"已练习",prompt:item(ses.subj,deckId)?.w||ses.title,answer:prior?.resp?"上次作答　"+prior.resp:""};
  const pane=document.createElement("section");pane.className="past-task";
  pane.innerHTML=`<div class="past-title"><b>回看 · ${esc(recap.status)}</b><span>本题已结束，回看不重复计分</span></div>`;
  if(recap.shot)pane.append(recap.shot);
