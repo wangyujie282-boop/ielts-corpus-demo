@@ -380,6 +380,18 @@ def render(template, corpus, src, key_points=None):
         from speaking_refs import apply as apply_speaking_refs
         apply_speaking_refs(corpus, json.loads(refs.read_text()))
     # Public exports carry the same reviewed drills inline without the source directory.
+    ref = src.parent / 'data/listening/ref-original.json'
+    if ref.exists():
+        questions = json.loads(ref.read_text())
+        groups = {r['group'] for r in questions}
+        if not groups or len({r['sourceRef'] for r in questions}) != len(questions):
+            raise ValueError('Missing or duplicate reference prompts')
+        for group in groups:
+            rows = [q for q in questions if q['group'] == group]
+            if (len(rows) != 6 or sum(q['source'] == '机经' for q in rows) != 3 or
+                    {q['sortOrder'] for q in rows} != set(range(1, 7))):
+                raise ValueError(f'Invalid reference group {group}')
+        corpus['strategy']['ref'] = questions
     turn = src.parent / 'data/listening/turn-original.json'
     if turn.exists():
         questions = json.loads(turn.read_text())

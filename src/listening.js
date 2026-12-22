@@ -18,7 +18,15 @@ for(const v of listening.mapv){
 const refLevels=(CORPUS.strategy.ref||[]).some(r=>r.level!=null);
 if(refLevels){
   const rows=CORPUS.strategy.ref, positions=new Set();
-  const valid=rows.length===96 && new Set(rows.map(r=>r.id)).size===96 && rows.every(r=>{
+  const groups=new Set(rows.map(r=>r.group));
+  const fullGroups=rows.every(r=>r.promptType)
+    ? [...groups].every(g=>{
+        const set=rows.filter(r=>r.group===g);
+        return set.length===6 && set.filter(r=>r.source==="剑雅").length===3 &&
+          set.filter(r=>r.source==="机经").length===3;
+      }) && new Set(rows.map(r=>r.audio)).size===rows.length
+    : rows.length===96;
+  const valid=fullGroups && new Set(rows.map(r=>r.id)).size===rows.length && rows.every(r=>{
     const slot=r.group+":"+r.sortOrder;
     if(!Number.isInteger(r.group)||r.group<1||r.group>16 ||
        r.level!==(r.group<=6?1:r.group<=11?2:3) ||
@@ -884,7 +892,8 @@ if(CORPUS.strategy.ref?.length) {
     // Installed inside the listening adapter, only for the three-level workbook.
     const bins = Array.from({length:16}, () => []);
     rows.forEach((r, di) => bins[r.group-1].push(di));
-    const layout = bins.map((idx, i) => {
+    // Missing source groups are not playable or counted towards progress.
+    const layout = bins.filter(idx=>idx.length===6).map((idx, i) => {
       idx.sort((a,b) => rows[a].sortOrder - rows[b].sortOrder);
       const level = rows[idx[0]].level;
       return {kind:"drill", drill:"ref", idx, level, sub:"级别 "+level+" · 第 "+(i+1)+" 组"};
@@ -905,7 +914,8 @@ if(CORPUS.strategy.ref?.length) {
     };
     MODS = null;
 
-    if (!S.refLevelEdition) {
+    const originalRef=!!rows[0].promptType;
+    if (originalRef ? !S.refOriginalEdition : !S.refLevelEdition) {
       // Never infer old group membership or correctness from revised prompts/options.
       const archive = {sets:{}, part:{}, log:[], drillLog:[]};
       const knownId = id => /^L-R\d{4}$/.test(id);
@@ -937,7 +947,10 @@ if(CORPUS.strategy.ref?.length) {
             st:Object.fromEntries(Object.entries(sv.st||{}).filter(([id])=>!retired(id)))};
         }
       }
-      S.previousRefWorkbook = archive;
+      if(originalRef){
+        S.previousRefBeforeOriginal=archive;
+        S.refOriginalEdition=1;
+      }else S.previousRefWorkbook=archive;
       S.refWorkbookEdition = 1;
       S.refLevelEdition = 1;
       save();
@@ -968,7 +981,10 @@ if(CORPUS.strategy.ref?.length) {
             const text=fold?line.text.toLowerCase():line.text;
             for(let i=text.indexOf(needle);i>=0;i=text.indexOf(needle,i+1)){
               const end=i+needle.length;
-              if(word(needle[0]) && word(text[i-1]) || word(needle.at(-1)) && word(text[end]))continue;
+              // Bind a repeated conjunction to the actual pair, not an earlier list.
+               if(phrase==="and" && r.tw.length===1 && r.rf.length===2 && r.level===3 &&
+                  !text.slice(0,i).trimEnd().endsWith(fold?r.rf[0].toLowerCase():r.rf[0]))continue;
+               if(word(needle[0]) && word(text[i-1]) || word(needle.at(-1)) && word(text[end]))continue;
               if(line.ranges.some(([a,b])=>i<b&&end>a))continue;
               line.ranges.push([i,end,cls]); found=true; break;
             }
@@ -992,12 +1008,12 @@ if(CORPUS.strategy.ref?.length) {
       if(t.dk!=="ref")return priorHTML(t);
       const r=rows[t.di];
       const cam=/^C(\d+)-T(\d+)-P(\d+)-Q(\d+)$/.exec(r.sourceRef||"");
-      const source=cam?`剑雅 ${+cam[1]} · Test ${+cam[2]} · Part ${+cam[3]} · Q${+cam[4]}`:
-        r.source==="机经"?"机经":"听完录音，选出问题所指的那一项";
+      const source=r.sourceLabel || (cam?`剑雅 ${+cam[1]} · Test ${+cam[2]} · Part ${+cam[3]} · Q${+cam[4]}`:
+        r.source==="机经"?"机经":"听完录音，选出问题所指的那一项");
       return '<div class="s-title">'+esc(source)+'</div><div class="bigcard">'+
-        mainPlay(r.s.length>1?"播放对话":"播放独白",true)+
+        mainPlay(r.promptType?"播放":r.s.length>1?"播放对话":"播放独白",true)+
         '<div class="formcard ctx2"><div class="fh">Question</div><div class="fbody"><div class="gapline">'+
-        esc(r.q)+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en");
+        esc(r.q).replaceAll("\n","<br>")+'</div></div></div></div>'+optHTML(order(t,r).map(i=>r.o[i]),"en small-en");
     };
     bindTask.drill=function(t){
       if(t.dk!=="ref")return priorBind(t);
@@ -1014,7 +1030,7 @@ if(CORPUS.strategy.ref?.length) {
           hold:true,replay:r.s,rate:1,
           show:'<span class="fb-w">'+esc(r.o[r.a])+'</span>',
           note:'<div class="sgnote ref-evidence"><span class="sgtag">'+esc(r.tp)+
-            '</span><mark class="sgtw">目标词</mark> → <mark class="sgrf">指向内容</mark></div>'+transcript(r)
+            '</span><mark class="sgtw">目标词</mark> → <mark class="sgrf">指向内容</mark>'+(r.why?'<p>'+esc(r.why)+'</p>':'')+'</div>'+transcript(r)
         });
         if(SES.setRef?.mid==="ref"){
           const cp=S.part["L:ref:"+SES.setRef.i];
